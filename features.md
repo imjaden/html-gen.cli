@@ -206,6 +206,9 @@ demos-index 案例索引改造 (v3.7) — 场景列(功能性/演示性/案例�
 demos-index 案例索引定名与话术统一 (v3.8, 2026-11-28) — 页面 h1「HG 案例索引」/ `<title>`「HG 案例索引 · v{major}.{minor}」；标题去 emoji 并统一为「{X} 模板 · {中文名}[ · 功能演示]」；模板列改显式 `CASE_TEMPLATE` 覆盖（说明性文档不再被 DOM 嗅探误判成「文档（模板B）」：slide-guide→幻灯片（模板D）等）；`CASE_INDEX_SKIP` 增 `slimdown/archive.html`（未用模板的独立页）18→17 行；3 例改名 markdown-spec→doc-features-demo / usage-guide→cli-guide / slide-demo→slide-features-demo（旧路径桩 + 别名 canonical:false） ✅ — html-gen.py / demos/demos-index.html
 table 模板 `<title>` 与 h1 可分离 `PAGE_TITLE` 键 (v3.8) — 缺省回退 TITLE，供「h1 简洁 / title 带版本」的索引页使用 ✅ — layout-table.html
 doc 模板 `?width=` 增第四档 `xwide` (v3.8, 2026-11-28) — `body.width-xwide .doc-body{max-width:min(100%,1600px)}`（跟随容器、上限 1600；`narrow/medium/wide` 行为不变、仍不持久化）—— 供嵌在宽容器（≈1340-1600）里的知识站正文使用 ✅ — layout-doc.html / documents/doc-slide-template-handbook
+table 筛选标签统一 chip 语法 (v3.9, 2026-11-29) — `.tab-btn` 与 `.fb-chip` 收敛为 1acl Task 列表 `button.chip` 观感（6px 圆角 / 选中实心 `--cobalt-600` + 白字 / padding 2px 8px / 高约 22px；`inline-block` 保持「全部195」单行文本） ✅ — layout-table.html / documents/templates.md
+table 序号列默认开启且页内编号 (v3.9) — 第 1 列「序号」1..本页条数（`showIndex: false` 可关；`data-idx` 仍为全表下标） ✅ — layout-table.html / html-gen.py TEMPLATE_CONTRACT
+table 分栏态隐藏标题行右侧控件 (v3.9) — `.split-mode` 下隐藏搜索/导出/全屏/分栏比例/设置与 `.table-desc`，保留标题、统计 pill 与拖拽分隔条；退出分栏自动恢复 ✅ — layout-table.html
 落地页 index.html 展示优化 (v3.8) — 去 tagline 尾缀「深色主题 · 中文优先」；「模板使用说明」→「在线说明」；`.cli-box` 单行截断+`title` 兜底（拷贝仍走 `data-copy` 全量命令）；`.features li` 去 `::marker` 只留 `::before`、单行截断；移动端 hero 边距 24→14px、卡片占满、竞品对比表横向滚动 ✅ — index.html
 CLI 短别名 `htmlgen` (v3.8) — `pyproject.toml [project.scripts]` 与 `install.sh` 同步注册（不用 `hg`：与 Mercurial 官方命令冲突） ✅ — pyproject.toml / install.sh
 说明性文档图表英文化 + 安装前置 (v3.8) — 5 份 guide 的 7 个数据流/结构块改纯英文（中文在等宽字体占 2 格导致框线错位，实测 3 块必然错位）；table/doc/knowledge/slide 四份 guide 的「快速开始」补 pip install / git clone / 直跑三选一 ✅ — demos/*-guide.md

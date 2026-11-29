@@ -42,9 +42,11 @@ source: AGENTS.md 外移（HTML-GEN-CL023）
 - **五种点击模式**（由选项控制）：
   - 🔗 新标签页：`window.open(url, '_blank', 'noopener,noreferrer')`
   - 📋 弹出面板：居中 overlay，键值列表（textContent 安全渲染）；支持自定义渲染器（`options.modalRenderer: 'skills'`）
-  - 📑 分栏预览：表格 + 预览并排，拖拽分栏线，比例预设 (▦)，▲▼ 导航；支持 SKILL.md 加载
+  - 📑 分栏预览：表格 + 预览并排，拖拽分栏线，比例预设 (▦)，▲▼ 导航；支持 SKILL.md 加载；**分栏态下标题行右侧控件（搜索 / 导出 / 全屏 / 分栏比例 / 设置）与 `.table-desc` 自动隐藏**，保留标题、统计 pill 与拖拽条，退出分栏即恢复（CL049）
   - 📂 行内展开：手风琴模式，点击展开详情网格
   - 🎯 单元格点击：`col.onCellClick: 'split'` 直接打开分栏
+- **筛选标签样式**（CL049）：`options.tabs` 的 `.tab-btn` 与 `options.filterBar` 的 `.fb-chip` 共用一套 chip 语法——6px 圆角、选中态实心 `--cobalt-600` + 白字、padding `2px 8px`、高约 22px（对齐 1acl Task 列表 `button.chip`）
+- **序号列**（CL049）：默认开启，第 1 列「序号」，编号为**页内** 1..本页条数（翻页重新从 1 起）；`options.showIndex: false` 关闭；行 `data-idx` 仍是全表下标
 - **快速过滤**：点击单元格值 → 筛选该列该值的行，filter pill 可关闭；列属性启用（默认关，键名见 help）
 - **列冻结**：sticky 列，动态计算 left 偏移（基于该列 width 配置）
 - **右侧固定列**：水平滚动时保持在视口右侧
