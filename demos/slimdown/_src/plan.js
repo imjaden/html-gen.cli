@@ -144,6 +144,7 @@
     $('weekRow').hidden = view !== 'week';
     $('themeRow').hidden = view !== 'theme';
     $('fabEdit').hidden = view !== 'week';
+    (window.__swipeSyncs || []).forEach(function (f) { setTimeout(f, 30); });
   }
   $('viewSeg').addEventListener('click', function (ev) {
     var b = ev.target.closest('button[data-view]');
@@ -469,6 +470,7 @@
     $('fabShot').title = '预览方案';
     $('fabShot').setAttribute('aria-label', '预览方案');
   }
+
   $('fabEdit').addEventListener('click', function () {
     openPanel('week', 'edit', ui.get('day') || todayKey());
   });
@@ -962,8 +964,42 @@
     showToast('已恢复我的方案');
   });
 
+  /* ═══════ 左右滑动引导（v1.7）：‹ › 箭头点击翻页，边界自动淡出；桌面由 CSS 隐藏 ═══════ */
+  function addSwipeNav(row) {
+    if (!row || !row.parentNode) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'swipe-wrap';
+    row.parentNode.insertBefore(wrap, row);
+    wrap.appendChild(row);
+    var arrows = {};
+    ['prev', 'next'].forEach(function (dir) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'swipe-arrow ' + dir;
+      b.setAttribute('aria-label', dir === 'prev' ? '上一张' : '下一张');
+      b.textContent = dir === 'prev' ? '‹' : '›';
+      b.addEventListener('click', function () {
+        row.scrollBy({ left: (dir === 'prev' ? -1 : 1) * row.clientWidth * 0.92, behavior: 'smooth' });
+      });
+      wrap.appendChild(b);
+      arrows[dir] = b;
+    });
+    function sync() {
+      var max = row.scrollWidth - row.clientWidth - 2;
+      arrows.prev.classList.toggle('off', row.scrollLeft <= 2);
+      arrows.next.classList.toggle('off', row.scrollLeft >= max);
+    }
+    row.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    (window.__swipeSyncs = window.__swipeSyncs || []).push(sync);
+    return sync;
+  }
+
   initSkins();
   loadPlan();
+  addSwipeNav($('weekRow'));
+  addSwipeNav($('themeRow'));
+  (window.__swipeSyncs || []).forEach(function (f) { setTimeout(f, 60); });
   applyHash();
   activeKey = ui.get('day') || todayKey();
   setPageView(ui.get('view'));

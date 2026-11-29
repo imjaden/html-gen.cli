@@ -99,3 +99,15 @@
 - 落点：`data/_slimdown-plan.json`、`_src/plan.css`（§16 移动端块）、`_src/plan.js`（fabShot 手机端 relabel）、`tests/test_slimdown_plan.py`（+`test_19`，17 例）。
 - 验收（真跑）：390 档单卡满宽/编辑与下载不可见/预览可用/改名落地且「懒人版」全页不复存在；1440 平铺不变；`pytest` 511 passed / 106 subtests；`baseline --check` 50/50（`demos/slimdown/` 在 SKIP 面，产物不重钉）。
 - 计数事实卡：本批 +1 例后应为 511；线外笔 `dbf3461` 报 506（较其自身 +4 实测差额），AGENTS.md 计数权威待批件同步 506 → 511。
+
+## 9. v1.7 小批（2026-11-29，用户「一条龙」实施，四项决策按推荐 A）
+
+| 项 | 落定（实测 @390×844 / @834×1112 / @1440×900） |
+|:--|:--|
+| D1 断点 | **≤1100px（含平板）**：`.theme-bar`（换肤）与 `.fab-group`（编辑/出图入口）整体隐藏；`.masthead` padding-top 25px（桌面维持 10px） |
+| D2 只读 | 移动/平板**纯只读**：无编辑、预览、出图、换肤入口（v1.6 保留的「预览方案」入口随 fab-group 一并撤） |
+| D3 文案 | 「 · 右下角可编辑 / 存图」两处真源一并删：`plan.tpl` 页脚（保留 动作库 · 档案 两链接）+ `data/_slimdown-plan.json` subtitle（分享/打印不再提示不存在的入口） |
+| D4 引导 | 左右滑动引导：`.swipe-wrap` + ‹ › 圆角箭头浮层（半透明、金色描边），点击 `scrollBy` 翻页，**边界自动淡出**（首/尾单侧）；纯 DOM 注入 + ~30 行 JS，零依赖，桌面由 CSS 隐藏 |
+
+- 落点：`data/_slimdown-plan.json`、`_src/{plan.tpl,plan.css,plan.js}`（`addSwipeNav` + `__swipeSyncs` 在视图切换后重校准边界）、`tests/test_slimdown_plan.py`（`test_19` 重写，17 例总数不变）。
+- 验收（真跑）：390/834 两档 fab-group/theme-bar `display:none`、padding-top=25px、4 箭头且点击翻页（scrollLeft 0→374）、边界态正确、页面全无「右下角可编辑」；1440 全不受影响（元素可见、箭头 0 显示、padding 10px）；`pytest` 523 passed / 106 subtests（与 AGENTS.md 权威一致，无计数待批）；`baseline --check` 49/49。

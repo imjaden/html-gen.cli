@@ -43,7 +43,7 @@ if(o.view)document.documentElement.setAttribute('data-view',o.view);}catch(e){}}
 
   <footer class="foot">
     <div>slimdown · {{VERSION}} · {{UPDATED}}</div>
-    <div><a href="exercises.html">动作库</a> · <a href="archive.html">档案</a> · 右下角可编辑 / 存图</div>
+    <div><a href="exercises.html">动作库</a> · <a href="archive.html">档案</a></div>
   </footer>
 </div>
 

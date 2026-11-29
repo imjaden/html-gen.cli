@@ -318,8 +318,9 @@ class TestSlimdownPage(unittest.TestCase):
         self.assertFalse(self.js("document.getElementById('themeRow').hidden"))
         self.assertEqual(self.errors(), [])
 
-    def test_19_mobile_fullwidth_and_readonly(self):
-        # v1.6：手机端单卡满宽（左右切换）+ 隐藏编辑/下载图片；主题改名落地
+    def test_19_mobile_readonly_and_swipe_nav(self):
+        # v1.7：≤1100（含平板）纯只读（theme-bar/fab-group 隐藏、masthead padding-top 25px）
+        # + 左右滑动引导箭头（边界淡出、点击翻页）；「右下角可编辑 / 存图」文案移除
         self.driver.set_window_size(390, 844)
         self.driver.refresh()
         WebDriverWait(self.driver, 8).until(
@@ -328,20 +329,39 @@ class TestSlimdownPage(unittest.TestCase):
         self.to_week()                                   # 默认视图是主题，先切到星期再量
         vw = self.js("innerWidth")
         w = self.js("Math.round(document.querySelector('#weekRow .day-card').getBoundingClientRect().width)")
-        self.assertGreaterEqual(w / vw, 0.9)                          # 星期卡满宽
-        self.assertEqual(self.js("getComputedStyle(document.getElementById('fabEdit')).display"), 'none')
-        self.assertEqual(self.js("document.getElementById('fabShot').title"), '预览方案')
-        self.js("document.getElementById('fabShot').click()")
-        time.sleep(0.4)
-        self.assertEqual(self.js("getComputedStyle(document.getElementById('btnDownloadImg')).display"), 'none')
-        self.assertTrue(self.js("!!document.querySelector('#previewHost .card')"))    # 预览仍可用
-        self.js("document.getElementById('panelClose').click()")
-        self.js("document.querySelector('#viewSeg button[data-view=theme]').click()")
-        time.sleep(0.3)
-        tw = self.js("Math.round(document.querySelector('#themeRow .theme-card').getBoundingClientRect().width)")
-        self.assertGreaterEqual(tw / vw, 0.9)                          # 主题卡满宽
+        self.assertGreaterEqual(w / vw, 0.9)                          # v1.6 星期卡满宽仍在
+        # 纯只读：换肤器与按钮组整体隐藏
+        self.assertEqual(self.js("getComputedStyle(document.querySelector('.fab-group')).display"), 'none')
+        self.assertEqual(self.js("getComputedStyle(document.querySelector('.theme-bar')).display"), 'none')
+        self.assertEqual(self.js("getComputedStyle(document.querySelector('.masthead')).paddingTop"), '25px')
+        # 滑动引导：两行各一对箭头；初始在头 ⇒ prev 淡出、next 亮
+        self.assertEqual(self.js("document.querySelectorAll('.swipe-arrow').length"), 4)
+        arrows = "document.querySelector('#weekRow').parentNode"
+        self.assertTrue(self.js(arrows + ".querySelector('.swipe-arrow.prev').classList.contains('off')"))
+        self.assertFalse(self.js(arrows + ".querySelector('.swipe-arrow.next').classList.contains('off')"))
+        before = self.js("document.querySelector('#weekRow').scrollLeft")
+        self.js(arrows + ".querySelector('.swipe-arrow.next').click()")
+        time.sleep(1.2)
+        self.assertGreater(self.js("document.querySelector('#weekRow').scrollLeft"), before)   # 点击翻页
+        self.assertFalse(self.js(arrows + ".querySelector('.swipe-arrow.prev').classList.contains('off')"))
+        # 文案尾句移除（页脚 + subtitle 两处真源）
+        self.assertNotIn('右下角可编辑', self.driver.page_source)
         self.assertIn('八段锦 · 养生跟练', self.js("document.getElementById('themeRow').textContent"))
         self.assertNotIn('懒人版八段锦', self.driver.page_source)
+        # 平板档同样只读 + 引导
+        self.driver.set_window_size(834, 1112)
+        self.driver.refresh()
+        WebDriverWait(self.driver, 8).until(
+            EC.presence_of_element_located((By.CSS_SELECTOR, '#weekRow .day-card')))
+        time.sleep(0.3)
+        self.assertEqual(self.js("getComputedStyle(document.querySelector('.fab-group')).display"), 'none')
+        self.assertEqual(self.js("getComputedStyle(document.querySelector('.theme-bar')).display"), 'none')
+        self.assertEqual(self.js("getComputedStyle(document.querySelector('.masthead')).paddingTop"), '25px')
+        # 初始在头：可见行 next 亮（隐藏行两向 off 属正常）
+        self.assertFalse(self.js("document.querySelector('#weekRow').parentNode.querySelector('.swipe-arrow.next').classList.contains('off')"))
+        self.js("document.querySelector('#viewSeg button[data-view=theme]').click()")
+        time.sleep(0.4)
+        self.assertFalse(self.js("document.querySelector('#themeRow').parentNode.querySelector('.swipe-arrow.next').classList.contains('off')"))  # 切主题后同样校准
         self.assertEqual(self.errors(), [])
 
 
