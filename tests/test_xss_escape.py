@@ -109,7 +109,7 @@ class TestXssEscape(unittest.TestCase):
 
     def test_04_split_preview_xss_escaped(self):
         """分栏预览中 XSS payload 被转义。"""
-        first_cell = self.driver.find_element(By.CSS_SELECTOR, 'tbody tr:first-child td')
+        first_cell = self.driver.find_element(By.CSS_SELECTOR, 'tbody tr:first-child td:nth-child(2)')
         first_cell.click()
         time.sleep(0.6)
         body = self.driver.find_element(By.ID, 'splitPreviewBody')

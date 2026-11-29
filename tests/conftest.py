@@ -19,6 +19,7 @@ import unittest
 from pathlib import Path
 
 from selenium.webdriver.chrome.service import Service
+from selenium.webdriver.common.by import By
 
 # 缺省路径 = 用户 home 下的 script-miner cache（分段拼接：不留可复制的「硬编码绝对路径」范式）
 DEFAULT_CHROMEDRIVER = os.path.join(
@@ -63,6 +64,17 @@ def tmp_stamp():
     一个用例正在读的 JSON 被另一个用例重写 ⇒ `JSONDecodeError: Extra data` 偶发红。
     """
     return f'{os.getpid()}_{time.time_ns()}_{uuid.uuid4().hex[:6]}'
+
+
+def data_tds(row):
+    """行的数据单元格（跳过 CL049 默认序号列 .col-index-num）。
+
+    序号列默认开启后 td 下标整体 +1；既有用例按「第 N 个数据列」取值，
+    统一用本函数避免逐处改下标。需要断言序号本身的用例请直接用 find_elements。
+    """
+    tds = [td for td in row.find_elements(By.TAG_NAME, 'td')
+           if 'col-index-num' not in (td.get_attribute('class') or '')]
+    return tds
 
 
 def is_external_net_failure(msg):

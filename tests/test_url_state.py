@@ -114,7 +114,7 @@ class TestUrlState(unittest.TestCase):
         """split-active 行首列文本（排除 group 列）。"""
         return self.driver.execute_script(
             "var r=document.querySelector('tbody tr.split-active');"
-            "return r ? r.querySelector('td').textContent : null;")
+            "return r ? r.querySelector('td:not(.col-index-num)').textContent : null;")
 
     # ── test_01 URL 携带 ?tab&q&split 打开 → 恢复 ──
     def test_01_restore_tab_q_split(self):

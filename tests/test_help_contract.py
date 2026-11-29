@@ -339,7 +339,7 @@ class TestHelpContract(unittest.TestCase):
                      '100px',                      # width 默认 (actions 列)
                      'data-fix.yml'):               # feedback.template 默认
             self.assertIn(must, HELP_TEXT, f'help table 缺关键语义文本: {must}')
-        for key, default in (('width', '120px'), ('search', 'true'), ('showIndex', 'false'),
+        for key, default in (('width', '120px'), ('search', 'true'), ('showIndex', 'true'),
                              ('columnResize', 'true'), ('pageSize', '30'), ('maxShow', '3')):
             self.assertRegex(HELP_TEXT, rf'\b{key}\b[^\n]*默认: {re.escape(default)}',
                              f'{key} 默认值 {default} 未在 help 中标注')

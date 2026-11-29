@@ -218,6 +218,119 @@ class TestHtmlColumnTextContract(unittest.TestCase):
     def test_csv_uses_cell_text_for(self):
         self.assertIn('var v = cellTextFor(c, row[c.key]);', self.tpl)
 
+class TestChipAndIndexContract(unittest.TestCase):
+    """CL049: 筛选标签统一 chip 语法 + 序号列默认开且页内编号。"""
+
+    def setUp(self):
+        self.tpl = (PROJECT / 'layout-table.html').read_text(encoding='utf-8')
+
+    def test_tab_btn_is_chip(self):
+        """`.tab-btn` 对齐 1acl Task 列表 chip：6px 圆角、选中实心 cobalt-600。"""
+        self.assertNotIn('border-radius:6px 6px 0 0', self.tpl, '仍是「仅上圆角 tab」形态')
+        self.assertIn('.tab-btn.active { background:var(--cobalt-600); color:#fff;', self.tpl)
+
+    def test_fb_chip_shares_chip_grammar(self):
+        """`.fb-chip` 与 `.tab-btn` 同一语法：6px 圆角 + 实心选中（不再是 9999px 胶囊）。"""
+        seg = self.tpl[self.tpl.index('.fb-chip {'):self.tpl.index('.fb-count {')]
+        self.assertIn('border-radius:6px', seg)
+        self.assertNotIn('9999px', seg)
+        self.assertIn('.fb-chip.active { background:var(--cobalt-600);', self.tpl)
+
+    def test_show_index_default_on(self):
+        """序号列默认开（`showIndex: false` 才关）。"""
+        self.assertIn('const showIndex = !(OPTIONS && OPTIONS.showIndex === false);', self.tpl)
+
+    def test_index_is_per_page(self):
+        """序号按页内 1..N 计数，不是全表连续。"""
+        self.assertIn("(pi + 1) + '</td>'", self.tpl)
+        self.assertNotIn("(rowIdx + 1) + '</td>'", self.tpl)
+
+
+class TestIndexAndSplitChromeLive(unittest.TestCase):
+    """CL049 真机：页内序号 + 分栏时标题行控件隐藏/恢复。"""
+
+    @classmethod
+    def setUpClass(cls):
+        opts = Options()
+        opts.add_argument('--headless=new')
+        opts.add_argument('--no-sandbox')
+        opts.add_argument('--disable-dev-shm-usage')
+        cls.driver = webdriver.Chrome(service=chromedriver_service(), options=opts)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.driver.quit()
+
+    def setUp(self):
+        self.driver.set_window_size(1440, 900)
+
+    def _wait_rows(self):
+        WebDriverWait(self.driver, 8).until(
+            EC.presence_of_element_located((By.CSS_SELECTOR, '#tbody tr')))
+
+    def test_01_index_column_first_and_per_page(self):
+        tmp = Path(tempfile.mkdtemp(prefix='_tmp_idx_'))
+        data = {
+            'columns': [{'key': 'name', 'label': '名称', 'preview': True}],
+            'data': [{'name': f'行{i:02d}'} for i in range(25)],
+            'options': {'pageSize': 10, 'clickMode': 'split'},
+        }
+        dfile = tmp / 'd.json'
+        dfile.write_text(json.dumps(data, ensure_ascii=False), encoding='utf-8')
+        out = tmp / 'out.html'
+        r = subprocess.run(['python3', str(GEN), 'table', '-d', str(dfile), '-o', str(out), '--quiet'],
+                           capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+        self.driver.get('file://' + str(out))
+        self._wait_rows()
+        # 未声明 showIndex 也应出现序号列，且是第 1 列
+        heads = [th.text.strip() for th in self.driver.find_elements(By.CSS_SELECTOR, '#thead th')]
+        self.assertEqual(heads[0], '序号', f'首列应为序号, got {heads}')
+        first = self.driver.find_element(By.CSS_SELECTOR, '#tbody tr td')
+        self.assertEqual(first.text.strip(), '1')
+
+        self.driver.execute_script('goPage(2);')
+        time.sleep(0.4)
+        rows = self.driver.find_elements(By.CSS_SELECTOR, '#tbody tr')
+        self.assertEqual(rows[0].get_attribute('data-idx'), '10', 'data-idx 仍是全表下标')
+        self.assertEqual(rows[0].find_elements(By.CSS_SELECTOR, 'td')[0].text.strip(), '1',
+                         '第 2 页序号应从 1 开始（页内编号）')
+
+    def test_02_split_hides_header_controls(self):
+        self.driver.get('file://' + str(INDEX))
+        self._wait_rows()
+        time.sleep(0.3)
+        self.driver.execute_script('localStorage.clear();')
+        self.driver.get('file://' + str(INDEX))
+        self._wait_rows()
+        # 注意：Selenium execute_script 不会隐式返回表达式值，必须显式 return
+        visible = "return (() => {const ids=['searchInput','exportBtn','fsBtn','ratioBtn','colToggleBtn'];const o={};" \
+                  "ids.forEach(id=>{const e=document.getElementById(id);o[id]=e?getComputedStyle(e).display:'missing'});" \
+                  "const d=document.querySelector('.table-desc');o['table-desc']=d?getComputedStyle(d).display:'missing';" \
+                  "return JSON.stringify(o);})()"
+        before = json.loads(self.driver.execute_script(visible))
+        self.assertNotEqual(before['searchInput'], 'none', '分栏前搜索框应可见')
+
+        self.driver.find_elements(By.CSS_SELECTOR, '#tbody tr')[0].click()
+        time.sleep(0.5)
+        self.assertTrue(self.driver.execute_script('return !!window.splitActive'))
+        after = json.loads(self.driver.execute_script(visible))
+        for key in ('searchInput', 'exportBtn', 'fsBtn', 'ratioBtn', 'colToggleBtn', 'table-desc'):
+            self.assertEqual(after[key], 'none', f'分栏时应隐藏 {key}, got {after[key]}')
+        # 左侧拖拽条与统计 pill 保留
+        self.assertNotEqual(
+            self.driver.execute_script("return getComputedStyle(document.querySelector('.split-drag')).display"),
+            'none', '拖拽分隔条应保留')
+        self.assertNotEqual(
+            self.driver.execute_script("return getComputedStyle(document.getElementById('statTotal')).display"),
+            'none', '统计 pill 应保留')
+
+        self.driver.execute_script('closeSplit();')
+        time.sleep(0.4)
+        restored = json.loads(self.driver.execute_script(visible))
+        self.assertNotEqual(restored['searchInput'], 'none', '关闭分栏后搜索框应恢复')
+
 
 if __name__ == '__main__':
     unittest.main()

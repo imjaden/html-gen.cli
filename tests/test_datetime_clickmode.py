@@ -78,7 +78,7 @@ class TestDatetimeClickmode(TmpDirMixin, unittest.TestCase):
     def _get_cell_texts(self, col_idx):
         """Get the text content of all tds in column col_idx."""
         return self.driver.execute_script(f"""
-        var tds = document.querySelectorAll('tbody tr td:nth-child({col_idx + 1})');
+        var tds = document.querySelectorAll('tbody tr td:nth-child({col_idx + 2})');
         var result = [];
         for (var i = 0; i < tds.length; i++) result.push(tds[i].textContent.trim());
         return result;

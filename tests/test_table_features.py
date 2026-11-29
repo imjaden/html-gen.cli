@@ -241,7 +241,10 @@ class TestTableFeatures(unittest.TestCase):
             cells[0].click()
             time.sleep(0.1)
 
-        # Fullscreen
+        # Fullscreen（CL049: 分栏态会隐藏标题行右侧控件 ⇒ 先退出分栏再点全屏）
+        if self.driver.execute_script('return !!window.splitActive'):
+            self.driver.execute_script('closeSplit();')
+            time.sleep(0.15)
         fs_btn = self.driver.find_element(By.ID, 'fsBtn')
         fs_btn.click(); time.sleep(0.08)
         fs_btn.click(); time.sleep(0.08)

@@ -7,7 +7,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.chrome.options import Options
-from conftest import chromedriver_service
+from conftest import chromedriver_service, data_tds
 
 PROJECT = Path(__file__).resolve().parent.parent
 
@@ -72,12 +72,12 @@ class TestInitialHiddenAndSplit(unittest.TestCase):
     def test_01_initial_hidden_column_not_shown(self):
         # initialHidden 列不在表格显示
         ths = [th.text for th in self.driver.find_elements(By.CSS_SELECTOR, 'thead th')]
-        self.assertEqual(ths, ['名称', '标签', '备注'], f"表头应 3 列（隐藏字段不显示）: {ths}")
+        self.assertEqual(ths, ['序号', '名称', '标签', '备注'], f"表头应 3 列（隐藏字段不显示）: {ths}")
 
     def test_02_split_detail_shows_all_fields(self):
         # 点击第 1 列 → 分栏详情含隐藏字段（全列渲染）
         row = self.driver.find_elements(By.CSS_SELECTOR, 'tbody tr')[0]
-        row.find_elements(By.TAG_NAME, 'td')[0].click()
+        data_tds(row)[0].click()
         time.sleep(0.2)  # [speedup]
 
         body = self.driver.find_element(By.ID, 'splitPreviewBody')

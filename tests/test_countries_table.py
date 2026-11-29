@@ -8,7 +8,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.chrome.options import Options
-from conftest import chromedriver_service
+from conftest import chromedriver_service, data_tds
 
 PROJECT = Path(__file__).resolve().parent.parent
 DEMO = PROJECT / 'demos' / 'countries.html'
@@ -55,7 +55,7 @@ class TestCountriesTable(unittest.TestCase):
         # 精确匹配第一列（国家）文本，避免 ethnic_groups 里"XX族"误匹配
         rows = self.driver.find_elements(By.CSS_SELECTOR, 'tbody tr')
         for r in rows:
-            tds = r.find_elements(By.TAG_NAME, 'td')
+            tds = data_tds(r)
             if tds and tds[0].text == name:
                 return r
         return None
@@ -70,7 +70,7 @@ class TestCountriesTable(unittest.TestCase):
         row = self._row_for_country('塞尔维亚')
         self.assertIsNotNone(row, "应能找到塞尔维亚行")
         # 限定大洲列（tds[6]）内的 pills——新加的省份关联列同为 pills 类型
-        tds = row.find_elements(By.TAG_NAME, 'td')
+        tds = data_tds(row)
         pills = tds[6].find_elements(By.CSS_SELECTOR, '.cell-pill')
         self.assertEqual([p.text for p in pills], ['欧洲', '南欧', '前南斯拉夫'],
                          "大洲列应按顿号切分为 欧洲/南欧/前南斯拉夫 三个标签")
@@ -78,7 +78,7 @@ class TestCountriesTable(unittest.TestCase):
     def test_02_country_click_no_quickfilter(self):
         row = self._row_for_country('中国')
         self.assertIsNotNone(row)
-        first_td = row.find_elements(By.TAG_NAME, 'td')[0]
+        first_td = data_tds(row)[0]
         onclick = self.driver.execute_script("return arguments[0].getAttribute('onclick') || '';", first_td)
         self.assertNotIn('quickFilterBy', onclick, "国家列不应有快速筛选 onclick")
         # 点击国家列 → 进入 split 分栏（onCellClick:'split'）
@@ -111,7 +111,7 @@ class TestCountriesTable(unittest.TestCase):
 
     def test_05_pill_click_filter_contains(self):
         # 克罗地亚（前 50 页内，region_tags=欧洲、南欧）点击「南欧」标签 → contains 筛选
-        row = self.driver.find_element(By.XPATH, "//tr[.//td[1][text()='克罗地亚']]")
+        row = self.driver.find_element(By.XPATH, "//tr[.//td[2][text()='克罗地亚']]")
         pill = row.find_element(By.XPATH, ".//span[contains(@class,'cell-pill') and text()='南欧']")
         self.driver.execute_script("arguments[0].click();", pill)
         time.sleep(0.5)
@@ -131,7 +131,7 @@ class TestCountriesTable(unittest.TestCase):
         time.sleep(0.4)
         rows = self.driver.find_elements(By.CSS_SELECTOR, 'tbody tr')
         self.assertEqual(len(rows), 44, "欧洲 tab 应 44 行")
-        row = self.driver.find_element(By.XPATH, "//tr[.//td[1][text()='克罗地亚']]")
+        row = self.driver.find_element(By.XPATH, "//tr[.//td[2][text()='克罗地亚']]")
         pill = row.find_element(By.XPATH, ".//span[contains(@class,'cell-pill') and text()='南欧']")
         self.driver.execute_script("arguments[0].click();", pill)
         time.sleep(0.5)
@@ -146,7 +146,7 @@ class TestCountriesTable(unittest.TestCase):
         # 英文名/首都等列不应有快速筛选 onclick
         row = self._row_for_country('中国')
         self.assertIsNotNone(row)
-        tds = row.find_elements(By.TAG_NAME, 'td')
+        tds = data_tds(row)
         for idx in (1, 2, 4, 5):  # 英文名/首都/纬度/经度
             onclick = self.driver.execute_script(
                 "return arguments[0].getAttribute('onclick') || '';", tds[idx])
@@ -169,7 +169,7 @@ class TestCountriesTable(unittest.TestCase):
     def test_09_split_detail_with_ethnic_religions(self):
         row = self._row_for_country('塞尔维亚')
         self.assertIsNotNone(row)
-        first_td = row.find_elements(By.TAG_NAME, 'td')[0]
+        first_td = data_tds(row)[0]
         self.driver.execute_script("arguments[0].click();", first_td)
         time.sleep(0.5)
         wrapper = self.driver.find_element(By.CSS_SELECTOR, '.wrapper')
@@ -187,7 +187,7 @@ class TestCountriesTable(unittest.TestCase):
         # 面积/人口/GDP 千位符展示
         row = self._row_for_country('中国')
         self.assertIsNotNone(row)
-        tds = row.find_elements(By.TAG_NAME, 'td')
+        tds = data_tds(row)
         row_text = ' | '.join(td.text for td in tds)
         self.assertIn('9,562,910', row_text, "面积应千位符: 9,562,910")
         self.assertIn('140,898', row_text, "人口应千位符: 140,898")
@@ -216,7 +216,7 @@ class TestCountriesTable(unittest.TestCase):
         for name, expected in [('伊朗', ['亚洲', '西亚', '波斯帝国', '古代帝国']), ('阿富汗', ['亚洲', '西亚'])]:
             row = self._row_for_country(name)
             self.assertIsNotNone(row)
-            tds = row.find_elements(By.TAG_NAME, 'td')
+            tds = data_tds(row)
             pills = tds[6].find_elements(By.CSS_SELECTOR, '.cell-pill')
             self.assertEqual([p.text for p in pills], expected, f"{name} 标签应为 {expected}")
 

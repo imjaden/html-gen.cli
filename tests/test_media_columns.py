@@ -133,7 +133,7 @@ class TestMediaColumns(unittest.TestCase):
 
     def test_06_image_in_split_detail_shows_large_image(self):
         self._load(render())
-        self.driver.find_element(By.CSS_SELECTOR, '#tbody tr td:nth-child(1)').click()
+        self.driver.find_element(By.CSS_SELECTOR, '#tbody tr td:nth-child(2)').click()
         time.sleep(0.6)
         imgs = self.driver.find_elements(By.CSS_SELECTOR, '#splitPreviewBody img.kv-img')
         self.assertEqual(len(imgs), 1, '分栏详情应出大图')
@@ -167,7 +167,7 @@ class TestMediaColumns(unittest.TestCase):
 
     def test_09_video_cover_in_split_detail(self):
         self._load(render())
-        self.driver.find_element(By.CSS_SELECTOR, '#tbody tr td:nth-child(1)').click()
+        self.driver.find_element(By.CSS_SELECTOR, '#tbody tr td:nth-child(2)').click()
         time.sleep(0.6)
         covers = self.driver.find_elements(By.CSS_SELECTOR, '#splitPreviewBody img.kv-video-cover')
         self.assertEqual(len(covers), 1, '分栏详情应渲染视频封面')
@@ -200,7 +200,7 @@ class TestMediaColumns(unittest.TestCase):
             {'name': '行A', 'pic': {'src': IMG, 'alt': 'AAA'}, 'video': []},
         ]
         self._load(render(rows=rows))
-        first_before = self.driver.find_element(By.CSS_SELECTOR, '#tbody tr td:nth-child(1)').text
+        first_before = self.driver.find_element(By.CSS_SELECTOR, '#tbody tr td:nth-child(2)').text
         self.assertEqual(first_before, '行B', '数据序：行B 在前（若反过来本用例不成立）')
         self.driver.execute_script("""
           var ths = document.querySelectorAll('.data-table thead th');
@@ -208,7 +208,7 @@ class TestMediaColumns(unittest.TestCase):
         """)
         time.sleep(0.4)
         cells = self.driver.execute_script(
-            "return Array.prototype.map.call(document.querySelectorAll('#tbody tr td:nth-child(1)'),"
+            "return Array.prototype.map.call(document.querySelectorAll('#tbody tr td:nth-child(2)'),"
             " function(td){ return td.textContent.trim(); });")
         self.assertEqual(cells[0], '行A',
                          f'按 image 列升序应按 alt 文本（AAA<ZZZ）排序，实得顺序 {cells}')
@@ -233,7 +233,7 @@ class TestMediaColumns(unittest.TestCase):
         self.assertEqual(self.driver.execute_script('return window.__opened;'), [],
                          '非法目标点击不得调用 window.open')
         # 分栏详情同口径
-        self.driver.find_element(By.CSS_SELECTOR, '#tbody tr td:nth-child(1)').click()
+        self.driver.find_element(By.CSS_SELECTOR, '#tbody tr td:nth-child(2)').click()
         time.sleep(0.6)
         links = self.driver.find_elements(By.CSS_SELECTOR, '#splitPreviewBody a.video-split-link')
         self.assertEqual(len(links), 0, '分栏详情不得渲染非法目标的 <a>')
@@ -247,7 +247,7 @@ class TestMediaColumns(unittest.TestCase):
         self._load(render(rows=rows))
         self.assertEqual(len(self.driver.find_elements(By.CSS_SELECTOR, '#tbody tr td img.video-cover-thumb')), 0,
                          'cover 为伪协议时不得渲染封面图')
-        self.driver.find_element(By.CSS_SELECTOR, '#tbody tr td:nth-child(1)').click()
+        self.driver.find_element(By.CSS_SELECTOR, '#tbody tr td:nth-child(2)').click()
         time.sleep(0.6)
         self.assertEqual(len(self.driver.find_elements(By.CSS_SELECTOR, '#splitPreviewBody img.kv-video-cover')), 0,
                          '分栏详情同样不得渲染非法封面')

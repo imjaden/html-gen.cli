@@ -10,7 +10,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.chrome.options import Options
-from conftest import chromedriver_service, tmp_stamp
+from conftest import chromedriver_service, data_tds, tmp_stamp
 
 PROJECT = Path(__file__).resolve().parent.parent
 
@@ -90,7 +90,7 @@ class TestVideos(unittest.TestCase):
 
     def _row(self, name):
         for r in self.driver.find_elements(By.CSS_SELECTOR, 'tbody tr'):
-            tds = r.find_elements(By.TAG_NAME, 'td')
+            tds = data_tds(r)
             if tds and tds[0].text == name:
                 return r
         return None
@@ -123,7 +123,7 @@ class TestVideos(unittest.TestCase):
         }])
         row = self._row('巴西')
         self.assertIsNotNone(row, "应找到巴西行")
-        td = row.find_elements(By.TAG_NAME, 'td')[1]
+        td = data_tds(row)[1]
         pills = td.find_elements(By.CSS_SELECTOR, '.video-pill:not(.video-more)')
         self.assertEqual(len(pills), 1, "应渲染 1 个视频 pill")
         self.assertEqual(pills[0].text, '🎵 巴西建国史 (8:37)',
@@ -143,7 +143,7 @@ class TestVideos(unittest.TestCase):
         }])
         row = self._row('多视频')
         self.assertIsNotNone(row)
-        td = row.find_elements(By.TAG_NAME, 'td')[1]
+        td = data_tds(row)[1]
         pills = self._visible_pills(td)
         self.assertEqual(len(pills), 2, "折叠态应显示 maxShow=2 个 pill")
         more = td.find_element(By.CSS_SELECTOR, '.video-more')
@@ -158,7 +158,7 @@ class TestVideos(unittest.TestCase):
         self._search('多视频')
         row = self._row('多视频')
         self.assertIsNotNone(row)
-        td = row.find_elements(By.TAG_NAME, 'td')[1]
+        td = data_tds(row)[1]
         pills = self._visible_pills(td)
         self.assertEqual(len(pills), 2, "re-render 后应重置为折叠态 2 个 pill")
         self.assertEqual(self._visible_more(td)[0].text, '+1')
@@ -222,7 +222,7 @@ class TestVideos(unittest.TestCase):
         for name in ('无字段', '空数组'):
             row = self._row(name)
             self.assertIsNotNone(row, f"行 {name} 应存在")
-            td = row.find_elements(By.TAG_NAME, 'td')[1]
+            td = data_tds(row)[1]
             self.assertEqual(td.text, '', f"{name} 行 videos 单元格应为空, 实际: {td.text!r}")
             self.assertEqual(len(td.find_elements(By.CSS_SELECTOR, '.video-pill')), 0,
                              f"{name} 行不应有 video pill")
@@ -250,7 +250,7 @@ class TestVideos(unittest.TestCase):
         self.driver.execute_script("arguments[0].click();", more)
         time.sleep(0.2)
         self.assertEqual(get_errors(self.driver), [], f"展开 JS 错误: {get_errors(self.driver)}")
-        self.assertEqual(len(self._visible_pills(row.find_elements(By.TAG_NAME, 'td')[1])), 3,
+        self.assertEqual(len(self._visible_pills(data_tds(row)[1])), 3,
                          "展开后应显示 3 个 pill")
 
     # ── test_07 split 预览 videos 渲染 ──
@@ -269,7 +269,7 @@ class TestVideos(unittest.TestCase):
         row = self._row('巴西')
         self.assertIsNotNone(row)
         # 点击名称列（第一可见非 actions 列默认 openSplitAt）
-        self.driver.execute_script("arguments[0].click();", row.find_elements(By.TAG_NAME, 'td')[0])
+        self.driver.execute_script("arguments[0].click();", data_tds(row)[0])
         time.sleep(0.4)
         wrapper = self.driver.find_element(By.CSS_SELECTOR, '.wrapper')
         self.assertIn('split-mode', (wrapper.get_attribute('class') or '').split(),

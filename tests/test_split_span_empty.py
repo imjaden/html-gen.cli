@@ -74,7 +74,7 @@ class TestSplitSpanAndEmpty(unittest.TestCase):
         WebDriverWait(self.driver, 10).until(
             EC.presence_of_element_located((By.CSS_SELECTOR, '#tbody tr')))
         time.sleep(0.3)
-        self.driver.find_element(By.CSS_SELECTOR, '#tbody tr td:nth-child(1)').click()
+        self.driver.find_element(By.CSS_SELECTOR, '#tbody tr td:nth-child(2)').click()
         time.sleep(0.6)
 
     def _items(self):

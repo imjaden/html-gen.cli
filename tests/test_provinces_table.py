@@ -33,6 +33,11 @@ COUNTRIES_DEMO = PROJECT / 'demos' / 'countries.html'
 DATA_JSON = PROJECT / 'data' / '_provinces-data.json'
 
 
+def data_tds(row):
+    """provinces 表历来含序号列（用例下标按「含序号」编排），此处保持取全部 td。"""
+    return row.find_elements(By.TAG_NAME, 'td')
+
+
 class TestProvincesTable(unittest.TestCase):
 
     @classmethod
@@ -77,13 +82,13 @@ class TestProvincesTable(unittest.TestCase):
         self._search(name)
         rows = self.driver.find_elements(By.CSS_SELECTOR, 'tbody tr')
         for r in rows:
-            tds = r.find_elements(By.TAG_NAME, 'td')
+            tds = data_tds(r)
             if len(tds) > 1 and tds[1].text == name:
                 return r
         return None
 
     def _cell_texts(self, row):
-        return [td.text for td in row.find_elements(By.TAG_NAME, 'td')]
+        return [td.text for td in data_tds(row)]
 
     # ── T1 表头 11 列 + 序号列 ──
 
@@ -111,7 +116,7 @@ class TestProvincesTable(unittest.TestCase):
     def test_02_region_tags_pills(self):
         row = self._row_for_province('北京')
         self.assertIsNotNone(row, "应能找到北京行")
-        tds = row.find_elements(By.TAG_NAME, 'td')
+        tds = data_tds(row)
         region_td = tds[4]  # 序号(0) + 省份(1) + 简称(2) + 省会(3) + 区域(4)
         pills = region_td.find_elements(By.CSS_SELECTOR, '.cell-pill')
         self.assertEqual([p.text for p in pills], ['华北'], "北京区域标签应为 华北")
@@ -121,7 +126,7 @@ class TestProvincesTable(unittest.TestCase):
     def test_03_country_pills_2_3(self):
         row = self._row_for_province('广东')
         self.assertIsNotNone(row, "应能找到广东行")
-        tds = row.find_elements(By.TAG_NAME, 'td')
+        tds = data_tds(row)
         for idx, dim in ((8, '面积'), (9, '人口'), (10, 'GDP')):
             pills = tds[idx].find_elements(By.CSS_SELECTOR, '.cell-pill')
             self.assertGreaterEqual(len(pills), 2, f"广东{dim}相近国家应 ≥2 标签, 实际 {len(pills)}")
@@ -153,7 +158,7 @@ class TestProvincesTable(unittest.TestCase):
         time.sleep(0.4)
         rows = self.driver.find_elements(By.CSS_SELECTOR, 'tbody tr')
         self.assertEqual(len(rows), 6, f"华南 tab 应 6 行, 实际 {len(rows)}")
-        names = [r.find_elements(By.TAG_NAME, 'td')[1].text for r in rows]
+        names = [data_tds(r)[1].text for r in rows]
         self.assertIn('广东', names, f"华南应含广东: {names}")
         self.assertIn('香港', names, f"华南应含香港: {names}")
 
@@ -170,7 +175,7 @@ class TestProvincesTable(unittest.TestCase):
 
     def _first_row_name(self):
         rows = self.driver.find_elements(By.CSS_SELECTOR, 'tbody tr')
-        tds = rows[0].find_elements(By.TAG_NAME, 'td')
+        tds = data_tds(rows[0])
         return tds[1].text  # 序号列后第 1 列 = 省份
 
     def test_05_numeric_sort(self):
@@ -228,7 +233,7 @@ class TestProvincesTable(unittest.TestCase):
         for name in ('香港', '澳门', '台湾'):
             row = self._row_for_province(name)
             self.assertIsNotNone(row, f"应能找到 {name}")
-            tds = row.find_elements(By.TAG_NAME, 'td')
+            tds = data_tds(row)
             pills = tds[4].find_elements(By.CSS_SELECTOR, '.cell-pill')
             self.assertEqual([p.text for p in pills], ['华南'], f"{name} 区域应归华南")
             self.assertIn('特别行政区', tds[11].text, f"{name} note 应含口径说明")
@@ -328,10 +333,12 @@ class TestCountriesBackfill(unittest.TestCase):
         self._search('')
 
     def _row_for_country(self, name):
+        """countries 页的数据列从 td[2] 起（td[1] 是 CL049 默认序号列），按首数据列精确匹配。"""
         self._search(name)
         rows = self.driver.find_elements(By.CSS_SELECTOR, 'tbody tr')
         for r in rows:
-            tds = r.find_elements(By.TAG_NAME, 'td')
+            tds = [td for td in r.find_elements(By.TAG_NAME, 'td')
+                   if 'col-index-num' not in (td.get_attribute('class') or '')]
             if tds and tds[0].text == name:
                 return r
         return None
@@ -348,7 +355,7 @@ class TestCountriesBackfill(unittest.TestCase):
         # 广东 GDP 命中韩国 → 韩国行反向 gdp_province 含"广东"
         row = self._row_for_country('韩国')
         self.assertIsNotNone(row, "应能找到韩国行")
-        tds = row.find_elements(By.TAG_NAME, 'td')
+        tds = data_tds(row)
         gdp_col = self._col_idx('GDP相近省份')
         assert gdp_col is not None, "表头应含 GDP相近省份 列"
         pills = [p.text for p in tds[gdp_col].find_elements(By.CSS_SELECTOR, '.cell-pill')]
@@ -362,7 +369,7 @@ class TestCountriesBackfill(unittest.TestCase):
         time.sleep(0.3)
         row = self._row_for_country('柬埔寨')
         self.assertIsNotNone(row, "应能找到柬埔寨行")
-        tds = row.find_elements(By.TAG_NAME, 'td')
+        tds = data_tds(row)
         area_col = self._col_idx('面积相近省份')
         assert area_col is not None, "表头应含 面积相近省份 列"
         pills = [p.text for p in tds[area_col].find_elements(By.CSS_SELECTOR, '.cell-pill')]
