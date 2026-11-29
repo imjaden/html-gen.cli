@@ -12,8 +12,8 @@ Layer 3: 将 JSON/Markdown 注入模板，输出单文件 HTML
 import html, json, re, sys, os, time, argparse, types, unicodedata, hashlib
 from pathlib import Path
 
-__version__ = "3.8"              # CL016: 版本号 (格式 \d+\.\d+) —— 唯一来源(勿在 docstring 写死)
-__release_date__ = "2026-11-28"  # CL016: 发版日期 (格式 YYYY-MM-DD, 与版本同步)
+__version__ = "3.9"              # CL016: 版本号 (格式 \d+\.\d+) —— 唯一来源(勿在 docstring 写死)
+__release_date__ = "2026-11-29"  # CL016: 发版日期 (格式 YYYY-MM-DD, 与版本同步)
 
 SKILLS_DIR = Path(__file__).resolve().parent
 TEMPLATE_DOC   = SKILLS_DIR / 'layout-doc.html'
@@ -1021,7 +1021,7 @@ TEMPLATE_CONTRACT = {
                 ('rowSelect', '行选择复选框与批量操作栏', 'false'),
                 ('search', '搜索框显隐', 'true'),
                 ('searchFields', '限定搜索字段 (列 key 数组; 缺省全部文本列, videos/image 列始终排除)', ''),
-                ('showIndex', '显示序号列', 'false'),
+                ('showIndex', '序号列 (第 1 列; 默认开, 编号为页内 1..N; false 关闭)', 'true'),
                 ('clickModes', '允许的点击模式数组 ["tab","modal","split","expand"]', "['tab']"),
                 ('clickMode', '单数兼容别名 (clickModes 优先, 缺 clickModes 时等价单元素数组)', ''),
                 ('columnResize', '列宽拖拽 (false 时隐藏 resize handle)', 'true'),

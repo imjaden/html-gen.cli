@@ -21,16 +21,20 @@
   border-radius:8px; background:rgba(0,0,0,0.41); text-decoration:none; font-size:1rem; cursor:pointer;
   border:none; color:inherit; font-family:inherit; flex-shrink:0; line-height:1; }
 .home-link:hover, .share-link:hover { background:rgba(0,0,0,0.6); }
+/* CL049: 筛选标签统一 chip 语法（对齐 1acl Task 列表实测：radius 6px / 选中实心 --cobalt-600 + 白字 /
+   高约 22px；不再用「仅上圆角 tab」形态）。.tab-btn 与 .fb-chip 共用同一套观感。 */
 .tab-btn {
-  padding:5px 14px; border-radius:6px 6px 0 0; cursor:pointer; font-size:0.72rem; font-weight:500;
-  background:var(--surface-900); color:#6b7280; border:1px solid #1a1a2e; border-bottom:none;
-  white-space:nowrap; transition:all 0.15s; user-select:none;
+  display:inline-block;
+  padding:2px 8px; border-radius:6px; cursor:pointer; font-size:calc(var(--table-fs) * 0.83); font-weight:500;
+  background:var(--surface-900); color:#9ca3af; border:1px solid #2a2a3e;
+  white-space:nowrap; transition:background .15s, color .15s, border-color .15s; user-select:none;
 }
 .tab-btn:hover { background:#1a1a2e; color:#d1d5db; }
-.tab-btn.active { background:var(--cobalt-950); color:var(--cobalt-400); border-color:var(--cobalt-700); }
-.tab-btn .count { display:inline-block; margin-left:4px; padding:1px 5px; border-radius:9999px;
-  font-size:0.55rem; background:rgba(99,102,241,0.15); color:var(--cobalt-400); }
-.tab-btn.active .count { background:rgba(99,102,241,0.25); }
+.tab-btn:focus-visible { outline:2px solid var(--cobalt-400); outline-offset:2px; }
+.tab-btn.active { background:var(--cobalt-600); color:#fff; border-color:var(--cobalt-600); }
+.tab-btn .count { display:inline-block; margin-left:5px; padding:0 5px; border-radius:9999px;
+  font-size:calc(var(--table-fs) * 0.63); background:rgba(255,255,255,0.16); color:inherit; }
+.tab-btn.active .count { background:rgba(255,255,255,0.24); }
 
 /* ── Header bar ── */
 .table-header { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
@@ -49,13 +53,14 @@
 .data-table .cell-pills { }
 /* ── 顶部筛选条（options.filterBar: 「所有」+ 各值 chips 带计数；选中态可持久化） ── */
 .filter-bar { display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; }
-.fb-chip { display:inline-flex; align-items:center; gap:4px; padding:3px 10px; border-radius:9999px;
-  border:1px solid #2a2a3e; background:transparent; color:#9ca3af;
-  font-size:calc(var(--table-fs) * 0.8); cursor:pointer;
+.fb-chip { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:6px;
+  border:1px solid #2a2a3e; background:var(--surface-900); color:#9ca3af;
+  font-size:calc(var(--table-fs) * 0.83); cursor:pointer;
   transition:background .15s, color .15s, border-color .15s; }
-.fb-chip:hover { background:rgba(79,70,229,0.18); color:#e0e0e0; }
+.fb-chip:hover { background:#1a1a2e; color:#d1d5db; }
 .fb-chip:focus-visible { outline:2px solid var(--cobalt-400); outline-offset:2px; }
-.fb-chip.active { background:rgba(79,70,229,0.28); border-color:rgba(79,70,229,0.6); color:#fff; font-weight:600; }
+/* CL049: 选中态与 .tab-btn.active 同一语法（实心 cobalt-600 + 白字），不再用半透明底 */
+.fb-chip.active { background:var(--cobalt-600); border-color:var(--cobalt-600); color:#fff; font-weight:500; }
 .fb-count { font-variant-numeric:tabular-nums; opacity:.75; font-size:.9em; }
 .data-table .cell-pill { display:inline-block; padding:0 6px; border-radius:9999px; font-size:calc(var(--table-fs) * 0.86); line-height:1.5; vertical-align:middle; white-space:nowrap; background:rgba(79,70,229,0.12); color:var(--cobalt-400); border:1px solid rgba(79,70,229,0.2); margin:0 2px; }
 .data-table .cell-pill.pill-clickable { cursor:pointer; }
@@ -198,6 +203,16 @@
 .wrapper.split-mode .table-main { overflow: auto; min-width: 200px; }
 .wrapper.split-mode .split-drag { display: block !important; grid-column: 2; }
 .wrapper.split-mode .split-preview { display: flex; }
+/* CL049: 分栏时隐藏标题行右侧功能控件与表格概述（搜索/导出/全屏/分栏比例/设置 + .table-desc），
+   把宽度让给左表与预览；统计 pill、标题与拖拽分隔条保留。closeSplit() 移除 class 即自动恢复。 */
+.wrapper.split-mode .table-header .header-search,
+.wrapper.split-mode #exportBtn,
+.wrapper.split-mode #fsBtn,
+.wrapper.split-mode .ratio-wrap,
+.wrapper.split-mode #ratioBtn,
+.wrapper.split-mode .col-toggle-wrap,
+.wrapper.split-mode #colToggleBtn,
+.wrapper.split-mode .table-desc { display: none !important; }
 .split-preview { display:none; flex-direction:column; background:var(--surface-900); border-left:1px solid #2a2a3e;
   min-width:200px; position:relative; }
 .wrapper.split-mode .split-preview { display:flex; }
@@ -418,7 +433,8 @@
   const PAGE_SIZE = (OPTIONS && OPTIONS.pageSize) || 30;
   const showExport = OPTIONS && OPTIONS.exportCSV;
   const showRowSelect = OPTIONS && OPTIONS.rowSelect;
-  const showIndex = OPTIONS && OPTIONS.showIndex;
+  // CL049: 序号列改为默认显示（第 1 列），`showIndex: false` 可显式关闭
+  const showIndex = !(OPTIONS && OPTIONS.showIndex === false);
   const columnResize = !(OPTIONS && OPTIONS.columnResize === false);  // true by default
   const showSearch = OPTIONS ? OPTIONS.search !== false : true;
 
@@ -647,7 +663,8 @@
         rowHtml += '<td class="col-checkbox"><input type="checkbox" '+(selectedRows[rowIdx]?'checked':'')+' onclick="event.stopPropagation();toggleRow('+rowIdx+')"></td>';
       }
       if (showIndex) {
-        rowHtml += '<td class="col-index-num">' + (rowIdx + 1) + '</td>';
+        // CL049: 页内序号（1..本页条数），不再用全表偏移 rowIdx+1；data-idx 仍保留全局下标
+        rowHtml += '<td class="col-index-num">' + (pi + 1) + '</td>';
       }
       cols.forEach(function(col) {
         if (col.type === 'actions') {
