@@ -148,7 +148,7 @@
       "title": "长亭科技 · 商业分析",
       "type": "knowledge",
       "entry": "chaitin.html",
-      "featured": false,
+      "featured": true,
       "referenced": false,
       "referenced_by": []
     },
@@ -322,7 +322,7 @@
       "title": "云智慧 · 商业分析",
       "type": "knowledge",
       "entry": "cloudwise.html",
-      "featured": false,
+      "featured": true,
       "referenced": false,
       "referenced_by": []
     },
@@ -331,13 +331,13 @@
       "title": "全球国家速查表（195 国）",
       "type": "table",
       "entry": "countries.html",
-      "featured": false,
+      "featured": true,
       "referenced": false,
       "referenced_by": []
     },
     {
       "name": "demos-index",
-      "title": "HG 案例索引 · v3.9",
+      "title": "HG 案例索引 · v3.10",
       "type": "table",
       "entry": "demos-index.html",
       "featured": true,
@@ -499,7 +499,7 @@
       "title": "以剧读史 · 以史明智",
       "type": "knowledge",
       "entry": "drama.html",
-      "featured": false,
+      "featured": true,
       "referenced": false,
       "referenced_by": []
     },
@@ -535,7 +535,7 @@
       "title": "中国省份速查表",
       "type": "table",
       "entry": "provinces.html",
-      "featured": false,
+      "featured": true,
       "referenced": false,
       "referenced_by": []
     },
@@ -589,7 +589,7 @@
       "title": "表格功能全演示",
       "type": "table",
       "entry": "table-features-demo.html",
-      "featured": false,
+      "featured": true,
       "referenced": false,
       "referenced_by": []
     },
