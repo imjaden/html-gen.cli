@@ -20,6 +20,7 @@ from conftest import chromedriver_service
 PROJECT = Path(__file__).resolve().parent.parent
 DEMO = PROJECT / 'demos' / 'chaitin.html'
 DEMO_DESC = PROJECT / 'demos' / 'cloudwise.html'   # 有 desc 的数据源
+DEMO_MAP = PROJECT / 'demos' / 'knowledge-demo.html'  # 满量地图（15 组 / 100 条 / 最长列 27 条）
 
 
 def _items_of(html_path):
@@ -287,6 +288,56 @@ class TestKnowledgeSidebar(unittest.TestCase):
         self.assertGreater(len(self.driver.find_elements(By.CSS_SELECTOR, '.kw-spot-item')), 0,
                            f'desc 命中失败（probe={probe!r}）：描述应参与搜索')
 
+
+    def test_14_map_long_column_folds(self):
+        """2026-11-30 v3.11：单列条目 >12 条时前 12 条直显、其余收进 .kw-map-rest，
+        列尾出「＋N 更多」按钮，点击展开/收起（knowledge-demo 最长列 27 条）。"""
+        cols = self.driver.find_elements(By.CSS_SELECTOR, '#kwMap tbody td.kw-map-col')
+        self.driver.get('file://' + str(DEMO_MAP))   # chaitin 每组 ≤12 条，满量地图用 knowledge-demo
+        WebDriverWait(self.driver, 10).until(
+            EC.presence_of_element_located((By.CSS_SELECTOR, '#kwMap .kw-map-item')))
+        time.sleep(0.3)  # [speedup]
+        cols = self.driver.find_elements(By.CSS_SELECTOR, '#kwMap tbody td.kw-map-col')
+        self.assertTrue(cols, '地图应有列')
+        more = self.driver.find_elements(By.CSS_SELECTOR, '#kwMap .kw-map-more')
+        self.assertTrue(more, 'knowledge-demo 应有超 12 条的长列带折叠按钮')
+        info = self.driver.execute_script("""
+            return (() => {
+              const col = document.querySelector('#kwMap .kw-map-more').closest('.kw-map-col');
+              const rest = col.querySelector('.kw-map-rest');
+              return {total: col.querySelectorAll('.kw-map-item').length,
+                      restItems: rest ? rest.querySelectorAll('.kw-map-item').length : 0,
+                      restDisp: rest ? getComputedStyle(rest).display : 'none',
+                      open: col.classList.contains('open'),
+                      label: col.querySelector('.kw-map-more').textContent};
+            })();
+        """)
+        self.assertEqual(info['total'] - info['restItems'], 12, '折叠后直显 12 条')
+        self.assertEqual(info['restDisp'], 'none', '未展开时 .kw-map-rest 应隐藏')
+        self.assertFalse(info['open'])
+        self.assertIn('更多', info['label'])
+        self.assertIn(f"＋{info['restItems']} 更多", info['label'], '按钮文案应带剩余条数')
+        # 地图可横向滚动且按钮常在视口外 ⇒ 用 JS click（Selenium 原生 click 会 ElementNotInteractable）
+        self.driver.execute_script(
+            "arguments[0].click();", self.driver.find_element(By.CSS_SELECTOR, '#kwMap .kw-map-more'))
+        time.sleep(0.2)  # [speedup]
+        after = self.driver.execute_script("""
+            return (() => {const col = document.querySelector('#kwMap .kw-map-col.open');
+              if (!col) return null;
+              const rest = col.querySelector('.kw-map-rest');
+              return {restDisp: getComputedStyle(rest).display,
+                      label: col.querySelector('.kw-map-more').textContent};})();
+        """)
+        self.assertIsNotNone(after, '点击后该列应加 .open')
+        self.assertEqual(after['restDisp'], 'flex', '展开后 .kw-map-rest 应显示')
+        self.assertEqual(after['label'], '收起')
+        self.driver.execute_script(
+            "arguments[0].click();",
+            self.driver.find_element(By.CSS_SELECTOR, '#kwMap .kw-map-col.open .kw-map-more'))
+        time.sleep(0.2)  # [speedup]
+        self.assertFalse(self.driver.execute_script(
+            "return document.querySelector('#kwMap .kw-map-more').closest('.kw-map-col').classList.contains('open');"),
+            '再点应收起')
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
