@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# 冻结目录守卫：demos/slimdown 自 SCRIPT-MINER-CL389 起真源在 script-miner
+# （SCRIPT-MINER-CL407 转交件 A1；豁免判定读待提交说明，见下方注释）
+set -uo pipefail
+FROZEN='^(demos/slimdown/|scripts/build-slimdown\.py$|data/_slimdown-plan\.json$|tests/test_slimdown_plan\.py$)'
+hits=$(git diff --cached --name-only | grep -E "$FROZEN" || true)
+[ -z "$hits" ] && exit 0
+# 豁免：待提交说明（COMMIT_EDITMSG 在 `git commit -m` 时先于本 hook 落盘；没有则回退看上一笔）
+MSG_FILE="$(git rev-parse --git-path COMMIT_EDITMSG 2>/dev/null || true)"
+MSG=""
+[ -n "$MSG_FILE" ] && [ -f "$MSG_FILE" ] && MSG=$(cat "$MSG_FILE")
+[ -z "$MSG" ] && MSG=$(git log -1 --format=%B 2>/dev/null || true)
+if printf '%s' "$MSG" | grep -qE 'allow-frozen|SCRIPT-MINER-CL'; then
+  echo "⚠️  冻结目录改动已带豁免标记，放行："; echo "$hits" | sed 's/^/    /'
+  exit 0
+fi
+cat <<'MSG'
+⛔ demos/slimdown 已是冻结副本（真源在 script-miner/projects/slimdown，自 CL389 起）
+
+    需求改动请到真源仓：cd ~/CodeSpace/script-miner/projects/slimdown
+    改 src/{plan.tpl,plan.css,plan.js} 或 data/*.json，然后：
+        python3 build-slimdown.py --apply          # 重建三页 + slimdown-data.json
+        pytest tests -q                            # 契约测试
+    上站：在 script-miner 跑 pages-manager build → publish
+
+    若这次确实要在这里改造型（如 html-gen 案例要展示另一套写法）：
+        git commit --no-verify        # 或提交说明里带 SCRIPT-MINER-CL<号>
+    并请在该提交里同步 tests/test_slimdown_frozen.py 的指纹（见 A2）。
+MSG
+echo; echo "命中的暂存文件："; echo "$hits" | sed 's/^/    /'
+exit 1

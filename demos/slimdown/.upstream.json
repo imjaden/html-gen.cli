@@ -1,0 +1,9 @@
+{
+  "repo": "script-miner/projects/slimdown",
+  "note": "冻结副本指纹；改副本必须同步升这里（CL407 转交件 A2）",
+  "sha256": {
+    "index.html": "9de739a66a6644cefe0ef39975086d7d30347229b867a94e80ffcdfda11981a2",
+    "exercises.html": "3650bafe40409881e2f853d59653dc99c57f53e5275965881329289e0720580e",
+    "archive.html": "616fd857d3af03daccfa2ba8f9e5fea1b9b9dfd71ef0f2f60b08e0011fab21fa"
+  }
+}
