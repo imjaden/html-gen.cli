@@ -110,8 +110,8 @@ python3 scripts/countries-issue-sync.py --apply --no-commit  # 只写盘重建�
 ## 三层架构
 
 ```
-Layer 1: style-guide.css        CSS 变量 + 基础组件（按钮/表格/弹窗/分页）
-Layer 2: layout-*.html          模板骨架（A 型表格 / B 型文档 / C 型知识库）
+Layer 1: templates/style-guide.css   CSS 变量 + 基础组件（按钮/表格/弹窗/分页）
+Layer 2: templates/layout-*.html     模板骨架（A 型表格 / B 型文档 / C 型知识库 / D 型幻灯片）
 Layer 3: html-gen.py            CLI 生成器（doc / table / knowledge）
 ```
 
@@ -123,10 +123,11 @@ Layer 3: html-gen.py            CLI 生成器（doc / table / knowledge）
 | `scripts/company-report.py` | 公司调研报告生成器，从 schema JSON 生成完整 C 型知识库（groups/data/html + content/metrics 内容页自动生成 + 📰新闻动态组自动附加，数据源 data/_cloudwise-news.json） |
 | `scripts/cloudwise-news-sync.py` | 云智慧公众号周报同步器：读 web2md 索引 → 增量更新 data/_cloudwise-news.json → 重建知识库 → commit（每周六 10:00 cron 驱动；--dry-run/--rebuild/--no-rebuild/--no-commit） |
 | `scripts/cloudwise-fetch.py` | 云智慧公众号新文章处理入口：web2md <URL> 自动 step1 全文+step2 智读，--sync 可选立即入库 |
-| `style-guide.css` | Layer 1 深色主题 CSS 基座，241 行 |
-| `layout-doc.html` | B 型文档模板：侧边栏 TOC + 内容区 |
-| `layout-table.html` | A 型表格模板：搜索 + 排序 + 分页 |
-| `layout-knowledge.html` | C 型知识库模板：顶部标签栏 + 左侧章节 + iframe/内联内容 |
+| `templates/style-guide.css` | Layer 1 深色主题 CSS 基座，241 行 |
+| `templates/layout-doc.html` | B 型文档模板：侧边栏 TOC + 内容区 |
+| `templates/layout-table.html` | A 型表格模板：搜索 + 排序 + 分页 |
+| `templates/layout-knowledge.html` | C 型知识库模板：顶部标签栏 + 左侧章节 + iframe/内联内容 |
+| `templates/layout-slide.html` | D 型幻灯片模板：h2 分页 + 键盘翻页 |
 | `scripts/company-research-schema.json` | 公司调研 schema 定义（company/groups/items/output） |
 | `scripts/baseline.py` | 渲染基线门禁（CL029）：`--check` / `--verify` / `--update`；钉子 = 模板源码 + 代表产物 sha256 + `corner`/`home` 参数存在性（详见 `documents/testing.md`「渲染基线门禁」） |
 | `scripts/backfill-table-json.py` | 产物 → 数据源回填（CL038/CL040）：回收 `const COLUMNS/DATA` 写回 JSON，字段级差异；行数/行键校验失败 rc=2；孤儿字段存 `legacy` |

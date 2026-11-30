@@ -94,9 +94,9 @@ demos/the-price-you-choose.html（knowledge 入口，C 型；成品拷贝自 scr
 
 - 上游：`~/CodeSpace/script-miner/projects/the-price-you-choose/`（commit `57e191a`）；本仓只拷成品，不改他仓。
 - 结构：3 tab（序 / 人之路 1~4章 / 天权 5~7章）· 9 条目（8 章 + 亮点句文章）· 首页 8 章 grid + 5 条精选 + `#rxHomeBtn`。
-- 落点改写：入口页 35 处相对引用加 `the-price-you-choose/` 前缀（22 处双引号 + 13 处 `rxOpen` 单引号）；追加「非出版本」版权声明；canonical 由 `demo --rebuild` 注入。
+- 落点改写：入口页 35 处相对引用加 `the-price-you-choose/` 前缀（22 处双引号 + 13 处 `rxOpen` 单引号）；追加「非出版本」版权声明。
 - 登记：`data/_the-price-you-choose-kb-data.json` 17 条（9 内容 + 8 桩，全部 referenced → 清单只显入口一行）；`…-source.json` 记 upstream commit + 17 个子页哈希（逐个校验）。
-- 别名：`data/_aliases.json` 主短链 `/the-price-you-choose.html`（持 canonical）+ 遗留 `/renxuan.html`（`canonical:false`，只跳转）。
+- 别名：**已移除**（2026-11-30 用户裁定删除根级短链桩功能；`data/_aliases.json`、`/the-price-you-choose.html`、`/renxuan.html` 及 demos/ 旧路径桩一并删除，canonical 由模板输出承载）。
 - 旧 slug 映射：01-xu→chapter00 … 08-zicheng-renjian→chapter07；桩保留查询串并把 `#hl-<oldslug>-n` 重写为 `#hl-chapterNN-n`（救缓存里的旧 index）。
 - 判据：正文 8 页 `.rx-hl` 合计 49（含 4 处续行）；`.rx-hl-row` 首页为 0；旧深链 `01-xu.html#hl-01-xu-1` 落 `hl-chapter00-1`。
 - 回归：`tests/test_the_price_you_choose_demo.py`（8 例，自起 http）。

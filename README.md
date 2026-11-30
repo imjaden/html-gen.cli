@@ -120,7 +120,7 @@ curl -s https://html-gen.cli.jaden.tech/prompts/html-gen.json   # one skill (JSO
 
 - `data/*.json` — source data (tables / knowledge bases)
 - `demos/*.html` — generated artifacts (never hand-edit; regenerate from data)
-- `layout-*.html` / `style-guide.css` — Layer-2 templates / Layer-1 CSS base
+- `templates/layout-*.html` / `templates/style-guide.css` — Layer-2 templates / Layer-1 CSS base
 
 ## Local Development
 

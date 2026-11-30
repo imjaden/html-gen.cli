@@ -15,6 +15,7 @@ source: AGENTS.md 外移（HTML-GEN-CL023）
 ## 模板注入机制
 
 - 模板使用 `<!--KEY-->` 占位符，CLI 通过 `inject()` 函数替换
+- 源目录：`templates/`（Layer 1 `style-guide.css` + Layer 2 `layout-*.html`，2026-11-30 从根目录归位）
 - CSS 在生成时内联：替换 `<link rel="stylesheet" href="style-guide.css">` 为 `<style>...</style>`
 - 输出为自包含单文件 HTML，无外部依赖
 
@@ -107,7 +108,7 @@ source: AGENTS.md 外移（HTML-GEN-CL023）
 | **案例面** | `demos/<theme>-demo.html` + `data/_*data.json`（数据/条目）+ `data/_demos-data.json`（demos-index 卡片话术） | `python3 html-gen.py demo --rebuild`；卡片话术计数（`🗂/📄/📚`） |
 | **测试面** | `tests/test_help_contract.py`（键名⇄契约）、`tests/test_templates.py`（静态守卫）、`tests/test_<theme>*.py`（Selenium） | `pytest tests/test_help_contract.py tests/test_templates.py tests/test_<theme>*.py -q` |
 | **基线/门禁面** | `scripts/baseline.py`（`TABLE_PRODUCTS` / `DOC_PRODUCTS` / `SLIDE_PRODUCTS` / `KB_PRODUCTS`）+ `data/_render-baseline.json` + `documents/docs-index.md` | `python3 scripts/baseline.py --update` → `--check`（50/50）→ `--verify`；`hm-docs-index.py --root . --check` |
-| **打包面** | `src/html_gen/{layout-<theme>.html, html-gen.py, style-guide.css, skills/*}`（pip 包源） | `python3 scripts/build-package.py`；`tests/test_baseline_gate.py` 的打包源 sha 守卫 |
+| **打包面** | `src/html_gen/{html-gen.py, templates/layout-<theme>.html, templates/style-guide.css, skills/*}`（pip 包源） | `python3 scripts/build-package.py`；`tests/test_baseline_gate.py` 的打包源 sha 守卫 |
 | **跨仓/发布面** | script-miner `skills/html-templates/layout-<theme>.html`（+ `efficiency/tests/test_html_templates_vendor.py`、`projects-manager.py:VENDORED_FILES`）；hermes-manager 对应页；版本三件 `__version__` / `README.md` / `README.zh.md` / `AGENTS.md` 计数 | 各仓自家 `--check`；`grep -c "e.key !== 'f'"` 等旧标记归零 |
 
 **标准流程（按依赖顺序，1→8）**

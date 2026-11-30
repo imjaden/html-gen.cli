@@ -21,13 +21,15 @@ html-gen.cli/
 ├── .github/ISSUE_TEMPLATE/      # data-fix-countries.yml（数据反馈表单）+ config.yml（关闭 blank issue）
 ├── scripts/                     # 脚本与 schema（company-report 生成器 / tool-table-videos-syncer.py videos 同步 /
 │                                #   countries-issue-sync.py 反馈闭环 + feedback-targets.yaml 目标配置）
-├── style-guide.css             # Layer 1 样式基座
-├── layout-doc.html             # Layer 2 B 型文档模板
-├── layout-table.html           # Layer 2 A 型表格模板
-├── layout-knowledge.html       # Layer 2 C 型知识库模板
+├── templates/                  # Layer 1 + Layer 2 模板源（2026-11-30 归位；根目录只留 Layer 3 与落地页）
+│   ├── style-guide.css         # Layer 1 样式基座
+│   ├── layout-doc.html         # Layer 2 B 型文档模板
+│   ├── layout-table.html       # Layer 2 A 型表格模板
+│   ├── layout-knowledge.html   # Layer 2 C 型知识库模板
+│   └── layout-slide.html       # Layer 2 D 型幻灯片模板
 
 ├── data/                       # 数据文件（*_data.json, *_groups.json, _cloudwise-news.json 公众号文章库,
-│                                #   _aliases.json 根级短链配置, _*-kb-data.json 引用登记, _*-source.json 源件台账）
+│                                #   _*-kb-data.json 引用登记, _*-source.json 源件台账）
 ├── tests/                      # Selenium + 回归测试 (计数见 AGENTS.md 测试计数)
 ├── prompts/                    # prompt --site 生成物（在线阅读站点: index.html 合集 + {skill}.md/.json + all.md; 勿手改, 由 --site 重新生成）
 ├── skills/                    # 项目 skills prompt
