@@ -18,15 +18,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 GEN = ROOT / 'html-gen.py'
-TABLE_TMPL_NAME = 'layout-table.html'
+TABLE_TMPL_NAME = 'templates/layout-table.html'
 TABLE_TMPL = ROOT / TABLE_TMPL_NAME
 
 # 主题 → 模板文件 (契约维度的「模板消费」来源)
 TOPIC_TMPL = {
     'table': TABLE_TMPL,
-    'doc': ROOT / 'layout-doc.html',
-    'slide': ROOT / 'layout-slide.html',
-    'knowledge': ROOT / 'layout-knowledge.html',
+    'doc': ROOT / 'templates' / 'layout-doc.html',
+    'slide': ROOT / 'templates' / 'layout-slide.html',
+    'knowledge': ROOT / 'templates' / 'layout-knowledge.html',
 }
 
 # 词元口径 (HG-SEC-177): 只在 ① 键规范段内取「行首或 ' / ' 分隔符后的 词元 + 冒号」,

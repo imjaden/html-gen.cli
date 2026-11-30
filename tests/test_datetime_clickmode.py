@@ -8,8 +8,8 @@ from selenium.webdriver.chrome.options import Options
 from conftest import TmpDirMixin, chromedriver_service
 
 PROJECT = Path(__file__).resolve().parent.parent
-TMPL = PROJECT / 'layout-table.html'
-STYLE = PROJECT / 'style-guide.css'
+TMPL = PROJECT / 'templates' / 'layout-table.html'
+STYLE = PROJECT / 'templates' / 'style-guide.css'
 
 
 def generate_html(data, options=None, out_path=None):

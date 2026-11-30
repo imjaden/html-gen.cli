@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / 'scripts' / 'baseline.py'
 BASELINE_REL = 'data/_render-baseline.json'
-SUBSET = ['layout-table.html', 'style-guide.css', 'layout-slide.html']
+SUBSET = ['templates/layout-table.html', 'templates/style-guide.css', 'templates/layout-slide.html']
 
 
 def _load_script():
@@ -68,7 +68,7 @@ class TestRenderBaseline(unittest.TestCase):
         self.assertEqual(r0.returncode, 0, r0.stderr)
         self.assertEqual(run(['--check'], tmp).returncode, 0, '临时根重建基线后应绿')
 
-        target = tmp / 'layout-table.html'
+        target = tmp / 'templates' / 'layout-table.html'
         target.write_text(target.read_text(encoding='utf-8') + '\n<!-- drift -->\n', encoding='utf-8')
         r = run(['--check'], tmp)
         self.assertEqual(r.returncode, 1, f'改一字节必须红:\n{r.stdout}')
@@ -89,12 +89,12 @@ class TestRenderBaseline(unittest.TestCase):
         self.assertTrue(data['ok'])
         self.assertEqual(data['total'], SUBSET_LEN)
         self.assertEqual(data['mismatches'], [])
-        (tmp / 'style-guide.css').unlink()
+        (tmp / 'templates' / 'style-guide.css').unlink()
         r2 = run(['--check', '--json'], tmp)
         self.assertEqual(r2.returncode, 1)
         d2 = json.loads(r2.stdout)
         self.assertFalse(d2['ok'])
-        self.assertEqual(d2['mismatches'][0]['path'], 'style-guide.css')
+        self.assertEqual(d2['mismatches'][0]['path'], 'templates/style-guide.css')
         self.assertEqual(d2['mismatches'][0]['reason'], 'missing')
 
     def test_04_missing_baseline_exits_2(self):
@@ -115,7 +115,7 @@ class TestRenderBaseline(unittest.TestCase):
     def test_05_update_after_drift_restores_green(self):
         tmp = self._temp_root()
         run(['--update', '--quiet'], tmp)
-        t = tmp / 'style-guide.css'
+        t = tmp / 'templates' / 'style-guide.css'
         t.write_text(t.read_text(encoding='utf-8') + '\n/* drift */\n', encoding='utf-8')
         self.assertEqual(run(['--check'], tmp).returncode, 1)
         self.assertEqual(run(['--update', '--quiet'], tmp).returncode, 0)
@@ -140,7 +140,8 @@ class TestRenderBaseline(unittest.TestCase):
         (tmp / 'data').mkdir(exist_ok=True)
         shutil.copy2(ROOT / 'data' / '_countries-data.json', tmp / 'data' / '_countries-data.json')
         shutil.copy2(ROOT / 'html-gen.py', tmp / 'html-gen.py')
-        shutil.copy2(ROOT / 'style-guide.css', tmp / 'style-guide.css')
+        (tmp / 'templates').mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / 'templates' / 'style-guide.css', tmp / 'templates' / 'style-guide.css')
 
         r = run(['--update', '--quiet'], tmp)
         self.assertEqual(r.returncode, 1, f'产物落后时 --update 应拒绝:\n{r.stdout}{r.stderr}')
@@ -207,10 +208,11 @@ class TestRenderBaseline(unittest.TestCase):
             if (ROOT / rel).is_file():
                 (tmp / rel).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(ROOT / rel, tmp / rel)
-        for rel in ('html-gen.py', 'style-guide.css'):
+        for rel in ('html-gen.py', 'templates/style-guide.css'):
+            (tmp / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / rel, tmp / rel)
-        for tpl in ROOT.glob('layout-*.html'):
-            shutil.copy2(tpl, tmp / tpl.name)
+        for tpl in ROOT.glob('templates/layout-*.html'):
+            shutil.copy2(tpl, tmp / 'templates' / tpl.name)
         (tmp / 'data').mkdir(exist_ok=True)
         shutil.copy2(ROOT / 'data' / '_countries-data.json', tmp / 'data' / '_countries-data.json')
 
@@ -343,8 +345,8 @@ class TestPackageSourceSync(unittest.TestCase):
     """
 
     SRC = ROOT / 'src' / 'html_gen'
-    ROOT_FILES = ('html-gen.py', 'layout-doc.html', 'layout-knowledge.html',
-                  'layout-slide.html', 'layout-table.html', 'style-guide.css')
+    ROOT_FILES = ('html-gen.py', 'templates/layout-doc.html', 'templates/layout-knowledge.html',
+                  'templates/layout-slide.html', 'templates/layout-table.html', 'templates/style-guide.css')
 
     @staticmethod
     def _sha(p):
@@ -353,9 +355,9 @@ class TestPackageSourceSync(unittest.TestCase):
     def test_01_package_source_matches_root(self):
         if not self.SRC.is_dir():
             self.skipTest('src/html_gen 不存在（未打包）')
-        for name in self.ROOT_FILES:
-            self.assertEqual(self._sha(ROOT / name), self._sha(self.SRC / name),
-                             f'src/html_gen/{name} 与根不一致 —— 跑 python3 scripts/build-package.py')
+        for rel in self.ROOT_FILES:
+            self.assertEqual(self._sha(ROOT / rel), self._sha(self.SRC / rel),
+                             f'src/html_gen/{rel} 与根不一致 —— 跑 python3 scripts/build-package.py')
         # skills/ 镜像（改 SKILL.md 忘打包同样会漂）
         drift = [p.relative_to(ROOT / 'skills').as_posix()
                  for p in sorted((ROOT / 'skills').rglob('*.md'))

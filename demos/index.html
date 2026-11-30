@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="https://www.jaden.tech/static/img/favicon.png?=20260705" type="image/png">
 <title>HTML 模板 · 四层架构演示</title>
-<link rel="stylesheet" href="../style-guide.css?=20260705">
+<link rel="stylesheet" href="../templates/style-guide.css?=20260705">
 <style>
 body { padding: 32px; max-width: 1800px; margin: 0 auto; }
 .template-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 32px; }
@@ -130,9 +130,9 @@ body { padding: 32px; max-width: 1800px; margin: 0 auto; }
         <div class="demos-title">案例演示</div>
         <a class="demo-item" href="demos-index.html" target="_blank" rel="noopener">
           <span class="demo-icon">📋</span><span class="demo-info"><span class="demo-name">DEMO 案例索引</span><span class="demo-desc">全量案例索引 · 标题/模板/链接</span></span><span class="demo-arrow">→</span></a>
-        <a class="demo-item" href="countries-table.html" target="_blank" rel="noopener">
+        <a class="demo-item" href="countries.html" target="_blank" rel="noopener">
           <span class="demo-icon">🌍</span><span class="demo-info"><span class="demo-name">全球国家速查表</span><span class="demo-desc">195 国 · 地区/首都/货币</span></span><span class="demo-arrow">→</span></a>
-        <a class="demo-item" href="provinces-table.html" target="_blank" rel="noopener">
+        <a class="demo-item" href="provinces.html" target="_blank" rel="noopener">
           <span class="demo-icon">🗺</span><span class="demo-info"><span class="demo-name">中国省份速查表</span><span class="demo-desc">34 省 · 面积/GDP/人口</span></span><span class="demo-arrow">→</span></a>
         </div>
     </div>
@@ -198,11 +198,11 @@ body { padding: 32px; max-width: 1800px; margin: 0 auto; }
       <div class="cli-box"><span class="prompt">$</span> <span class="cmd">html-gen knowledge -d data.json -o kb.html</span><button class="copy-btn" data-copy="html-gen knowledge -d data.json -o kb.html" aria-label="复制命令">📋</button></div>
       <div class="demos">
         <div class="demos-title">案例演示</div>
-        <a class="demo-item" href="drama-knowledge.html" target="_blank" rel="noopener">
+        <a class="demo-item" href="drama.html" target="_blank" rel="noopener">
           <span class="demo-icon">🎬</span><span class="demo-info"><span class="demo-name">以剧读史 · 影视历史知识库</span><span class="demo-desc">中国历史 / 大明王朝1566 / 雍正王朝 3 组 · 概述/时间轴/36计策</span></span><span class="demo-arrow">→</span></a>
-        <a class="demo-item" href="cloudwise-business-analysis.html" target="_blank" rel="noopener">
+        <a class="demo-item" href="cloudwise.html" target="_blank" rel="noopener">
           <span class="demo-icon">☁️</span><span class="demo-info"><span class="demo-name">云智慧 · 商业分析知识库</span><span class="demo-desc">智能运维 AIOps · 监控宝/透视宝/压测宝 · 12 条目</span></span><span class="demo-arrow">→</span></a>
-        <a class="demo-item" href="chaitin-business-analysis.html" target="_blank" rel="noopener">
+        <a class="demo-item" href="chaitin.html" target="_blank" rel="noopener">
           <span class="demo-icon">🏢</span><span class="demo-info"><span class="demo-name">长亭科技 · 商业分析知识库</span><span class="demo-desc">4 个大类 · 14 个条目 · 售前架构师视角</span></span><span class="demo-arrow">→</span></a>
       </div>
     </div>
@@ -306,8 +306,8 @@ body { padding: 32px; max-width: 1800px; margin: 0 auto; }
     <div style="flex:1;min-width:220px;background:#16161f;border:1px solid #26263a;border-radius:8px;padding:10px 12px;">
       <div style="font-size:0.72rem;color:#a5b4fc;margin-bottom:6px;">📚 知识库（C 型）</div>
       <div style="font-size:0.78rem;line-height:1.9;">
-        <a href="drama-knowledge.html" style="color:#e0e0e0;text-decoration:none;border-bottom:1px dotted #4b4b66;">以剧读史 · 影视历史知识库</a> ★<br>
-        <a href="chaitin-business-analysis.html" style="color:#e0e0e0;text-decoration:none;border-bottom:1px dotted #4b4b66;">长亭科技商业分析</a> ★<br>
+        <a href="drama.html" style="color:#e0e0e0;text-decoration:none;border-bottom:1px dotted #4b4b66;">以剧读史 · 影视历史知识库</a> ★<br>
+        <a href="chaitin.html" style="color:#e0e0e0;text-decoration:none;border-bottom:1px dotted #4b4b66;">长亭科技商业分析</a> ★<br>
         <a href="knowledge-demo.html" style="color:#e0e0e0;text-decoration:none;border-bottom:1px dotted #4b4b66;">knowledge 模板 demo</a>
       </div>
     </div>
@@ -315,8 +315,8 @@ body { padding: 32px; max-width: 1800px; margin: 0 auto; }
       <div style="font-size:0.72rem;color:#6ee7b7;margin-bottom:6px;">🗂 表格（A 型）</div>
       <div style="font-size:0.78rem;line-height:1.9;">
         <a href="demos-index.html" style="color:#e0e0e0;text-decoration:none;border-bottom:1px dotted #4b4b66;">A 型索引</a> ★<br>
-        <a href="table-actions-demo.html" style="color:#e0e0e0;text-decoration:none;border-bottom:1px dotted #4b4b66;">操作按钮 demo</a> ★<br>
-        <a href="countries-table.html" style="color:#e0e0e0;text-decoration:none;border-bottom:1px dotted #4b4b66;">全球国家速查表</a>
+        <a href="table-features-demo.html" style="color:#e0e0e0;text-decoration:none;border-bottom:1px dotted #4b4b66;">操作按钮 demo</a> ★<br>
+        <a href="countries.html" style="color:#e0e0e0;text-decoration:none;border-bottom:1px dotted #4b4b66;">全球国家速查表</a>
       </div>
     </div>
     <div style="flex:1;min-width:220px;background:#16161f;border:1px solid #26263a;border-radius:8px;padding:10px 12px;">

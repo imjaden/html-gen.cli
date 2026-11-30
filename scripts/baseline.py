@@ -37,11 +37,11 @@ BASELINE_REL = 'data/_render-baseline.json'
 # 钉子子集: 模板/样式源（真值层，含 slide 源）+ 全部「可 verify 的产物」
 # v1.2（CL032）: 子集从 10 项扩到全量可重建产物 —— 只钉几个代表页时，别的页停在上古模板也不会红。
 SUBSET = [
-    'layout-table.html',
-    'layout-doc.html',
-    'layout-knowledge.html',
-    'layout-slide.html',
-    'style-guide.css',
+    'templates/layout-table.html',
+    'templates/layout-doc.html',
+    'templates/layout-knowledge.html',
+    'templates/layout-slide.html',
+    'templates/style-guide.css',
     'index.html',
     'demos/index.html',
     'demos/demos-index.html',
@@ -114,12 +114,6 @@ CASE_SKIP = {
     'demos/usage-guide.html': '改名 cli-guide.html 后的旧路径跳转桩',
     'demos/slide-demo.html': '改名 slide-features-demo.html 后的旧路径跳转桩',
     'demos/table-actions-demo.html': '并入 table-features-demo.html 后的旧路径跳转桩',
-    # CL048 改名后的旧路径跳转桩（demos/<旧名>.html 内含 '<!-- html-gen:alias auto -->'）
-    'demos/chaitin-business-analysis.html': '旧路径跳转桩 → chaitin.html（改名后保留外链兼容）',
-    'demos/cloudwise-business-analysis.html': '旧路径跳转桩 → cloudwise.html',
-    'demos/drama-knowledge.html': '旧路径跳转桩 → drama.html',
-    'demos/countries-table.html': '旧路径跳转桩 → countries.html',
-    'demos/provinces-table.html': '旧路径跳转桩 → provinces.html',
     'demos/chaitin/': 'custom 手写页（stat-box/card），无模板也无单源 JSON',
     'demos/slimdown/': '自建构建链 scripts/build-slimdown.py（非 CLI 直渲；重跑逐字节可复现，已实测 plan/archive 零差异）',
     'demos/the-price-you-choose/': 'doc 页 md 源不在本仓（产物内只有 basename）；01-08 为旧 slug 跳转桩',

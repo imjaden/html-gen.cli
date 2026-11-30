@@ -75,7 +75,7 @@ class TestDoc(TmpDirMixin, unittest.TestCase):
 
     def test_doc_meta_path_hidden_by_default(self):
         """默认 CSS 隐藏 .meta-path, ?show-md=1 才显示."""
-        tmpl = (PROJECT / 'layout-doc.html').read_text()
+        tmpl = (PROJECT / 'templates' / 'layout-doc.html').read_text()
         self.assertIn('.meta-path { display: none; }', tmpl)
         self.assertIn('body.show-md .meta-path { display: inline; }', tmpl)
         self.assertIn("params.get('show-md') === '1'", tmpl)
@@ -124,7 +124,7 @@ class TestSlide(TmpDirMixin, unittest.TestCase):
 
     def test_no_slide_code_in_doc(self):
         """Verify doc template doesn't leak slide code."""
-        tmpl = (PROJECT / 'layout-doc.html').read_text()
+        tmpl = (PROJECT / 'templates' / 'layout-doc.html').read_text()
         self.assertNotIn('slideMode', tmpl)
         self.assertNotIn('switchMode', tmpl)
         self.assertNotIn('mode-toggle', tmpl)
@@ -395,7 +395,7 @@ class TestTemplateStaticGuards(unittest.TestCase):
                    'demos/cloudwise.html')
 
     def test_knowledge_spot_panel_in_template(self):
-        tmpl = (PROJECT / 'layout-knowledge.html').read_text(encoding='utf-8')
+        tmpl = (PROJECT / 'templates' / 'layout-knowledge.html').read_text(encoding='utf-8')
         for m in self.SPOT_MARKERS:
             self.assertIn(m, tmpl, f'模板缺少 CL047 标记: {m}')
         self.assertIn("e.key === 'k'", tmpl, '⌘/Ctrl+K 入口须存在')

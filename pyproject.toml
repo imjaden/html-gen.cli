@@ -30,7 +30,7 @@ package-dir = {"" = "src"}
 packages = ["html_gen"]
 
 [tool.setuptools.package-data]
-html_gen = ["*.html", "*.css", "*.py", "skills/**/*"]
+html_gen = ["*.html", "*.css", "*.py", "templates/*.html", "templates/*.css", "skills/**/*"]
 
 [tool.setuptools.dynamic]
 version = {attr = "html_gen.__version__"}

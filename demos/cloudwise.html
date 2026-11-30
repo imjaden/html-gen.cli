@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.9+tpl6a4fd50d">
+<meta name="generator" content="html-gen v3.10+tplfd56b3da">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>云智慧 · 商业分析</title>
@@ -330,7 +330,9 @@ pre code { background: none; padding: 0; }
 .kw-map-item { display: inline-flex; align-items: center; gap: 5px; margin: 2px 4px 2px 0; padding: 3px 8px; border-radius: 6px; border: 1px solid #2a2a3e; background: rgba(79,70,229,0.06); color: #c7c7d6; font-size: 0.74rem; cursor: pointer; font-family: inherit; }
 .kw-map-item:hover { border-color: var(--cobalt-600); color: #fff; background: rgba(79,70,229,0.16); }
 .kw-map-item .kw-item-badge { font-size: 0.6rem; padding: 0 5px; border-radius: 8px; font-weight: 600; }
-
+.kw-map-col { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 148px; }
+.kw-map-col .kw-map-item { margin: 0; }
+.kw-map-col .kw-map-empty { color: #3a3a4e; }
 /* ── CL047: 统一搜索面板（与 tool-nav-manager Spotlight 同构） ── */
 .kw-spot-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(4px); display: none; align-items: flex-start; justify-content: center; z-index: 1200; padding: 9vh 16px 24px; }
 .kw-spot-overlay.active { display: flex; }
@@ -649,7 +651,12 @@ pre code { background: none; padding: 0; }
   }
 
   // CL047: 页签切换只切类目并回根页（不再自动选首条，否则根页地图永远看不到）
-  window.switchGroup = function(key) { activateGroup(key); kwGoRoot(); };
+  // 2026-11-30: 点分组标题（页签）→ 直接加载该组左侧菜单第 1 条；root 入口走左上角标题 / ⌘K 面板
+  window.switchGroup = function(key) {
+    activateGroup(key);
+    var first = ITEMS.filter(function(i) { return i.group === key; })[0];
+    if (first) selectItem(key, first.title); else kwGoRoot();
+  };
 
   // 只切类目（面板结果跨组跳转复用，不触发回根页）
   function activateGroup(key) {
@@ -805,7 +812,7 @@ pre code { background: none; padding: 0; }
     syncUrl();
   };
 
-  /* ═══════ CL047: 根页菜单地图（列 = 页签，行 = section） ═══════ */
+  /* ═══════ 菜单地图（列 = 页签，每列一条一行自上而下平铺；无章节行表头） ═══════ */
   function escHtml(s) { return escAttr(s); }
 
   function renderMap() {
@@ -813,30 +820,19 @@ pre code { background: none; padding: 0; }
     if (!el) return;
     var groups = GROUPS || [];
     if (!groups.length || !ITEMS.length) { el.innerHTML = ''; return; }
-    var rows = [], cell = {}, i, j;
-    for (i = 0; i < ITEMS.length; i++) {
-      var sec0 = ITEMS[i].section || ITEMS[i].group || 'default';
-      if (rows.indexOf(sec0) === -1) rows.push(sec0);
-    }
-    for (j = 0; j < ITEMS.length; j++) {
-      var it = ITEMS[j];
-      var sec = it.section || it.group || 'default';
-      if (!cell[sec]) cell[sec] = {};
-      if (!cell[sec][it.group]) cell[sec][it.group] = [];
-      cell[sec][it.group].push(it);
-    }
-    var html = '<table class="kw-map-table"><thead><tr><th>章节 \\ 类目</th>';
+    var html = '<table class="kw-map-table"><thead><tr>';
     groups.forEach(function(g) {
       html += '<th>' + (g.icon ? '<span class="kw-map-gicon">' + escHtml(g.icon) + '</span>' : '') +
         escHtml(g.label || g.key) + '</th>';
     });
-    html += '</tr></thead><tbody>';
-    rows.forEach(function(rowSec) {
-      html += '<tr><th>' + escHtml(rowSec) + '</th>';
-      groups.forEach(function(g) {
-        var list = (cell[rowSec] || {})[g.key] || [];
-        if (!list.length) { html += '<td class="kw-map-empty">—</td>'; return; }
-        html += '<td>' + list.map(function(it2) {
+    html += '</tr></thead><tbody><tr>';
+    groups.forEach(function(g) {
+      var list = ITEMS.filter(function(it) { return it.group === g.key; });
+      html += '<td class="kw-map-col">';
+      if (!list.length) {
+        html += '<span class="kw-map-empty">—</span>';
+      } else {
+        html += list.map(function(it2) {
           var b = '';
           if (it2.badge) {
             var bc = BADGE_COLORS[it2.badge] || {bg:'rgba(255,255,255,0.04)',color:'#6b7280',border:'transparent'};
@@ -845,11 +841,11 @@ pre code { background: none; padding: 0; }
           }
           return '<button type="button" class="kw-map-item" data-group="' + escAttr(g.key) +
                  '" data-title="' + escAttr(it2.title) + '">' + escHtml(it2.title) + b + '</button>';
-        }).join('') + '</td>';
-      });
-      html += '</tr>';
+        }).join('');
+      }
+      html += '</td>';
     });
-    html += '</tbody></table>';
+    html += '</tr></tbody></table>';
     el.innerHTML = html;
     el.querySelectorAll('.kw-map-item').forEach(function(btn) {
       btn.addEventListener('click', function() {

@@ -12,15 +12,16 @@ Layer 3: 将 JSON/Markdown 注入模板，输出单文件 HTML
 import html, json, re, sys, os, time, argparse, types, unicodedata, hashlib
 from pathlib import Path
 
-__version__ = "3.9"              # CL016: 版本号 (格式 \d+\.\d+) —— 唯一来源(勿在 docstring 写死)
-__release_date__ = "2026-11-29"  # CL016: 发版日期 (格式 YYYY-MM-DD, 与版本同步)
+__version__ = "3.10"             # CL016: 版本号 (格式 \d+\.\d+) —— 唯一来源(勿在 docstring 写死)
+__release_date__ = "2026-11-30"  # CL016: 发版日期 (格式 YYYY-MM-DD, 与版本同步)
 
-SKILLS_DIR = Path(__file__).resolve().parent
-TEMPLATE_DOC   = SKILLS_DIR / 'layout-doc.html'
-TEMPLATE_SLIDE = SKILLS_DIR / 'layout-slide.html'
-TEMPLATE_TABLE = SKILLS_DIR / 'layout-table.html'
-TEMPLATE_KNOWLEDGE = SKILLS_DIR / 'layout-knowledge.html'
-STYLE_GUIDE    = SKILLS_DIR / 'style-guide.css'
+BASE_DIR = Path(__file__).resolve().parent
+TEMPLATES_DIR = BASE_DIR / 'templates'      # Layer 1(CSS) + Layer 2(模板) 归位目录（2026-11-30 目录规范化）
+TEMPLATE_DOC   = TEMPLATES_DIR / 'layout-doc.html'
+TEMPLATE_SLIDE = TEMPLATES_DIR / 'layout-slide.html'
+TEMPLATE_TABLE = TEMPLATES_DIR / 'layout-table.html'
+TEMPLATE_KNOWLEDGE = TEMPLATES_DIR / 'layout-knowledge.html'
+STYLE_GUIDE    = TEMPLATES_DIR / 'style-guide.css'
 
 # CL003: table/knowledge 无输出目标时的中断文案 (两处共用, stderr + exit 1)
 NO_OUTPUT_MSG = '❌ 未指定输出文件: 请补充 -o <output.html>，或 JSON 顶层加 "output": "demos/xxx.html"'
@@ -450,158 +451,6 @@ def _collect_demo_refs(data_dir):
             if isinstance(u, str) and u:
                 refs.setdefault(u, []).append(kb.stem)
     return refs
-
-
-# ── 根级短链别名（CL018 D5/D6）─────────────────────────────
-SITE_ORIGIN = 'https://html-gen.cli.jaden.tech/'
-ALIAS_MARKER = '<!-- html-gen:alias auto -->'
-CANON_MARKER = '<!-- html-gen:canonical auto -->'
-ALIAS_NAME_RE = re.compile(r'^[a-z0-9][a-z0-9._-]*$')
-
-
-def _load_alias_config(data_dir):
-    """读 data/_aliases.json；缺省 = mode none（不生成桩）。
-
-    形状: {"mode": "list|all|none", "entries": [{"demo": "renxuan", "alias": "renxuan"}]}
-    """
-    p = Path(data_dir) / '_aliases.json'
-    if not p.exists():
-        return {'mode': 'none', 'entries': []}
-    cfg = json.loads(p.read_text(encoding='utf-8'))
-    if not isinstance(cfg, dict):
-        raise ValueError('data/_aliases.json 必须是对象')
-    mode = cfg.get('mode', 'none')
-    if mode not in ('list', 'all', 'none'):
-        raise ValueError(f'_aliases.json: mode 非法 ({mode!r})，取值 list|all|none')
-    entries = cfg.get('entries') or []
-    if not isinstance(entries, list):
-        raise ValueError('_aliases.json: entries 必须是数组')
-    return {'mode': mode, 'entries': entries}
-
-
-def _resolve_aliases(cfg, demos, root_dir):
-    """算出本次要生成的 (alias, entry_rel) 清单；冲突 fail-closed。
-
-    规则（CL018 D6c/D6d）：
-      · mode=list → 只取 entries；all → 全部根级独立案例；none → 空
-      · alias 默认取 entry 的 stem；同名 alias 或与既有根级手写页撞名 → ValueError
-    """
-    root_dir = Path(root_dir)
-    by_entry = {d['entry']: d for d in demos if not d.get('referenced')}
-    out, seen = [], set()
-    if cfg['mode'] == 'none':
-        return out
-    if cfg['mode'] == 'all':
-        for entry in sorted(by_entry):
-            if '/' not in entry:            # 只给根级案例（子页不做别名）
-                out.append((Path(entry).stem, entry, True))
-    else:
-        for ent in cfg['entries']:
-            if not isinstance(ent, dict) or not ent.get('demo'):
-                raise ValueError('_aliases.json: entries 每项需含 demo')
-            demo = str(ent['demo'])
-            entry = demo if demo.endswith('.html') else demo + '.html'
-            if entry not in by_entry:
-                raise ValueError(f'_aliases.json: demo 不存在或非独立案例 ({demo})')
-            alias = str(ent.get('alias') or Path(entry).stem)
-            if not ALIAS_NAME_RE.match(alias):
-                raise ValueError(f'_aliases.json: alias 非法 ({alias!r})')
-            # canonical=false: 遗留别名只做跳转，不抢目标页 canonical（CL019）
-            out.append((alias, entry, bool(ent.get('canonical', True))))
-    for alias, entry, _canon in out:
-        if alias in seen:
-            raise ValueError(f'别名冲突: {alias} 出现多次')
-        seen.add(alias)
-        target = root_dir / f'{alias}.html'
-        if target.exists():
-            text = target.read_text(encoding='utf-8', errors='ignore')
-            if ALIAS_MARKER not in text:     # 手写页 → 拒绝覆盖
-                raise ValueError(f'别名冲突: 根级已存在手写页 {alias}.html')
-    return out
-
-
-def _alias_stub(alias, entry):
-    rel = 'demos/' + entry
-    return f'''<!DOCTYPE html>
-{ALIAS_MARKER}
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>跳转中… · {alias}</title>
-<meta http-equiv="refresh" content="0;url={rel}">
-<link rel="canonical" href="{SITE_ORIGIN}{alias}.html">
-<meta name="robots" content="noindex,follow">
-<script>location.replace({rel!r} + location.search + location.hash);</script>
-</head>
-<body>
-<p>正在跳转到 <a href="{rel}">/{rel}</a>…</p>
-</body>
-</html>
-'''
-
-
-def _sync_canonical(page, canon_url):
-    """在页面 <head> 注入/移除 canonical 标记块（幂等）。返回 'add'/'del'/'none'。
-
-    标记块形如 `\\n<!-- html-gen:canonical auto --><link rel="canonical" href="…">`；
-    剥离时吃掉我们自己加的那个换行，保证与原文逐字节可逆（多次 rebuild 不增长空行）。
-    """
-    page = Path(page)
-    text = page.read_text(encoding='utf-8')
-    stripped = re.sub(r'\n?' + re.escape(CANON_MARKER) + r'<link rel="canonical"[^>]*>', '', text)
-    if not canon_url:
-        if stripped == text:
-            return 'none'
-        page.write_text(stripped, encoding='utf-8')
-        return 'del'
-    m = re.search(r'<head[^>]*>', stripped, re.I)
-    if not m:
-        return 'none'
-    new = (stripped[:m.end()] + '\n' + CANON_MARKER +
-           f'<link rel="canonical" href="{canon_url}">' + stripped[m.end():])
-    if new == text:                       # 已是目标值 → 零写盘（rebuild 幂等）
-        return 'none'
-    page.write_text(new, encoding='utf-8')
-    return 'add'
-
-
-def _sync_aliases(cfg, demos, demos_dir, root_dir):
-    """按配置生成根级桩 + 目标页 canonical，并清理孤儿桩。返回统计 dict。"""
-    root_dir, demos_dir = Path(root_dir), Path(demos_dir)
-    pairs = _resolve_aliases(cfg, demos, root_dir)
-    want = {alias: entry for alias, entry, _c in pairs}
-    want_canon = {entry for _a, entry, canon in pairs if canon}
-    created = removed = canon_add = canon_del = 0
-    for alias, entry, canon in pairs:
-        target = root_dir / f'{alias}.html'
-        text = _alias_stub(alias, entry)
-        if not target.exists() or target.read_text(encoding='utf-8', errors='ignore') != text:
-            target.write_text(text, encoding='utf-8')
-            created += 1
-        if canon and _sync_canonical(demos_dir / entry, f'{SITE_ORIGIN}{alias}.html') == 'add':
-            canon_add += 1
-    # 孤儿桩：带标记但配置里已不存在
-    for f in sorted(root_dir.glob('*.html')):
-        if f.name in ('index.html',) or f.stem in want:
-            continue
-        try:
-            text = f.read_text(encoding='utf-8', errors='ignore')
-        except Exception:
-            continue
-        if ALIAS_MARKER in text:
-            f.unlink()
-            removed += 1
-    # 取消别名 → 移除目标页 canonical
-    for d in demos:
-        if d.get('referenced') or '/' in d['entry']:
-            continue
-        if d['entry'] in want_canon:
-            continue
-        if _sync_canonical(demos_dir / d['entry'], None) == 'del':
-            canon_del += 1
-    return {'aliases': len(pairs), 'created': created, 'removed': removed,
-            'canon_add': canon_add, 'canon_del': canon_del}
 
 
 # ═══ Commands ═══
@@ -1413,10 +1262,7 @@ demo 规范:
   featured: 首页精选 (index.html 链接项)
   referenced: 被 knowledge 主库引用 → 默认 list 不单列 (--all 查看)
   name 唯一: 根级=文件名; 子目录页={子目录}-{文件名} (避免跨主题撞名)
-  目录约定: 根级=独立案例 (URL 扁平 /demos/{name}.html); 子目录=知识库引用子页/主题分组
-  根级短链: data/_aliases.json (mode=list|all|none, entries[{demo,alias}]) → --rebuild 为指定
-            案例生成 /{alias}.html 跳转桩 (meta refresh + canonical), 并给目标页注入 canonical;
-            桩带 <!-- html-gen:alias auto --> 标记, 只清理带标记的桩, 撞手写页/重名 exit 2"""
+  目录约定: 根级=独立案例 (URL 扁平 /demos/{name}.html); 子目录=知识库引用子页/主题分组"""
 
 # 手写主题 (不进契约: 描述 CLI 子命令而非数据契约)
 HELP_MAP = {
@@ -1654,7 +1500,7 @@ def cmd_prompt(args):
 
     import subprocess as _sp
     import json as _json
-    SKILLS_DIR = Path(__file__).resolve().parent / 'skills'
+    SKILLS_DIR = BASE_DIR / 'skills'
     if not SKILLS_DIR.is_dir():
         print("❌ skills/ 目录不存在", file=sys.stderr); sys.exit(1)
 
@@ -1905,7 +1751,7 @@ def cmd_prompt_site(args):
     import json as _json
     import contextlib
     import io
-    SKILLS_DIR = Path(__file__).resolve().parent / 'skills'
+    SKILLS_DIR = BASE_DIR / 'skills'
     if not SKILLS_DIR.is_dir():
         print("❌ skills/ 目录不存在", file=sys.stderr)
         sys.exit(1)
@@ -2098,8 +1944,6 @@ def cmd_demo(args):
             # name 唯一化: 根级=stem; 子目录页={topic}-{stem} (防 chaitin/cloudwise 等跨主题撞名)
             name = f.stem if f.parent == DEMOS_DIR else f.parent.name + '-' + f.stem
             h = f.read_text(encoding='utf-8', errors='ignore')
-            if ALIAS_MARKER in h:          # CL048: 跳转桩不是案例（防止档案页污染 registry/索引）
-                continue
             t = _re.search(r'<title>(.*?)</title>', h, _re.S)
             demos.append({
                 'name': name, 'title': t.group(1).strip() if t else f.stem,
@@ -2154,15 +1998,6 @@ def cmd_demo(args):
         cmd_table(a)
         print(f"📇 索引重建: {len(idx_rows)} 独立案例 → demos-index.html")
 
-        # 根级短链别名（data/_aliases.json；CL018）
-        try:
-            cfg_alias = _load_alias_config(DATA_DIR)
-            st = _sync_aliases(cfg_alias, demos, DEMOS_DIR, DEMOS_DIR.parent)
-        except ValueError as e:
-            print(f'❌ 别名配置错误: {e}', file=sys.stderr)
-            sys.exit(2)
-        print(f"🔗 别名桩: mode={cfg_alias['mode']} 目标 {st['aliases']} / 新建 {st['created']} / "
-              f"清理 {st['removed']} / canonical +{st['canon_add']} -{st['canon_del']}")
         return
 
     if not reg_file.exists():

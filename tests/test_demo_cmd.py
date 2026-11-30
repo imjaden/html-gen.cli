@@ -109,11 +109,9 @@ class TestDemoCmd(unittest.TestCase):
         reg = json.loads((DEMOS / '_registry.json').read_text())
         self.assertEqual(reg['version'], 3, "registry 版本应为 3（name 唯一化）")
         entries = {d['entry'] for d in reg['demos']}
-        # CL048: 跳转桩（含 '<!-- html-gen:alias auto -->'）不是案例，不进 registry
         htmls = {str(f.relative_to(DEMOS)).replace('\\', '/')
                  for f in DEMOS.rglob('*.html')
-                 if f.name not in ('index.html', '_registry.json')
-                 and '<!-- html-gen:alias auto -->' not in f.read_text(encoding='utf-8', errors='ignore')}
+                 if f.name not in ('index.html', '_registry.json')}
         self.assertEqual(entries, htmls, "registry entry 应与实际 html 文件一一对应")
 
 

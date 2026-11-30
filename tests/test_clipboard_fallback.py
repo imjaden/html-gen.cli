@@ -30,7 +30,8 @@ from conftest import chromedriver_service
 
 PROJECT = Path(__file__).resolve().parent.parent
 
-TEMPLATES = ['layout-doc.html', 'layout-slide.html', 'layout-table.html', 'layout-knowledge.html']
+TEMPLATES = ['templates/layout-doc.html', 'templates/layout-slide.html',
+             'templates/layout-table.html', 'templates/layout-knowledge.html']
 BEG = 'html-gen:clipboard-copy v1 BEGIN'
 END = 'html-gen:clipboard-copy v1 END'
 FAIL_MSG = '复制失败，请手动选中文本复制'
@@ -285,7 +286,7 @@ class TestClipboardBehavior(unittest.TestCase):
         self._load(KW_PAGE)
         # D10：闸门正则须与 doc 版一致（含 [\w.\- ]+$ 兜底），否则脱敏 basename 静默无反应
         self.assertIn(r'/^(https?:|\/|~\/|[\w.\- ]+$)/.test(target)',
-                      read('layout-knowledge.html'), 'D10：knowledge 闸门正则须并入 doc 版兜底')
+                      read('templates/layout-knowledge.html'), 'D10：knowledge 闸门正则须并入 doc 版兜底')
         # CL047：标题点击改为「回根页」，复制迁到 ⧉ 按钮（闸门与 toast 解析链保持不变）
         self.driver.execute_script(
             "document.querySelector('.kw-sidebar-header .sidebar-title').title = '路径: knowledge-demo.html';")
@@ -319,8 +320,8 @@ class TestClipboardBehavior(unittest.TestCase):
         self.assertEqual(self._exec_called(), 1)
         self.assertEqual(self._toast('toast'), '已复制: PROBE-ROW')
         # shareLink 对外名字保持且走 canonical（原 fallbackCopyUrl 已删除）
-        self.assertIn('window.shareLink = function() {', read('layout-table.html'))
-        self.assertNotIn('function fallbackCopyUrl(', read('layout-table.html'))
+        self.assertIn('window.shareLink = function() {', read('templates/layout-table.html'))
+        self.assertNotIn('function fallbackCopyUrl(', read('templates/layout-table.html'))
 
     # ── T10：失败路径总闸（execCommand→false 时必须出现失败文案，禁假成功）──
 
