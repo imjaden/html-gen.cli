@@ -200,14 +200,15 @@ class TestDramaKnowledge(unittest.TestCase):
         self.driver.find_elements(By.CSS_SELECTOR, '.kw-tab')[0].click()  # 中国历史
         time.sleep(0.3)  # [speedup]
 
-        self.assertTrue(self.driver.execute_script(
-            "return document.getElementById('welcomePanel').classList.contains('active');"),
-            'CL047：切页签应回到根页（不再自动选首条）')
+        # 2026-11-30: 切页签 = 加载该组左侧菜单第 1 条（root 入口改走左上角标题 / ⌘K）
         self.assertFalse(self.driver.execute_script(
+            "return document.getElementById('welcomePanel').classList.contains('active');"),
+            '切页签应加载该组首条，不再回根页')
+        self.assertTrue(self.driver.execute_script(
             "return document.getElementById('frameWrap').classList.contains('active');"),
-            'CL047：切页签后内容区应收起')
-        self.assertNotIn('item=', self.driver.execute_script("return location.search;"),
-                         'CL047：URL 的 item 参数应被清掉')
+            '切页签后内容区应载入首条（不再收起）')
+        self.assertIn('item=', self.driver.execute_script("return location.search;"),
+                      '切页签后 URL 应带 item 参数')
 
     def test_18_yongzheng_group(self):
         """新增雍正王朝 group：3 tab + 时间轴全量 21 行（雍正 9 行常驻高亮）+ 36计策 26 行."""

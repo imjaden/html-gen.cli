@@ -152,10 +152,12 @@ class TestKnowledgeSidebar(unittest.TestCase):
             tabs[1].click()
             time.sleep(0.15)
             self.assertIn('active', (tabs[1].get_attribute('class') or '').split())
-            # CL047: 切页签回根页（不再自动选首条）
-            self.assertTrue(self.driver.execute_script(
+            # 2026-11-30: 切页签 = 加载该组左侧菜单第 1 条（root 入口走左上角标题 / ⌘K）
+            self.assertFalse(self.driver.execute_script(
                 "return document.getElementById('welcomePanel').classList.contains('active');"),
-                '切页签应回到根页')
+                '切页签应直接加载该组首条，不再停根页')
+            self.assertIn('item=', self.driver.execute_script("return location.search;"),
+                          '切页签后 URL 应带 item 参数')
 
     # ── No JS errors ──
 
@@ -238,7 +240,11 @@ class TestKnowledgeSidebar(unittest.TestCase):
         items = _items_of(DEMO)
         groups = _groups_of(DEMO)
         cols = len(self.driver.find_elements(By.CSS_SELECTOR, '#kwMap thead th'))
-        self.assertEqual(cols, len(groups) + 1, '地图表列数应 = 类目数 + 行表头列')
+        self.assertEqual(cols, len(groups), '地图表列数应 = 类目数（2026-11-30 移除章节行表头列）')
+        rows = self.driver.find_elements(By.CSS_SELECTOR, '#kwMap tbody tr')
+        self.assertEqual(len(rows), 1, '地图应只有一行数据行，每组一列纵向平铺')
+        cols_cell = self.driver.find_elements(By.CSS_SELECTOR, '#kwMap tbody td.kw-map-col')
+        self.assertEqual(len(cols_cell), len(groups), '每个类目一列（.kw-map-col）')
         map_items = self.driver.find_elements(By.CSS_SELECTOR, '#kwMap .kw-map-item')
         self.assertEqual(len(map_items), len(items), '格内条目总数应等于数据条目数')
         map_items[0].click()
