@@ -202,7 +202,7 @@ class TestHtmlColumnTextContract(unittest.TestCase):
     """CL048 静态守卫：escape:false 列存 HTML，所有取文本路径必须走 plainCellText/cellTextFor。"""
 
     def setUp(self):
-        self.tpl = (PROJECT / 'layout-table.html').read_text(encoding='utf-8')
+        self.tpl = (PROJECT / 'templates' / 'layout-table.html').read_text(encoding='utf-8')
 
     def test_helper_exists(self):
         self.assertIn('function plainCellText(col, v)', self.tpl)
@@ -222,7 +222,7 @@ class TestChipAndIndexContract(unittest.TestCase):
     """CL049: 筛选标签统一 chip 语法 + 序号列默认开且页内编号。"""
 
     def setUp(self):
-        self.tpl = (PROJECT / 'layout-table.html').read_text(encoding='utf-8')
+        self.tpl = (PROJECT / 'templates' / 'layout-table.html').read_text(encoding='utf-8')
 
     def test_tab_btn_is_chip(self):
         """`.tab-btn` 对齐 1acl Task 列表 chip：6px 圆角、选中实心 cobalt-600。"""
@@ -244,6 +244,17 @@ class TestChipAndIndexContract(unittest.TestCase):
         """序号按页内 1..N 计数，不是全表连续。"""
         self.assertIn("(pi + 1) + '</td>'", self.tpl)
         self.assertNotIn("(rowIdx + 1) + '</td>'", self.tpl)
+
+
+    def test_col_index_num_style_pinned(self):
+        """序号列样式钉子（2026-11-30 与 /demos/drama/history-strategy-table.html 对拍一致）：
+        `.col-index-num { text-align:center; color:#6b7280; font-size:0.72rem; }`
+        + th `width:42px`。/demos/drama/ 案例与 countries 等页共用同一实现，改主题变量时这条会先红。
+        """
+        self.assertIn('.col-index-num { text-align:center; color:#6b7280; font-size:0.72rem; }', self.tpl,
+                      '序号列样式块漂移（drama 案例与全局必须同源）')
+        self.assertIn("'<th class=" + '"col-index-num" style="width:42px">序号</th>' + "'", self.tpl,
+                      '序号表头宽度 42px 应固定')
 
 
 class TestIndexAndSplitChromeLive(unittest.TestCase):
