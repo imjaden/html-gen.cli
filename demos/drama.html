@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.10+tplfd56b3da">
+<meta name="generator" content="html-gen v3.11+tplf274d16b">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>以剧读史 · 以史明智</title>
@@ -331,6 +331,12 @@ pre code { background: none; padding: 0; }
 .kw-map-item:hover { border-color: var(--cobalt-600); color: #fff; background: rgba(79,70,229,0.16); }
 .kw-map-item .kw-item-badge { font-size: 0.6rem; padding: 0 5px; border-radius: 8px; font-weight: 600; }
 .kw-map-col { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 148px; }
+.kw-map-rest { display: none; flex-direction: column; align-items: flex-start; gap: 3px; }
+.kw-map-col.open .kw-map-rest { display: flex; }
+.kw-map-more { margin-top: 2px; padding: 2px 8px; font-size: 0.72rem; color: var(--cobalt-400, #818cf8);
+  background: transparent; border: 1px dashed rgba(99,102,241,0.45); border-radius: 6px; cursor: pointer; }
+.kw-map-more:hover { color: #fff; background: rgba(79,70,229,0.18); border-color: var(--cobalt-600); }
+:root.light .kw-map-more { color: #4f46e5; border-color: rgba(79,70,229,0.35); }
 .kw-map-col .kw-map-item { margin: 0; }
 .kw-map-col .kw-map-empty { color: #3a3a4e; }
 /* ── CL047: 统一搜索面板（与 tool-nav-manager Spotlight 同构） ── */
@@ -839,7 +845,9 @@ pre code { background: none; padding: 0; }
       if (!list.length) {
         html += '<span class="kw-map-empty">—</span>';
       } else {
-        html += list.map(function(it2) {
+        var FOLD = 12;
+        var folded = list.length > FOLD;
+        var mapItem = function(it2) {
           var b = '';
           if (it2.badge) {
             var bc = BADGE_COLORS[it2.badge] || {bg:'rgba(255,255,255,0.04)',color:'#6b7280',border:'transparent'};
@@ -848,12 +856,27 @@ pre code { background: none; padding: 0; }
           }
           return '<button type="button" class="kw-map-item" data-group="' + escAttr(g.key) +
                  '" data-title="' + escAttr(it2.title) + '">' + escHtml(it2.title) + b + '</button>';
-        }).join('');
+        };
+        var head = folded ? list.slice(0, FOLD) : list;
+        var tail = folded ? list.slice(FOLD) : [];
+        html += head.map(mapItem).join('');
+        if (tail.length) {
+          html += '<div class="kw-map-rest">' + tail.map(mapItem).join('') + '</div>' +
+                  '<button type="button" class="kw-map-more" data-n="' + tail.length + '">＋' + tail.length + ' 更多</button>';
+        }
       }
       html += '</td>';
     });
     html += '</tr></tbody></table>';
     el.innerHTML = html;
+    el.querySelectorAll('.kw-map-more').forEach(function(more) {
+      more.addEventListener('click', function(e) {
+        e.stopPropagation();
+        var col = this.closest('.kw-map-col');
+        var open = col.classList.toggle('open');
+        this.textContent = open ? '收起' : ('＋' + this.dataset.n + ' 更多');
+      });
+    });
     el.querySelectorAll('.kw-map-item').forEach(function(btn) {
       btn.addEventListener('click', function() {
         activateGroup(this.dataset.group);
