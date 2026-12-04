@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "count": 76,
+  "count": 77,
   "demos": [
     {
       "name": "chaitin-business-model",
@@ -337,7 +337,7 @@
     },
     {
       "name": "demos-index",
-      "title": "HG 案例索引 · v3.11",
+      "title": "HG 案例索引 · v3.12",
       "type": "table",
       "entry": "demos-index.html",
       "featured": true,
@@ -580,6 +580,15 @@
       "title": "训练方案 · slimdown（已迁目录首页）",
       "type": "html",
       "entry": "slimdown/plan.html",
+      "featured": false,
+      "referenced": false,
+      "referenced_by": []
+    },
+    {
+      "name": "split-grid-demo",
+      "title": "A 模板 · 分栏行布局（splitGrid 最小复现）",
+      "type": "table",
+      "entry": "split-grid-demo.html",
       "featured": false,
       "referenced": false,
       "referenced_by": []

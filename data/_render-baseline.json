@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated": "2026-11-30",
+  "generated": "2026-12-04",
   "note": "CL029 渲染基线：改模板/产物后跑 scripts/baseline.py --update（默认先 --verify）",
   "verified": true,
   "files": {
@@ -45,254 +45,260 @@
       "home": false
     },
     "demos/demos-index.html": {
-      "sha256": "19944ff6855709124d5785701b40f73fce9900b2251d95c1a50b698b3c2f894a",
-      "bytes": 130193,
+      "sha256": "c47c73e92d48d4208c769c9d5ad4c07ff16d9ff28edc7df27087fafa646ce044",
+      "bytes": 130534,
       "corner": false,
       "home": true
     },
     "demos/countries.html": {
-      "sha256": "87afcbc91717a2222f1ab6843f755eb0af310ef7b377c0d45f3afc1551fcc0ca",
+      "sha256": "f85309f8c051a8415d7b4a7cc74037d9db31263b8bddd3174e28b443ca510545",
       "bytes": 260368,
       "corner": true,
       "home": true
     },
     "demos/provinces.html": {
-      "sha256": "a43a7e1ff51aa2b5c843af729af0507980f1f9e78df98d6ed86ff692b280735d",
+      "sha256": "6a0ed4c60207e1b1821a903316077369d447a19c6408d1c779870eec336e117f",
       "bytes": 137927,
       "corner": true,
       "home": false
     },
     "demos/table-features-demo.html": {
-      "sha256": "467ee8afef1fbe0f92021573e6319cd781f2b470b14ef5533879558ac7b8ff9c",
+      "sha256": "b098d2922bc026ec947d52f61fdc4230fb592b0e6855e0b09372cc3e6834cbd2",
       "bytes": 127959,
       "corner": true,
       "home": false
     },
     "demos/hermes-profile-skills-list.html": {
-      "sha256": "85e1a7dfdd37e12bf77ce6774567fe78c5e30ae31840560f28a8a8c82fecfea2",
+      "sha256": "cc100f5f83e513f42eda95013844d5fb104265ea0a8cb029de352bc8ed31a651",
       "bytes": 176042,
       "corner": true,
       "home": false
     },
     "demos/slide-guide.html": {
-      "sha256": "978a0cccb62be085ea4054ecd91366c7ebafaf6481c479fb15b7712111a92525",
+      "sha256": "206897d52e2227fae4f291079268882acff171ee4c53d1150610d72e440cdbbd",
       "bytes": 49214,
       "corner": false,
       "home": false
     },
     "demos/cli-guide.html": {
-      "sha256": "62f6c07c532d997ddf54c8d1e5eac543b629741fa0881866fa207ceb6829b7a1",
+      "sha256": "c7cf161824a473fc4a1fa4e1217f89430eb4dc139ef9925d7e12c3ca08c8f23e",
       "bytes": 54474,
       "corner": true,
       "home": false
     },
     "demos/doc-guide.html": {
-      "sha256": "f03e4a3f0c21a06628994bf9cee40558fd0893dff5c7e677466ad163ffea2c09",
+      "sha256": "640ae46d22b13af5cf57f60b8c44463d6d6c672f331a095ec6d03f2dd7f3845d",
       "bytes": 55330,
       "corner": false,
       "home": false
     },
     "demos/table-guide.html": {
-      "sha256": "e66c2338e69ecb1fc1d55c89b46400f825702097a7eef7f6485222c6e7960086",
+      "sha256": "5b75db3720b0e9c24e621d6f25c7d14da9aff2ab34c2790addd17a041a34efdc",
       "bytes": 59976,
       "corner": true,
       "home": false
     },
     "demos/knowledge-guide.html": {
-      "sha256": "6eec8699eff33cbba3712fb0eca370566eee027973e25aa73697734f4086c838",
+      "sha256": "9c6df1b107d1d2e6e430aa5eaca68c6500bf6fe81a1ed1605fa300126ecc7433",
       "bytes": 55862,
       "corner": true,
       "home": false
     },
     "demos/doc-features-demo.html": {
-      "sha256": "8e64d44a730df01c6b520b4a6c2d8ca57c775cecbc7edade1be5abda1cd7a3ab",
+      "sha256": "534f5b6598fa8eb3c18a0eb1ea8c9790837318fba86100a2a7390941a8049fef",
       "bytes": 53215,
       "corner": true,
       "home": false
     },
     "demos/knowledge-demo.html": {
-      "sha256": "9c97db0ba30f5a3a47d7555de6adeed57bd47ef916df32f12da1f5f68e152a0d",
+      "sha256": "1c3387406e0865f5b4ee86a53ebec9d1a4130f8404cf30fd1cbd52f973a93344",
       "bytes": 84585,
       "corner": true,
       "home": false
     },
     "demos/drama.html": {
-      "sha256": "9d323a3768115b9f3d84d08bb3a72bd07972e80326034d6cb8d16dff059f5948",
+      "sha256": "86bf62ead3b1ba48a0f0d8ecd987f9593767c660ec2a39236beb5558332f29c8",
       "bytes": 55339,
       "corner": true,
       "home": false
     },
     "demos/chaitin.html": {
-      "sha256": "ab897ff034e1b21fc899fe4a5ae96dccdbc701944110dac869e27d50e16eb8df",
+      "sha256": "a365ea4105a041712f22abf5a94b0b3c0f35064b906b15f748e4dcfdba99b059",
       "bytes": 55209,
       "corner": true,
       "home": false
     },
     "demos/cloudwise.html": {
-      "sha256": "62e4584169475b679c551ffa6bc4c08791b313bab783269ecb0a6d0a5b544fb8",
+      "sha256": "af023e020eeed4990431ef35b9657e5bbbf3d5f907fe5c96611d5711f6aa053f",
       "bytes": 64842,
       "corner": false,
       "home": false
     },
     "demos/chaitin/menu-design.html": {
-      "sha256": "ccc4cb4511451f76d3eee999b60db72b916ee5e407b62aa4b42c29c7593fde01",
+      "sha256": "3ab655e2c0089e8d1fa67079b3d0f0323a1bb1e99423462a667031089cd5efa6",
       "bytes": 50823,
       "corner": true,
       "home": false
     },
     "demos/cloudwise/awards.html": {
-      "sha256": "e72ad4f33f4d4f5e1a52adce6c221278d7f7228f7b7ac018658ad0a796364028",
+      "sha256": "c1688e12dc1ddcb3d7d8e84aa06776d48bb0d1c95a8757fc55f0d714fd4eaf75",
       "bytes": 39082,
       "corner": false,
       "home": false
     },
     "demos/cloudwise/business-model.html": {
-      "sha256": "87f290520568437adcf3435b7b7b8eab723721f446940effe09634b218dcdd81",
+      "sha256": "d265b216cf78e0f8667b6fa6d00052a229f547ec100d1c0eddc90288eba09d6d",
       "bytes": 39126,
       "corner": false,
       "home": false
     },
     "demos/cloudwise/company-history.html": {
-      "sha256": "0cca6f9334061461bd400f4b14fc5900ed3b04fe7480969aea6dee1d787376e4",
+      "sha256": "cff65097f624b141dda23f55966901e183e1f2b708951b0644e74c4661bd33b2",
       "bytes": 39234,
       "corner": false,
       "home": false
     },
     "demos/cloudwise/company-profile.html": {
-      "sha256": "2b2b9a924180755f47ace9c1117eeec425fcbba507b6397b7c1957ce0a3e1e23",
+      "sha256": "c548b6e862c0161f48309eceecd608045146fdef136f04b1fcd6932116731dab",
       "bytes": 40774,
       "corner": false,
       "home": false
     },
     "demos/cloudwise/competitive-landscape.html": {
-      "sha256": "77a9bf0d52cc6540dce94525b74f570df9cef964209d499fc6e9105fb13be791",
+      "sha256": "f6332a841e7d5aca4d5b6095a56b098616bfa01bdeb526ab3684c5123edf2538",
       "bytes": 39290,
       "corner": false,
       "home": false
     },
     "demos/cloudwise/core-products.html": {
-      "sha256": "1421053ece378e79c56fe96c45a6dac23edbb5307b61b3434f037e1f09763c62",
+      "sha256": "6b7f332d634cfb820fb3b50a9b04fed78a99d7cf3d293f1bcf51f54d26b5b6a8",
       "bytes": 40070,
       "corner": false,
       "home": false
     },
     "demos/cloudwise/customers-market.html": {
-      "sha256": "1df7f6ac56a984e912d5b18f4d8e3d55a8027739e74410772eaf8f040a5b90d5",
+      "sha256": "69439be77a6e5df2afcffe3a73368b8c5c085bc202273ab932682a72f0f5fdd0",
       "bytes": 38964,
       "corner": false,
       "home": false
     },
     "demos/cloudwise/funding-valuation.html": {
-      "sha256": "0b1b98dedde7f63a1b48888e364ec46ad3988e6f0e043b386641f9400d02cf05",
+      "sha256": "d1d8c82bba859c54ea75639c21fdcf437354f8a96475bfd395e652179e1a52c3",
       "bytes": 39581,
       "corner": false,
       "home": false
     },
     "demos/cloudwise/growth-outlook.html": {
-      "sha256": "d1c2b7df40c90f7943c03c7f033ea9364966364082f745c740f772bcb4bdd80d",
+      "sha256": "b0cf9c0de5a5d976010e6da26d0577c3a63bb36d6f039d7566d8aa26cfdd6281",
       "bytes": 40456,
       "corner": false,
       "home": false
     },
     "demos/cloudwise/management-team.html": {
-      "sha256": "5321eef0fa1689e32b65886cf173510716037fc45cc6c4e765f6237cbf331f34",
+      "sha256": "dcb398bfef3325829efc79d60fb89f39e114480a62b9cd992cb3ce45efb7c28f",
       "bytes": 39369,
       "corner": false,
       "home": false
     },
     "demos/cloudwise/open-source.html": {
-      "sha256": "9bf532a352e2a88539a86452d34843c8e83abddf6af7a3465236c50225595cd5",
+      "sha256": "f2f76c0b5f60bb5a6b1270978c6aadea4c2adcbc5a1c580a19f0beb006e492fd",
       "bytes": 40365,
       "corner": false,
       "home": false
     },
     "demos/cloudwise/partners.html": {
-      "sha256": "e90197548902510565197388e4b5c32ef3796970d735611894e28b529215b950",
+      "sha256": "3edac026ebaeff08a2e6828ecc1bf4f7a8b935153609818923e66d7ca3b784a1",
       "bytes": 38690,
       "corner": false,
       "home": false
     },
     "demos/cloudwise/product-matrix.html": {
-      "sha256": "fdf2d9612a9bca77eb861d4f987f61e03aac0212eef0ad0b942307b97b6e8ac5",
+      "sha256": "6ff8e0b382c0dcefd739ef65dec802e2cbbe595072674ee91342cfa30c1453f5",
       "bytes": 39672,
       "corner": false,
       "home": false
     },
     "demos/cloudwise/solutions.html": {
-      "sha256": "5ce09f091dddf799ee7d247fbf5d3db0a243ed26eefc3ff34e4cb1da791ffea0",
+      "sha256": "db8c1ab450d22beb35b730a983251e1fd12bedd5f2f63ea2824d4f54c19dc0bd",
       "bytes": 39364,
       "corner": false,
       "home": false
     },
     "demos/drama/daming-overview.html": {
-      "sha256": "da36b7ed73af7744b7ade7c6b79d6fca67a9b3c1183326edf922a061de3208d0",
+      "sha256": "e12ccb637f25509e7e9149100d5ffe82ad29219914ca8b63e261c06a584f9208",
       "bytes": 42206,
       "corner": true,
       "home": false
     },
     "demos/drama/history-overview.html": {
-      "sha256": "a3a8acddc415028a39e96e9343fee0e716b814db9851fbb259cf7495e1307ffa",
+      "sha256": "0500e6dcde7efb2f24809ff32e42ca3ab407d1e4a7bce0b6badedd7ada9f729b",
       "bytes": 44225,
       "corner": true,
       "home": false
     },
     "demos/drama/yongzheng-overview.html": {
-      "sha256": "af65994b7b3b52513135b1c590232f0e29ee8085c7a447af087c6099b5e8f09d",
+      "sha256": "b607bd517c15842d0e771edd36f9c51e0f569af42a3d154f1731de7ff88cb2ad",
       "bytes": 41798,
       "corner": true,
       "home": false
     },
     "demos/drama/zhuyuanzhang-overview.html": {
-      "sha256": "780029bf3d4a0a74d3e48577c7d67e2320adb818af975c4cb6b5ee8fc355fefb",
+      "sha256": "4a3d42abcdaf16990d60f4c926e5b4e6ce0d1c74ac8fccb1ade606341d1c3667",
       "bytes": 42390,
       "corner": true,
       "home": false
     },
     "demos/drama/daming-strategy-table.html": {
-      "sha256": "882b1d6284650fc90cfc9e3dfe031451f888964108a995c6baa3e30a21e1de3c",
+      "sha256": "1a0da0569ce570e91b561e9eccf9dbab4986c19adebfe2ebc9dc50a36b2e86fd",
       "bytes": 135696,
       "corner": true,
       "home": false
     },
     "demos/drama/daming-timeline-table.html": {
-      "sha256": "c59348af67ee4f4963e6d6422c9f9f44715cf9928e7aacc962173d5e18345a0f",
+      "sha256": "4bc26a46adbecd3de01c91226b6e674617de470830f4bc0d2a5037ae4e77f898",
       "bytes": 129964,
       "corner": false,
       "home": false
     },
     "demos/drama/history-strategy-table.html": {
-      "sha256": "3af7ace9917d7fbafbb7211bd6b2aa36b8279b6822efaf6812b6a377b1d193ee",
+      "sha256": "04e9e534f9ec4b8174ac1f6e38bbe0842ab28938dfe5246db9beeaadeca00bc1",
       "bytes": 161902,
       "corner": true,
       "home": false
     },
     "demos/drama/history-timeline-table.html": {
-      "sha256": "0b6422bc51b9d1f9c9e173e35efbf1c582b56744124d7823fbe48811d96cfad9",
+      "sha256": "67780784d23016fb349866e14967df7316c052c59e5b23da7e5cc581fd8fa940",
       "bytes": 139422,
       "corner": false,
       "home": false
     },
     "demos/drama/yongzheng-strategy-table.html": {
-      "sha256": "23cbdee82bc0793b4c87d516b8bcf264ecf74fe9c44e74ee773a2880b508128b",
+      "sha256": "2f31773b8ad4dca8be7b178629d0585065346f753e2e282c9fbb76608341b0e8",
       "bytes": 136515,
       "corner": true,
       "home": false
     },
     "demos/drama/yongzheng-timeline-table.html": {
-      "sha256": "414452811682d5d693e6fe5469c9f3d6a9ccc9f46523d79b2a04ccbbd2f93aa7",
+      "sha256": "33e756cd74431ed1aadefb53ac77c4bfb6083b97748d72da1b49b09dee0c9cf5",
       "bytes": 129243,
       "corner": false,
       "home": false
     },
     "demos/drama/zhuyuanzhang-strategy-table.html": {
-      "sha256": "207e8cb078b87e2bb358695cb88af2595a52a45e5bec50c8d8b1e568ae782569",
+      "sha256": "af8a36d72788d1a7638bb28cd5622a0b99cb96636507d9dead5e3070dfbb14ad",
       "bytes": 135500,
       "corner": true,
       "home": false
     },
     "demos/drama/zhuyuanzhang-timeline-table.html": {
-      "sha256": "a87d6dd922bf6cf74207cb4c38d87124d99a2fdbe294f7b65b7f1eeb9e489097",
+      "sha256": "c0e90ad420478b2ba24e5a42ae1b37d470163d9711d8dce4d1b9ac59f71f2d28",
       "bytes": 126527,
+      "corner": false,
+      "home": false
+    },
+    "demos/split-grid-demo.html": {
+      "sha256": "e4aa4be89ba0d8e9363e22f9d4d62618cf09fc10b1cf8b09a20a670dd60422b4",
+      "bytes": 126077,
       "corner": false,
       "home": false
     }

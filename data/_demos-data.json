@@ -136,6 +136,12 @@
       "文档链接": "<a href=\"slimdown/exercises.html\" target=\"_blank\" rel=\"noopener\">exercises.html ↗</a>"
     },
     {
+      "标题": "<a href=\"split-grid-demo.html\" target=\"_blank\" rel=\"noopener\" onclick=\"event.stopPropagation()\">A 模板 · 分栏行布局 · 功能演示</a>",
+      "模板": "表格（模板A）",
+      "场景": "案例型",
+      "文档链接": "<a href=\"split-grid-demo.html\" target=\"_blank\" rel=\"noopener\">split-grid-demo.html ↗</a>"
+    },
+    {
       "标题": "<a href=\"the-price-you-choose.html\" target=\"_blank\" rel=\"noopener\" onclick=\"event.stopPropagation()\">人选天选论</a>",
       "模板": "知识库（模板C）",
       "场景": "案例型",
