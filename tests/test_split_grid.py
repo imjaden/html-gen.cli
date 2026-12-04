@@ -211,6 +211,51 @@ class TestSplitGrid(unittest.TestCase):
         self.assertLessEqual(r2['bodyScroll'], r2['bodyClient'] + 1,
                              f'窄窗横向溢出 scroll={r2["bodyScroll"]} client={r2["bodyClient"]}')
 
+    # 判据 8（v3.12，承 daily-checker 转接件 ⑦）：行宽 ≈ 容器宽 ±2px；相邻行 top 必须不同
+    def test_12_row_width_and_row_boundaries(self):
+        grid = {'grid': [['a', 'b'], ['c'], ['d', 'e', 'f']]}   # maxCols=3；第 2 行只有 1 格
+        self._open(render(grid))
+        r = self._cells()
+        left, right = r['gridLeft'], r['gridLeft'] + r['gridW']
+        by_row = {}
+        for i in r['items']:
+            by_row.setdefault(i['row'], []).append(i)
+        self.assertEqual(len(by_row), 3, '三行声明 ⇒ 三个 grid-row，不得因自动流合并')
+        for row, cells in by_row.items():
+            cells.sort(key=lambda c: c['x'])
+            self.assertGreaterEqual(cells[0]['x'], left - 2, f'{row} 行首左出界')
+            edge = cells[-1]['x'] + cells[-1]['w']
+            if len(cells) == 3:      # 满行：右缘必须贴容器右缘（±2px）
+                self.assertLessEqual(abs(edge - right), 2,
+                                     f'{row} 满行右缘 {edge} 应≈容器右缘 {right}')
+            else:                     # 短行：不得越过容器右缘
+                self.assertLessEqual(edge, right + 2, f'{row} 短行右出界 edge={edge} right={right}')
+        # 相邻行 top 必须不同（同处一条视觉行 ⇒ 行边界失效）
+        tops = sorted({(min(c['top'] for c in cells), row) for row, cells in by_row.items()})
+        self.assertEqual(len({t for t, _ in tops}), len(tops), f'不同 grid-row 不得共享 top：{tops}')
+        for (t1, r1), (t2, r2) in zip(tops, tops[1:]):
+            self.assertGreater(t2, t1, f'{r1} 与 {r2} 的 top 应递增且不同（{t1} vs {t2}）')
+
+    # 判据 9（v3.12）：示例页是「能力存在」的验收面 —— 缺页/缺键即红
+    def test_13_demo_page_pins_split_grid(self):
+        page = ROOT / 'demos' / 'split-grid-demo.html'
+        src = ROOT / 'data' / '_split-grid-demo.json'
+        self.assertTrue(page.is_file(), 'demos/split-grid-demo.html 必须存在（daily-checker 判据 1）')
+        self.assertTrue(src.is_file(), 'data/_split-grid-demo.json 必须存在（单源）')
+        html, raw = page.read_text(encoding='utf-8'), src.read_text(encoding='utf-8')
+        for needle, why in [
+            ('"splitGrid"', '示例页要启用 splitGrid，否则只是文档'),
+            ('"skipEmpty": true', '② 空值不占格必须在示例里显式开着'),
+            ('"hide": ["备注"]', '⑤ hide 清单要在示例里出现'),
+            ('"span": "full"', '① 整行跨列要在示例里出现'),
+            ('"span": 2', '③ 行内权重（span2+span1）要在示例里出现'),
+            ('"*"', '⑤ catch-all 要在示例里出现'),
+        ]:
+            self.assertIn(needle, raw, f'{why}（data/_split-grid-demo.json 缺 {needle}）')
+        self.assertIn('行情时间', raw, '⑨ 数据时刻列要在示例里出现')
+        self.assertIn('采集时刻', raw, '⑨ 采集时刻列要在示例里出现（两语义并列演示）')
+        self.assertIn('.kv-grid', html, '示例页应内联 kv-grid 样式（说明真走了栅格路径）')
+
     # 判据 6: 向后兼容（不写 splitGrid ⇒ 仍是扁平 kv-list） -----------------
     def test_07_backward_compat_flat_list(self):
         self._open(render(None))
