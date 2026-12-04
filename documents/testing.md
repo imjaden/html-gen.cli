@@ -54,7 +54,7 @@ source: AGENTS.md 外移（HTML-GEN-CL023）
 
 ## 渲染基线门禁（CL029 → v1.2 CL032 → v1.3 CL032 尾项）
 
-`scripts/baseline.py`：对**可判定子集**（5 个模板/样式源含 `layout-slide.html` + 2 个手写落地页 + `demos-index` 就地重建 + **42 个可 verify 产物** = **50 项**）钉 sha256+字节数，
+`scripts/baseline.py`：对**可判定子集**（5 个模板/样式源含 `layout-slide.html` + 2 个手写落地页 + `demos-index` 就地重建 + **43 个可 verify 产物** = **51 项**）钉 sha256+字节数，
 基线文件 `data/_render-baseline.json` 随仓入库（`version: 2`，带 `verified` 标记）。
 
 ```bash
