@@ -110,6 +110,8 @@ CASE_TABLE_PRODUCTS = {
     'demos/drama/zhuyuanzhang-strategy-table.html': 'data/_drama-table-zhuyuanzhang-strategy.json',
     # 2026-12-04 v3.12（承 daily-checker 转交件）：splitGrid 最小复现，示例页即验收面
     'demos/split-grid-demo.html': 'data/_split-grid-demo.json',
+    # 2026-12-04 v3.13（daily-checker 提醒 span≠weight）：跨行 maxCols 不一致的空轨对照
+    'demos/split-grid-gap-demo.html': 'data/_split-grid-gap-demo.json',
 }
 CASE_SKIP = {
     'demos/markdown-spec.html': '改名 doc-features-demo.html 后的旧路径跳转桩',

@@ -12,7 +12,7 @@ Layer 3: 将 JSON/Markdown 注入模板，输出单文件 HTML
 import html, json, re, sys, os, time, argparse, types, unicodedata, hashlib
 from pathlib import Path
 
-__version__ = "3.12"             # CL016: 版本号 (格式 \d+\.\d+) —— 唯一来源(勿在 docstring 写死)
+__version__ = "3.13"             # CL016: 版本号 (格式 \d+\.\d+) —— 唯一来源(勿在 docstring 写死)
 __release_date__ = "2026-11-30"  # CL016: 发版日期 (格式 YYYY-MM-DD, 与版本同步)
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -1696,6 +1696,7 @@ CASE_TEMPLATE = {
     'slide-guide.html': '幻灯片（模板D）', 'slide-features-demo.html': '幻灯片（模板D）',
     'cli-guide.html': '文档（模板B）',
     'split-grid-demo.html': '表格（模板A）',
+    'split-grid-gap-demo.html': '表格（模板A）',
 }
 
 # CL048: 案例标题统一为「{X} 模板 · {中文名}[ · 功能演示]」，与首页 index.html 的
@@ -1711,6 +1712,7 @@ CASE_TITLE = {
     'slide-features-demo.html': 'D 模板 · 幻灯片 · 功能演示',
     'cli-guide.html': 'CLI · 使用说明',
     'split-grid-demo.html': 'A 模板 · 分栏行布局 · 功能演示',
+    'split-grid-gap-demo.html': 'A 模板 · 分栏行布局 · maxCols 空轨对照',
 }
 
 
