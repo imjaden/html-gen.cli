@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "count": 77,
+  "count": 78,
   "demos": [
     {
       "name": "chaitin-business-model",
@@ -337,7 +337,7 @@
     },
     {
       "name": "demos-index",
-      "title": "HG 案例索引 · v3.12",
+      "title": "HG 案例索引 · v3.13",
       "type": "table",
       "entry": "demos-index.html",
       "featured": true,
@@ -589,6 +589,15 @@
       "title": "A 模板 · 分栏行布局（splitGrid 最小复现）",
       "type": "table",
       "entry": "split-grid-demo.html",
+      "featured": false,
+      "referenced": false,
+      "referenced_by": []
+    },
+    {
+      "name": "split-grid-gap-demo",
+      "title": "A 模板 · 分栏行布局 · maxCols 空轨对照",
+      "type": "table",
+      "entry": "split-grid-gap-demo.html",
       "featured": false,
       "referenced": false,
       "referenced_by": []
