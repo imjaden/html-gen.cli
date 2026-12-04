@@ -236,6 +236,26 @@ class TestSplitGrid(unittest.TestCase):
         for (t1, r1), (t2, r2) in zip(tops, tops[1:]):
             self.assertGreater(t2, t1, f'{r1} 与 {r2} 的 top 应递增且不同（{t1} vs {t2}）')
 
+    # 判据 10（v3.13，承 daily-checker 提醒「span ≠ weight」）：短行留空轨 / full 补位吃满
+    def test_14_span_is_not_weight_empty_tracks(self):
+        grid = {'grid': [['a', 'b', 'c'],        # maxCols=3 由本行定
+                         ['d'],                   # 独占 1 格且无 full ⇒ 右侧留 2 条空轨
+                         ['e', {'key': 'f', 'span': 'full'}]]}   # full 吃掉剩余轨
+        self._open(render(grid))
+        r = self._cells()
+        right = r['gridLeft'] + r['gridW']
+        by_row = {}
+        for i in r['items']:
+            by_row.setdefault(i['row'], []).append(i)
+        short = by_row['2']
+        self.assertEqual(len(short), 1, '第 2 行只声明 1 格')
+        self.assertLess(short[0]['x'] + short[0]['w'], right - 20,
+                        'span 是占列数、不是按比例分宽 ⇒ 短行格不得被拉伸到容器宽')
+        fill = by_row['3']
+        self.assertEqual(len(fill), 2, '第 3 行两格')
+        self.assertLessEqual(abs(max(c['x'] + c['w'] for c in fill) - right), 2,
+                             'span:"full" 应吃掉剩余轨直到容器右缘')
+
     # 判据 9（v3.12）：示例页是「能力存在」的验收面 —— 缺页/缺键即红
     def test_13_demo_page_pins_split_grid(self):
         page = ROOT / 'demos' / 'split-grid-demo.html'
@@ -318,6 +338,17 @@ class TestSplitGrid(unittest.TestCase):
         self.assertNotIn('NOPE', labels)
         errs = self.driver.execute_script('return window.__testErrors || [];')
         self.assertEqual(errs, [], f'不得产生 JS 错误: {errs}')
+
+    def test_15_gap_demo_page_pins_empty_track_case(self):
+        """v3.13：span ≠ weight 的对照示例页必须存在（daily-checker 段 A 会照它避坑）。"""
+        page = ROOT / 'demos' / 'split-grid-gap-demo.html'
+        src = ROOT / 'data' / '_split-grid-gap-demo.json'
+        self.assertTrue(page.is_file(), 'demos/split-grid-gap-demo.html 必须存在')
+        self.assertTrue(src.is_file(), 'data/_split-grid-gap-demo.json 必须存在')
+        raw = src.read_text(encoding='utf-8')
+        self.assertIn('"span": "full"', raw, '对照组 B 必须用 span:"full" 补位')
+        self.assertIn('["摘要"]', raw, '对照组 A 必须保留「只声明 1 格」的短行')
+        self.assertIn('.kv-grid', page.read_text(encoding='utf-8'), '示例页应真走栅格路径')
 
 
 if __name__ == '__main__':
