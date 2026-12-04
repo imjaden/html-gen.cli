@@ -108,6 +108,8 @@ CASE_TABLE_PRODUCTS = {
     'demos/drama/daming-strategy-table.html': 'data/_drama-table-daming-strategy.json',
     'demos/drama/yongzheng-strategy-table.html': 'data/_drama-table-yongzheng-strategy.json',
     'demos/drama/zhuyuanzhang-strategy-table.html': 'data/_drama-table-zhuyuanzhang-strategy.json',
+    # 2026-12-04 v3.12（承 daily-checker 转交件）：splitGrid 最小复现，示例页即验收面
+    'demos/split-grid-demo.html': 'data/_split-grid-demo.json',
 }
 CASE_SKIP = {
     'demos/markdown-spec.html': '改名 doc-features-demo.html 后的旧路径跳转桩',

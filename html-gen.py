@@ -12,7 +12,7 @@ Layer 3: 将 JSON/Markdown 注入模板，输出单文件 HTML
 import html, json, re, sys, os, time, argparse, types, unicodedata, hashlib
 from pathlib import Path
 
-__version__ = "3.11"             # CL016: 版本号 (格式 \d+\.\d+) —— 唯一来源(勿在 docstring 写死)
+__version__ = "3.12"             # CL016: 版本号 (格式 \d+\.\d+) —— 唯一来源(勿在 docstring 写死)
 __release_date__ = "2026-11-30"  # CL016: 发版日期 (格式 YYYY-MM-DD, 与版本同步)
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -876,7 +876,7 @@ TEMPLATE_CONTRACT = {
                 ('columnResize', '列宽拖拽 (false 时隐藏 resize handle)', 'true'),
                 ('columnsSplit', '分栏模式专用列集 (如 ["name","actions"]; 缺省按 preview 过滤)', ''),
                 ('hideEmptyCells', '分栏详情空值字段不渲染 (剩余格自动重排; 缺省 false 保持全列)', 'false'),
-                ('splitGrid', '分栏详情声明式行布局 {grid:[[key | {key,span:"full"|N} | "*"]], hide:[key], skipEmpty:bool}; catch-all "*" 展开剩余列且空集零节点; 缺省无 = 扁平自动填充', ''),
+                ('splitGrid', '分栏详情声明式行布局 {grid:[[key | {key,span:"full"|N} | "*"]], hide:[key], skipEmpty:bool}; catch-all "*" 展开剩余列且空集零节点; 行内权重用 span:N (轨道等宽 ⇒ span2+span1 = 2fr:1fr); skipEmpty 缺省继承 hideEmptyCells (缺省 false ⇒ 要用就显式 true); 缺省无 = 扁平 kv-list', ''),
                 ('modalRenderer', '自定义模态框渲染器 (如 skills 结构化详情)', ''),
                 ('defaultFilter', '初始筛选 {key,value,mode} 加载后自动按该列筛选', ''),
                 ('filterBar', '顶部筛选条 {column,allLabel,persist}: 渲染「所有 + 该列各值(带计数)」chips, 点击即按该列精确筛选, 选中态存 localStorage(html-gen:table:filter)', ''),
@@ -1695,6 +1695,7 @@ CASE_TEMPLATE = {
     'knowledge-guide.html': '知识库（模板C）', 'knowledge-demo.html': '知识库（模板C）',
     'slide-guide.html': '幻灯片（模板D）', 'slide-features-demo.html': '幻灯片（模板D）',
     'cli-guide.html': '文档（模板B）',
+    'split-grid-demo.html': '表格（模板A）',
 }
 
 # CL048: 案例标题统一为「{X} 模板 · {中文名}[ · 功能演示]」，与首页 index.html 的
@@ -1709,6 +1710,7 @@ CASE_TITLE = {
     'slide-guide.html': 'D 模板 · 幻灯片',
     'slide-features-demo.html': 'D 模板 · 幻灯片 · 功能演示',
     'cli-guide.html': 'CLI · 使用说明',
+    'split-grid-demo.html': 'A 模板 · 分栏行布局 · 功能演示',
 }
 
 
