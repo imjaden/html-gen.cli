@@ -210,6 +210,7 @@ doc 模板 `?width=` 增第四档 `xwide` (v3.8, 2026-11-28) — `body.width-xwi
 模板源目录归位 templates/ (v3.10) — Layer 1 `style-guide.css` + Layer 2 `layout-*.html` 从仓根移入 `templates/`（根目录只剩 Layer 3 CLI + 落地页）；打包面同步 `src/html_gen/templates/`；**tpl 戳不变**（戳取文件内容 sha256） ✅ — templates/ + scripts/build-package.py
 knowledge 页签点击加载首条 (v3.10) — 点顶部页签 = 载入该组左侧菜单第 1 条（不再停根页）；根页入口收敛到左上角标题 / ⌘K ✅ — templates/layout-knowledge.html
 knowledge 菜单地图改单列纵向平铺 (v3.10) — 移除「章节 \ 类目」行表头列，每组一列、组内条目一行一条自上而下；空单元格归零（knowledge-demo 由 810 格 746 空 → 15 列 0 空） ✅ — templates/layout-knowledge.html
+分栏行布局示例页 + 判据补齐 (v3.12, 2026-12-04) — 新建 `demos/split-grid-demo.html`（单源 `data/_split-grid-demo.json`）覆盖显式行/整行跨列/权重 span/通配+hide/空值不占格/时间双列；`test_12` 补「行宽≈容器宽±2px + 相邻行 top 不同」，`test_13` 守示例页键位 ✅ — demos/split-grid-demo.html
 knowledge 菜单地图长列折叠 (v3.11, 2026-11-30) — 单列条目 >12 条时前 12 条直显、其余收进 `.kw-map-rest`，列尾出「＋N 更多」按钮点击展开/收起（knowledge-demo 3 个长列 19/14/27 条 → 各首屏 12 条，地图高 3321 → 2644px；地图区内部滚动） ✅ — templates/layout-knowledge.html
 table 筛选标签统一 chip 语法 (v3.9, 2026-11-29) — `.tab-btn` 与 `.fb-chip` 收敛为 1acl Task 列表 `button.chip` 观感（6px 圆角 / 选中实心 `--cobalt-600` + 白字 / padding 2px 8px / 高约 22px；`inline-block` 保持「全部195」单行文本） ✅ — templates/layout-table.html / documents/templates.md
 table 序号列默认开启且页内编号 (v3.9) — 第 1 列「序号」1..本页条数（`showIndex: false` 可关；`data-idx` 仍为全表下标） ✅ — templates/layout-table.html / html-gen.py TEMPLATE_CONTRACT
