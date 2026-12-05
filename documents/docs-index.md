@@ -5,7 +5,7 @@
 
 | 文档 | 主题 | 类型 | 版本 | 日期 | 状态 | 行数 |
 |:-----|:-----|:-----|:-----|:-----|:-----|-----:|
-| documents/README.md | html-gen | readme | 1.0 | 2026-09-08 | current | 49 |
+| documents/README.md | html-gen | readme | 1.0 | 2026-09-08 | current | 67 |
 | documents/cli-reference.md | html-gen | guide | 1.0 | 2026-11-09 | current | 144 |
 | documents/data-formats.md | html-gen | guide | 1.0 | 2026-11-09 | current | 82 |
 | documents/directory-layout.md | html-gen | guide | 1.0 | 2026-11-09 | current | 70 |

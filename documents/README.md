@@ -15,7 +15,7 @@ tags: [html-gen, documents, handbook, archive, index]
 
 > html-gen.cli 的治理文档入口：**主题手册**（现行知识，v1.0 2026-09-08 落盘）位于本目录根；**历史 process 文档**（设计/评审/审计/流程 prompt）按主题与批次归档于 `archive/`；功能与运行事实源见仓库根 `features.md` 与 `skills/`。
 
-## 主题手册索引（现行知识）
+## 一、主题手册索引（现行知识）
 
 | 手册 | 主题/功能域 | 覆盖 | 对应素材归档桶 | 编制日期 |
 |:--|:--|:--|:--|:--|
@@ -25,20 +25,38 @@ tags: [html-gen, documents, handbook, archive, index]
 | pages-content-handbook-v1.0-20260908.md | 落地页双源与索引 + 内容案例（drama 知识库/表格、provinces/countries 双表数据工程） | 18 份 | solutions / root / review | 2026-09-08 |
 | engineering-testing-handbook-v1.0-20260908.md | 测试执行效率（pytest-xdist、sleep 调低、WebDriverWait、防 flaky） | 4 份 | root / review | 2026-09-08 |
 
-## 文档清单（机器台账，勿手改）
+## 二、文档清单（机器台账，勿手改）
 
 | 清单 | 口径 | 维护方式 |
 |:--|:--|:--|
 | `docs-index.md` | durable 面全量（与 vault 镜像口径一致）7 列：文档/主题/类型/版本/日期/状态/行数 | `python3 ~/CodeSpace/hermes-manager/scripts/hm-docs-index.py --root . --html`（由 hermes-manager 单源生成；`--check` 判漂移） |
 
-## 备注
+## 三、根级文档索引（全量 · `hm check readme` ① 校验面）
+
+> 本目录根 `.md` 全量清单；每行首列须与实物同名（`hm check readme` 逐名比对，缺一即红）。
+
+| 文档 | 类型 | 说明 | 行数 |
+|:--|:--|:--|--:|
+| `cli-reference.md` | reference | html-gen CLI 参考（子命令与脚本） | 144 |
+| `data-formats.md` | reference | html-gen 数据格式（table / knowledge / groups 输入） | 82 |
+| `directory-layout.md` | reference | html-gen 目录结构与双源漂移 | 70 |
+| `docs-index.md` | index | 文档清单机器索引（生成式，勿手改） | 27 |
+| `doc-slide-template-handbook-v1.0-20260908.md` | summary | doc/slide 模板手册 | 227 |
+| `engineering-testing-handbook-v1.0-20260908.md` | summary | html-gen 工程测试手册 | 121 |
+| `html-gen-cli-handbook-v1.0-20260908.md` | summary | html-gen CLI 手册 | 285 |
+| `pages-content-handbook-v1.0-20260908.md` | summary | html-gen 落地页与内容案例手册 | 224 |
+| `table-template-handbook-v1.0-20260908.md` | summary | table 模板手册 | 303 |
+| `templates.md` | reference | html-gen 模板三层与 Markdown 规则 | 142 |
+| `testing.md` | reference | html-gen 测试治理细则 | 117 |
+
+## 四、备注
 
 - 文档命名：`{topic}-handbook-v1.0-{date}.md`；主题手册只写「现行知识」，不复制命令细节之外的历史叙事。
 - `handoff/` 为跨 profile 交接快照，保留原位不归档；`.hermes-project.yaml` 活跃指向其中的 handoff-html-gen.cli-ops.md。
 - 归档桶命名 `{solutions,root,review}-{date}/`（review 单数，与源目录一致），分别对应设计最终版 / 根级散件 / 评审报告与流程 prompt；桶内为 point-in-time 快照，正文不追改。
 - `features.md`（仓库根）与 `skills/`、`prompts/` 是功能/运行事实源；`review-log.md` / `.review-level.yaml` 为审计历史记录，均保留原位不追改。
 
-## 归档批次记录
+## 五、归档批次记录
 
 | 执行日期 | 桶 | 数量 | 批次说明 |
 |:--|:--|:--|:--|
