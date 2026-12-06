@@ -1,8 +1,8 @@
 # 会话轮转入口 — html-gen.cli
-<!-- generated: 2026-12-04 · source: cache/draft/TODO-20261204.md · sha256:8a67ffdd -->
-> 派生: 待执行 **1** 条 · 最近闭环 **CL54** · 差异知会 无（未找到含「差异知会」的设计文档）
+<!-- generated: 2026-12-05 · source: cache/draft/TODO-20261205.md · sha256:6d2a6556 -->
+> 派生: 待执行 **1** 条 · 最近闭环 **CL55** · 差异知会 无（未找到含「差异知会」的设计文档）
 > （本行由 `hm loop entry-page` 自动统计，人工段勿复述这些数字；`hm check handoff` 校验人工段声明与实数一致）
-## 一、已登记待执行（来源: live draft cache/draft/TODO-20261204.md）
+## 一、已登记待执行（来源: live draft cache/draft/TODO-20261205.md）
 
 | 编号 | 标题 | 状态（派生摘要·全文见 draft） | kind | priority | 方案文档 |
 |:--|:--|:--|:--|:--|:--|
