@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.13+tplba8eebac">
+<meta name="generator" content="html-gen v3.14+tpl79925cdd">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>⚙️ CLI 使用说明</title>
@@ -318,6 +318,13 @@ body.show-toolbar .top-toolbar { display: flex; }
   margin-top: 30px;
   position: sticky; top: 0; z-index: 10;
   background: var(--surface-950);
+}
+/* CL059/A7: 锚点跳转补偿 —— sticky header 实测 58.5px（含 meta 行更高），不加补偿时 TOC 跳转后
+   目标标题被压在 header 下（实测 coveredPx 58.4）。两处都写：容器滚动走 scroll-padding，
+   window 滚动走 scroll-margin，避免依赖「谁在滚」。96px = header 高 + 一行 meta 余量。 */
+.doc-main { scroll-padding-top: 96px; }
+.doc-main h1, .doc-main h2, .doc-main h3, .doc-main h4, .doc-main h5, .doc-main h6 {
+  scroll-margin-top: 96px;
 }
 .doc-header h1 { font-size: 1.3rem; font-weight: 700; color: #f0f0f0; margin: 0; }
 .doc-header .meta { font-size: 0.75rem; color: #6b7280; line-height: 1.6; margin-top: 6px; }
