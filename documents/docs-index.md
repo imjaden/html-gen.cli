@@ -13,7 +13,7 @@
 | documents/engineering-testing-handbook-v1.0-20260908.md | html-gen | guide | 1.0 | 2026-09-08 | current | 121 |
 | documents/html-gen-cli-handbook-v1.0-20260908.md | html-gen | guide | 1.0 | 2026-09-08 | current | 285 |
 | documents/pages-content-handbook-v1.0-20260908.md | html-gen | guide | 1.0 | 2026-09-08 | current | 224 |
-| documents/solutions/20261210-html-gen-pending-backlog-plan.md | html-gen | design | 1.0 | 2026-12-10 | current | 118 |
+| documents/solutions/20261210-html-gen-pending-backlog-plan.md | html-gen | design | 1.0 | 2026-12-10 | current | 130 |
 | documents/solutions/cl040-baseline-rewash-backfill-robustness-design-v1.0-20261113.md | cl040-baseline-rewash-backfill-robustness-design | design | 1.0 | 2026-11-13 | current | 502 |
 | documents/solutions/countries-issue-feedback-design-v1.4-20260911.md | countries-issue-feedback-design | design | 1.4 | 2026-09-11 | current | 133 |
 | documents/solutions/github-issue-feedback-skill-design-v1.2-20260912.md | github-issue-feedback-skill-design | design | 1.2 | 2026-09-12 | current | 203 |

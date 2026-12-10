@@ -64,6 +64,17 @@ tags: [html-gen, backlog, plan, governance, cross-repo]
 - 现 `2026-11-30`，实际版本 v3.13 内容跨到 12-10。你早前裁定「保持不动」（改日期会让 43 产物各漂一字节，收益仅显示口径）。
 - 此处仅列出以保完整；**不排期**。若将来发版，随 A1 一起把日期一次性对齐。
 
+### A7 doc 锚点被 sticky header 遮挡（S-M · 必要性中 · 跨仓来件 C1）
+
+- **场景**（script-miner 2026-12-10 转交件 C1）：B 型文档页点 TOC 锚点后标题被 `.doc-header`（sticky）压住。
+- **实测复现条件**（本仓 2026-12-10）：**只有当 `.doc-main` 成为真实滚动容器时**才复现 —— 实测把 `.doc-main` 限高 70vh 后点 `#规则`：
+  `headerBottom 58.5 / headingTop 0 / coveredPx 58.4`，即标题被完全遮在 header 下；`scroll-margin-top` 与 `scroll-padding-top` 现均为 `0/auto`。
+  默认演示页（`content 8067px > viewport 413px`，`doc-main` clientH=scrollH）里**滚动落在 window**，header 随页面滚走 ⇒ 反而不遮挡、但也失去「常驻」效果。
+- **方案**：`templates/layout-doc.html` 内补两条 CSS —— `.doc-main{scroll-padding-top:96px}`（容器滚动）+ `h1,h2,h3,h4,h5,h6{scroll-margin-top:96px}`（window 滚动兜底）。
+  96px = header 实测 58.5px + meta 行高余量；两处都写是为了不依赖「谁在滚」。
+- **代价/风险**：动 `layout-doc.html` ⇒ 戳 `ba8eebac` → 新戳，43 产物中 doc 类全量重生成 + 基线重刷，并按冻结承诺主动向 hm 发戳变更转交件。
+- **必要性**：中 —— 对方现网在用（他们页面即容器滚动形态），但属「体验瑕疵、不影响功能」；需你放行改模板。
+
 ## 二、跨仓 / 跨会话事项（我方不代改，只登记 + 转交）
 
 | 编号 | 对象 | 事项 | 我方动作 |
@@ -106,7 +117,8 @@ tags: [html-gen, backlog, plan, governance, cross-repo]
 ## 四、推荐执行顺序与理由
 
 ```
-A4 (2min) → A3 (20min) → A2 (30min) → ── 三条一条龙，一个提交链搞定「卫生 + 防回归 + 闸门绿」
+A4 ✅ → A3 ✅ → A2 ✅（2026-12-10 已落地，513→523 守卫 + quality 清零）
+A7 (30min，需放行：改 layout-doc 戳) → A1 (发版前，你点头才做)
                                        → A1 (发版前，你点头才做)
 B2/B3/B4/B5 转交 prompt 即时发出（0 成本，无依赖，可与 A 并行）
 B6 → 下一个 ops 会话第一项
