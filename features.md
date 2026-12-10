@@ -210,6 +210,7 @@ doc 模板 `?width=` 增第四档 `xwide` (v3.8, 2026-11-28) — `body.width-xwi
 模板源目录归位 templates/ (v3.10) — Layer 1 `style-guide.css` + Layer 2 `layout-*.html` 从仓根移入 `templates/`（根目录只剩 Layer 3 CLI + 落地页）；打包面同步 `src/html_gen/templates/`；**tpl 戳不变**（戳取文件内容 sha256） ✅ — templates/ + scripts/build-package.py
 knowledge 页签点击加载首条 (v3.10) — 点顶部页签 = 载入该组左侧菜单第 1 条（不再停根页）；根页入口收敛到左上角标题 / ⌘K ✅ — templates/layout-knowledge.html
 knowledge 菜单地图改单列纵向平铺 (v3.10) — 移除「章节 \ 类目」行表头列，每组一列、组内条目一行一条自上而下；空单元格归零（knowledge-demo 由 810 格 746 空 → 15 列 0 空） ✅ — templates/layout-knowledge.html
+doc 锚点遮挡修复 (v3.14, 2026-12-10) — `templates/layout-doc.html` 补 `.doc-main{scroll-padding-top:96px}` + `.doc-main h1..h6{scroll-margin-top:96px}`：此前 TOC 锚点跳转后标题被 sticky `.doc-header`（实测 58.5px）压住（容器滚动形态实测 coveredPx 58.4 → 修复后 0）；`test_doc_anchor_offset` 三静态 + 一真机守 ✅
 分栏行布局空轨对照示例 (v3.13, 2026-12-04) — `demos/split-grid-gap-demo.html`（源 `data/_split-grid-gap-demo.json`）：`span:N` 只占列不分宽，跨行 maxCols 不一致时短行右侧留空轨；要补位用 `span:"full"` 吃剩余轨。`test_14` 守两条几何（短行不被拉伸 / full 贴右缘），`test_15` 守示例页 ✅ — demos/split-grid-gap-demo.html
 分栏行布局示例页 + 判据补齐 (v3.12, 2026-12-04) — 新建 `demos/split-grid-demo.html`（单源 `data/_split-grid-demo.json`）覆盖显式行/整行跨列/权重 span/通配+hide/空值不占格/时间双列；`test_12` 补「行宽≈容器宽±2px + 相邻行 top 不同」，`test_13` 守示例页键位 ✅ — demos/split-grid-demo.html
 knowledge 菜单地图长列折叠 (v3.11, 2026-11-30) — 单列条目 >12 条时前 12 条直显、其余收进 `.kw-map-rest`，列尾出「＋N 更多」按钮点击展开/收起（knowledge-demo 3 个长列 19/14/27 条 → 各首屏 12 条，地图高 3321 → 2644px；地图区内部滚动） ✅ — templates/layout-knowledge.html
