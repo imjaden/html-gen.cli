@@ -35,6 +35,7 @@ source: AGENTS.md 外移（HTML-GEN-CL023）
 ### layout-table.html（A 型表格）
 - **键规范**（列类型 6 / 列属性 22 / Tab 6 / 选项 16 / options.feedback 5 / actions 7 / videos 5 / URL 状态 3 / CLI 参数 9）见 `html-gen help table` 的键规范段（单一事实源：`TEMPLATE_CONTRACT['table']`，由 `tests/test_help_contract.py` 双向守卫）
 - **页面级段落描述**：`--subtitle` / JSON 顶层 `subtitle`（优先级 CLI > JSON），h1 下方段落区，纯文本安全转义 + `\n` → `<br>`，显式传空串清空；无 subtitle 不渲染
+- **锚点跳转补偿**（v3.14）：`.doc-header` 是 sticky（`layout-doc.html:72-77`），故 `.doc-main` 写 `scroll-padding-top:96px`、标题写 `scroll-margin-top:96px`（两处同值，容器滚动与 window 滚动各管一半）。改任一值时两处必须同步 —— `tests/test_doc_anchor_offset.py::test_03_both_offsets_agree` 守；真机断言 `coveredPx ≤ 2`。
 - **Cinema 纪律化宽度模型**：`table-layout:fixed`，每列强制显式 width（默认 120px，actions 100px），无 colgroup，td `max-width:0` 强制截断
 - 实时搜索（300ms debounce）+ Cmd+F Spotlight 弹窗搜索
 - 多字段排序（Shift+点击二级排序），数字/中文 locale 排序
