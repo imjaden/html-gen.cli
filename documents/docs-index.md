@@ -19,9 +19,9 @@
 | documents/solutions/github-issue-feedback-skill-design-v1.2-20260912.md | github-issue-feedback-skill-design | design | 1.2 | 2026-09-12 | current | 203 |
 | documents/solutions/html-gen-clipboard-fallback-design-v1.2-20260927.md | html-gen-clipboard-fallback-design | design | 1.2 | 2026-09-27 | current | 474 |
 | documents/solutions/html-gen-help-contract-design-v1.4-20260917.md | html-gen-help-contract-design | design | 1.4 | 2026-09-17 | current | 713 |
-| documents/solutions/knowledge-root-map-and-spotlight-design-v1.0-20261123.md | knowledge-root-map-and-spotlight-design | design | v1.0 | 2026-11-23 | current | 155 |
+| documents/solutions/knowledge-root-map-and-spotlight-design-v1.0-20261123.md | html-gen | design | v1.0 | 2026-11-23 | current | 157 |
 | documents/solutions/slimdown-case-attribution-design-v1.0-20261117.md | slimdown-case-attribution-design | design | 1.0 | 2026-11-17 | current | 334 |
-| documents/solutions/table-split-grid-design-v1.0-20261109.md | table-split-grid-design | design | v1.0 | 2026-11-09 | current | 160 |
+| documents/solutions/table-split-grid-design-v1.0-20261109.md | html-gen | design | v1.0 | 2026-11-09 | current | 162 |
 | documents/solutions/table-text-xss-escape-design-v1.0-20260911.md | table-text-xss-escape-design | design | 1.0 | 2026-09-11 | current | 118 |
 | documents/table-template-handbook-v1.0-20260908.md | html-gen | guide | 1.0 | 2026-09-08 | current | 303 |
 | documents/templates.md | html-gen | guide | 1.0 | 2026-11-09 | current | 142 |

@@ -3,6 +3,10 @@ title: Handoff - review/20260712_011138_a
 date: 2026-08-22
 source_session: 20260712_011138_a87955
 generated_by: hermes-0.19.1
+topic: html-gen
+type: handoff
+version: 1.0
+author: html-gen-ops
 summary: 测试提速实施链审计 PASS（100/A）：T1-T7 全落地，并行 25.17s、146 tests 无回归，flaky toast 修复用 WebDrive
 next: 优先处理 qcc 引用口径（发布 GitHub Pages 前）。
 risk: 3 项 🟡 未处理：qcc 数据补来源/采集日期、chaitin-menu-design 版本号一致性、M4-2 中文文

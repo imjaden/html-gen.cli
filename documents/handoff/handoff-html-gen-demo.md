@@ -3,9 +3,13 @@ title: Handoff - ops/20260806_184202_8
 date: 2026-08-22
 source_session: 20260806_184202_8f3692
 generated_by: hermes-0.19.1
+topic: html-gen
+type: handoff
+version: 1.0
+author: html-gen-ops
 summary: <摘要开始>
 next: <摘要结束>
-risk: *下一步建议**：review 审计 prompt 已打印待授权→push github main；随后 chaitin
+risk: "*下一步建议**：review 审计 prompt 已打印待授权→push github main；随后 chaitin"
 ---
 
 # Handoff: html-gen-demo

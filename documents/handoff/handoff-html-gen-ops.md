@@ -3,6 +3,10 @@ title: Handoff - ops/20260808_151244_b
 date: 2026-08-22
 source_session: 20260808_151244_b1a815
 generated_by: hermes-0.19.1
+topic: html-gen
+type: handoff
+version: 1.0
+author: html-gen-ops
 summary: h4-h6 标题渲染、doc-body 三级宽度、show-md 路径显示、测试提速 165s→26s 四个功能链：设计→review→dev→验证→push
 next: 确认 3 个 strategy-table 改动的归属与意图（数据更新？），按规范 commit 后交 review p
 risk: 工作区有未提交变更：3 个 strategy-table html（drama 数据改动）+ .hermes-proje

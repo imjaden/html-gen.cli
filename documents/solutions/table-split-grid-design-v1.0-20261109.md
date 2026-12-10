@@ -1,6 +1,8 @@
 ---
 title: table 分栏详情「声明式行布局」设计（批2）
 version: v1.0
+topic: html-gen
+type: design
 date: 2026-11-09
 status: design-only
 closed_loop: HTML-GEN-CL027

@@ -8,6 +8,7 @@ status: done
 target_repo: html-gen
 in_reply_to: ~/CodeSpace/hermes-manager/documents/handoff/20261128-to-html-gen-width-xwide-prompt.md
 role: ops
+author: html-gen-ops
 ---
 
 # 回执：`?width=xwide` 已落地（方案 A）

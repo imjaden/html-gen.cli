@@ -1,6 +1,8 @@
 ---
 title: knowledge 模板「根页返回 + 菜单地图 + 统一搜索面板」设计
 version: v1.0
+topic: html-gen
+type: design
 date: 2026-11-23
 status: design-only
 closed_loop: HTML-GEN-CL047
