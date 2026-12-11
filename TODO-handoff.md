@@ -1,12 +1,12 @@
 # 会话轮转入口 — html-gen.cli
-<!-- generated: 2026-12-08 · source: cache/draft/TODO-20261208.md · sha256:134c9311 -->
-> 派生: 待执行 **1** 条 · 最近闭环 **CL300** · 差异知会 无（未找到含「差异知会」的设计文档）
+<!-- generated: 2026-12-11 · source: cache/draft/TODO-20261211.md · sha256:640ac256 -->
+> 派生: 待执行 **1** 条 · 最近闭环 **CL59** · 差异知会 无（未找到含「差异知会」的设计文档）
 > （本行由 `hm loop entry-page` 自动统计，人工段勿复述这些数字；`hm check handoff` 校验人工段声明与实数一致）
-## 一、已登记待执行（来源: live draft cache/draft/TODO-20261208.md）
+## 一、已登记待执行（来源: live draft cache/draft/TODO-20261211.md）
 
 | 编号 | 标题 | 状态（派生摘要·全文见 draft） | kind | priority | 方案文档 |
 |:--|:--|:--|:--|:--|:--|
-| HTML-GEN-CL049 | PyPI 打包态收口（src/ gitignore 遗留） | TODO | queued | low | - |
+| HTML-GEN-CL049 | PyPI 打包态收口（src/ gitignore 遗留） | 暂缓 | chore | low | - |
 <!-- generated end -->
 
 > 新会话开场只读本页：① 当前批次状态 ② 待执行清单（**串行，按序做**） ③ 关键指针。
