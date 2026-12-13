@@ -72,6 +72,8 @@
 
 ### Internal（不进用户可感知面）
 
+- 产物 `generator` 戳纳入守卫：版本段必须等于 `__version__`、模板段必须命中当前模板 sha8 集合
+  （`tests/test_dist_version_sync.py::TestGeneratorStamp`；`demos/slimdown/` 冻结副本按预期跳过）
 - 测试基线：43 可 verify 产物 / 51 项钉子 / 78 demos / 19 独立案例；本项目自 v3.10 起模板戳（`tpl<sha8>`）随 `<meta name="generator">` 输出，供下游页壳判断是否需要重生成。
 
 ## 2026-08-28（3.3）

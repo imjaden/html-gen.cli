@@ -119,7 +119,9 @@ python3 scripts/build-dist.py             # 删旧 → python -m build --no-isol
 ```
 
 - `dist/` 被 `.gitignore` 忽略 ⇒ 无人对账时会静默停留在很久以前的版本（实测曾停在 3.3 而源码已 3.14）
-- 守卫 `tests/test_dist_version_sync.py`：dist 非空 / **全部**产物版本等于源码（残留旧版本也红）/ 解析器反例自证
+- 守卫 `tests/test_dist_version_sync.py`：dist 非空 / **全部**产物版本等于源码（残留旧版本也红）/ 解析器反例自证；
+  另守产物内 `<meta name="generator">` 戳：版本段 == `__version__`、模板段 ∈ 当前五模板 sha8 集合
+  （`demos/slimdown/` 为冻结副本、真源在 script-miner-CL389，按预期停在 v3.8，用例显式排除）
 - 版本日志 `CHANGELOG.md`：`## Unreleased` 随手追加；`## YYYY-MM-DD（版本号）` 为已发版账本
 
 ## 三层架构
