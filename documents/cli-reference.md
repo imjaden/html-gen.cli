@@ -122,6 +122,7 @@ python3 scripts/build-dist.py             # 删旧 → python -m build --no-isol
 - 守卫 `tests/test_dist_version_sync.py`：dist 非空 / **全部**产物版本等于源码（残留旧版本也红）/ 解析器反例自证；
   另守产物内 `<meta name="generator">` 戳：版本段 == `__version__`、模板段 ∈ 当前五模板 sha8 集合
   （`demos/slimdown/` 为冻结副本、真源在 script-miner-CL389，按预期停在 v3.8，用例显式排除）
+- **干净克隆验收一键化**：`python3 scripts/verify-clean-clone.py`（`--no-tests` 只验安装链 / `--keep` 保留现场 / `$HG_PY` 覆盖解释器）跑「克隆 → 克隆内 `src/` 缺失不变量 → `build-package.py` → venv `pip install -e .` → 版本 == `__version__` → 全量测试」，退出码 0/1/2。CL049 的判据由此固化，不再靠人肉记忆（2026-12-13 实测 5/5 通过）。
 - 版本日志 `CHANGELOG.md`：`## Unreleased` 随手追加；`## YYYY-MM-DD（版本号）` 为已发版账本
 - **安装路径有两套，别混**：① 支持路径 = `bash install.sh -i`（符号链接 `html-gen.py`，跑仓内源码，**不需要** `src/`）；② 打包路径 = `build-package.py` → `build-dist.py` 出 wheel。**干净克隆直接 `pip install .` 会失败**（`src/` 被 gitignore、尚未生成）——这是设计使然而非缺陷；要 pip 装就先跑 `build-package.py`（2026-12-13 实测：`pip install -e .` → `html-gen v3.14`，套件 532 passed / 1 skipped，`TestPackageSourceSync` 通过未 skip）
 
