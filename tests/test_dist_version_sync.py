@@ -47,9 +47,13 @@ def dist_versions(dist: Path = DIST) -> dict:
 
 class TestDistVersionSync(unittest.TestCase):
     def test_01_dist_has_artifacts(self):
+        # 干净克隆常态: dist/ 被 .gitignore 忽略 ⇒ 目录不存在。此时「未构建」不等于「版本漂移」，
+        # 应 skip 而不是红（否则任何人在新克隆上跑套件都先红一次，CL049 的判据被这条误伤）。
+        if not DIST.exists():
+            self.skipTest('dist/ 未构建（gitignore，干净克隆常态）—— 发布前跑 `python3 scripts/build-dist.py`')
         arts = dist_versions()
         self.assertTrue(arts,
-                        'dist/ 无 .whl/.tar.gz —— 交付面为空；先跑 `python3 scripts/build-dist.py`')
+                        'dist/ 存在但无 .whl/.tar.gz —— 交付面为空；先跑 `python3 scripts/build-dist.py`')
 
     def test_02_all_artifacts_match_source(self):
         src = source_version()
