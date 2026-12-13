@@ -76,5 +76,51 @@ class TestDistVersionSync(unittest.TestCase):
         self.assertIsNone(artifact_version('unrelated-1.0.tar.gz'), '非本包产物应返回 None')
 
 
+class TestGeneratorStamp(unittest.TestCase):
+    """产物内 `<meta name="generator">` 三处一致的第三处：版本段与戳段都不能漂。
+
+    口径来源 `html-gen.py::_template_stamp`：`html-gen v<__version__>+tpl<sha8(模板文件)>`。
+    · 版本段 ≠ `__version__` ⇒ 产物没随版本重建（发版漏刷）
+    · 戳段 ∉ 当前五个模板的 sha8 集合 ⇒ 模板改了但产物没重生成（下游页壳据此判「要不要重刷」）
+    """
+
+    TPL_DIR = ROOT / 'templates'
+    RE_GEN = re.compile(r'<meta name="generator" content="html-gen v([\d.]+)\+tpl([0-9a-f]{8}|unknown)">')
+
+    @classmethod
+    def setUpClass(cls):
+        cls.products = {}
+        for p in sorted(list((ROOT / 'demos').glob('*.html')) + list((ROOT / 'demos').glob('*/*.html'))):
+            # 冻结副本排除: demos/slimdown 自 SCRIPT-MINER-CL389 起真源在 script-miner，
+            # 本仓不得重建（.githooks/pre-commit 拦截）；其页面停在 v3.8 是**预期**，不是漂移。
+            if p.relative_to(ROOT).as_posix().startswith('demos/slimdown/'):
+                continue
+            m = cls.RE_GEN.search(p.read_text(encoding='utf-8', errors='ignore'))
+            if m:
+                cls.products[p.relative_to(ROOT).as_posix()] = m.groups()
+        cls.stamps = {f'{f.stem}': __import__('hashlib').sha256(f.read_bytes()).hexdigest()[:8]
+                      for f in cls.TPL_DIR.glob('*') if f.suffix in ('.html', '.css')}
+
+    def test_01_products_carry_stamp(self):
+        self.assertGreater(len(self.products), 20,
+                           f'只找到 {len(self.products)} 个带 generator 戳的产物 —— 重建链是否断？')
+
+    def test_02_version_segment_matches_source(self):
+        src = source_version()
+        bad = {k: v[0] for k, v in self.products.items() if v[0] != src}
+        self.assertFalse(bad, (
+            f'源码 __version__={src}，但 {len(bad)} 个产物戳段版本对不上（发版漏刷产物）: '
+            + '；'.join(f'{k} → v{v}' for k, v in list(bad.items())[:6])
+            + ' ⇒ 重跑 `demo --rebuild` + `scripts/build-dist.py`'))
+
+    def test_03_tpl_segment_matches_current_templates(self):
+        cur = set(self.stamps.values())
+        bad = {k: v[1] for k, v in self.products.items() if v[1] not in cur}
+        self.assertFalse(bad, (
+            f'{len(bad)} 个产物的模板戳不在当前模板 sha8 集合内（模板改了但产物没重生成）: '
+            + '；'.join(f'{k} → tpl{v}' for k, v in list(bad.items())[:6])
+            + f' ⇒ 当前模板戳 {sorted(cur)}'))
+
+
 if __name__ == '__main__':
     unittest.main()
