@@ -107,6 +107,21 @@ python3 scripts/countries-issue-sync.py --apply --no-commit  # 只写盘重建�
 - 重建参数固化在 `targets.<name>.rebuild.args`（含 `--github-url`/`--home-url`/`--favicon`/`--feedback-repo`），apply 时打印 `[执行]`
 - 复用：新增案例只需追加一份 target（join key：countries=country_zh、provinces=province、drama=strategy/era）
 
+## 发版与交付产物
+
+本仓未上 PyPI（短名 `html-gen` 被占；`html-gen-cli` 空位待批准），「发版」= 重建 `dist/` 并保证
+「`html-gen.py` 的 `__version__` == `dist/` 产物文件名版本 == 产物内 `generator` 戳」三处一致。
+
+```bash
+python3 scripts/build-package.py          # 先同步 src/html_gen/（templates/ skills/ 变动后必跑）
+python3 scripts/build-dist.py --dry-run   # 打印将删除的旧产物 + 构建命令
+python3 scripts/build-dist.py             # 删旧 → python -m build --no-isolation → 版本自检
+```
+
+- `dist/` 被 `.gitignore` 忽略 ⇒ 无人对账时会静默停留在很久以前的版本（实测曾停在 3.3 而源码已 3.14）
+- 守卫 `tests/test_dist_version_sync.py`：dist 非空 / **全部**产物版本等于源码（残留旧版本也红）/ 解析器反例自证
+- 版本日志 `CHANGELOG.md`：`## Unreleased` 随手追加；`## YYYY-MM-DD（版本号）` 为已发版账本
+
 ## 三层架构
 
 ```
