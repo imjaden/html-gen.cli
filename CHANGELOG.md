@@ -8,14 +8,8 @@
 
 ## Unreleased
 
-> 以下 3.4 – 3.14 均已进源码与产物，但**从未打包**（`dist/` 长期停在 3.3）。打包与守卫见 `tests/test_dist_version_sync.py`。
+> 以下 3.4 – 3.13 已进源码与产物，但**从未打包**（`dist/` 曾长期停在 3.3）。3.14 已于 2026-12-13 打包，见下方已发版节。打包与守卫见 `tests/test_dist_version_sync.py`。
 
-### 3.14 — 文档页点目录跳转，标题不再被顶部栏遮住
-
-- **在 B 型文档页点左侧目录条目，跳过去的标题藏在顶部栏底下** —— 之前：跳到「规则」，标题正好被压在 sticky 顶部栏后面（实测被遮 58.4px），得再手动往下滚一下；现在：标题落在顶部栏正下方，遮挡 0px。
-  - `templates/layout-doc.html`：`.doc-main{scroll-padding-top:96px}` + `.doc-main h1..h6{scroll-margin-top:96px}`（两处同值：容器滚动 / 整页滚动各管一半）
-  - 守卫 `tests/test_doc_anchor_offset.py`：3 条静态（padding/margin/两值相等）+ 1 条真机（`coveredPx ≤ 2`）
-  - 模板戳 `layout-doc` `ba8eebac` → `79925cdd`
 
 ### 3.13 — 分栏表格「跨度不等于权重」有了可对照的示例页
 
@@ -75,6 +69,17 @@
 - 产物 `generator` 戳纳入守卫：版本段必须等于 `__version__`、模板段必须命中当前模板 sha8 集合
   （`tests/test_dist_version_sync.py::TestGeneratorStamp`；`demos/slimdown/` 冻结副本按预期跳过）
 - 测试基线：43 可 verify 产物 / 51 项钉子 / 78 demos / 19 独立案例；本项目自 v3.10 起模板戳（`tpl<sha8>`）随 `<meta name="generator">` 输出，供下游页壳判断是否需要重生成。
+
+## 2026-12-13（3.14）
+
+Released: `dist/` 重建 `html_gen_cli-3.14-py3-none-any.whl` + `.tar.gz`（旧 3.3 两件已删）· **未上 PyPI**（短名被他人占用，`html-gen-cli` 空位待批准）
+
+### 文档页点目录跳转，标题不再被顶部栏遮住
+
+- **在 B 型文档页点左侧目录条目，跳过去的标题藏在顶部栏底下** —— 之前：跳到「规则」，标题正好被压在 sticky 顶部栏后面（实测被遮 58.4px），得再手动往下滚一下；现在：标题落在顶部栏正下方，遮挡 0px。
+  - `templates/layout-doc.html`：`.doc-main{scroll-padding-top:96px}` + `.doc-main h1..h6{scroll-margin-top:96px}`（两处同值：容器滚动 / 整页滚动各管一半）
+  - 守卫 `tests/test_doc_anchor_offset.py`：3 条静态（padding/margin/两值相等）+ 1 条真机（`coveredPx ≤ 2`）
+  - 模板戳 `layout-doc` `ba8eebac` → `79925cdd`
 
 ## 2026-08-28（3.3）
 
