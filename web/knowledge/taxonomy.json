@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "updated": "2026-12-14",
+  "groups": [
+    {
+      "key": "overview",
+      "label": "总览",
+      "icon": "📌"
+    },
+    {
+      "key": "docs",
+      "label": "指南文档",
+      "icon": "📚"
+    },
+    {
+      "key": "handbook",
+      "label": "手册",
+      "icon": "📖"
+    }
+  ],
+  "items": [
+    {
+      "source": "README.md",
+      "group": "overview",
+      "section": "总览",
+      "section_icon": "📌",
+      "order": 10,
+      "title": "项目说明"
+    },
+    {
+      "source": "AGENTS.md",
+      "group": "overview",
+      "section": "总览",
+      "section_icon": "📌",
+      "order": 20,
+      "title": "协作边界"
+    },
+    {
+      "source": "features.md",
+      "group": "overview",
+      "section": "总览",
+      "section_icon": "📌",
+      "order": 30,
+      "title": "功能清单"
+    },
+    {
+      "source": "documents/docs-index.md",
+      "group": "docs",
+      "section": "指南文档",
+      "section_icon": "📚",
+      "order": 40,
+      "title": "文档索引"
+    },
+    {
+      "source": "documents/cli-reference.md",
+      "group": "docs",
+      "section": "指南文档",
+      "section_icon": "📚",
+      "order": 50,
+      "title": "CLI 参考"
+    },
+    {
+      "source": "documents/templates.md",
+      "group": "docs",
+      "section": "指南文档",
+      "section_icon": "📚",
+      "order": 60,
+      "title": "模板体系"
+    },
+    {
+      "source": "documents/data-formats.md",
+      "group": "docs",
+      "section": "指南文档",
+      "section_icon": "📚",
+      "order": 70,
+      "title": "数据格式"
+    },
+    {
+      "source": "documents/testing.md",
+      "group": "docs",
+      "section": "指南文档",
+      "section_icon": "📚",
+      "order": 80,
+      "title": "测试细则"
+    },
+    {
+      "source": "documents/directory-layout.md",
+      "group": "docs",
+      "section": "指南文档",
+      "section_icon": "📚",
+      "order": 90,
+      "title": "目录结构"
+    },
+    {
+      "source": "documents/html-gen-cli-handbook-v1.0-20260908.md",
+      "group": "handbook",
+      "section": "手册",
+      "section_icon": "📖",
+      "order": 100,
+      "title": "CLI 全解"
+    },
+    {
+      "source": "documents/doc-slide-template-handbook-v1.0-20260908.md",
+      "group": "handbook",
+      "section": "手册",
+      "section_icon": "📖",
+      "order": 110,
+      "title": "doc/slide 模板"
+    },
+    {
+      "source": "documents/table-template-handbook-v1.0-20260908.md",
+      "group": "handbook",
+      "section": "手册",
+      "section_icon": "📖",
+      "order": 120,
+      "title": "table 模板"
+    },
+    {
+      "source": "documents/pages-content-handbook-v1.0-20260908.md",
+      "group": "handbook",
+      "section": "手册",
+      "section_icon": "📖",
+      "order": 130,
+      "title": "落地页案例"
+    },
+    {
+      "source": "documents/engineering-testing-handbook-v1.0-20260908.md",
+      "group": "handbook",
+      "section": "手册",
+      "section_icon": "📖",
+      "order": 140,
+      "title": "工程测试"
+    }
+  ]
+}

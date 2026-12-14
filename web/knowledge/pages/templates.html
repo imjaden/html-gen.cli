@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<!-- hm-docs-src-sha256: dd2a7aa8d2075e3cf5e78459f03da9a1ef45881c388ff632dd7400a59f79103c -->
+<html lang="zh-CN">
+<head>
+<meta name="generator" content="html-gen v3.14+tpl79925cdd">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>模板体系</title>
+<link rel="icon" type="image/png" href="/static/img/favicon.png" data-favicon-chain="1">
+<style>
+/* ═══════════════════════════════════════════
+   style-guide.css
+   Layer 1 — CSS 变量 + 基础组件
+   来源：favorite-manager/index.html 深色主题
+   版本：1.0(2026-07-01)
+   ═══════════════════════════════════════════ */
+
+:root {
+  --cobalt-50: #eef2ff;
+  --cobalt-100: #e0e7ff;
+  --cobalt-400: #818cf8;
+  --cobalt-500: #6366f1;
+  --cobalt-600: #4f46e5;
+  --cobalt-700: #4338ca;
+  --cobalt-800: #3730a3;
+  --cobalt-900: #312e81;
+  --cobalt-950: #1e1b4b;
+  --accent-400: #facc15;
+  --accent-500: #eab308;
+  --accent-600: #ca8a04;
+  --hl-bg: rgba(250, 204, 21, .18);
+  --hl-fg: #fde68a;
+  --surface-800: #1e1e2e;
+  --surface-850: #181825;
+  --surface-900: #11111b;
+  --surface-950: #0a0a14;
+  --text-primary: #f0f0f0;
+  --text-body: #e0e0e0;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+  --text-faint: #555555;
+  --border-strong: #2a2a3e;
+  --border-soft: #1a1a2e;
+  --code-bg: #0d0d1a;
+  --code-text: #b0b0c0;
+  --code-cmd: #e0e0e0;
+  --hero-title-from: #ffffff;
+  --gh-corner-fill: rgba(0,0,0,0.41);
+  --gh-octocat: var(--text-secondary);
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
+}
+
+/* ── Light Theme（浅色变量组；模板页另有局部覆盖，此处为基座） ── */
+:root.light {
+  --surface-950: #f5f5f5;
+  --surface-900: #ffffff;
+  --surface-850: #f0f0f0;
+  --surface-800: #e8e8e8;
+  --cobalt-950: #eef2ff;
+  --cobalt-600: #6366f1;
+  --cobalt-700: #4338ca;
+  --cobalt-400: #6366f1;
+  --cobalt-300: #818cf8;
+  --text-primary: #1f2328;
+  --text-body: #333333;
+  --text-secondary: #57606a;
+  --text-muted: #6e7681;
+  --text-faint: #8b949e;
+  --border-strong: #d0d7de;
+  --border-soft: #e5e7eb;
+  --code-bg: #f6f8fa;
+  --code-text: #57606a;
+  --code-cmd: #1f2328;
+  --hl-bg: rgba(250, 204, 21, .45);
+  --hl-fg: #5a4600;
+  --hero-title-from: #1f2328;
+  --gh-corner-fill: rgba(0,0,0,0.75);
+  --gh-octocat: #ffffff;
+}
+:root.light body { color: var(--text-body); background: var(--surface-950); }
+:root.light h1 { color: var(--text-primary); }
+:root.light h2 { color: var(--text-body); }
+:root.light h3 { color: #333333; }
+:root.light a { color: var(--cobalt-600); }
+:root.light a:hover { color: var(--cobalt-700); }
+:root.light code { background: rgba(0,0,0,0.06); color: #555555; }
+:root.light pre { background: #f0f0f0; border-color: #dddddd; color: #333333; }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans);
+  background: var(--surface-950);
+  color: var(--text-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1 { font-size: 1.4rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.75rem; }
+h2 { font-size: 1.15rem; font-weight: 600; color: var(--text-body); margin: 1.25rem 0 0.5rem; }
+h3 { font-size: 1rem; font-weight: 600; color: #d0d0d0; margin: 1rem 0 0.4rem; }
+p  { margin-bottom: 0.6rem; }
+a { color: var(--cobalt-400); text-decoration: none; }
+a:hover { color: var(--cobalt-500); text-decoration: underline; }
+code {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  background: rgba(255,255,255,0.06);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+}
+mark.hl {
+  background: var(--hl-bg);
+  color: var(--hl-fg);
+  padding: 0 2px;
+  border-radius: var(--radius-sm);
+}
+pre {
+  background: #0d0d1a;
+  border: 1px solid #2a2a3e;
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+pre code { background: none; padding: 0; }
+
+/* ── Data Table ── */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--surface-900);
+  border-bottom: 1px solid #2a2a3e;
+  padding: 8px 10px; text-align: left; font-size: 0.7rem; font-weight: 600;
+  color: #9ca3af; text-transform: uppercase; letter-spacing: 0.05em;
+  white-space: nowrap; user-select: none;
+}
+.data-table th.sortable { cursor: pointer; }
+.data-table th.sortable::after { content: ' \25bc'; font-size: 10px; color: #555; }
+.data-table th.sort-asc::after { content: ' \25b2'; color: var(--cobalt-400); }
+.data-table th.sort-desc::after { content: ' \25bc'; color: var(--cobalt-400); }
+.data-table td {
+  padding: 8px 10px; border-bottom: 1px solid #1a1a2e;
+  font-size: 0.8rem; vertical-align: middle;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.data-table tr { transition: background 0.15s; }
+.data-table tbody tr:hover { background: rgba(79,70,229,0.08); }
+.data-table tbody tr.selected { background: rgba(79,70,229,0.15); }
+
+/* ── Badges ── */
+.badge-red    { background: #3b1f1f; color: #f87171; }
+.badge-yellow { background: #3b351f; color: #fbbf24; }
+.badge-blue   { background: #1e3a5f; color: #60a5fa; }
+.badge-black  { background: #1a1a1a; color: #9ca3af; border: 1px solid #333; }
+.badge { display: inline-block; padding: 1px 8px; border-radius: var(--radius-full); font-size: 0.7rem; margin: 1px; }
+
+/* ── Tag Pill ── */
+.tag-pill {
+  display: inline-block; padding: 1px 8px;
+  border-radius: var(--radius-full);
+  font-size: 0.7rem; margin: 1px;
+  cursor: pointer; transition: opacity 0.15s;
+}
+.tag-pill:hover { opacity: 0.8; }
+
+/* ── Input ── */
+.input-dark {
+  background: #0f0f1a;
+  border: 1px solid #2a2a3e;
+  color: #e0e0e0;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  outline: none;
+  font-size: 0.85rem;
+  font-family: inherit;
+}
+.input-dark:focus { border-color: var(--cobalt-600); box-shadow: 0 0 0 2px rgba(79,70,229,0.2); }
+.input-dark::placeholder { color: #555; }
+
+/* ── Buttons ── */
+.btn {
+  padding: 6px 14px; border-radius: var(--radius-md);
+  border: none; cursor: pointer; font-size: 0.8rem;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.btn-primary { background: var(--cobalt-600); color: white; }
+.btn-primary:hover { background: var(--cobalt-700); }
+.btn-danger { background: #dc2626; color: white; }
+.btn-danger:hover { background: #b91c1c; }
+.btn-ghost {
+  background: transparent; color: #9ca3af;
+  border: 1px solid #2a2a3e;
+}
+.btn-ghost:hover { color: #e0e0e0; border-color: #555; }
+.btn-sm { padding: 3px 10px; font-size: 0.72rem; }
+
+/* ── Pager ── */
+.pager { display: flex; gap: 4px; justify-content: center; align-items: center; margin-top: 16px; }
+.pager button { min-width: 32px; }
+
+/* ── Batch Bar ── */
+.batch-bar {
+  display: none;
+  background: var(--cobalt-950);
+  border: 1px solid var(--cobalt-700);
+  border-radius: var(--radius-lg);
+  padding: 10px 16px; margin-bottom: 12px;
+  align-items: center; gap: 12px;
+}
+.batch-bar.active { display: flex; }
+
+/* ── Modal ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: none; align-items: center; justify-content: center;
+  z-index: 100;
+}
+.modal-overlay.active { display: flex; }
+.modal-box {
+  background: var(--surface-900);
+  border-radius: var(--radius-xl);
+  padding: 20px 24px;
+  width: 420px; max-width: 90vw;
+  border: 1px solid #2a2a3e;
+}
+.modal-box h3 { font-size: 0.9rem; font-weight: 700; color: #f0f0f0; margin-bottom: 12px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+/* ── Utility ── */
+.card { background: var(--surface-900); border: 1px solid #1a1a2e; border-radius: var(--radius-lg); overflow: hidden; }
+.wrapper { max-width: 1400px; margin: 0 auto; padding: 16px 20px; }
+.flex { display: flex; }
+.flex-1 { flex: 1; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.mb-3 { margin-bottom: 12px; }
+.text-xs { font-size: 0.75rem; }
+.text-gray { color: #9ca3af; }
+.w-full { width: 100%; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #2a2a3e; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #3a3a5e; }
+
+</style>
+<style>
+.doc-wrapper { display: flex; min-height: 100vh; }
+.doc-sidebar {
+  width: 260px; min-width: 260px;
+  background: var(--surface-900);
+  border-right: 1px solid #2a2a3e;
+  flex-direction: column;
+  position: sticky; top: 0; height: 100vh;
+  overflow-y: auto;
+  transition: width 0.25s, min-width 0.25s;
+}
+
+/* ── Bare mode: 默认隐藏侧边栏/工具栏，URL 入参驱动显示 ── */
+.doc-sidebar { display: none; }
+.top-toolbar { display: none; }
+body.show-sidebar .doc-sidebar { display: flex; }
+body.show-toolbar .top-toolbar { display: flex; }
+.doc-sidebar.collapsed { width: 48px; min-width: 48px; }
+.doc-sidebar-resize {
+  position: absolute; right: -4px; top: 0; bottom: 0; width: 8px;
+  cursor: col-resize; z-index: 20; transition: background 0.15s;
+}
+.doc-sidebar-resize:hover, .doc-sidebar-resize.active { background: var(--cobalt-600); opacity: 0.4; }
+.doc-sidebar.collapsed .doc-sidebar-header,
+.doc-sidebar.collapsed .doc-toc,
+.doc-sidebar.collapsed .doc-sidebar-footer { display: none; }
+.doc-sidebar-icon { display: none; font-size: 1.2rem; justify-content: center; align-items: center; padding: 14px 0 8px; cursor: pointer; user-select: none; }
+.doc-sidebar.collapsed .doc-sidebar-icon { display: flex; }
+.doc-sidebar-icon:hover { background: rgba(79,70,229,0.15); }
+.doc-sidebar-header {
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid #2a2a3e;
+  flex-shrink: 0;
+}
+.doc-sidebar-header .sidebar-title { font-size: 13px; font-weight: 700; color: var(--cobalt-400); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.doc-sidebar-header .sidebar-title:hover { color: var(--cobalt-300); }
+.doc-sidebar-header .sub { font-size: 11px; color: #6b7280; margin-top: 2px; }
+.doc-sidebar-header .sub-row { display: flex; align-items: center; justify-content: space-between; }
+.doc-h3-toggle { display: flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; font-size: 0.65rem; color: #6b7280; white-space: nowrap; }
+.doc-h3-toggle:hover { color: #9ca3af; }
+.doc-h3-toggle.on { color: var(--cobalt-400); }
+.doc-toc { flex: 1; overflow-y: auto; padding: 8px 0; }
+.doc-toc ul { list-style: none; padding: 0; margin: 0; }
+.doc-toc a {
+  display: block;
+  padding: 7px 18px 7px 0;
+  font-size: 0.8rem; color: #9ca3af;
+  text-decoration: none;
+  border-left: 3px solid transparent;
+  transition: all 0.15s;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.doc-toc a:hover { background: rgba(79,70,229,0.06); color: #e0e0e0; }
+.doc-toc a.active {
+  background: rgba(79,70,229,0.1);
+  color: var(--cobalt-400);
+  border-left-color: var(--cobalt-600);
+}
+.doc-toc .toc-h2 { padding-left: 16px; font-size: 0.75rem; }
+.doc-toc .toc-h3 { padding-left: 28px; font-size: 0.72rem; color: #6b7280; display: none; }
+.doc-toc .toc-h3.show { display: block; }
+
+.doc-main { flex: 1; min-width: 0; overflow-y: auto; }
+.doc-header {
+  padding: 0 80px;
+  margin-top: 30px;
+  position: sticky; top: 0; z-index: 10;
+  background: var(--surface-950);
+}
+/* CL059/A7: 锚点跳转补偿 —— sticky header 实测 58.5px（含 meta 行更高），不加补偿时 TOC 跳转后
+   目标标题被压在 header 下（实测 coveredPx 58.4）。两处都写：容器滚动走 scroll-padding，
+   window 滚动走 scroll-margin，避免依赖「谁在滚」。96px = header 高 + 一行 meta 余量。 */
+.doc-main { scroll-padding-top: 96px; }
+.doc-main h1, .doc-main h2, .doc-main h3, .doc-main h4, .doc-main h5, .doc-main h6 {
+  scroll-margin-top: 96px;
+}
+.doc-header h1 { font-size: 1.3rem; font-weight: 700; color: #f0f0f0; margin: 0; }
+.doc-header .meta { font-size: 0.75rem; color: #6b7280; line-height: 1.6; margin-top: 6px; }
+.doc-header .meta code { font-size: 0.72rem; background: rgba(255,255,255,0.04); padding: 1px 5px; }
+/* ── md 路径行: 默认隐藏, ?show-md=1 显示 (隐私) ── */
+.meta-path { display: none; }
+body.show-md .meta-path { display: inline; }
+.doc-body { padding: 0 80px; max-width: 960px; padding-bottom: 40px; font-size: 0.88rem; }
+/* ── Content width levels: ?width=narrow|medium|wide|xwide (default medium=960px) ── */
+body.width-narrow .doc-body { max-width: 720px; }
+body.width-wide .doc-body { max-width: 1280px; }
+/* xwide（CL048）: 跟随容器、上限 1600px —— 供嵌在宽容器（≈1340-1600）的知识站正文用，
+   避免 `wide` 1280 在 1600 视口留 ~60px、1920 留 ~250px 右侧空白（上游转交 20261128）。 */
+body.width-xwide .doc-body { max-width: min(100%, 1600px); }
+
+.doc-body h1 { font-size: 1.5rem; font-weight: 700; color: #f0f0f0; margin: 0.25rem 0 0.5rem; padding-bottom: 8px; border-bottom: 1px solid #2a2a3e; }
+.doc-body h1:first-child { margin-top: 0; }
+.doc-body h2 { font-size: 1.25rem; font-weight: 600; color: #e0e0e0; margin: 1rem 0 1rem 0; }
+.doc-body h3 { font-size: 1.05rem; font-weight: 600; color: #d0d0d0; margin: 0.5rem 0 0.3rem; }
+.doc-body h4 { font-size: 0.95rem; font-weight: 600; color: #c0c0c0; margin: 0.75rem 0 0.3rem; }
+.doc-body h5 { font-size: 0.88rem; font-weight: 600; color: #b0b0b0; margin: 0.6rem 0 0.25rem; }
+.doc-body h6 { font-size: 0.82rem; font-weight: 600; color: #a0a0a0; margin: 0.5rem 0 0.2rem; }
+.doc-body p { font-size: 0.88rem; line-height: 1.8; margin: 0.5rem 0; }
+.doc-body ul, .doc-body ol { margin: 0.6rem 0; padding-left: 1.5rem; }
+.doc-body li { line-height: 1.8; margin: 3px 0; }
+.doc-body table { border-collapse: collapse; margin: 0.75rem 0; width: 100%; font-size: 0.8rem; }
+.doc-body th, .doc-body td { border: 1px solid #2a2a3e; padding: 8px 12px; text-align: left; }
+.doc-body th { background: #0d0d1a; font-weight: 600; color: #9ca3af; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; }
+.doc-body tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+.doc-body tr:hover { background: rgba(79,70,229,0.06); }
+.doc-body code { font-family: var(--font-mono); font-size: 0.78rem; background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 3px; }
+.doc-body pre { position: relative; background: #0d0d1a; border: 1px solid #2a2a3e; border-radius: var(--radius-md); padding: 14px 16px; overflow-x: auto; margin: 0.75rem 0; }
+.doc-body pre code { background: none; padding: 0; font-size: 0.78rem; }
+.copy-btn { position: absolute; top: 6px; right: 6px; background: rgba(255,255,255,0.06); border: 1px solid #2a2a3e; color: #9ca3af; padding: 3px 8px; border-radius: var(--radius-sm); font-size: 0.65rem; cursor: pointer; font-family: inherit; transition: all 0.15s; opacity: 0; }
+pre:hover .copy-btn { opacity: 1; }
+.copy-btn:hover { background: rgba(79,70,229,0.2); color: var(--cobalt-400); border-color: var(--cobalt-600); }
+.doc-body blockquote { border-left: 3px solid var(--cobalt-600); margin: 0.1rem 0; padding: 2px 16px; background: rgba(79,70,229,0.06); color: #b0b0c0; }
+.doc-body hr { border: none; border-top: 1px solid #2a2a3e; margin: 0.5rem 0; }
+.doc-body img { max-width: 100%; border-radius: var(--radius-md); margin: 1rem 0; }
+.doc-footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #2a2a3e; font-size: 0.75rem; color: #6b7280; }
+
+.progress-bar { position: fixed; top: 0; left: 0; width: 0; height: 2px; background: var(--cobalt-600); z-index: 999; transition: width 0.1s linear; }
+
+.lightbox { display: none; position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.85); align-items: center; justify-content: center; cursor: zoom-out; }
+.lightbox.active { display: flex; }
+.lightbox img { max-width: 90vw; max-height: 90vh; border-radius: 8px; box-shadow: 0 8px 40px rgba(0,0,0,0.5); cursor: default; }
+.lightbox .lb-close { position: fixed; top: 16px; right: 20px; font-size: 28px; color: #aaa; cursor: pointer; line-height: 1; }
+.lightbox .lb-close:hover { color: #fff; }
+.doc-body img { cursor: zoom-in; }
+
+.anchor-link { opacity: 0; text-decoration: none; color: var(--cobalt-500); font-size: 0.75em; margin-left: 4px; font-weight: 400; transition: opacity 0.15s; }
+h2:hover .anchor-link, h3:hover .anchor-link, h4:hover .anchor-link, h5:hover .anchor-link, h6:hover .anchor-link { opacity: 1; }
+.anchor-link:hover { color: var(--cobalt-400); }
+
+.code-with-lines { counter-reset: line; padding-left: 0; }
+.code-with-lines .line::before { counter-increment: line; content: counter(line); display: inline-block; width: 2.5em; min-width: 2.5em; text-align: right; padding-right: 1em; color: #4a5568; user-select: none; }
+
+.doc-body blockquote.callout { border-left-width: 4px; padding: 10px 16px; margin: 0.75rem 0; }
+.doc-body blockquote.callout strong { font-weight: 700; }
+.doc-body blockquote.callout.note { border-left-color: var(--cobalt-500); background: rgba(79,70,229,0.08); color: #c0c4f0; }
+.doc-body blockquote.callout.tip { border-left-color: #34d399; background: rgba(52,211,153,0.08); color: #a7f3d0; }
+.doc-body blockquote.callout.warning { border-left-color: #fbbf24; background: rgba(251,191,36,0.08); color: #fde68a; }
+.doc-body blockquote.callout.danger { border-left-color: #f87171; background: rgba(248,113,113,0.08); color: #fecaca; }
+
+/* ── Sidebar Footer ── */
+.doc-sidebar-footer { padding: 8px 12px; border-top: 1px solid #2a2a3e; display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.doc-sidebar-footer .sb-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; border: 1px solid #2a2a3e; background: transparent; color: #6b7280; cursor: pointer; font-size: 0.7rem; transition: all 0.15s; font-family: inherit; }
+.doc-sidebar-footer .sb-btn:hover { background: rgba(79,70,229,0.1); color: #e0e0e0; }
+
+/* ── TOC Search ── */
+.doc-toc-search { display: none; padding: 6px 12px; border-bottom: 1px solid #2a2a3e; }
+.doc-toc-search.active { display: block; }
+.doc-toc-search input { width: 100%; box-sizing: border-box; padding: 6px 10px; border: 1px solid #2a2a3e; border-radius: 6px; background: #0d0d1a; color: #e0e0e0; font-size: 0.72rem; outline: none; font-family: inherit; }
+.doc-toc-search input:focus { border-color: var(--cobalt-600); }
+.doc-toc-search input::placeholder { color: #555; }
+:root.light .doc-toc-search { border-color: #e5e5e5; }
+:root.light .doc-toc-search input { background: #f5f5f5; border-color: #ddd; color: #333; }
+.doc-toc a.filtered-out { display: none; }
+
+/* ── Top-Right Toolbar ── */
+.top-toolbar { position: fixed; top: 12px; right: 88px; z-index: 900; align-items: center; gap: 2px; background: rgba(17,17,27,0.88); backdrop-filter: blur(12px); border: 1px solid #2a2a3e; border-radius: 28px; padding: 3px 5px; }
+:root.light .top-toolbar { background: rgba(255,255,255,0.88); border-color: #ddd; }
+.tb-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; border: none; background: transparent; color: #9ca3af; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; font-family: inherit; }
+.tb-btn:hover { background: rgba(79,70,229,0.15); color: #e0e0e0; }
+.tb-btn.active { background: var(--cobalt-600); color: #fff; }
+.tb-divider { width: 1px; height: 18px; background: #2a2a3e; margin: 0 3px; }
+
+/* ── Light Theme ── */
+:root.light { --surface-950: #f5f5f5; --surface-900: #ffffff; --surface-850: #f0f0f0; --surface-800: #e8e8e8; --cobalt-950: #eef2ff; --cobalt-600: #6366f1; }
+:root.light body { color: #333; background: #f5f5f5; }
+:root.light .doc-sidebar { background: #fff; border-color: #e5e5e5; }
+:root.light .doc-sidebar-header { border-color: #e5e5e5; }
+:root.light .doc-sidebar-footer { border-color: #e5e5e5; }
+:root.light .doc-toc a { color: #666; }
+:root.light .doc-toc a:hover { background: rgba(79,70,229,0.04); color: #333; }
+:root.light .doc-toc a.active { background: rgba(79,70,229,0.08); color: var(--cobalt-600); }
+:root.light .doc-body h2 { color: #222; }
+:root.light .doc-body h3 { color: #333; }
+:root.light .doc-body h4 { color: #444; }
+:root.light .doc-body h5 { color: #555; }
+:root.light .doc-body h6 { color: #666; }
+:root.light .doc-body p, :root.light .doc-body li { color: #444; }
+:root.light .doc-body code { background: rgba(0,0,0,0.06); color: #555; }
+:root.light .doc-body pre { background: #f0f0f0; border-color: #ddd; color: #333; }
+:root.light .doc-body blockquote { background: rgba(79,70,229,0.04); color: #555; border-color: var(--cobalt-400); }
+:root.light .doc-body table th { background: #f0f0f0; color: #555; }
+:root.light .doc-body table td { border-color: #ddd; }
+:root.light .doc-body hr { border-color: #ddd; }
+:root.light .doc-header { background: #f5f5f5; }
+:root.light .doc-header h1 { color: #222; }
+
+@media (max-width: 768px) {
+  .doc-sidebar { display: none; }
+  .doc-sidebar.open { display: flex; position: fixed; top: 0; left: 0; width: 260px; height: 100vh; z-index: 50; box-shadow: 4px 0 20px rgba(0,0,0,0.5); }
+  .doc-body { padding: 0 16px 40px; }
+  .doc-header { padding: 0 16px; }
+}
+
+@media print {
+  .doc-sidebar, .top-toolbar, .progress-bar, .github-corner, .github-corner-hit, .home-link { display: none !important; }
+  .doc-body { color: #000; }
+  .doc-body pre { background: #f5f5f5; border: 1px solid #ccc; color: #000; }
+  .doc-body code { background: #f0f0f0; color: #000; }
+  .doc-body a { color: #000; text-decoration: underline; }
+}
+/* ── GitHub Corner ── */
+.github-corner { position: fixed; top: 0; right: 0; z-index: 950; color: #9ca3af; pointer-events: none; }
+.github-corner-hit { position: fixed; top: 36px; right: 0; width: 36px; height: 36px; z-index: 951; cursor: pointer; }
+body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-hit, body:not(.show-toolbar) .home-link { display: none; }
+.github-corner:hover .octo-arm { animation: octocat-wave 560ms ease-in-out; }
+@keyframes octocat-wave { 0%,100%{transform:rotate(0)} 20%,60%{transform:rotate(-25deg)} 40%,80%{transform:rotate(10deg)} }
+  .home-link { position: fixed; top: 84px; right: 12px; z-index: 949; width: 36px; height: 36px; border-radius: 8px; background: rgba(0,0,0,0.41); display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 1rem; }
+  .home-link:hover { background: rgba(0,0,0,0.6); }
+  
+
+</style>
+<script data-favicon-chain="1">(function(){var q=["/static/img/favicon.png", "https://www.jaden.tech/static/img/favicon.png", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAI0lEQVR42mPwd3v6nxLMMAwNIAToYwAu544kAwY2FkZgXgAA0G21l0mxILoAAAAASUVORK5CYII="],i=0,l=document.querySelector('link[rel="icon"]'),g=function(){if(i>=q.length)return;var p=new Image();p.onload=function(){l&&(l.href=q[i])};p.onerror=function(){i++;g()};p.src=q[i]};g()})();</script>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <span class="lb-close" onclick="closeLightbox()">✕</span>
+  <img id="lightboxImg" src="" alt="">
+</div>
+
+<!-- Top-Right Toolbar -->
+<div class="top-toolbar" id="topToolbar">
+  <button class="tb-btn active" id="langZh" onclick="setLang('zh')" title="中文">🇨🇳</button>
+  <button class="tb-btn" id="langEn" onclick="setLang('en')" title="English">🇺🇸</button>
+  <span class="tb-divider"></span>
+  <button class="tb-btn" id="themeBtn" onclick="toggleTheme()" title="切换主题">🌙</button>
+</div>
+
+
+
+<div class="doc-wrapper">
+  <aside class="doc-sidebar" id="sidebar">
+    <div class="doc-sidebar-resize" id="sbResize"></div>
+    <div class="doc-sidebar-icon" onclick="toggleSidebar()" title="展开侧边栏">📄</div>
+    <div class="doc-sidebar-header">
+      <div class="sidebar-title" title="模板体系" id="sidebarTitle">📄 模板体系</div>
+      <div class="sub-row">
+        <div class="sub"></div>
+        <div class="doc-h3-toggle" id="h3Toggle" onclick="toggleH3()">H3</div>
+      </div>
+    </div>
+    <nav class="doc-toc" id="toc"></nav>
+    <!-- TOC Search -->
+    <div class="doc-toc-search" id="tocSearchWrap">
+      <input type="text" id="tocSearchInput" placeholder="搜索章节..." onkeydown="tocSearchKey(event)">
+    </div>
+    <div class="doc-sidebar-footer">
+      <button class="sb-btn" id="tocSearchBtn" onclick="toggleTocSearch()" title="搜索 TOC">🔍</button>
+      <span style="flex:1"></span>
+      <button class="sb-btn" id="collapseBtn" onclick="toggleSidebar()" title="折叠侧边栏">◀◀</button>
+    </div>
+  </aside>
+  <div class="doc-main" id="docMain">
+    <div class="doc-header">
+      <h1>模板体系</h1>
+      <div class="meta">字数: 3,779 · 阅读约 12 分钟<span class="meta-path"> · 路径: <code>templates.md</code></span></div>
+    </div>
+    <div class="doc-body" id="docBody"><blockquote>由 <code>AGENTS.md</code> 外移（HTML-GEN-CL023）：细则只在本文件维护，<code>AGENTS.md</code> 只留指针，两处不重复同一段文本。</blockquote>
+<h2 id="模板注入机制">模板注入机制</h2>
+<ul>
+<li>模板使用 <code>＜!--KEY--＞</code> 占位符，CLI 通过 <code>inject()</code> 函数替换</li>
+<li>源目录：<code>templates/</code>（Layer 1 <code>style-guide.css</code> + Layer 2 <code>layout-*.html</code>，2026-11-30 从根目录归位）</li>
+<li>CSS 在生成时内联：替换 <code>＜link rel="stylesheet" href="style-guide.css"＞</code> 为 <code>＜style＞...＜/style＞</code></li>
+<li>输出为自包含单文件 HTML，无外部依赖</li>
+</ul>
+<h2 id="模板类型详解">模板类型详解</h2>
+<h3 id="layout-doc-html-b-型文档">layout-doc.html（B 型文档）</h3>
+<ul>
+<li>左侧粘性侧边栏 + 右侧内容区</li>
+<li>自动生成 TOC（h2/h3），实时高亮当前章节</li>
+<li>TOC 搜索（🔍 按钮，150ms debounce，≥2 字符触发过滤）</li>
+<li><strong>Bare 模式 / 正文宽度三级 / md 路径行</strong>：URL 状态键与取值口径见 <code>html-gen help doc</code> 的「URL 状态」段（默认展示侧边栏/工具栏，URL 参数显式隐藏；宽度窄/中/宽默认 960px 不持久化；md 路径行默认 CSS 隐藏，basename 脱敏）</li>
+<li>折叠/展开侧边栏（48px 收起态，<code>[</code> 快捷键）</li>
+<li>侧边栏宽度拖拽（200-400px，localStorage 持久化）</li>
+<li>H3 子项开关，中/英双语，🌙/☀️ 主题切换</li>
+<li>标题点击复制路径（textContent 获取 meta 路径，脱敏文件名）</li>
+<li>代码复制（剪贴板 + fallback）、行号、Callout 提示框、阅读进度条、图片灯箱</li>
+</ul>
+<h3 id="layout-table-html-a-型表格">layout-table.html（A 型表格）</h3>
+<ul>
+<li><strong>键规范</strong>（列类型 6 / 列属性 22 / Tab 6 / 选项 16 / options.feedback 5 / actions 7 / videos 5 / URL 状态 3 / CLI 参数 9）见 <code>html-gen help table</code> 的键规范段（单一事实源：<code>TEMPLATE_CONTRACT['table']</code>，由 <code>tests/test_help_contract.py</code> 双向守卫）</li>
+<li><strong>页面级段落描述</strong>：<code>--subtitle</code> / JSON 顶层 <code>subtitle</code>（优先级 CLI &gt; JSON），h1 下方段落区，纯文本安全转义 + <code>\n</code> → <code>＜br＞</code>，显式传空串清空；无 subtitle 不渲染</li>
+<li><strong>锚点跳转补偿</strong>（v3.14）：<code>.doc-header</code> 是 sticky（<code>layout-doc.html:72-77</code>），故 <code>.doc-main</code> 写 <code>scroll-padding-top:96px</code>、标题写 <code>scroll-margin-top:96px</code>（两处同值，容器滚动与 window 滚动各管一半）。改任一值时两处必须同步 —— <code>tests/test_doc_anchor_offset.py::test_03_both_offsets_agree</code> 守；真机断言 <code>coveredPx ≤ 2</code>。</li>
+<li><strong>Cinema 纪律化宽度模型</strong>：<code>table-layout:fixed</code>，每列强制显式 width（默认 120px，actions 100px），无 colgroup，td <code>max-width:0</code> 强制截断</li>
+<li>实时搜索（300ms debounce）+ Cmd+F Spotlight 弹窗搜索</li>
+<li>多字段排序（Shift+点击二级排序），数字/中文 locale 排序</li>
+<li>客户端分页（默认 30 条/页，可配置）</li>
+<li><strong>密度切换</strong>：紧凑(28px) / 标准(34px) / 舒适(42px)，设置面板横向展示</li>
+<li><strong>五种点击模式</strong>（由选项控制）：</li>
+</ul>
+<p>  - 🔗 新标签页：<code>window.open(url, '_blank', 'noopener,noreferrer')</code></p>
+<p>  - 📋 弹出面板：居中 overlay，键值列表（textContent 安全渲染）；支持自定义渲染器（<code>options.modalRenderer: 'skills'</code>）</p>
+<p>  - 📑 分栏预览：表格 + 预览并排，拖拽分栏线，比例预设 (▦)，▲▼ 导航；支持 SKILL.md 加载；<strong>分栏态下标题行右侧控件（搜索 / 导出 / 全屏 / 分栏比例 / 设置）与 <code>.table-desc</code> 自动隐藏</strong>，保留标题、统计 pill 与拖拽条，退出分栏即恢复（CL049）</p>
+<p>  - 📂 行内展开：手风琴模式，点击展开详情网格</p>
+<p>  - 🎯 单元格点击：<code>col.onCellClick: 'split'</code> 直接打开分栏</p>
+<ul>
+<li><strong>筛选标签样式</strong>（CL049）：<code>options.tabs</code> 的 <code>.tab-btn</code> 与 <code>options.filterBar</code> 的 <code>.fb-chip</code> 共用一套 chip 语法——6px 圆角、选中态实心 <code>--cobalt-600</code> + 白字、padding <code>2px 8px</code>、高约 22px（对齐 1acl Task 列表 <code>button.chip</code>）</li>
+<li><strong>序号列</strong>（CL049）：默认开启，第 1 列「序号」，编号为<strong>页内</strong> 1..本页条数（翻页重新从 1 起）；<code>options.showIndex: false</code> 关闭；行 <code>data-idx</code> 仍是全表下标</li>
+<li><strong>快速过滤</strong>：点击单元格值 → 筛选该列该值的行，filter pill 可关闭；列属性启用（默认关，键名见 help）</li>
+<li><strong>列冻结</strong>：sticky 列，动态计算 left 偏移（基于该列 width 配置）</li>
+<li><strong>右侧固定列</strong>：水平滚动时保持在视口右侧</li>
+<li><strong>媒体列</strong>（CL026）：<code>type: 'image'</code>（值为图片 URL 或 <code>{src|alt}</code>，单元格出缩略图、点击灯箱放大，分栏详情出大图；<code>src</code> 仅放行 http(s)/file/data:image(png|jpeg|gif|webp|svg+xml)，其余伪协议不渲染）与 <code>videos</code> 项可选 <code>cover</code>（有封面时单元格/分栏先出封面图，点击外链到该视频）。缩略图高度随密度走（紧凑 18 / 标准 22 / 舒适 30px），不撑行。</li>
+</ul>
+<p>  - CL028 加固：外链<strong>目标</strong>另有过一道白名单 <code>linkSafe</code>（只放行 http(s)）—— <code>video.url</code> 非 http(s) 时 pill / 封面 / 分栏链接都降级为纯文本，不产生可点击面（<code>noopener</code> 已挡同源 XSS，这条是纵深）。</p>
+<p>  - CL028 文本口径：搜索/排序/quickFilter/CSV 统一走 <code>cellTextFor</code>（媒体类型取 <code>mediaTextValue</code>）。<strong>行为差异</strong>：<code>0</code> / <code>false</code> 这类假值过去被 <code>String(row[k] || '')</code> 折成空串，现在按原值参与筛选与导出（更正确，但若旧页面依赖「0 视为空」需显式处理）。</p>
+<p>  - CL030 加固：外链白名单同口径延伸到 <code>actions.hrefKey</code> 与 <code>clickMode: 'tab'</code> 的行级 <code>row.url</code>（非法目标渲染 <code>action-btn-disabled</code> 不可点按钮 / 行点击直接 no-op）；属性上下文一律用 <code>escapeHtmlAttr</code>（<code>title</code> 曾用 <code>escapeHtml</code>，双引号不转义 ⇒ 可注入事件属性）；<code>onclick</code> 的 JSON 注入走 <code>jsAttr</code>（单引号属性内 <code>'</code> 也转义）。</p>
+<ul>
+<li><strong>分栏详情跨列与空值</strong>（CL025）：列属性 <code>splitSpan</code> = <code>"full"</code>（整行，旧 <code>splitFull</code> 等价）或正整数 N（<code>grid-column:span N</code>，上限 6；数字与数字字符串 <code>"2"</code> 等价）；选项 <code>hideEmptyCells: true</code> 时空值字段整格不渲染、剩余格自动重排（缺省 false 保持全列，向后兼容）。</li>
+<li><strong>分栏详情声明式行布局</strong>（CL031）：选项 <code>options.splitGrid = { grid, hide, skipEmpty }</code>。<code>grid</code> 是「行数组的数组」，格元素三态：<code>"key"</code> / <code>{key, span: "full"|N}</code> / <code>"*"</code>（catch-all，只认最后一个，展开为「未显式引用 + 未 hide」的列，展开集为空则该行<strong>零节点不留空轨</strong>）。JS 逐格写 <code>grid-row</code> / <code>grid-column</code>（<code>display:contents</code> 不产生行边界，见 <code>documents/solutions/table-split-grid-design-v1.0-20261109.md</code> §3）；轨道数 = 各行 span 之和的最大值。<code>hide</code> 里的列保留数据但不渲染；<code>skipEmpty</code> 缺省继承 <code>hideEmptyCells</code>。<strong>不写该键 ⇒ 走原扁平 auto-fill，行为不变</strong>；<code>splitSpan</code>/<code>splitFull</code> 在 <code>splitGrid</code> 存在时让位，<code>preview</code>/<code>columnsSplit</code> 属表格侧、与它零交叉。</li>
+</ul>
+<p>  - <code>span: "full"</code>（CL033 起）：该行<strong>唯一格</strong> ⇒ 占满整行（<code>1 / -1</code>）；行内<strong>还有兄弟格</strong> ⇒ 只吃「本行剩余轨」——先扣掉其后兄弟格所需轨，其余填满（不做隐式换行，<code>grid</code> 行数与视觉行数保持 1:1）。「剩余轨」的基准是 <code>maxCols</code>（= 各行 span 之和的最大值，写在容器 <code>--kv-cols</code> 上），不是本行 span 之和 ⇒ 短行里的 full 会一直填到整行宽度。CL031 时恒写 <code>1 / -1</code>，会让行中/行首的 full 盖住同行兄弟格且无任何提示。</p>
+<p>  - <strong><code>span</code> ≠ weight</strong>（v3.13，daily-checker 实战提醒）：<code>span:N</code> 是「占 N 条列」，轨道<strong>等宽</strong>、不按内容比例分；<code>--kv-cols</code> 由「各行 span 之和的最大值」决定。<strong>跨行 maxCols 不一致时，短行右侧会留空轨</strong>（这是显式坐标的必然，不是 bug）：要补位就把该行末格写 <code>span:"full"</code>（行内唯一格 ⇒ <code>1/-1</code>；有兄弟格 ⇒ 吃剩余轨）。对照示例：<code>demos/split-grid-gap-demo.html</code>（源 <code>data/_split-grid-gap-demo.json</code>）第 2 行留空 vs 第 3 行 full 吃满。</p>
+<p>  - <strong>行内权重用 <code>span</code> 表达</strong>（v3.12）：轨道等宽（<code>--kv-cols</code> 轨数 = 各行 span 之和最大值），<code>span:2 + span:1</code> 视觉即 2fr:1fr；不提供 <code>field:weight</code> 第二套语法。</p>
+<p>  - <strong><code>skipEmpty</code> 缺省 = 继承 <code>hideEmptyCells</code>（缺省 false）</strong>（v3.12）：要用「空值不占格」必须显式 <code>splitGrid.skipEmpty: true</code>；空行零节点始终生效（与 skipEmpty 无关）。</p>
+<p>  - <strong>时间语义归数据方</strong>（v3.12）：模板不取数、没有「采集动作」，不提供 <code>timeSource</code> 之类装饰键；「行情时间 / 采集时刻」由数据方给两列并列，模板原样渲染。</p>
+<p>  - <strong>最小复现示例</strong>：<code>demos/split-grid-demo.html</code>（源 <code>data/_split-grid-demo.json</code>）覆盖 ①整行跨列 ②空值不占格 ③行内权重 ④显式行边界 ⑤通配+hide ⑨时间双列；<code>tests/test_split_grid.py::test_13</code> 守「示例页在、键在」。</p>
+<p>  - 逐格 <code>grid-row</code> 属<strong>意图显式</strong>（抗未来 <code>grid-auto-flow</code> 变动）：当前行首恒落第 1 轨 + CSS 稀疏自动流的排布结果与仅写 <code>grid-column</code> 一致 ⇒ 删掉 <code>grid-row</code> 是<strong>等价变异</strong>（<code>test_01b</code> 只守「短行不吸收下一行」的结果，不构成它的判别力，评审已复核）。</p>
+<ul>
+<li><strong>分栏模式列过滤</strong>：标记为「分栏可见」的列显示于分栏表格；可用选项显式指定分栏列集</li>
+<li><strong>列隐藏双语义</strong>：「永不可见」vs「默认收起·可开启·分栏仍全列」—— 语义与键名对照见 <code>html-gen help table</code></li>
+<li><strong>快捷键</strong>：↑↓ 键盘导航行，Enter 点击，F 全屏</li>
+<li><strong>批量操作</strong>：选中行出现工具栏（全选/取消/导出 CSV）</li>
+<li><strong>URL 状态分享</strong>（CL004/CL005/CL036）：<code>?tab&amp;q&amp;split&amp;density</code> 参数 replaceState 同步 + 加载恢复（tab 白名单 / split 越界忽略 / q 仅 input.value / density 白名单）；<strong>分享/Home 按钮自 CL036 起落在 <code>.table-header</code> 内、紧跟统计 pill</strong>（原为 tabs 行居右 <code>.tabs-actions</code>，单视图页会退化成「只有按钮的一行」）：🔗 拷贝含视图的分享链接（clipboard + execCommand fallback）+ 🏠 home 入口（<code>--home-url</code> 注入，同容器 36px 圆角深底）；<code>.tabs-row</code> 在无 tab 且 <code>.tabs-actions</code> 为空时挂 <code>no-tabs</code> 整行折叠（<strong>只 CSS 隐藏，DOM 必须保留</strong>：跨仓 <code>normalize_skeleton</code> 会往 <code>.tabs-actions</code> 搬 ▦/⚙ 控件）；排序/quickFilter 变化自动 closeSplit</li>
+<li><strong>密度三档 + 字号变量</strong>（CL036）：字号收口到 <code>--table-fs</code>（<code>:root</code> 默认 0.82rem），三档只改变量与内边距 —— <code>default</code> 0.82rem / 8px 10px、<code>compact</code> 0.7rem / 2px 8px、<code>comfortable</code> 0.94rem / 12px 14px；<code>th</code> = <code>calc(var(--table-fs)<em>0.88)</code>、<code>.cell-pill</code>/<code>.video-pill</code> = <code></em>0.86</code>、<code>.stat-pill</code> = <code>*0.8</code> 联动。来源优先级：<code>?density=</code> &gt; localStorage（用户显式选过）&gt; <code>options.density</code> &gt; <code>default</code>；⚙ 面板的密度入口<strong>始终渲染</strong>（原先 <code>tabCount＞1 || density!=='default'</code> 会把单视图页入口整段藏掉）</li>
+<li><strong>视图预设</strong>：保存/加载/删除设置（密度/模式/排序/列可见性，最多 10 个，≤2KB）</li>
+<li>列名从 JSON 首条 key 自动推导</li>
+<li>支持单元格 HTML（<code>＜a＞</code>、<code>＜code＞</code> 等）</li>
+<li>支持操作按钮列（复制字段值 / 打开链接 / 描述兜底 / 自定义 handler 四种模式）、多标签页、CSV 导出</li>
+<li><code>handler</code> 模式：自定义 JS 函数名，由模板 <code>window.{handler}(event, row)</code> 调用</li>
+<li>列可见性 / 列宽度 localStorage 持久化（<code>html-gen:table:col-visibility</code> / <code>html-gen:table:col-widths</code>），拖拽 resize 直接操作 DOM</li>
+<li>列宽拖拽可禁用（选项关闭）</li>
+<li>设置面板：⚙️ 下拉，密度/点击模式/列可见性/视图预设，内部点击不关闭，✕ 关闭按钮</li>
+<li><code>printColWidths()</code> 控制台调试函数</li>
+<li>安全：<code>copyAction()</code> 含 execCommand fallback（headless Chrome 兼容）</li>
+<li><strong>Videos 视频列</strong>：行字段为对象数组 <code>[{url,title,duration,platform}]</code>，每视频一个 pill（图标+标题+时长）；<code>col.videos.maxShow</code> 折叠 "+N" 点击展开（不折叠回，re-render 重置）；平台图标映射 douyin/抖音🎵 bilibili/B站/b站📺 youtube▶️ 其他📹；pill 点击新标签页（noopener,noreferrer）；默认搜索排除 videos；split/expand 数组特判渲染</li>
+</ul>
+<h3 id="layout-knowledge-html-c-型知识库">layout-knowledge.html（C 型知识库）</h3>
+<ul>
+<li><strong>键规范</strong>（点击模式 3 / item 9 / groups 3 / 数据源与输出目标 / CLI 参数 10）见 <code>html-gen help knowledge</code> 的键规范段（单一事实源：<code>TEMPLATE_CONTRACT['knowledge']</code>）</li>
+<li>顶部横向标签栏（按 group 分组），与侧边栏标题行对齐</li>
+<li>左侧章节列表（按 section 分组，badge 标记显式）；条目文本单行 <code>ellipsis</code>（侧栏 260px，约容 24 列），全名走 <code>title</code> 属性悬停提示：取 <code>item.page_title</code> → 回退 <code>item.title</code></li>
+<li>搜索面板（<code>⌘/Ctrl+K</code> 或 🔍 按钮 → 浮层 Spotlight：默认输入框 + 输入即匹配清单，<code>↑↓←→</code> 选择、<code>Enter</code> 打开、</li>
+</ul>
+<p>  <code>Esc</code>/外点关闭、<code>＜mark＞</code> 命中高亮、无匹配空态；匹配面 = 条目标题 <code>title</code> / 副标题 <code>section</code> / 描述 <code>desc</code> /</p>
+<p>  全名 <code>page_title</code> / 分组，<strong>不含 <code>url</code> 与正文</strong>）。面板 DOM 与 script-miner <code>tool-nav-manager</code> 的 Spotlight 同构</p>
+<ul>
+<li><code>⌘F</code> / <code>Ctrl+F</code> <strong>不拦截</strong>：浏览器原生查找照旧可用（v3.6 起，撤销 v3.5 的捕获阶段拦截）</li>
+<li>根页（<code>#welcomePanel</code>）：标题 + 欢迎语（<code>--welcome</code>）+ 徽章图例 + <strong>菜单地图表</strong>（列 = 横向页签，行 = <code>section</code>，</li>
+</ul>
+<p>  格内条目名 + badge，点击直达该条目）；点侧栏标题 <code>.sidebar-title</code> 回根页，复制路径走标题右侧 ⧉ 按钮</p>
+<ul>
+<li>页签切换只切类目并回根页（v3.6 起不再自动选中该组首条）</li>
+<li><strong>嵌入降级</strong>：条目带 <code>url</code> 时以 iframe 加载详情页，并在该 URL 追加 <code>sidebar=0&amp;toolbar=0</code> 使其进入 Bare 模式（知识库页自身无 sidebar/toolbar URL 状态；键口径见 <code>html-gen help doc</code> 的「URL 状态」段）</li>
+<li>折叠/展开侧边栏（48px 收起态，<code>[</code> 快捷键）</li>
+<li>双内容模式：条目带详情页地址 → iframe 加载；带正文 HTML → 内联渲染（键名见 <code>html-gen help knowledge</code>）</li>
+<li>section 标题可点击：单条目 section 点击标题直接加载 (K2)</li>
+<li>根页（未选条目时的落点）：欢迎语 + 菜单地图表（列 = 页签 / 行 = section / 点格内条目直达）</li>
+<li>上次选择状态 localStorage 恢复（group + item）；<code>?view=root</code> 强制回根页</li>
+</ul>
+<h2 id="影响面矩阵-改模板能力必查">影响面矩阵（改模板能力必查）</h2>
+<blockquote><strong>单源权威</strong>：本节是全仓唯一的「改了模板要连带改哪里」清单；<code>demos/*-guide.md</code> 只放本模板的 8 行摘要并指回本节。</blockquote>
+<blockquote>触发条件：新增/改名模板键、改交互行为（快捷键、根页、搜索、状态恢复）、改公共 CSS 变量或结构、升版本号。</blockquote>
+<table><thead><tr>
+<th>面</th>
+<th>落点（本仓路径）</th>
+<th>判据命令</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>指令面</strong></td>
+<td><code>html-gen.py</code> 的 <code>TEMPLATE_CONTRACT['＜theme＞']</code>（键名/默认值）+ <code>html-gen help ＜theme＞</code> 渲染</td>
+<td><code>python3 html-gen.py help ＜theme＞</code>；<code>pytest tests/test_help_contract.py -q</code></td>
+</tr>
+<tr>
+<td><strong>Skills 面</strong></td>
+<td><code>skills/html-gen-＜theme＞/SKILL.md</code>（模板专篇）+ <code>skills/html-gen/SKILL.md</code>（总入口 C/B/A/D 段与变更记录）</td>
+<td>`python3 html-gen.py prompt html-gen-＜theme＞ \</td>
+<td>grep -c '＜新能力关键词＞'`</td>
+</tr>
+<tr>
+<td><strong>文档面</strong></td>
+<td><code>demos/＜theme＞-guide.md</code>（→ 同名 <code>.html</code>）+ <code>documents/templates.md</code>（本文件）+ <code>features.md</code></td>
+<td><code>grep -c '＜新能力关键词＞' demos/＜theme＞-guide.md</code>；四份 guide 标题话术 <code>＜名称＞（模板X）</code></td>
+</tr>
+<tr>
+<td><strong>案例面</strong></td>
+<td><code>demos/＜theme＞-demo.html</code> + <code>data/_*data.json</code>（数据/条目）+ <code>data/_demos-data.json</code>（demos-index 卡片话术）</td>
+<td><code>python3 html-gen.py demo --rebuild</code>；卡片话术计数（<code>🗂/📄/📚</code>）</td>
+</tr>
+<tr>
+<td><strong>测试面</strong></td>
+<td><code>tests/test_help_contract.py</code>（键名⇄契约）、<code>tests/test_templates.py</code>（静态守卫）、<code>tests/test_＜theme＞*.py</code>（Selenium）</td>
+<td><code>pytest tests/test_help_contract.py tests/test_templates.py tests/test_＜theme＞*.py -q</code></td>
+</tr>
+<tr>
+<td><strong>基线/门禁面</strong></td>
+<td><code>scripts/baseline.py</code>（<code>TABLE_PRODUCTS</code> / <code>DOC_PRODUCTS</code> / <code>SLIDE_PRODUCTS</code> / <code>KB_PRODUCTS</code>）+ <code>data/_render-baseline.json</code> + <code>documents/docs-index.md</code></td>
+<td><code>python3 scripts/baseline.py --update</code> → <code>--check</code>（50/50）→ <code>--verify</code>；<code>hm-docs-index.py --root . --check</code></td>
+</tr>
+<tr>
+<td><strong>打包面</strong></td>
+<td><code>src/html_gen/{html-gen.py, templates/layout-＜theme＞.html, templates/style-guide.css, skills/*}</code>（pip 包源）</td>
+<td><code>python3 scripts/build-package.py</code>；<code>tests/test_baseline_gate.py</code> 的打包源 sha 守卫</td>
+</tr>
+<tr>
+<td><strong>跨仓/发布面</strong></td>
+<td>script-miner <code>skills/html-templates/layout-＜theme＞.html</code>（+ <code>efficiency/tests/test_html_templates_vendor.py</code>、<code>projects-manager.py:VENDORED_FILES</code>）；hermes-manager 对应页；版本三件 <code>__version__</code> / <code>README.md</code> / <code>README.zh.md</code> / <code>AGENTS.md</code> 计数</td>
+<td>各仓自家 <code>--check</code>；<code>grep -c "e.key !== 'f'"</code> 等旧标记归零</td>
+</tr>
+</tbody></table>
+<p><strong>标准流程（按依赖顺序，1→8）</strong></p>
+<ul>
+<li><code>TEMPLATE_CONTRACT</code> 与 <code>html-gen help ＜theme＞</code>（先定键名/默认值）</li>
+<li><code>layout-＜theme＞.html</code> 行为与样式</li>
+<li><code>skills/html-gen-＜theme＞/SKILL.md</code> + <code>skills/html-gen/SKILL.md</code></li>
+<li><code>demos/＜theme＞-guide.md</code> + 本文件 + <code>features.md</code></li>
+<li><code>data/_*data.json</code> + <code>_demos-data.json</code> 话术 + 重渲 <code>＜theme＞-demo</code></li>
+<li>测试三面：契约 / 静态守卫 / Selenium</li>
+<li>产物重渲 → <code>baseline --update</code> → <code>--check</code> 49/49 → <code>--verify</code> → <code>docs-index</code> 重生成</li>
+<li><code>build-package.py</code>（打包源）→ 跨仓 vendored/页面 → 版本三件与测试计数</li>
+</ul>
+<blockquote>反例（CL047，2026-11-23）：模板改完只走了 1/2/6/7，<strong>漏了 3、5、8</strong>（<code>skills/*</code> 未更新、<code>prompts/index.html</code> 仍 v3.4、<code>src/html_gen</code> 打包源仍 v3.5），靠事后全量扫描才发现。本节即为堵这个洞而设。</blockquote>
+<h2 id="markdown-html-转换规则">Markdown → HTML 转换规则</h2>
+<p><code>md_to_html()</code> 在 <code>html-gen.py</code> 中实现，零依赖纯 Python：</p>
+<ul>
+<li>h1–h6 标题（自动加 id 锚点，h4-h6 不入 TOC）</li>
+<li><code><strong>加粗</strong></code>、<code><em>斜体</em></code>、<code><mark class="hl">高亮</mark></code>（→ <code>＜mark class="hl"＞</code>）、<code>` </code>代码<code> </code><code>、</code><a href="url" target="_blank" rel="noopener">链接</a>`</li>
+<li>围栏代码块（支持变长 fence 嵌套）</li>
+<li>表格（Markdown pipe table）</li>
+<li>无序/有序列表（连续自动合并为 <code>＜ul＞</code>）</li>
+<li>Callout：<code>＞ <strong>Note/Warning/Tip/Danger/注意/警告/提示/危险</strong>：内容</code></li>
+<li>分隔线 <code>---</code>、引用 <code>＞ 文字</code></li>
+<li>不解析图片（安全限制）</li>
+</ul></div>
+  </div>
+</div>
+<script>
+(function() {
+  // ── Bare mode: URL 入参驱动侧边栏/工具栏显示 ──
+  var params = new URLSearchParams(location.search);
+  // 默认展示；?sidebar=0 / ?toolbar=0 显式隐藏（知识库嵌入由 layout-knowledge 追加该参数）
+  if (params.get('sidebar') !== '0') document.body.classList.add('show-sidebar');
+  if (params.get('toolbar') !== '0') document.body.classList.add('show-toolbar');
+
+  // ── Content width: ?width=narrow|medium|wide|xwide (不持久化, 默认 medium) ──
+  var w = params.get('width');
+  if (w === 'narrow') document.body.classList.add('width-narrow');
+  else if (w === 'wide') document.body.classList.add('width-wide');
+  else if (w === 'xwide') document.body.classList.add('width-xwide');   // CL048: 跟随容器, 上限 1600
+  // medium 或未指定: 不加 class, 用默认 960px
+
+  // ── md 路径: ?show-md=1 显示 (默认隐藏, 隐私) ──
+  if (params.get('show-md') === '1') document.body.classList.add('show-md');
+
+  const body = document.getElementById('docBody');
+  const toc  = document.getElementById('toc');
+  const headings = body.querySelectorAll('h2, h3');
+  const tocItems = [];
+
+  /* ═══════ i18n & Theme ═══════ */
+  var _lang = localStorage.getItem('html-gen:doc_lang');
+  _lang = (_lang === 'zh' || _lang === 'en') ? _lang : 'zh';
+  var L = { zh: { pages: '共 {n} 节' }, en: { pages: '{n} sections' } };
+  function t(key, params) { var s = L[_lang][key]; Object.keys(params).forEach(function(k) { s = s.replace('{'+k+'}', params[k]); }); return s; }
+  document.getElementById('langZh').classList.toggle('active', _lang === 'zh');
+  document.getElementById('langEn').classList.toggle('active', _lang === 'en');
+
+  window.setLang = function(lang) {
+    if (lang !== 'zh' && lang !== 'en') return;
+    _lang = lang;
+    try { localStorage.setItem('html-gen:doc_lang', lang); } catch(e) {}
+    document.getElementById('langZh').classList.toggle('active', lang === 'zh');
+    document.getElementById('langEn').classList.toggle('active', lang === 'en');
+    updateSub();
+  };
+
+  var _theme = localStorage.getItem('html-gen:doc_theme');
+  if (_theme === 'light') document.documentElement.classList.add('light');
+  document.getElementById('themeBtn').textContent = (_theme === 'light') ? '☀️' : '🌙';
+
+  window.toggleTheme = function() {
+    var r = document.documentElement;
+    var isLight = !r.classList.contains('light');
+    r.classList.toggle('light', isLight);
+    try { localStorage.setItem('html-gen:doc_theme', isLight ? 'light' : 'dark'); } catch(e) {}
+    document.getElementById('themeBtn').textContent = isLight ? '☀️' : '🌙';
+  };
+
+  // Title click → copy path (via meta text)
+  document.getElementById('sidebarTitle').addEventListener('click', function() {
+    var metaEl = document.querySelector('.doc-header .meta');
+    var m = metaEl ? metaEl.textContent.match(/路径:\s*(.+)/) : null;
+    var target = m ? m[1].trim() : decodeURI(window.location.href);
+    if (/^(https?:|\/|~\/|[\w.\- ]+$)/.test(target)) {
+      copyText(target, '已复制: ' + target);
+    }
+  });
+
+  function showToast(msg) {
+    var el = document.getElementById('docToast'); if (!el) { el = document.createElement('div'); el.id = 'docToast'; el.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:8px 20px;background:var(--cobalt-950);color:#e0e0e0;border-radius:8px;font-size:0.78rem;z-index:9999;border:1px solid var(--cobalt-700);opacity:0;transition:opacity 0.2s;white-space:nowrap;pointer-events:none'; document.body.appendChild(el); }
+    el.textContent = msg; el.style.opacity = '1';
+    clearTimeout(el._hide); el._hide = setTimeout(function() { el.style.opacity = '0'; }, 2500);
+  }
+
+  /* ═══════ html-gen:clipboard-copy v1 BEGIN —— canonical, 四模板逐字节一致, 守卫测试锁定 ═══════ */
+  function copyText(text, okMsg, failMsg, onOk) {
+    var _toast = (typeof showToast === 'function') ? showToast
+      : (typeof showKwToast === 'function') ? showKwToast
+      : function (m) { try { console.log('[html-gen] ' + m); } catch (e) {} };
+    var done = function () { if (onOk) onOk(); if (okMsg) _toast(okMsg); };
+    var fail = function () { _toast(failMsg || '复制失败，请手动选中文本复制'); };
+    var fallback = function () {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:-1000px;left:-1000px;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) { done(); } else { fail(); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else {
+      fallback();                       /* 非安全上下文 ⇒ 直接回退, 不得依赖 catch */
+    }
+  }
+  /* ═══════ html-gen:clipboard-copy v1 END ═══════ */
+
+  // Section count
+  var _h2Count = body.querySelectorAll('h2').length;
+  function updateSub() {
+    var subEl = document.querySelector('.doc-sidebar-header .sub');
+    if (!subEl) return;
+    var base = (subEl.textContent || '').replace(/\s*共\s*\d+\s*节.*|\s*\d+\s*sections.*/, '').trim();
+    var text = t('pages', {n: _h2Count});
+    subEl.textContent = (base ? base + ' · ' : '') + text;
+  }
+  updateSub();
+
+  /* ═══════ H3 Toggle ═══════ */
+  var _h3Visible = false;
+  window.toggleH3 = function() {
+    _h3Visible = !_h3Visible;
+    var btn = document.getElementById('h3Toggle');
+    if (btn) { btn.classList.toggle('on', _h3Visible); btn.textContent = _h3Visible ? 'H3 ✓' : 'H3'; }
+    try { localStorage.setItem('html-gen:doc:h3-visible', _h3Visible); } catch(e) {}
+    var h3s = document.querySelectorAll('.toc-h3');
+    for (var i = 0; i < h3s.length; i++) h3s[i].classList.toggle('show', _h3Visible);
+  };
+  try { if (localStorage.getItem('html-gen:doc:h3-visible') === 'true') { _h3Visible = true; document.getElementById('h3Toggle').classList.add('on'); document.getElementById('h3Toggle').textContent = 'H3 ✓'; } } catch(e) {}
+
+  /* ═══════ Sidebar Collapse ═══════ */
+  var _sidebarCollapsed = false;
+  window.toggleSidebar = function() {
+    _sidebarCollapsed = !_sidebarCollapsed;
+    var sb = document.getElementById('sidebar'); var btn = document.getElementById('collapseBtn');
+    if (sb) sb.classList.toggle('collapsed', _sidebarCollapsed);
+    if (btn) btn.textContent = _sidebarCollapsed ? '▶▶' : '◀◀';
+    try { localStorage.setItem('html-gen:doc:sidebar-collapsed', _sidebarCollapsed); } catch(e) {}
+    setTimeout(function() { updateProgress(); }, 300);
+  };
+  window.collapseSidebar = function() { if (!_sidebarCollapsed) toggleSidebar(); };
+  window.expandSidebar = function() { if (_sidebarCollapsed) toggleSidebar(); };
+  try { if (localStorage.getItem('html-gen:doc:sidebar-collapsed') === 'true') toggleSidebar(); } catch(e) {}
+
+  document.addEventListener('keydown', function(e) {
+    if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
+    if (!e.metaKey && !e.ctrlKey) {
+      if (e.key === '[') { e.preventDefault(); collapseSidebar(); }
+      else if (e.key === ']') { e.preventDefault(); expandSidebar(); }
+    }
+  });
+
+  /* ═══════ TOC Search ═══════ */
+  var _tocSearchActive = false, _tocSearchTimer;
+  window.toggleTocSearch = function() {
+    _tocSearchActive = !_tocSearchActive;
+    var wrap = document.getElementById('tocSearchWrap');
+    var input = document.getElementById('tocSearchInput');
+    var btn = document.getElementById('tocSearchBtn');
+    if (wrap) wrap.classList.toggle('active', _tocSearchActive);
+    if (btn) btn.style.color = _tocSearchActive ? 'var(--cobalt-400)' : '';
+    if (_tocSearchActive) {
+      setTimeout(function() { input.focus(); input.select(); }, 50);
+    } else {
+      input.value = '';
+      doTocFilter('');
+    }
+  };
+
+  function doTocFilter(q) {
+    tocItems.forEach(function(a) {
+      a.classList.toggle('filtered-out', q.length >= 2 && a.textContent.toLowerCase().indexOf(q) === -1);
+    });
+  }
+
+  document.getElementById('tocSearchInput').addEventListener('input', function() {
+    var q = this.value.toLowerCase().trim();
+    clearTimeout(_tocSearchTimer);
+    _tocSearchTimer = setTimeout(function() { doTocFilter(q); }, 150);
+  });
+
+  window.tocSearchKey = function(e) {
+    if (e.key === 'Escape') {
+      _tocSearchActive = true; toggleTocSearch(); // force close
+    } else if (e.key === 'Enter') {
+      var q = document.getElementById('tocSearchInput').value.toLowerCase().trim();
+      if (q.length >= 2) {
+        var match = tocItems.find(function(a){ return !a.classList.contains('filtered-out'); });
+        if (match) match.click();
+        toggleTocSearch();
+      }
+    }
+  };
+
+  // Click away to close
+  document.addEventListener('click', function(e) {
+    if (_tocSearchActive && !e.target.closest('.doc-toc-search') && e.target !== document.getElementById('tocSearchBtn')) {
+      _tocSearchActive = true; toggleTocSearch();
+    }
+  });
+
+  /* ═══════ TOC ═══════ */
+  headings.forEach(function(h, i) {
+    if (!h.id) h.id = 'section-' + i;
+    var anchor = document.createElement('a'); anchor.className = 'anchor-link'; anchor.textContent = '\u00b6'; anchor.href = '#' + h.id;
+    anchor.addEventListener('click', function(e) { e.preventDefault(); var url = window.location.href.split('#')[0] + '#' + h.id; copyText(url, null, '复制失败，请手动复制链接', function() { anchor.textContent = '\u2713'; setTimeout(function() { anchor.textContent = '\u00b6'; }, 1500); }); });
+    h.appendChild(anchor);
+    var level = h.tagName.toLowerCase().replace('h', '');
+    var link = document.createElement('a'); link.href = '#' + h.id; link.textContent = h.textContent; link.className = 'toc-h' + level; link.dataset.target = h.id;
+    link.addEventListener('click', function(e) { e.preventDefault(); var t = document.getElementById(this.dataset.target); if (t) t.scrollIntoView({ behavior: 'smooth' }); });
+    toc.appendChild(link); tocItems.push(link);
+  });
+
+  // h4-h6 anchors (not in TOC)
+  document.querySelectorAll('.doc-body h4, .doc-body h5, .doc-body h6').forEach(function(h, i) {
+    if (!h.id) h.id = 'section-' + i;
+    var anchor = document.createElement('a');
+    anchor.className = 'anchor-link';
+    anchor.href = '#' + h.id;
+    anchor.textContent = '\u00b6';
+    h.appendChild(anchor);
+  });
+
+  function onScroll() {
+    var current = ''; headings.forEach(function(h) { if (h.getBoundingClientRect().top <= 100) current = h.id; });
+    tocItems.forEach(function(a) { a.classList.toggle('active', a.dataset.target === current); });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  body.querySelectorAll('pre').forEach(function(pre) {
+    var btn = document.createElement('button'); btn.className = 'copy-btn'; btn.textContent = '复制';
+    btn.addEventListener('click', function() {
+      var code = pre.querySelector('code'); var text = code ? code.textContent : pre.textContent;
+      copyText(text, null, null, function() { btn.textContent = '已复制'; setTimeout(function() { btn.textContent = '复制'; }, 2000); });
+    });
+    pre.appendChild(btn);
+  });
+
+  body.querySelectorAll('pre code').forEach(function(code) {
+    var text = code.textContent; var lines = text.split('\n'); if (lines.length > 0 && lines[lines.length-1] === '') lines.pop(); if (lines.length < 2) return;
+    code.textContent = ''; lines.forEach(function(line, idx) { var span = document.createElement('span'); span.className = 'line'; span.textContent = line; code.appendChild(span); if (idx < lines.length-1) code.appendChild(document.createTextNode('\n')); });
+    code.classList.add('code-with-lines');
+  });
+
+  var main = document.getElementById('docMain'); var bar = document.getElementById('progressBar');
+  function updateProgress() { var p = main.scrollTop / (main.scrollHeight - main.clientHeight); bar.style.width = (p * 100) + '%'; }
+  main.addEventListener('scroll', updateProgress, { passive: true }); updateProgress();
+
+  var lb = document.getElementById('lightbox'); var lbImg = document.getElementById('lightboxImg');
+  body.querySelectorAll('img').forEach(function(img) { img.addEventListener('click', function(e) { e.stopPropagation(); lbImg.src = this.src; lb.classList.add('active'); }); });
+  window.closeLightbox = function(e) { if (!e || e.target === lb || e.target === document.querySelector('.lb-close')) lb.classList.remove('active'); };
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && lb.classList.contains('active')) lb.classList.remove('active'); });
+
+  /* ── Sidebar Resize ── */
+  (function() {
+    var sb = document.getElementById('sidebar');
+    var handle = document.getElementById('sbResize');
+    var dragging = false;
+    handle.addEventListener('mousedown', function(e) {
+      e.preventDefault();
+      dragging = true;
+      handle.classList.add('active');
+    });
+    document.addEventListener('mousemove', function(e) {
+      if (!dragging) return;
+      var w = e.clientX;
+      w = Math.max(200, Math.min(400, w));
+      sb.style.width = w + 'px';
+      sb.style.minWidth = w + 'px';
+    });
+    document.addEventListener('mouseup', function() {
+      if (dragging) {
+        dragging = false;
+        handle.classList.remove('active');
+        try { localStorage.setItem('html-gen:doc:sidebar-width', sb.style.width); } catch(e) {}
+      }
+    });
+    try { var sw = localStorage.getItem('html-gen:doc:sidebar-width'); if (sw) { sb.style.width = sw; sb.style.minWidth = sw; } } catch(e) {}
+  })();
+})();
+</script>
+</body>
+</html>

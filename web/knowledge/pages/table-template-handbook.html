@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<!-- hm-docs-src-sha256: 201eb39c3a4102b72de3b41c43e131aad59cb904c5001aba06db1714fcccd375 -->
+<html lang="zh-CN">
+<head>
+<meta name="generator" content="html-gen v3.14+tpl79925cdd">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>table 模板</title>
+<link rel="icon" type="image/png" href="/static/img/favicon.png" data-favicon-chain="1">
+<style>
+/* ═══════════════════════════════════════════
+   style-guide.css
+   Layer 1 — CSS 变量 + 基础组件
+   来源：favorite-manager/index.html 深色主题
+   版本：1.0(2026-07-01)
+   ═══════════════════════════════════════════ */
+
+:root {
+  --cobalt-50: #eef2ff;
+  --cobalt-100: #e0e7ff;
+  --cobalt-400: #818cf8;
+  --cobalt-500: #6366f1;
+  --cobalt-600: #4f46e5;
+  --cobalt-700: #4338ca;
+  --cobalt-800: #3730a3;
+  --cobalt-900: #312e81;
+  --cobalt-950: #1e1b4b;
+  --accent-400: #facc15;
+  --accent-500: #eab308;
+  --accent-600: #ca8a04;
+  --hl-bg: rgba(250, 204, 21, .18);
+  --hl-fg: #fde68a;
+  --surface-800: #1e1e2e;
+  --surface-850: #181825;
+  --surface-900: #11111b;
+  --surface-950: #0a0a14;
+  --text-primary: #f0f0f0;
+  --text-body: #e0e0e0;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+  --text-faint: #555555;
+  --border-strong: #2a2a3e;
+  --border-soft: #1a1a2e;
+  --code-bg: #0d0d1a;
+  --code-text: #b0b0c0;
+  --code-cmd: #e0e0e0;
+  --hero-title-from: #ffffff;
+  --gh-corner-fill: rgba(0,0,0,0.41);
+  --gh-octocat: var(--text-secondary);
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
+}
+
+/* ── Light Theme（浅色变量组；模板页另有局部覆盖，此处为基座） ── */
+:root.light {
+  --surface-950: #f5f5f5;
+  --surface-900: #ffffff;
+  --surface-850: #f0f0f0;
+  --surface-800: #e8e8e8;
+  --cobalt-950: #eef2ff;
+  --cobalt-600: #6366f1;
+  --cobalt-700: #4338ca;
+  --cobalt-400: #6366f1;
+  --cobalt-300: #818cf8;
+  --text-primary: #1f2328;
+  --text-body: #333333;
+  --text-secondary: #57606a;
+  --text-muted: #6e7681;
+  --text-faint: #8b949e;
+  --border-strong: #d0d7de;
+  --border-soft: #e5e7eb;
+  --code-bg: #f6f8fa;
+  --code-text: #57606a;
+  --code-cmd: #1f2328;
+  --hl-bg: rgba(250, 204, 21, .45);
+  --hl-fg: #5a4600;
+  --hero-title-from: #1f2328;
+  --gh-corner-fill: rgba(0,0,0,0.75);
+  --gh-octocat: #ffffff;
+}
+:root.light body { color: var(--text-body); background: var(--surface-950); }
+:root.light h1 { color: var(--text-primary); }
+:root.light h2 { color: var(--text-body); }
+:root.light h3 { color: #333333; }
+:root.light a { color: var(--cobalt-600); }
+:root.light a:hover { color: var(--cobalt-700); }
+:root.light code { background: rgba(0,0,0,0.06); color: #555555; }
+:root.light pre { background: #f0f0f0; border-color: #dddddd; color: #333333; }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans);
+  background: var(--surface-950);
+  color: var(--text-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1 { font-size: 1.4rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.75rem; }
+h2 { font-size: 1.15rem; font-weight: 600; color: var(--text-body); margin: 1.25rem 0 0.5rem; }
+h3 { font-size: 1rem; font-weight: 600; color: #d0d0d0; margin: 1rem 0 0.4rem; }
+p  { margin-bottom: 0.6rem; }
+a { color: var(--cobalt-400); text-decoration: none; }
+a:hover { color: var(--cobalt-500); text-decoration: underline; }
+code {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  background: rgba(255,255,255,0.06);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+}
+mark.hl {
+  background: var(--hl-bg);
+  color: var(--hl-fg);
+  padding: 0 2px;
+  border-radius: var(--radius-sm);
+}
+pre {
+  background: #0d0d1a;
+  border: 1px solid #2a2a3e;
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+pre code { background: none; padding: 0; }
+
+/* ── Data Table ── */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--surface-900);
+  border-bottom: 1px solid #2a2a3e;
+  padding: 8px 10px; text-align: left; font-size: 0.7rem; font-weight: 600;
+  color: #9ca3af; text-transform: uppercase; letter-spacing: 0.05em;
+  white-space: nowrap; user-select: none;
+}
+.data-table th.sortable { cursor: pointer; }
+.data-table th.sortable::after { content: ' \25bc'; font-size: 10px; color: #555; }
+.data-table th.sort-asc::after { content: ' \25b2'; color: var(--cobalt-400); }
+.data-table th.sort-desc::after { content: ' \25bc'; color: var(--cobalt-400); }
+.data-table td {
+  padding: 8px 10px; border-bottom: 1px solid #1a1a2e;
+  font-size: 0.8rem; vertical-align: middle;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.data-table tr { transition: background 0.15s; }
+.data-table tbody tr:hover { background: rgba(79,70,229,0.08); }
+.data-table tbody tr.selected { background: rgba(79,70,229,0.15); }
+
+/* ── Badges ── */
+.badge-red    { background: #3b1f1f; color: #f87171; }
+.badge-yellow { background: #3b351f; color: #fbbf24; }
+.badge-blue   { background: #1e3a5f; color: #60a5fa; }
+.badge-black  { background: #1a1a1a; color: #9ca3af; border: 1px solid #333; }
+.badge { display: inline-block; padding: 1px 8px; border-radius: var(--radius-full); font-size: 0.7rem; margin: 1px; }
+
+/* ── Tag Pill ── */
+.tag-pill {
+  display: inline-block; padding: 1px 8px;
+  border-radius: var(--radius-full);
+  font-size: 0.7rem; margin: 1px;
+  cursor: pointer; transition: opacity 0.15s;
+}
+.tag-pill:hover { opacity: 0.8; }
+
+/* ── Input ── */
+.input-dark {
+  background: #0f0f1a;
+  border: 1px solid #2a2a3e;
+  color: #e0e0e0;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  outline: none;
+  font-size: 0.85rem;
+  font-family: inherit;
+}
+.input-dark:focus { border-color: var(--cobalt-600); box-shadow: 0 0 0 2px rgba(79,70,229,0.2); }
+.input-dark::placeholder { color: #555; }
+
+/* ── Buttons ── */
+.btn {
+  padding: 6px 14px; border-radius: var(--radius-md);
+  border: none; cursor: pointer; font-size: 0.8rem;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.btn-primary { background: var(--cobalt-600); color: white; }
+.btn-primary:hover { background: var(--cobalt-700); }
+.btn-danger { background: #dc2626; color: white; }
+.btn-danger:hover { background: #b91c1c; }
+.btn-ghost {
+  background: transparent; color: #9ca3af;
+  border: 1px solid #2a2a3e;
+}
+.btn-ghost:hover { color: #e0e0e0; border-color: #555; }
+.btn-sm { padding: 3px 10px; font-size: 0.72rem; }
+
+/* ── Pager ── */
+.pager { display: flex; gap: 4px; justify-content: center; align-items: center; margin-top: 16px; }
+.pager button { min-width: 32px; }
+
+/* ── Batch Bar ── */
+.batch-bar {
+  display: none;
+  background: var(--cobalt-950);
+  border: 1px solid var(--cobalt-700);
+  border-radius: var(--radius-lg);
+  padding: 10px 16px; margin-bottom: 12px;
+  align-items: center; gap: 12px;
+}
+.batch-bar.active { display: flex; }
+
+/* ── Modal ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: none; align-items: center; justify-content: center;
+  z-index: 100;
+}
+.modal-overlay.active { display: flex; }
+.modal-box {
+  background: var(--surface-900);
+  border-radius: var(--radius-xl);
+  padding: 20px 24px;
+  width: 420px; max-width: 90vw;
+  border: 1px solid #2a2a3e;
+}
+.modal-box h3 { font-size: 0.9rem; font-weight: 700; color: #f0f0f0; margin-bottom: 12px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+/* ── Utility ── */
+.card { background: var(--surface-900); border: 1px solid #1a1a2e; border-radius: var(--radius-lg); overflow: hidden; }
+.wrapper { max-width: 1400px; margin: 0 auto; padding: 16px 20px; }
+.flex { display: flex; }
+.flex-1 { flex: 1; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.mb-3 { margin-bottom: 12px; }
+.text-xs { font-size: 0.75rem; }
+.text-gray { color: #9ca3af; }
+.w-full { width: 100%; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #2a2a3e; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #3a3a5e; }
+
+</style>
+<style>
+.doc-wrapper { display: flex; min-height: 100vh; }
+.doc-sidebar {
+  width: 260px; min-width: 260px;
+  background: var(--surface-900);
+  border-right: 1px solid #2a2a3e;
+  flex-direction: column;
+  position: sticky; top: 0; height: 100vh;
+  overflow-y: auto;
+  transition: width 0.25s, min-width 0.25s;
+}
+
+/* ── Bare mode: 默认隐藏侧边栏/工具栏，URL 入参驱动显示 ── */
+.doc-sidebar { display: none; }
+.top-toolbar { display: none; }
+body.show-sidebar .doc-sidebar { display: flex; }
+body.show-toolbar .top-toolbar { display: flex; }
+.doc-sidebar.collapsed { width: 48px; min-width: 48px; }
+.doc-sidebar-resize {
+  position: absolute; right: -4px; top: 0; bottom: 0; width: 8px;
+  cursor: col-resize; z-index: 20; transition: background 0.15s;
+}
+.doc-sidebar-resize:hover, .doc-sidebar-resize.active { background: var(--cobalt-600); opacity: 0.4; }
+.doc-sidebar.collapsed .doc-sidebar-header,
+.doc-sidebar.collapsed .doc-toc,
+.doc-sidebar.collapsed .doc-sidebar-footer { display: none; }
+.doc-sidebar-icon { display: none; font-size: 1.2rem; justify-content: center; align-items: center; padding: 14px 0 8px; cursor: pointer; user-select: none; }
+.doc-sidebar.collapsed .doc-sidebar-icon { display: flex; }
+.doc-sidebar-icon:hover { background: rgba(79,70,229,0.15); }
+.doc-sidebar-header {
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid #2a2a3e;
+  flex-shrink: 0;
+}
+.doc-sidebar-header .sidebar-title { font-size: 13px; font-weight: 700; color: var(--cobalt-400); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.doc-sidebar-header .sidebar-title:hover { color: var(--cobalt-300); }
+.doc-sidebar-header .sub { font-size: 11px; color: #6b7280; margin-top: 2px; }
+.doc-sidebar-header .sub-row { display: flex; align-items: center; justify-content: space-between; }
+.doc-h3-toggle { display: flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; font-size: 0.65rem; color: #6b7280; white-space: nowrap; }
+.doc-h3-toggle:hover { color: #9ca3af; }
+.doc-h3-toggle.on { color: var(--cobalt-400); }
+.doc-toc { flex: 1; overflow-y: auto; padding: 8px 0; }
+.doc-toc ul { list-style: none; padding: 0; margin: 0; }
+.doc-toc a {
+  display: block;
+  padding: 7px 18px 7px 0;
+  font-size: 0.8rem; color: #9ca3af;
+  text-decoration: none;
+  border-left: 3px solid transparent;
+  transition: all 0.15s;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.doc-toc a:hover { background: rgba(79,70,229,0.06); color: #e0e0e0; }
+.doc-toc a.active {
+  background: rgba(79,70,229,0.1);
+  color: var(--cobalt-400);
+  border-left-color: var(--cobalt-600);
+}
+.doc-toc .toc-h2 { padding-left: 16px; font-size: 0.75rem; }
+.doc-toc .toc-h3 { padding-left: 28px; font-size: 0.72rem; color: #6b7280; display: none; }
+.doc-toc .toc-h3.show { display: block; }
+
+.doc-main { flex: 1; min-width: 0; overflow-y: auto; }
+.doc-header {
+  padding: 0 80px;
+  margin-top: 30px;
+  position: sticky; top: 0; z-index: 10;
+  background: var(--surface-950);
+}
+/* CL059/A7: 锚点跳转补偿 —— sticky header 实测 58.5px（含 meta 行更高），不加补偿时 TOC 跳转后
+   目标标题被压在 header 下（实测 coveredPx 58.4）。两处都写：容器滚动走 scroll-padding，
+   window 滚动走 scroll-margin，避免依赖「谁在滚」。96px = header 高 + 一行 meta 余量。 */
+.doc-main { scroll-padding-top: 96px; }
+.doc-main h1, .doc-main h2, .doc-main h3, .doc-main h4, .doc-main h5, .doc-main h6 {
+  scroll-margin-top: 96px;
+}
+.doc-header h1 { font-size: 1.3rem; font-weight: 700; color: #f0f0f0; margin: 0; }
+.doc-header .meta { font-size: 0.75rem; color: #6b7280; line-height: 1.6; margin-top: 6px; }
+.doc-header .meta code { font-size: 0.72rem; background: rgba(255,255,255,0.04); padding: 1px 5px; }
+/* ── md 路径行: 默认隐藏, ?show-md=1 显示 (隐私) ── */
+.meta-path { display: none; }
+body.show-md .meta-path { display: inline; }
+.doc-body { padding: 0 80px; max-width: 960px; padding-bottom: 40px; font-size: 0.88rem; }
+/* ── Content width levels: ?width=narrow|medium|wide|xwide (default medium=960px) ── */
+body.width-narrow .doc-body { max-width: 720px; }
+body.width-wide .doc-body { max-width: 1280px; }
+/* xwide（CL048）: 跟随容器、上限 1600px —— 供嵌在宽容器（≈1340-1600）的知识站正文用，
+   避免 `wide` 1280 在 1600 视口留 ~60px、1920 留 ~250px 右侧空白（上游转交 20261128）。 */
+body.width-xwide .doc-body { max-width: min(100%, 1600px); }
+
+.doc-body h1 { font-size: 1.5rem; font-weight: 700; color: #f0f0f0; margin: 0.25rem 0 0.5rem; padding-bottom: 8px; border-bottom: 1px solid #2a2a3e; }
+.doc-body h1:first-child { margin-top: 0; }
+.doc-body h2 { font-size: 1.25rem; font-weight: 600; color: #e0e0e0; margin: 1rem 0 1rem 0; }
+.doc-body h3 { font-size: 1.05rem; font-weight: 600; color: #d0d0d0; margin: 0.5rem 0 0.3rem; }
+.doc-body h4 { font-size: 0.95rem; font-weight: 600; color: #c0c0c0; margin: 0.75rem 0 0.3rem; }
+.doc-body h5 { font-size: 0.88rem; font-weight: 600; color: #b0b0b0; margin: 0.6rem 0 0.25rem; }
+.doc-body h6 { font-size: 0.82rem; font-weight: 600; color: #a0a0a0; margin: 0.5rem 0 0.2rem; }
+.doc-body p { font-size: 0.88rem; line-height: 1.8; margin: 0.5rem 0; }
+.doc-body ul, .doc-body ol { margin: 0.6rem 0; padding-left: 1.5rem; }
+.doc-body li { line-height: 1.8; margin: 3px 0; }
+.doc-body table { border-collapse: collapse; margin: 0.75rem 0; width: 100%; font-size: 0.8rem; }
+.doc-body th, .doc-body td { border: 1px solid #2a2a3e; padding: 8px 12px; text-align: left; }
+.doc-body th { background: #0d0d1a; font-weight: 600; color: #9ca3af; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; }
+.doc-body tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+.doc-body tr:hover { background: rgba(79,70,229,0.06); }
+.doc-body code { font-family: var(--font-mono); font-size: 0.78rem; background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 3px; }
+.doc-body pre { position: relative; background: #0d0d1a; border: 1px solid #2a2a3e; border-radius: var(--radius-md); padding: 14px 16px; overflow-x: auto; margin: 0.75rem 0; }
+.doc-body pre code { background: none; padding: 0; font-size: 0.78rem; }
+.copy-btn { position: absolute; top: 6px; right: 6px; background: rgba(255,255,255,0.06); border: 1px solid #2a2a3e; color: #9ca3af; padding: 3px 8px; border-radius: var(--radius-sm); font-size: 0.65rem; cursor: pointer; font-family: inherit; transition: all 0.15s; opacity: 0; }
+pre:hover .copy-btn { opacity: 1; }
+.copy-btn:hover { background: rgba(79,70,229,0.2); color: var(--cobalt-400); border-color: var(--cobalt-600); }
+.doc-body blockquote { border-left: 3px solid var(--cobalt-600); margin: 0.1rem 0; padding: 2px 16px; background: rgba(79,70,229,0.06); color: #b0b0c0; }
+.doc-body hr { border: none; border-top: 1px solid #2a2a3e; margin: 0.5rem 0; }
+.doc-body img { max-width: 100%; border-radius: var(--radius-md); margin: 1rem 0; }
+.doc-footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #2a2a3e; font-size: 0.75rem; color: #6b7280; }
+
+.progress-bar { position: fixed; top: 0; left: 0; width: 0; height: 2px; background: var(--cobalt-600); z-index: 999; transition: width 0.1s linear; }
+
+.lightbox { display: none; position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.85); align-items: center; justify-content: center; cursor: zoom-out; }
+.lightbox.active { display: flex; }
+.lightbox img { max-width: 90vw; max-height: 90vh; border-radius: 8px; box-shadow: 0 8px 40px rgba(0,0,0,0.5); cursor: default; }
+.lightbox .lb-close { position: fixed; top: 16px; right: 20px; font-size: 28px; color: #aaa; cursor: pointer; line-height: 1; }
+.lightbox .lb-close:hover { color: #fff; }
+.doc-body img { cursor: zoom-in; }
+
+.anchor-link { opacity: 0; text-decoration: none; color: var(--cobalt-500); font-size: 0.75em; margin-left: 4px; font-weight: 400; transition: opacity 0.15s; }
+h2:hover .anchor-link, h3:hover .anchor-link, h4:hover .anchor-link, h5:hover .anchor-link, h6:hover .anchor-link { opacity: 1; }
+.anchor-link:hover { color: var(--cobalt-400); }
+
+.code-with-lines { counter-reset: line; padding-left: 0; }
+.code-with-lines .line::before { counter-increment: line; content: counter(line); display: inline-block; width: 2.5em; min-width: 2.5em; text-align: right; padding-right: 1em; color: #4a5568; user-select: none; }
+
+.doc-body blockquote.callout { border-left-width: 4px; padding: 10px 16px; margin: 0.75rem 0; }
+.doc-body blockquote.callout strong { font-weight: 700; }
+.doc-body blockquote.callout.note { border-left-color: var(--cobalt-500); background: rgba(79,70,229,0.08); color: #c0c4f0; }
+.doc-body blockquote.callout.tip { border-left-color: #34d399; background: rgba(52,211,153,0.08); color: #a7f3d0; }
+.doc-body blockquote.callout.warning { border-left-color: #fbbf24; background: rgba(251,191,36,0.08); color: #fde68a; }
+.doc-body blockquote.callout.danger { border-left-color: #f87171; background: rgba(248,113,113,0.08); color: #fecaca; }
+
+/* ── Sidebar Footer ── */
+.doc-sidebar-footer { padding: 8px 12px; border-top: 1px solid #2a2a3e; display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.doc-sidebar-footer .sb-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; border: 1px solid #2a2a3e; background: transparent; color: #6b7280; cursor: pointer; font-size: 0.7rem; transition: all 0.15s; font-family: inherit; }
+.doc-sidebar-footer .sb-btn:hover { background: rgba(79,70,229,0.1); color: #e0e0e0; }
+
+/* ── TOC Search ── */
+.doc-toc-search { display: none; padding: 6px 12px; border-bottom: 1px solid #2a2a3e; }
+.doc-toc-search.active { display: block; }
+.doc-toc-search input { width: 100%; box-sizing: border-box; padding: 6px 10px; border: 1px solid #2a2a3e; border-radius: 6px; background: #0d0d1a; color: #e0e0e0; font-size: 0.72rem; outline: none; font-family: inherit; }
+.doc-toc-search input:focus { border-color: var(--cobalt-600); }
+.doc-toc-search input::placeholder { color: #555; }
+:root.light .doc-toc-search { border-color: #e5e5e5; }
+:root.light .doc-toc-search input { background: #f5f5f5; border-color: #ddd; color: #333; }
+.doc-toc a.filtered-out { display: none; }
+
+/* ── Top-Right Toolbar ── */
+.top-toolbar { position: fixed; top: 12px; right: 88px; z-index: 900; align-items: center; gap: 2px; background: rgba(17,17,27,0.88); backdrop-filter: blur(12px); border: 1px solid #2a2a3e; border-radius: 28px; padding: 3px 5px; }
+:root.light .top-toolbar { background: rgba(255,255,255,0.88); border-color: #ddd; }
+.tb-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; border: none; background: transparent; color: #9ca3af; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; font-family: inherit; }
+.tb-btn:hover { background: rgba(79,70,229,0.15); color: #e0e0e0; }
+.tb-btn.active { background: var(--cobalt-600); color: #fff; }
+.tb-divider { width: 1px; height: 18px; background: #2a2a3e; margin: 0 3px; }
+
+/* ── Light Theme ── */
+:root.light { --surface-950: #f5f5f5; --surface-900: #ffffff; --surface-850: #f0f0f0; --surface-800: #e8e8e8; --cobalt-950: #eef2ff; --cobalt-600: #6366f1; }
+:root.light body { color: #333; background: #f5f5f5; }
+:root.light .doc-sidebar { background: #fff; border-color: #e5e5e5; }
+:root.light .doc-sidebar-header { border-color: #e5e5e5; }
+:root.light .doc-sidebar-footer { border-color: #e5e5e5; }
+:root.light .doc-toc a { color: #666; }
+:root.light .doc-toc a:hover { background: rgba(79,70,229,0.04); color: #333; }
+:root.light .doc-toc a.active { background: rgba(79,70,229,0.08); color: var(--cobalt-600); }
+:root.light .doc-body h2 { color: #222; }
+:root.light .doc-body h3 { color: #333; }
+:root.light .doc-body h4 { color: #444; }
+:root.light .doc-body h5 { color: #555; }
+:root.light .doc-body h6 { color: #666; }
+:root.light .doc-body p, :root.light .doc-body li { color: #444; }
+:root.light .doc-body code { background: rgba(0,0,0,0.06); color: #555; }
+:root.light .doc-body pre { background: #f0f0f0; border-color: #ddd; color: #333; }
+:root.light .doc-body blockquote { background: rgba(79,70,229,0.04); color: #555; border-color: var(--cobalt-400); }
+:root.light .doc-body table th { background: #f0f0f0; color: #555; }
+:root.light .doc-body table td { border-color: #ddd; }
+:root.light .doc-body hr { border-color: #ddd; }
+:root.light .doc-header { background: #f5f5f5; }
+:root.light .doc-header h1 { color: #222; }
+
+@media (max-width: 768px) {
+  .doc-sidebar { display: none; }
+  .doc-sidebar.open { display: flex; position: fixed; top: 0; left: 0; width: 260px; height: 100vh; z-index: 50; box-shadow: 4px 0 20px rgba(0,0,0,0.5); }
+  .doc-body { padding: 0 16px 40px; }
+  .doc-header { padding: 0 16px; }
+}
+
+@media print {
+  .doc-sidebar, .top-toolbar, .progress-bar, .github-corner, .github-corner-hit, .home-link { display: none !important; }
+  .doc-body { color: #000; }
+  .doc-body pre { background: #f5f5f5; border: 1px solid #ccc; color: #000; }
+  .doc-body code { background: #f0f0f0; color: #000; }
+  .doc-body a { color: #000; text-decoration: underline; }
+}
+/* ── GitHub Corner ── */
+.github-corner { position: fixed; top: 0; right: 0; z-index: 950; color: #9ca3af; pointer-events: none; }
+.github-corner-hit { position: fixed; top: 36px; right: 0; width: 36px; height: 36px; z-index: 951; cursor: pointer; }
+body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-hit, body:not(.show-toolbar) .home-link { display: none; }
+.github-corner:hover .octo-arm { animation: octocat-wave 560ms ease-in-out; }
+@keyframes octocat-wave { 0%,100%{transform:rotate(0)} 20%,60%{transform:rotate(-25deg)} 40%,80%{transform:rotate(10deg)} }
+  .home-link { position: fixed; top: 84px; right: 12px; z-index: 949; width: 36px; height: 36px; border-radius: 8px; background: rgba(0,0,0,0.41); display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 1rem; }
+  .home-link:hover { background: rgba(0,0,0,0.6); }
+  
+
+</style>
+<script data-favicon-chain="1">(function(){var q=["/static/img/favicon.png", "https://www.jaden.tech/static/img/favicon.png", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAI0lEQVR42mPwd3v6nxLMMAwNIAToYwAu544kAwY2FkZgXgAA0G21l0mxILoAAAAASUVORK5CYII="],i=0,l=document.querySelector('link[rel="icon"]'),g=function(){if(i>=q.length)return;var p=new Image();p.onload=function(){l&&(l.href=q[i])};p.onerror=function(){i++;g()};p.src=q[i]};g()})();</script>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <span class="lb-close" onclick="closeLightbox()">✕</span>
+  <img id="lightboxImg" src="" alt="">
+</div>
+
+<!-- Top-Right Toolbar -->
+<div class="top-toolbar" id="topToolbar">
+  <button class="tb-btn active" id="langZh" onclick="setLang('zh')" title="中文">🇨🇳</button>
+  <button class="tb-btn" id="langEn" onclick="setLang('en')" title="English">🇺🇸</button>
+  <span class="tb-divider"></span>
+  <button class="tb-btn" id="themeBtn" onclick="toggleTheme()" title="切换主题">🌙</button>
+</div>
+
+
+
+<div class="doc-wrapper">
+  <aside class="doc-sidebar" id="sidebar">
+    <div class="doc-sidebar-resize" id="sbResize"></div>
+    <div class="doc-sidebar-icon" onclick="toggleSidebar()" title="展开侧边栏">📄</div>
+    <div class="doc-sidebar-header">
+      <div class="sidebar-title" title="table 模板" id="sidebarTitle">📄 table 模板</div>
+      <div class="sub-row">
+        <div class="sub"></div>
+        <div class="doc-h3-toggle" id="h3Toggle" onclick="toggleH3()">H3</div>
+      </div>
+    </div>
+    <nav class="doc-toc" id="toc"></nav>
+    <!-- TOC Search -->
+    <div class="doc-toc-search" id="tocSearchWrap">
+      <input type="text" id="tocSearchInput" placeholder="搜索章节..." onkeydown="tocSearchKey(event)">
+    </div>
+    <div class="doc-sidebar-footer">
+      <button class="sb-btn" id="tocSearchBtn" onclick="toggleTocSearch()" title="搜索 TOC">🔍</button>
+      <span style="flex:1"></span>
+      <button class="sb-btn" id="collapseBtn" onclick="toggleSidebar()" title="折叠侧边栏">◀◀</button>
+    </div>
+  </aside>
+  <div class="doc-main" id="docMain">
+    <div class="doc-header">
+      <h1>table 模板</h1>
+      <div class="meta">字数: 4,541 · 阅读约 16 分钟<span class="meta-path"> · 路径: <code>table-template-handbook.md</code></span></div>
+    </div>
+    <div class="doc-body" id="docBody"><blockquote>本文是 A 型表格模板（layout-table.html）与配套数据工具链的主题手册：交互层演进（Cmd+F 快捷搜索、操作按钮列、单元格筛选默认语义、URL 状态分享）、<code>col.type:'videos'</code> 视频字段渲染、以及 videos 数据同步脚本 tool-table-videos-syncer.py（CL001→CL002→CL004→CL006 闭环）。内容以 2026-09-08 当前实现为准（layout-table.html / html-gen.py table 子命令 / scripts/tool-table-videos-syncer.py / features.md 实测互证）。</blockquote>
+<h2 id="1-功能定位">1. 功能定位</h2>
+<p>table 命令把结构化 JSON 渲染为 A 型数据表格（搜索/排序/分页/导出/列可见性/分栏/点击模式）。本手册覆盖 layout-table.html 四轮交互与工具链演进：</p>
+<ul>
+<li><strong>交互默认语义</strong>：普通单元格点击筛选、标签(pills)点击筛选、第 1 列默认分栏——「数据浏览型表格误触筛选」问题的三处决策链（族 B，quickfilter，无 CL 编号，L2 review PASS 100/A）。</li>
+<li><strong>数据驱动操作面</strong>：Cmd/Ctrl+F Spotlight 快捷搜索弹框、<code>col.type:'actions'</code> 操作按钮列（族 A，设计级 2026-07-12，无审计）。</li>
+<li><strong>videos 内容类型与工具链</strong>：<code>col.type:'videos'</code> 渲染（CL001）+ yaml 增量同步脚本（CL002 v1.1 additive → CL006 v1.2 三态增量）+ favicon 默认注入 / URL 状态分享 / syncer 参数体系（CL004）。</li>
+<li><strong>产物分享</strong>：<code>?tab=＜tabKey＞&amp;q=＜搜索词＞&amp;split=＜行下标＞</code> URL 状态恢复 + 🔗/↗️ 拷贝按钮。</li>
+</ul>
+<h2 id="2-演进主线与审计结论">2. 演进主线与审计结论</h2>
+<table><thead><tr>
+<th>节点</th>
+<th>日期</th>
+<th>内容</th>
+<th>审计结论</th>
+<th>测试基线</th>
+</tr></thead><tbody>
+<tr>
+<td>cmd-f-search / table-actions 设计</td>
+<td>2026-07-12</td>
+<td>快捷搜索 + 操作按钮列</td>
+<td>设计级（无审计，features.md+源码兜底）</td>
+<td>—</td>
+</tr>
+<tr>
+<td>quickfilter 默认调整</td>
+<td>2026-08-06~08</td>
+<td>单元格筛选默认关 / pill 默认开 / 第 1 列默认分栏</td>
+<td>设计 PASS 100/A + 实现 PASS 100/A（commit 65c32c1，无 CL）</td>
+<td>84</td>
+</tr>
+<tr>
+<td>CL001</td>
+<td>2026-08-28</td>
+<td>videos 视频字段渲染</td>
+<td>评审 85/B → 复审 95/A → 实现审计 PASS 100/A</td>
+<td>196</td>
+</tr>
+<tr>
+<td>CL002</td>
+<td>2026-08-28~29</td>
+<td>syncer v1.1 additive</td>
+<td>评审 85/B → 复审 95/A → 实现审计 PASS 90/A（FIND-001/002）</td>
+<td>224</td>
+</tr>
+<tr>
+<td>CL004</td>
+<td>2026-08-29</td>
+<td>favicon 默认注入 + URL 状态分享 + syncer 参数体系</td>
+<td>设计评审 85/A → 实现审计 PASS 100/A（HG-SEC-073..079 closed）</td>
+<td>246</td>
+</tr>
+<tr>
+<td>CL006</td>
+<td>2026-08-30</td>
+<td>syncer v1.2 三态增量</td>
+<td>设计评审 90/A → 实现审计 PASS 100/A（0 findings）</td>
+<td>255</td>
+</tr>
+</tbody></table>
+<p>CL 前置：CL001 → CL002 →（CL004 参数扩展）→ CL006。族 A/B 无 CL/HG-SEC 体系。</p>
+<h2 id="3-交互功能规格">3. 交互功能规格</h2>
+<h3 id="3-1-cmd-f-快捷搜索-族-a-layout-table-html">3.1 Cmd+F 快捷搜索（族 A，layout-table.html）</h3>
+<ul>
+<li>页面任意位置 <code>Cmd+F</code>/<code>Ctrl+F</code> → <code>e.preventDefault()</code> 阻止浏览器默认搜索 → 弹半透明遮罩 + 居中搜索框（<code>.qs-overlay</code>/<code>.qs-modal</code>，Spotlight 风格，<code>qsSlideIn</code> 动画），自动聚焦并带入顶部搜索框现值。</li>
+<li>弹框输入实时刷新「匹配 N 条」计数；Enter/「搜索」→ 关弹框并执行表格搜索；Esc 或点遮罩外部 → 关弹框<strong>不触发搜索</strong>；关闭时关键词保留到顶部搜索框。</li>
+<li><code>options.quickSearchPreview: true</code>（可选扩展 v2）→ 实时「找到 N 条匹配」+ 前 3 条行预览。</li>
+<li>边界：<code>showSearch=false</code>（隐藏搜索的页）时禁用快捷搜索；全部配色走 <code>--cobalt-<em></code>/<code>--surface-</em></code> CSS 变量（深色主题适配）。</li>
+</ul>
+<h3 id="3-2-操作按钮列-族-a-table-actions">3.2 操作按钮列（族 A，table-actions）</h3>
+<p><code>col.type:'actions'</code> 操作列按钮，数据驱动（CLI 零改动）：</p>
+<ul>
+<li>三种行为模式，<strong>优先级 <code>copyKey</code> &gt; <code>hrefKey</code> &gt; <code>desc</code>（只生效第一个匹配）</strong>：</li>
+</ul>
+<p>  - <code>copyKey</code>：复制行数据指定字段到剪贴板（copyAction → clipboard + execCommand fallback + toast）；</p>
+<p>  - <code>hrefKey</code>：<code>window.open(url, '_blank', 'noopener,noreferrer')</code> 新标签打开；</p>
+<p>  - <code>desc</code>：点击弹 Toast 展示 <code>＜icon＞ ＜label＞: ＜desc＞</code>，2.5s 自动消失（demo 模式）。</p>
+<ul>
+<li>ActionButton 字段：<code>icon</code>(emoji)/<code>label</code>(title 提示)/<code>copyKey?</code>/<code>hrefKey?</code>/<code>desc?</code>/<code>class?</code>；三模式可同列混合。</li>
+<li>所有 onclick 必须 <code>event.stopPropagation()</code>（防触发行点击/分栏）；URL 入 onclick 用 <code>JSON.stringify(...).replace(/"/g,'&amp;quot;')</code> 转义。</li>
+<li>操作按钮 demo 已并入 <code>data/_table-features-demo.json</code>（顶层 <code>{columns,data,options}</code>）→ <code>demos/table-features-demo.html</code>。</li>
+</ul>
+<h3 id="3-3-单元格点击默认语义-族-b-quickfilter">3.3 单元格点击默认语义（族 B，quickfilter）</h3>
+<p>点击优先级链（高→低，renderRows 内动态计算 <code>firstKeyCol</code>）：</p>
+<ul>
+<li><code>col.onCellClick === 'split'</code> → <code>openSplitAt(rowIdx)</code>（显式分栏）；</li>
+<li><code>col.quickFilter === true</code> → <code>quickFilterBy(key, value, ...)</code>（显式筛选；<strong>默认关</strong>）；</li>
+<li><code>col === firstKeyCol</code>（首个非 actions 有 key 数据列）→ <code>openSplitAt(rowIdx)</code>（<strong>默认分栏</strong>——无配置即得）；</li>
+<li>其余列无 onclick。</li>
+<li><strong>普通单元格点击筛选默认关</strong>：<code>col.quickFilter: true</code> 才启用（精确匹配）。显式 <code>quickFilter:false</code> 也保留（旧配置兼容）。</li>
+<li><strong>标签(pills)点击筛选默认开</strong>：<code>col.pillFilter !== false</code>（contains 匹配）；列级 <code>pillFilter:false</code> 可关。数据文件显式声明：skills category/profiles、countries region_tags 均配 <code>"pillFilter": true</code>。</li>
+<li>firstKeyCol 由 <code>visibleCols()</code> 动态计算 → 列可见性变化自动跟随，无 stale reference。</li>
+<li>行为变化面（用户确认接受）：未显式配置的普通列点击从「筛选」变「无操作」（drama 全列、skills version/description 等）；第 1 列获得默认分栏能力（drama 元信息、countries 全字段）。</li>
+</ul>
+<h3 id="3-4-url-状态分享-族-d-cl004">3.4 URL 状态分享（族 D，CL004）</h3>
+<ul>
+<li>URL 参数：<code>?tab=＜tabKey＞&amp;q=＜搜索关键字＞&amp;split=＜n＞</code>（split = filtered 数组 0-based 下标）；默认值状态剔除（全 tab/空搜索/无分栏），URL 干净；无参时用纯净 location.pathname。</li>
+<li>同步点 5 处 + quickSearch submit：switchTab / 搜索 input（300ms debounce 内）/ activateSplit / splitNav / closeSplit（剔除 split 参数）→ 统一 <code>syncUrlState()</code> → <code>history.replaceState</code>（不污染历史栈）。</li>
+<li>恢复流程：URLSearchParams 解析 → tab 白名单校验（<code>TABS.find</code>，无效忽略）→ q 仅 <code>searchInput.value = q</code>（不走 innerHTML）→ split <code>parseInt</code> + 越界校验后 activateSplit（filtered 先按 tab+q 重建再定位）。</li>
+<li>🔗（现行实现图标 <code>↗️</code>，class share-link）按钮：先 syncUrlState 再取 location.href → clipboard.writeText → execCommand fallback → toast「已复制链接」。</li>
+<li>安全：tab key 白名单；split 越界忽略；q 仅 input.value 无 innerHTML 注入面；URL 参数只影响视图状态，不触发任何数据写入。</li>
+<li><strong>split 下标脆弱性</strong>：sortBy/quickFilterBy/clearQuickFilter 均 <code>if (splitActive) closeSplit()</code>（下标语义随排序/筛选失效）；defaultFilter（drama 历史表专用）下 split 恢复跳过。仅「默认排序 + 无 quickFilter」下 split 参数语义稳定。</li>
+<li>不做（记录）：排序/页码/quickFilter 状态不入 URL。</li>
+</ul>
+<h3 id="3-5-videos-视频字段-族-c-cl001">3.5 videos 视频字段（族 C，CL001）</h3>
+<ul>
+<li>列配置：<code>{"key":"videos","label":"视频","type":"videos","width":"260px","preview":true,"videos":{"maxShow":2}}</code>；行数据 <code>row.videos</code>（列配置键 <code>videos</code> 与行数据 <code>videos</code> 是两套命名空间）。</li>
+<li>行数据格式：<code>videos: [{title, url, duration, platform}, ...]</code>——url 必填，title/duration/platform 可选；缺省/空数组 = 无视频。无 thumb 字段（封面图不存在于现行 schema，platform 承担图标语义）。</li>
+<li>渲染：pill = <code>[平台图标] title (duration)</code>；title 缺省 → <code>[icon] platform (duration)</code>；双缺省 → <code>[📹] (duration)</code>；点击新标签页（noopener,noreferrer）；超出 <code>maxShow</code>（默认 3）折叠「+N」，点击展开全部 DOM、<strong>不折叠回</strong>、跨 re-render 重置、stopPropagation。</li>
+<li>平台图标映射（归一化 <code>String(platform).trim().toLowerCase()</code> 后查表）：douyin/抖音→🎵、bilibili/B站/b站→📺、youtube/YouTube→▶️、其他→📹。</li>
+<li>videos 列从默认搜索字段排除（无 searchFields 时也排除，避免 String(array) 噪音）；split 预览/expand detail 必须 <code>Array.isArray(v)</code> 特判（勿 String(v) → <code>[object Object]</code>）。</li>
+<li>duration 恒为字符串（M:SS / H:MM:SS），int 容错仅 M:SS（&lt;3600 秒归一化）。</li>
+</ul>
+<h2 id="4-videos-工具链-tool-table-videos-syncer-py">4. videos 工具链（tool-table-videos-syncer.py）</h2>
+<h3 id="4-1-数据流">4.1 数据流</h3>
+<pre><code class="language-">cache/data/_countries-data.videos.yaml（手工增量草稿，gitignored，随时漂移）
+   │ tool-table-videos-syncer.py ＜yaml＞ [--dry-run | --apply | --empty-video]
+   │   F3 校验 → build_increments 三态（new_items/updates/skipped，url strip + country+url 去重）
+   │   → append/覆盖 data/＜target.data＞ 行 videos
+   │   → build_mirror_countries 全局镜像回写 yaml（target 段保留）
+   ▼   → subprocess html-gen.py table（--github-url/--home-url/--favicon 显式传入 + 打印 [执行]）
+data/_countries-data.json（事实源）── html-gen table ──▶ demos/countries.html</code></pre>
+<h3 id="4-2-用法">4.2 用法</h3>
+<pre><code class="language-shell">python3 scripts/tool-table-videos-syncer.py                     # 缺省 yaml + 预览（默认 dry-run，零写盘）
+python3 scripts/tool-table-videos-syncer.py ＜yaml-path＞         # 预览
+python3 scripts/tool-table-videos-syncer.py ＜yaml-path＞ --dry-run
+python3 scripts/tool-table-videos-syncer.py ＜yaml-path＞ --apply # 写盘：json → yaml 镜像 → html 重建
+python3 scripts/tool-table-videos-syncer.py ＜yaml-path＞ --empty-video  # 只读列出 videos 为空的行（exit 0）</code></pre>
+<ul>
+<li><code>--dry-run/--apply/--empty-video</code> 三向互斥（同传 argparse exit 2）。yaml_path 缺省 = <code>cache/data/_countries-data.videos.yaml</code>（以项目根 PROJECT_ROOT 解析）。</li>
+<li>yaml 格式：<code>target: [{data: ...}, {html: ...}, {rebuild: {github_url, home_url, favicon}}]</code> + 每国条目 <code>country_zh/title/url/duration/platform</code>；country_zh 为外键（须匹配 json data[].country_zh）；<strong>duration 必须引号包裹</strong>（未引号 <code>6:55</code> 被 YAML 按 60 进制解析为 int 415）。</li>
+<li>同步语义（v1.2 三态，源码命名）：<code>new_items</code>（url strip 后不存在 → append）/ <code>updates</code>（url 已存在 + yaml title 非空 + title 不同 → 全字段覆盖：title 直覆盖、duration <strong>raw 判空</strong>才覆盖、platform yaml→detect→保留既有）/ <code>skipped</code>（title 相同或空）。</li>
+<li>G 判定：new_items 与 updates 均空 → 统计提示 + exit 0 零写盘；任一非空继续（仅更新无新增也必须写盘）。</li>
+<li>写盘安全三原则：F3 校验（任一 country_zh 缺失 → 清单 exit 1 零写盘）→ G 中断 → dry-run 为默认态；additive+覆盖不删除语义 + url 去重 = 幂等。</li>
+<li>E 重建：<code>subprocess.run([...html-gen.py, 'table', '-d', ＜data＞, '-o', ＜html＞, --github-url/--home-url/--favicon], shell=False)</code>；<code>[执行]</code> 先打印完整命令行。github_url 三级优先级：rebuild 配置 &gt; extract_corner_url(旧 html) &gt; 固定默认（https://github.com/imjaden/html-gen.cli）；空串 = 不传（禁用）。</li>
+</ul>
+<h3 id="4-3-favicon-默认注入-族-d-cl004">4.3 favicon 默认注入（族 D，CL004）</h3>
+<ul>
+<li>四模板 head title 后 <code>＜!--FAVICON--＞</code> 占位；CLI 默认注入 <code>DEFAULT_FAVICON</code>（https://www.jaden.tech/static/img/favicon.png），<code>--favicon ＜url＞</code> 覆盖，显式空串禁用。</li>
+<li>优先级：CLI <code>--favicon</code> &gt; env <code>HTML_GEN_FAVICON</code> &gt; DEFAULT_FAVICON；<strong>判断必须 <code>is not None</code>/truthy，勿 <code>or</code> 链</strong>（空串回落 env/默认，HG-SEC-073）。</li>
+<li>table 子命令通用参数：<code>-d/--data</code>（required）、<code>--title</code>（优先级 CLI &gt; JSON 顶层 title &gt; '数据表格'）、<code>--subtitle</code>、<code>-o/--output</code>（CLI -o 或 JSON 顶层 output 二选一）、<code>--github-url/--home-url/--favicon</code>（env 兜底 + 显式空串禁用）。</li>
+</ul>
+<h2 id="5-用法示例">5. 用法示例</h2>
+<pre><code class="language-shell"># table 生成（JSON 顶层可含 title/subtitle/output）
+html-gen table -d data/_countries-data.json -o demos/countries.html \
+  --title "全球国家速查表（195 国）"
+
+# videos 同步（三态增量）
+python3 scripts/tool-table-videos-syncer.py                          # 预览（默认 dry-run）
+python3 scripts/tool-table-videos-syncer.py cache/data/_countries-data.videos.yaml --apply
+python3 scripts/tool-table-videos-syncer.py --empty-video            # 找 videos 为空的行</code></pre>
+<pre><code class="language-yaml"># cache/data/_countries-data.videos.yaml（手工草稿示例）
+target:
+- data: data/_countries-data.json
+- html: demos/countries.html
+- rebuild: {github_url: "https://github.com/imjaden/html-gen.cli", home_url: "https://html-gen.cli.jaden.tech/", favicon: ""}
+
+countries:
+- country_zh: 缅甸
+  title: 缅甸-散装缅甸
+  url: https://v.douyin.com/-IIdHuXNL0o/
+  duration: "6:55"        # 必须引号；int ＜ 3600 按秒归一化（415 → "6:55"）
+  platform: douyin        # 可省略 → detect_platform(url) 兜底</code></pre>
+<pre><code class="language-jsonc">// data JSON 内嵌行数据示例（顶层 columns/data/options/title/subtitle/output）
+{ "videos": [{ "title": "东帝汶-建国之路", "url": "https://v.douyin.com/ksBIqe1KmdM/", "duration": "6:02", "platform": "douyin" }] }</code></pre>
+<h2 id="6-关键决策-原文编号">6. 关键决策（原文编号）</h2>
+<h3 id="6-1-videos-字段-cl001-documents-archive-solutions-20260908-table-videos-design-v1-1-20260828-md-拍板-a1-g">6.1 videos 字段（CL001，documents/archive/solutions-20260908/table-videos-design-v1.1-20260828.md，拍板 A1..G）</h3>
+<table><thead><tr>
+<th>编号</th>
+<th>决策</th>
+</tr></thead><tbody>
+<tr>
+<td>A1</td>
+<td>粒度 = 数组多视频：1 字段 = 视频对象数组</td>
+</tr>
+<tr>
+<td>B1</td>
+<td>数据结构 = url/title/duration/platform，url 必填其余可选</td>
+</tr>
+<tr>
+<td>C1</td>
+<td>点击行为 = 新标签 <code>window.open(url,'_blank','noopener,noreferrer')</code></td>
+</tr>
+<tr>
+<td>D1</td>
+<td>折叠 = maxShow 可配（默认 3），超出「+N」</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>平台图标 = 预设映射 + 默认 emoji（douyin🎵 bilibili📺 youtube▶️ 默认📹）</td>
+</tr>
+<tr>
+<td>F1</td>
+<td>独立新类型 <code>col.type="videos"</code>，数据驱动，CLI 零改动</td>
+</tr>
+<tr>
+<td>G1</td>
+<td>countries 巴西行 2 条 douyin 视频入数据（联动）</td>
+</tr>
+<tr>
+<td>RIG-001</td>
+<td>分栏/expand 须 Array.isArray 特判（防 [object Object]）</td>
+</tr>
+<tr>
+<td>RIG-002/003</td>
+<td>（并入 syncer：shell=False / 项目根路径基准）</td>
+</tr>
+<tr>
+<td>HG-SEC-044</td>
+<td>platform 归一化 trim().toLowerCase() + 别名映射</td>
+</tr>
+<tr>
+<td>HG-SEC-045</td>
+<td>长标题独立 <code>.video-pill</code> 类（截断不与 nowrap 冲突）</td>
+</tr>
+<tr>
+<td>HG-SEC-046</td>
+<td>+N 展开不折叠回、跨 re-render 重置、stopPropagation</td>
+</tr>
+<tr>
+<td>HG-SEC-047</td>
+<td>onclick url 转义 JSON.stringify + &quot;（沿用 actions 先例）</td>
+</tr>
+<tr>
+<td>HG-SEC-052</td>
+<td>videos 从默认搜索键排除</td>
+</tr>
+</tbody></table>
+<h3 id="6-2-syncer-v1-1-cl002-documents-archive-solutions-20260908-table-videos-syncer-design-v1-1-20260829-md-拍板-a1-w1-决策-a-w">6.2 syncer v1.1（CL002，documents/archive/solutions-20260908/table-videos-syncer-design-v1.1-20260829.md，拍板 A1..W1 + 决策 A..W）</h3>
+<table><thead><tr>
+<th>编号</th>
+<th>决策</th>
+</tr></thead><tbody>
+<tr>
+<td>A1</td>
+<td>格式 = 结构化 map，字段与 json 一致（country_zh/title/url/duration/platform）</td>
+</tr>
+<tr>
+<td>B1</td>
+<td>yaml 留 cache/ 不入库（纯本地草稿）；入库仅同步后 json + 重建 html</td>
+</tr>
+<tr>
+<td>C1</td>
+<td>platform = URL host 自动识别兜底（douyin/bilibili/youtube；回写写 json 现值）</td>
+</tr>
+<tr>
+<td>D1</td>
+<td>PyYAML 入 requirements-dev.txt（仅 dev 依赖）</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>重建 = 同步后自动 subprocess 调 html-gen.py table</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>校验 = 国家键无匹配 → 清单报错 exit 1（写盘前全量校验，避免半写）</td>
+</tr>
+<tr>
+<td>W1</td>
+<td>回写 = 全局镜像：yaml countries 段整体重建为 json 全部 videos</td>
+</tr>
+<tr>
+<td>G1</td>
+<td>全存在 → 打印提示中断（幂等）</td>
+</tr>
+<tr>
+<td>RIG-001/HG-SEC-054</td>
+<td>必须 <code>yaml.safe_load</code>（禁 yaml.load，防任意代码执行）</td>
+</tr>
+<tr>
+<td>RIG-002/HG-SEC-055</td>
+<td>subprocess 列表参数 shell=False</td>
+</tr>
+<tr>
+<td>RIG-003/HG-SEC-056</td>
+<td>相对路径以项目根为基准解析</td>
+</tr>
+<tr>
+<td>HG-SEC-058</td>
+<td>脚本名修正 vides→videos 拼写（新建文件零迁移）</td>
+</tr>
+<tr>
+<td>HG-SEC-061</td>
+<td>int 容错阈值 6000 → 3600（M:SS 上界 59:59）</td>
+</tr>
+<tr>
+<td>FIND-001</td>
+<td>共享文件污染（整文件 git add 纳入并行编辑）→ 有意保留，CL004 修订日志登记</td>
+</tr>
+<tr>
+<td>FIND-002</td>
+<td>E 重建丢 github-corner/favicon → extract_corner_url 透传 --github-url（0af421d + test_10）</td>
+</tr>
+</tbody></table>
+<h3 id="6-3-syncer-v1-2-cl006-documents-archive-solutions-20260908-table-videos-syncer-design-v1-2-20260830-md-探讨确认-1b-2a-3a-4a-1a-2a-3a">6.3 syncer v1.2（CL006，documents/archive/solutions-20260908/table-videos-syncer-design-v1.2-20260830.md，探讨确认 1B 2A 3A 4A + 1A 2A 3A）</h3>
+<table><thead><tr>
+<th>编号</th>
+<th>决策</th>
+</tr></thead><tbody>
+<tr>
+<td>3A/U</td>
+<td>更新触发判据唯一 = url 已存在 + yaml title 非空 + title ≠ json 既有 title → 全字段覆盖更新</td>
+</tr>
+<tr>
+<td>2A</td>
+<td>title 空不触发（防清空既有标题）</td>
+</tr>
+<tr>
+<td>1A/U1</td>
+<td>platform：yaml 有值用之；缺省 detect 兜底；detect 仍空 → 保留 json 既有值</td>
+</tr>
+<tr>
+<td>2A/U2</td>
+<td>duration：yaml 非空才覆盖；空/缺省保留 json 现值（防 normalize_duration(None) 写 'None'）</td>
+</tr>
+<tr>
+<td>3A/4A/S</td>
+<td>统计：全包含提示加「yaml 检查 N 条 / 涉及 M 个国家」（去重口径与增量模型一致，畸形条目不计）</td>
+</tr>
+<tr>
+<td>W</td>
+<td>回写维持全局镜像零改动（幂等闭环）</td>
+</tr>
+</tbody></table>
+<h3 id="6-4-favicon-url-syncer-参数-cl004-documents-archive-solutions-20260908-html-gen-favicon-urlstate-syncer-design-v1-0-20260829-md">6.4 favicon/URL/syncer 参数（CL004，documents/archive/solutions-20260908/html-gen-favicon-urlstate-syncer-design-v1.0-20260829.md）</h3>
+<table><thead><tr>
+<th>编号</th>
+<th>决策</th>
+</tr></thead><tbody>
+<tr>
+<td>A1</td>
+<td><code>＜!--FAVICON--＞</code> 占位 + 默认注入 + <code>--favicon</code> 覆盖/空串禁用 + env 兜底</td>
+</tr>
+<tr>
+<td>C1</td>
+<td>默认 favicon = https://www.jaden.tech/static/img/favicon.png</td>
+</tr>
+<tr>
+<td>1B</td>
+<td>rebuild 缺省 home_url = 站点根（https://html-gen.cli.jaden.tech/）</td>
+</tr>
+<tr>
+<td>2A</td>
+<td>github_url 优先级 rebuild > extract_corner_url(旧 html) > 固定默认</td>
+</tr>
+<tr>
+<td>D1</td>
+<td>run_apply 显式传三参数 + <code>print('[执行] ' + join(shlex.quote...))</code></td>
+</tr>
+<tr>
+<td>E1</td>
+<td>URL 状态同步用 history.replaceState（不污染历史栈）</td>
+</tr>
+<tr>
+<td>F1</td>
+<td>分栏行标识 = filtered 下标 split=<n>（越界忽略）</td>
+</tr>
+<tr>
+<td>G1</td>
+<td>🔗 拷贝规范化 URL（navigator.clipboard + execCommand fallback + toast）</td>
+</tr>
+<tr>
+<td>H1</td>
+<td>搜索词随 300ms debounce 一起 replaceState</td>
+</tr>
+<tr>
+<td>I2</td>
+<td>syncer 保留 positional yaml_path（nargs='?'）+ 加 --empty-video</td>
+</tr>
+<tr>
+<td>J1</td>
+<td>empty-video 数据源 = yaml target.data 指向 json（无 yaml 参数用缺省路径）</td>
+</tr>
+<tr>
+<td>K1</td>
+<td>empty-video 输出逐行「首字段 (次字段)」+ 底部计数</td>
+</tr>
+<tr>
+<td>3A</td>
+<td>--dry-run/--apply/--empty-video 三向互斥（exit 2）</td>
+</tr>
+<tr>
+<td>4A</td>
+<td>空字段显示 (空)，底部「共 N 条 videos 为空」</td>
+</tr>
+<tr>
+<td>L1</td>
+<td>yaml target 段可选 rebuild: {github_url, home_url, favicon}</td>
+</tr>
+</tbody></table>
+<h2 id="7-已知坑">7. 已知坑</h2>
+<table><thead><tr>
+<th>#</th>
+<th>坑</th>
+<th>出处/闭合</th>
+</tr></thead><tbody>
+<tr>
+<td>P1</td>
+<td>duration 缺失 → normalize_duration(None) 写字面 'None' 字符串</td>
+<td>OBS-002 → v1.2 U2 raw_duration 判空 + t18 护栏</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>YAML duration 60 进制（未引号 6:55 → int 415）</td>
+<td>int 容错仅 M:SS <3600（HG-SEC-061）；SyncerDumper 按需引号</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>数据快照漂移：cache yaml 手工草稿随时变；update@data 版本 bump 使多处断言过期</td>
+<td>HG-SEC-082；同步数据时一并同步测试断言（CL001 3 断言 + provinces backfill 列索引先例）</td>
+</tr>
+<tr>
+<td>P4</td>
+<td>title 变更全字段覆盖三防</td>
+<td>title 空不触发 / 仅 duration·platform 不同不更新 / url+title 同跳过（幂等）</td>
+</tr>
+<tr>
+<td>P5</td>
+<td>循环变量命名 <code>target</code> 遮蔽 yaml target 段 → rebuild 配置静默丢弃</td>
+<td>df2e28c → 7dbaf4c（6 处）+ test_21 回归护栏</td>
+</tr>
+<tr>
+<td>P6</td>
+<td>split=<n> filtered 下标脆弱（sort/quickFilter 重排）</td>
+<td>HG-SEC-075/076 → 两者触发时 closeSplit；defaultFilter 下跳过</td>
+</tr>
+<tr>
+<td>P7</td>
+<td>空串禁用 vs None（<code>or</code> 链使空串回落 env/默认）</td>
+<td>HG-SEC-073/078 → is not None / truthy 判断</td>
+</tr>
+<tr>
+<td>P8</td>
+<td>URL q 手工 decode 二次解码损坏字面 % + URIError</td>
+<td>HG-SEC-074 → 统一 URLSearchParams set/get</td>
+</tr>
+<tr>
+<td>P9</td>
+<td>split 预览/expand 渲染 videos 成 [object Object]</td>
+<td>HG-SEC-043 → Array.isArray 特判 + test_07</td>
+</tr>
+<tr>
+<td>P10</td>
+<td>platform 未归一化（抖音/B站）落默认 📹</td>
+<td>HG-SEC-044 → trim().toLowerCase() + 别名表</td>
+</tr>
+<tr>
+<td>P11</td>
+<td>onclick URL 注入面</td>
+<td>actions 先例 → JSON.stringify + &quot; 转义（HG-SEC-047）</td>
+</tr>
+<tr>
+<td>P12</td>
+<td>无 searchFields 表默认搜索含 videos（String(array) 噪音）</td>
+<td>HG-SEC-052 → 渲染分支排除</td>
+</tr>
+<tr>
+<td>P13</td>
+<td>body.click() 在 clickMode=modal 误触表格行</td>
+<td>quickfilter D5 impl fix → classList.remove('show')</td>
+</tr>
+<tr>
+<td>P14</td>
+<td>E 重建丢 github-corner/favicon</td>
+<td>FIND-002 → extract_corner_url + rebuild 三键（CL002 → CL004 闭合）</td>
+</tr>
+<tr>
+<td>P15</td>
+<td>共享文件污染（git add 整文件纳入并行会话编辑）</td>
+<td>FIND-001 模式；提交前核 diff 范围</td>
+</tr>
+<tr>
+<td>P16</td>
+<td>countries demo 默认隐藏 6 列（含 videos）</td>
+<td>FIND-001 有意保留；⚙️ 可开启/分栏全列渲染不受影响</td>
+</tr>
+</tbody></table>
+<h2 id="8-差异与待核记录">8. 差异与待核记录</h2>
+<ul>
+<li><code>.video-pill</code> CSS 已从设计期 <code>word-break:break-all</code> 演进为现行 <code>white-space:nowrap; overflow:hidden; text-overflow:ellipsis</code>（成因待核）。</li>
+<li>shareBtn 图标设计写作 🔗，现行实现为 <code>↗️</code>（行为一致；成因待核）。</li>
+<li><code>data/_phase2-demo.json</code> / <code>demos/phase2-demo.html</code>（quickfilter 测试载体）现仓已不在；现行 data/ 有 <code>_table-features-demo.json</code>（疑为后继，待核）。</li>
+<li>设计 D6 一处路径 <code>demos/countries/countries.html</code> 为文档笔误（实际根路径 <code>demos/countries.html</code>）。</li>
+</ul>
+<h2 id="9-github-issue-反馈通道-cl009-2026-09-10">9. GitHub Issue 反馈通道（CL009，2026-09-10）</h2>
+<p>读者在 A 型表格发现数据错误 → 分栏预览 header 的 ✏️ 按钮 → GitHub Issue Form（预填上下文）→</p>
+<p><code>scripts/countries-issue-sync.py</code> 白名单校验写回 → 重建产物。原则：静态站无后端，页面只负责</p>
+<p>「发起」，解析与写回全部在本地脚本完成（先 dry-run 后 apply）。</p>
+<table><thead><tr>
+<th>环节</th>
+<th>载体</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr>
+<td>按钮</td>
+<td>layout-table.html <code>renderSplitPreview</code></td>
+<td>仅当 <code>OPTIONS.feedback.repo</code> 非空时渲染 <code>#spFeedbackBtn</code>（默认不注入 → 既有页面视觉零变更）</td>
+</tr>
+<tr>
+<td>列上下文</td>
+<td><code>openSplitAt(idx, colKey)</code></td>
+<td>3 处调用（pills / <code>onCellClick='split'</code> / 首列默认）携带列 key → URL <code>field</code> 参数</td>
+</tr>
+<tr>
+<td>预填链接</td>
+<td><code>buildFeedbackUrl(row)</code></td>
+<td>page（运行时 pathname）+ dataset/row/row_en/field/current，全量 <code>encodeURIComponent</code>；<code>window.open(..., 'noopener,noreferrer')</code></td>
+</tr>
+<tr>
+<td>表单</td>
+<td><code>.github/ISSUE_TEMPLATE/data-fix.yml</code></td>
+<td>9 字段（页面/数据集/行标识/行英文标识/字段/当前值/建议值/来源/补充说明）；预填字段一律 input（GitHub 仅 input/textarea 支持 URL 预填）；label <code>data-fix</code></td>
+</tr>
+<tr>
+<td>解析</td>
+<td><code>parse_issue_body</code></td>
+<td>「空行 + <code>### ＜label＞</code>」切段；未知段并入上一字段（HG-SEC-115）；<code>_No response_</code> → 空</td>
+</tr>
+<tr>
+<td>校验</td>
+<td><code>plan_issues</code></td>
+<td>page / dataset / 行唯一定位（key_field → alt_key 退化，0 或多命中拒绝）/ 字段白名单 / 类型 / 建议值非空 六项 + 幂等 + 冲突取最新；<code>protected:[videos]</code> 拒写</td>
+</tr>
+<tr>
+<td>写回</td>
+<td><code>json.dumps(ensure_ascii=False, indent=2)</code></td>
+<td>与现文件逐字一致（无尾换行）；apply 前必有 dry-run 预览</td>
+</tr>
+<tr>
+<td>重建</td>
+<td><code>targets.＜name＞.rebuild.args</code></td>
+<td>固化 <code>--github-url</code>/<code>--home-url</code>/<code>--favicon</code>/<code>--feedback-repo</code>；apply 时打印 <code>[执行]</code></td>
+</tr>
+</tbody></table>
+<p>已知边界：预填字段可被人工篡改（靠白名单 + 人工 dry-run 兜底）；videos 列不走本通道（归 videos syncer）；</p>
+<p>doc / knowledge / slide 模板无「数据行」概念不适用。设计:</p>
+<p><code>documents/solutions/countries-issue-feedback-design-v1.1-20260910.md</code>。</p>
+<h2 id="10-参考文档">10. 参考文档</h2>
+<ul>
+<li>保留原位：features.md、layout-table.html、html-gen.py、scripts/tool-table-videos-syncer.py、data/_countries-data.json、demos/countries.html、review-log.md / .review-level.yaml（历史不追改）。</li>
+<li><strong>源码引用面（已随归档同步至 archive 路径，2026-09-08）</strong>：scripts/tool-table-videos-syncer.py docstring L21-23 引 3 份设计（syncer v1.2/v1.1 + favicon §5）；tests/test_sync_videos.py docstring L4 引 table-videos-syncer-design-v1.1（§5 测试计划）；tests/test_url_state.py docstring L5 引 favicon 设计 §6。</li>
+<li>本族过程文档（23 份）已归档（2026-09-08 执行） → <code>documents/archive/{solutions,root,review}-20260908/</code>：</li>
+</ul>
+<table><thead><tr>
+<th>素材</th>
+<th>归档路径</th>
+<th>归档桶</th>
+</tr></thead><tbody>
+<tr>
+<td>cmd-f-search / table-actions 设计（族 A）</td>
+<td>documents/archive/root-20260908/cmd-f-search-design-v1.0-20260712.md · documents/archive/root-20260908/table-actions-design-v1.0-20260712.md</td>
+<td>root</td>
+</tr>
+<tr>
+<td>quickfilter 设计 / verify</td>
+<td>documents/archive/solutions-20260908/table-quickfilter-default-design-v1.0-20260806.md · documents/archive/root-20260908/verify-prompt-quickfilter-20260808.md</td>
+<td>solutions / root</td>
+</tr>
+<tr>
+<td>quickfilter 设计评审 / 实现评审</td>
+<td>documents/archive/review-20260908/table-quickfilter-default-{review-v1.0,implementation-review-v1.0}-20260808.md</td>
+<td>review</td>
+</tr>
+<tr>
+<td>videos 设计 v1.1（CL001）</td>
+<td>documents/archive/solutions-20260908/table-videos-design-v1.1-20260828.md</td>
+<td>solutions</td>
+</tr>
+<tr>
+<td>videos 设计评审/复审/实现审计</td>
+<td>documents/archive/review-20260908/table-videos-{design-review-v1.0,design-rereview-v1.1,impl-audit-v1.1}-20260828.md</td>
+<td>review</td>
+</tr>
+<tr>
+<td>syncer 设计 v1.1（CL002）</td>
+<td>documents/archive/solutions-20260908/table-videos-syncer-design-v1.1-20260829.md</td>
+<td>solutions</td>
+</tr>
+<tr>
+<td>syncer v1.1 评审/复审/审计</td>
+<td>documents/archive/review-20260908/table-videos-syncer-{design-review-v1.0,design-rereview-v1.1,impl-audit-v1.1}-20260829.md</td>
+<td>review</td>
+</tr>
+<tr>
+<td>syncer 设计 v1.2（CL006）</td>
+<td>documents/archive/solutions-20260908/table-videos-syncer-design-v1.2-20260830.md</td>
+<td>solutions</td>
+</tr>
+<tr>
+<td>syncer v1.2 评审 / 审计 / process prompt ×3</td>
+<td>documents/archive/review-20260908/table-videos-syncer-v1.2-{design-review-v1.0,impl-audit-v1.0,design-review-prompt,dev-impl-prompt,impl-audit-prompt}-20260830.md</td>
+<td>review</td>
+</tr>
+<tr>
+<td>favicon/urlstate/syncer 设计（CL004）</td>
+<td>documents/archive/solutions-20260908/html-gen-favicon-urlstate-syncer-design-v1.0-20260829.md</td>
+<td>solutions</td>
+</tr>
+<tr>
+<td>favicon 设计评审 / 实现审计</td>
+<td>documents/archive/review-20260908/html-gen-favicon-urlstate-syncer-{design-review-v1.0,impl-audit-v1.0}-20260829.md</td>
+<td>review</td>
+</tr>
+</tbody></table></div>
+  </div>
+</div>
+<script>
+(function() {
+  // ── Bare mode: URL 入参驱动侧边栏/工具栏显示 ──
+  var params = new URLSearchParams(location.search);
+  // 默认展示；?sidebar=0 / ?toolbar=0 显式隐藏（知识库嵌入由 layout-knowledge 追加该参数）
+  if (params.get('sidebar') !== '0') document.body.classList.add('show-sidebar');
+  if (params.get('toolbar') !== '0') document.body.classList.add('show-toolbar');
+
+  // ── Content width: ?width=narrow|medium|wide|xwide (不持久化, 默认 medium) ──
+  var w = params.get('width');
+  if (w === 'narrow') document.body.classList.add('width-narrow');
+  else if (w === 'wide') document.body.classList.add('width-wide');
+  else if (w === 'xwide') document.body.classList.add('width-xwide');   // CL048: 跟随容器, 上限 1600
+  // medium 或未指定: 不加 class, 用默认 960px
+
+  // ── md 路径: ?show-md=1 显示 (默认隐藏, 隐私) ──
+  if (params.get('show-md') === '1') document.body.classList.add('show-md');
+
+  const body = document.getElementById('docBody');
+  const toc  = document.getElementById('toc');
+  const headings = body.querySelectorAll('h2, h3');
+  const tocItems = [];
+
+  /* ═══════ i18n & Theme ═══════ */
+  var _lang = localStorage.getItem('html-gen:doc_lang');
+  _lang = (_lang === 'zh' || _lang === 'en') ? _lang : 'zh';
+  var L = { zh: { pages: '共 {n} 节' }, en: { pages: '{n} sections' } };
+  function t(key, params) { var s = L[_lang][key]; Object.keys(params).forEach(function(k) { s = s.replace('{'+k+'}', params[k]); }); return s; }
+  document.getElementById('langZh').classList.toggle('active', _lang === 'zh');
+  document.getElementById('langEn').classList.toggle('active', _lang === 'en');
+
+  window.setLang = function(lang) {
+    if (lang !== 'zh' && lang !== 'en') return;
+    _lang = lang;
+    try { localStorage.setItem('html-gen:doc_lang', lang); } catch(e) {}
+    document.getElementById('langZh').classList.toggle('active', lang === 'zh');
+    document.getElementById('langEn').classList.toggle('active', lang === 'en');
+    updateSub();
+  };
+
+  var _theme = localStorage.getItem('html-gen:doc_theme');
+  if (_theme === 'light') document.documentElement.classList.add('light');
+  document.getElementById('themeBtn').textContent = (_theme === 'light') ? '☀️' : '🌙';
+
+  window.toggleTheme = function() {
+    var r = document.documentElement;
+    var isLight = !r.classList.contains('light');
+    r.classList.toggle('light', isLight);
+    try { localStorage.setItem('html-gen:doc_theme', isLight ? 'light' : 'dark'); } catch(e) {}
+    document.getElementById('themeBtn').textContent = isLight ? '☀️' : '🌙';
+  };
+
+  // Title click → copy path (via meta text)
+  document.getElementById('sidebarTitle').addEventListener('click', function() {
+    var metaEl = document.querySelector('.doc-header .meta');
+    var m = metaEl ? metaEl.textContent.match(/路径:\s*(.+)/) : null;
+    var target = m ? m[1].trim() : decodeURI(window.location.href);
+    if (/^(https?:|\/|~\/|[\w.\- ]+$)/.test(target)) {
+      copyText(target, '已复制: ' + target);
+    }
+  });
+
+  function showToast(msg) {
+    var el = document.getElementById('docToast'); if (!el) { el = document.createElement('div'); el.id = 'docToast'; el.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:8px 20px;background:var(--cobalt-950);color:#e0e0e0;border-radius:8px;font-size:0.78rem;z-index:9999;border:1px solid var(--cobalt-700);opacity:0;transition:opacity 0.2s;white-space:nowrap;pointer-events:none'; document.body.appendChild(el); }
+    el.textContent = msg; el.style.opacity = '1';
+    clearTimeout(el._hide); el._hide = setTimeout(function() { el.style.opacity = '0'; }, 2500);
+  }
+
+  /* ═══════ html-gen:clipboard-copy v1 BEGIN —— canonical, 四模板逐字节一致, 守卫测试锁定 ═══════ */
+  function copyText(text, okMsg, failMsg, onOk) {
+    var _toast = (typeof showToast === 'function') ? showToast
+      : (typeof showKwToast === 'function') ? showKwToast
+      : function (m) { try { console.log('[html-gen] ' + m); } catch (e) {} };
+    var done = function () { if (onOk) onOk(); if (okMsg) _toast(okMsg); };
+    var fail = function () { _toast(failMsg || '复制失败，请手动选中文本复制'); };
+    var fallback = function () {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:-1000px;left:-1000px;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) { done(); } else { fail(); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else {
+      fallback();                       /* 非安全上下文 ⇒ 直接回退, 不得依赖 catch */
+    }
+  }
+  /* ═══════ html-gen:clipboard-copy v1 END ═══════ */
+
+  // Section count
+  var _h2Count = body.querySelectorAll('h2').length;
+  function updateSub() {
+    var subEl = document.querySelector('.doc-sidebar-header .sub');
+    if (!subEl) return;
+    var base = (subEl.textContent || '').replace(/\s*共\s*\d+\s*节.*|\s*\d+\s*sections.*/, '').trim();
+    var text = t('pages', {n: _h2Count});
+    subEl.textContent = (base ? base + ' · ' : '') + text;
+  }
+  updateSub();
+
+  /* ═══════ H3 Toggle ═══════ */
+  var _h3Visible = false;
+  window.toggleH3 = function() {
+    _h3Visible = !_h3Visible;
+    var btn = document.getElementById('h3Toggle');
+    if (btn) { btn.classList.toggle('on', _h3Visible); btn.textContent = _h3Visible ? 'H3 ✓' : 'H3'; }
+    try { localStorage.setItem('html-gen:doc:h3-visible', _h3Visible); } catch(e) {}
+    var h3s = document.querySelectorAll('.toc-h3');
+    for (var i = 0; i < h3s.length; i++) h3s[i].classList.toggle('show', _h3Visible);
+  };
+  try { if (localStorage.getItem('html-gen:doc:h3-visible') === 'true') { _h3Visible = true; document.getElementById('h3Toggle').classList.add('on'); document.getElementById('h3Toggle').textContent = 'H3 ✓'; } } catch(e) {}
+
+  /* ═══════ Sidebar Collapse ═══════ */
+  var _sidebarCollapsed = false;
+  window.toggleSidebar = function() {
+    _sidebarCollapsed = !_sidebarCollapsed;
+    var sb = document.getElementById('sidebar'); var btn = document.getElementById('collapseBtn');
+    if (sb) sb.classList.toggle('collapsed', _sidebarCollapsed);
+    if (btn) btn.textContent = _sidebarCollapsed ? '▶▶' : '◀◀';
+    try { localStorage.setItem('html-gen:doc:sidebar-collapsed', _sidebarCollapsed); } catch(e) {}
+    setTimeout(function() { updateProgress(); }, 300);
+  };
+  window.collapseSidebar = function() { if (!_sidebarCollapsed) toggleSidebar(); };
+  window.expandSidebar = function() { if (_sidebarCollapsed) toggleSidebar(); };
+  try { if (localStorage.getItem('html-gen:doc:sidebar-collapsed') === 'true') toggleSidebar(); } catch(e) {}
+
+  document.addEventListener('keydown', function(e) {
+    if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
+    if (!e.metaKey && !e.ctrlKey) {
+      if (e.key === '[') { e.preventDefault(); collapseSidebar(); }
+      else if (e.key === ']') { e.preventDefault(); expandSidebar(); }
+    }
+  });
+
+  /* ═══════ TOC Search ═══════ */
+  var _tocSearchActive = false, _tocSearchTimer;
+  window.toggleTocSearch = function() {
+    _tocSearchActive = !_tocSearchActive;
+    var wrap = document.getElementById('tocSearchWrap');
+    var input = document.getElementById('tocSearchInput');
+    var btn = document.getElementById('tocSearchBtn');
+    if (wrap) wrap.classList.toggle('active', _tocSearchActive);
+    if (btn) btn.style.color = _tocSearchActive ? 'var(--cobalt-400)' : '';
+    if (_tocSearchActive) {
+      setTimeout(function() { input.focus(); input.select(); }, 50);
+    } else {
+      input.value = '';
+      doTocFilter('');
+    }
+  };
+
+  function doTocFilter(q) {
+    tocItems.forEach(function(a) {
+      a.classList.toggle('filtered-out', q.length >= 2 && a.textContent.toLowerCase().indexOf(q) === -1);
+    });
+  }
+
+  document.getElementById('tocSearchInput').addEventListener('input', function() {
+    var q = this.value.toLowerCase().trim();
+    clearTimeout(_tocSearchTimer);
+    _tocSearchTimer = setTimeout(function() { doTocFilter(q); }, 150);
+  });
+
+  window.tocSearchKey = function(e) {
+    if (e.key === 'Escape') {
+      _tocSearchActive = true; toggleTocSearch(); // force close
+    } else if (e.key === 'Enter') {
+      var q = document.getElementById('tocSearchInput').value.toLowerCase().trim();
+      if (q.length >= 2) {
+        var match = tocItems.find(function(a){ return !a.classList.contains('filtered-out'); });
+        if (match) match.click();
+        toggleTocSearch();
+      }
+    }
+  };
+
+  // Click away to close
+  document.addEventListener('click', function(e) {
+    if (_tocSearchActive && !e.target.closest('.doc-toc-search') && e.target !== document.getElementById('tocSearchBtn')) {
+      _tocSearchActive = true; toggleTocSearch();
+    }
+  });
+
+  /* ═══════ TOC ═══════ */
+  headings.forEach(function(h, i) {
+    if (!h.id) h.id = 'section-' + i;
+    var anchor = document.createElement('a'); anchor.className = 'anchor-link'; anchor.textContent = '\u00b6'; anchor.href = '#' + h.id;
+    anchor.addEventListener('click', function(e) { e.preventDefault(); var url = window.location.href.split('#')[0] + '#' + h.id; copyText(url, null, '复制失败，请手动复制链接', function() { anchor.textContent = '\u2713'; setTimeout(function() { anchor.textContent = '\u00b6'; }, 1500); }); });
+    h.appendChild(anchor);
+    var level = h.tagName.toLowerCase().replace('h', '');
+    var link = document.createElement('a'); link.href = '#' + h.id; link.textContent = h.textContent; link.className = 'toc-h' + level; link.dataset.target = h.id;
+    link.addEventListener('click', function(e) { e.preventDefault(); var t = document.getElementById(this.dataset.target); if (t) t.scrollIntoView({ behavior: 'smooth' }); });
+    toc.appendChild(link); tocItems.push(link);
+  });
+
+  // h4-h6 anchors (not in TOC)
+  document.querySelectorAll('.doc-body h4, .doc-body h5, .doc-body h6').forEach(function(h, i) {
+    if (!h.id) h.id = 'section-' + i;
+    var anchor = document.createElement('a');
+    anchor.className = 'anchor-link';
+    anchor.href = '#' + h.id;
+    anchor.textContent = '\u00b6';
+    h.appendChild(anchor);
+  });
+
+  function onScroll() {
+    var current = ''; headings.forEach(function(h) { if (h.getBoundingClientRect().top <= 100) current = h.id; });
+    tocItems.forEach(function(a) { a.classList.toggle('active', a.dataset.target === current); });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  body.querySelectorAll('pre').forEach(function(pre) {
+    var btn = document.createElement('button'); btn.className = 'copy-btn'; btn.textContent = '复制';
+    btn.addEventListener('click', function() {
+      var code = pre.querySelector('code'); var text = code ? code.textContent : pre.textContent;
+      copyText(text, null, null, function() { btn.textContent = '已复制'; setTimeout(function() { btn.textContent = '复制'; }, 2000); });
+    });
+    pre.appendChild(btn);
+  });
+
+  body.querySelectorAll('pre code').forEach(function(code) {
+    var text = code.textContent; var lines = text.split('\n'); if (lines.length > 0 && lines[lines.length-1] === '') lines.pop(); if (lines.length < 2) return;
+    code.textContent = ''; lines.forEach(function(line, idx) { var span = document.createElement('span'); span.className = 'line'; span.textContent = line; code.appendChild(span); if (idx < lines.length-1) code.appendChild(document.createTextNode('\n')); });
+    code.classList.add('code-with-lines');
+  });
+
+  var main = document.getElementById('docMain'); var bar = document.getElementById('progressBar');
+  function updateProgress() { var p = main.scrollTop / (main.scrollHeight - main.clientHeight); bar.style.width = (p * 100) + '%'; }
+  main.addEventListener('scroll', updateProgress, { passive: true }); updateProgress();
+
+  var lb = document.getElementById('lightbox'); var lbImg = document.getElementById('lightboxImg');
+  body.querySelectorAll('img').forEach(function(img) { img.addEventListener('click', function(e) { e.stopPropagation(); lbImg.src = this.src; lb.classList.add('active'); }); });
+  window.closeLightbox = function(e) { if (!e || e.target === lb || e.target === document.querySelector('.lb-close')) lb.classList.remove('active'); };
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && lb.classList.contains('active')) lb.classList.remove('active'); });
+
+  /* ── Sidebar Resize ── */
+  (function() {
+    var sb = document.getElementById('sidebar');
+    var handle = document.getElementById('sbResize');
+    var dragging = false;
+    handle.addEventListener('mousedown', function(e) {
+      e.preventDefault();
+      dragging = true;
+      handle.classList.add('active');
+    });
+    document.addEventListener('mousemove', function(e) {
+      if (!dragging) return;
+      var w = e.clientX;
+      w = Math.max(200, Math.min(400, w));
+      sb.style.width = w + 'px';
+      sb.style.minWidth = w + 'px';
+    });
+    document.addEventListener('mouseup', function() {
+      if (dragging) {
+        dragging = false;
+        handle.classList.remove('active');
+        try { localStorage.setItem('html-gen:doc:sidebar-width', sb.style.width); } catch(e) {}
+      }
+    });
+    try { var sw = localStorage.getItem('html-gen:doc:sidebar-width'); if (sw) { sb.style.width = sw; sb.style.minWidth = sw; } } catch(e) {}
+  })();
+})();
+</script>
+</body>
+</html>

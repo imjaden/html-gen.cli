@@ -35,3 +35,6 @@ data/_provinces-source.json
 # Hermes skills 扩展（映射 ~/.hermes/skills，非项目运行时文件）
 skills-extension/
 src/
+
+# 知识库站点生成物（单一数据源 = web/knowledge/taxonomy.json；见 documents/handoff/kb-onboarding-receipt-20261214.md）
+web/*/data/

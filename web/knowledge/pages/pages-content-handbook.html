@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<!-- hm-docs-src-sha256: 4d3e9c61a719982824c1ceb13d921b2f166cab6a069e6ee8f27d915c07bee9aa -->
+<html lang="zh-CN">
+<head>
+<meta name="generator" content="html-gen v3.14+tpl79925cdd">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>落地页案例</title>
+<link rel="icon" type="image/png" href="/static/img/favicon.png" data-favicon-chain="1">
+<style>
+/* ═══════════════════════════════════════════
+   style-guide.css
+   Layer 1 — CSS 变量 + 基础组件
+   来源：favorite-manager/index.html 深色主题
+   版本：1.0(2026-07-01)
+   ═══════════════════════════════════════════ */
+
+:root {
+  --cobalt-50: #eef2ff;
+  --cobalt-100: #e0e7ff;
+  --cobalt-400: #818cf8;
+  --cobalt-500: #6366f1;
+  --cobalt-600: #4f46e5;
+  --cobalt-700: #4338ca;
+  --cobalt-800: #3730a3;
+  --cobalt-900: #312e81;
+  --cobalt-950: #1e1b4b;
+  --accent-400: #facc15;
+  --accent-500: #eab308;
+  --accent-600: #ca8a04;
+  --hl-bg: rgba(250, 204, 21, .18);
+  --hl-fg: #fde68a;
+  --surface-800: #1e1e2e;
+  --surface-850: #181825;
+  --surface-900: #11111b;
+  --surface-950: #0a0a14;
+  --text-primary: #f0f0f0;
+  --text-body: #e0e0e0;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+  --text-faint: #555555;
+  --border-strong: #2a2a3e;
+  --border-soft: #1a1a2e;
+  --code-bg: #0d0d1a;
+  --code-text: #b0b0c0;
+  --code-cmd: #e0e0e0;
+  --hero-title-from: #ffffff;
+  --gh-corner-fill: rgba(0,0,0,0.41);
+  --gh-octocat: var(--text-secondary);
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
+}
+
+/* ── Light Theme（浅色变量组；模板页另有局部覆盖，此处为基座） ── */
+:root.light {
+  --surface-950: #f5f5f5;
+  --surface-900: #ffffff;
+  --surface-850: #f0f0f0;
+  --surface-800: #e8e8e8;
+  --cobalt-950: #eef2ff;
+  --cobalt-600: #6366f1;
+  --cobalt-700: #4338ca;
+  --cobalt-400: #6366f1;
+  --cobalt-300: #818cf8;
+  --text-primary: #1f2328;
+  --text-body: #333333;
+  --text-secondary: #57606a;
+  --text-muted: #6e7681;
+  --text-faint: #8b949e;
+  --border-strong: #d0d7de;
+  --border-soft: #e5e7eb;
+  --code-bg: #f6f8fa;
+  --code-text: #57606a;
+  --code-cmd: #1f2328;
+  --hl-bg: rgba(250, 204, 21, .45);
+  --hl-fg: #5a4600;
+  --hero-title-from: #1f2328;
+  --gh-corner-fill: rgba(0,0,0,0.75);
+  --gh-octocat: #ffffff;
+}
+:root.light body { color: var(--text-body); background: var(--surface-950); }
+:root.light h1 { color: var(--text-primary); }
+:root.light h2 { color: var(--text-body); }
+:root.light h3 { color: #333333; }
+:root.light a { color: var(--cobalt-600); }
+:root.light a:hover { color: var(--cobalt-700); }
+:root.light code { background: rgba(0,0,0,0.06); color: #555555; }
+:root.light pre { background: #f0f0f0; border-color: #dddddd; color: #333333; }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans);
+  background: var(--surface-950);
+  color: var(--text-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1 { font-size: 1.4rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.75rem; }
+h2 { font-size: 1.15rem; font-weight: 600; color: var(--text-body); margin: 1.25rem 0 0.5rem; }
+h3 { font-size: 1rem; font-weight: 600; color: #d0d0d0; margin: 1rem 0 0.4rem; }
+p  { margin-bottom: 0.6rem; }
+a { color: var(--cobalt-400); text-decoration: none; }
+a:hover { color: var(--cobalt-500); text-decoration: underline; }
+code {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  background: rgba(255,255,255,0.06);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+}
+mark.hl {
+  background: var(--hl-bg);
+  color: var(--hl-fg);
+  padding: 0 2px;
+  border-radius: var(--radius-sm);
+}
+pre {
+  background: #0d0d1a;
+  border: 1px solid #2a2a3e;
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+pre code { background: none; padding: 0; }
+
+/* ── Data Table ── */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--surface-900);
+  border-bottom: 1px solid #2a2a3e;
+  padding: 8px 10px; text-align: left; font-size: 0.7rem; font-weight: 600;
+  color: #9ca3af; text-transform: uppercase; letter-spacing: 0.05em;
+  white-space: nowrap; user-select: none;
+}
+.data-table th.sortable { cursor: pointer; }
+.data-table th.sortable::after { content: ' \25bc'; font-size: 10px; color: #555; }
+.data-table th.sort-asc::after { content: ' \25b2'; color: var(--cobalt-400); }
+.data-table th.sort-desc::after { content: ' \25bc'; color: var(--cobalt-400); }
+.data-table td {
+  padding: 8px 10px; border-bottom: 1px solid #1a1a2e;
+  font-size: 0.8rem; vertical-align: middle;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.data-table tr { transition: background 0.15s; }
+.data-table tbody tr:hover { background: rgba(79,70,229,0.08); }
+.data-table tbody tr.selected { background: rgba(79,70,229,0.15); }
+
+/* ── Badges ── */
+.badge-red    { background: #3b1f1f; color: #f87171; }
+.badge-yellow { background: #3b351f; color: #fbbf24; }
+.badge-blue   { background: #1e3a5f; color: #60a5fa; }
+.badge-black  { background: #1a1a1a; color: #9ca3af; border: 1px solid #333; }
+.badge { display: inline-block; padding: 1px 8px; border-radius: var(--radius-full); font-size: 0.7rem; margin: 1px; }
+
+/* ── Tag Pill ── */
+.tag-pill {
+  display: inline-block; padding: 1px 8px;
+  border-radius: var(--radius-full);
+  font-size: 0.7rem; margin: 1px;
+  cursor: pointer; transition: opacity 0.15s;
+}
+.tag-pill:hover { opacity: 0.8; }
+
+/* ── Input ── */
+.input-dark {
+  background: #0f0f1a;
+  border: 1px solid #2a2a3e;
+  color: #e0e0e0;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  outline: none;
+  font-size: 0.85rem;
+  font-family: inherit;
+}
+.input-dark:focus { border-color: var(--cobalt-600); box-shadow: 0 0 0 2px rgba(79,70,229,0.2); }
+.input-dark::placeholder { color: #555; }
+
+/* ── Buttons ── */
+.btn {
+  padding: 6px 14px; border-radius: var(--radius-md);
+  border: none; cursor: pointer; font-size: 0.8rem;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.btn-primary { background: var(--cobalt-600); color: white; }
+.btn-primary:hover { background: var(--cobalt-700); }
+.btn-danger { background: #dc2626; color: white; }
+.btn-danger:hover { background: #b91c1c; }
+.btn-ghost {
+  background: transparent; color: #9ca3af;
+  border: 1px solid #2a2a3e;
+}
+.btn-ghost:hover { color: #e0e0e0; border-color: #555; }
+.btn-sm { padding: 3px 10px; font-size: 0.72rem; }
+
+/* ── Pager ── */
+.pager { display: flex; gap: 4px; justify-content: center; align-items: center; margin-top: 16px; }
+.pager button { min-width: 32px; }
+
+/* ── Batch Bar ── */
+.batch-bar {
+  display: none;
+  background: var(--cobalt-950);
+  border: 1px solid var(--cobalt-700);
+  border-radius: var(--radius-lg);
+  padding: 10px 16px; margin-bottom: 12px;
+  align-items: center; gap: 12px;
+}
+.batch-bar.active { display: flex; }
+
+/* ── Modal ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: none; align-items: center; justify-content: center;
+  z-index: 100;
+}
+.modal-overlay.active { display: flex; }
+.modal-box {
+  background: var(--surface-900);
+  border-radius: var(--radius-xl);
+  padding: 20px 24px;
+  width: 420px; max-width: 90vw;
+  border: 1px solid #2a2a3e;
+}
+.modal-box h3 { font-size: 0.9rem; font-weight: 700; color: #f0f0f0; margin-bottom: 12px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+/* ── Utility ── */
+.card { background: var(--surface-900); border: 1px solid #1a1a2e; border-radius: var(--radius-lg); overflow: hidden; }
+.wrapper { max-width: 1400px; margin: 0 auto; padding: 16px 20px; }
+.flex { display: flex; }
+.flex-1 { flex: 1; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.mb-3 { margin-bottom: 12px; }
+.text-xs { font-size: 0.75rem; }
+.text-gray { color: #9ca3af; }
+.w-full { width: 100%; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #2a2a3e; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #3a3a5e; }
+
+</style>
+<style>
+.doc-wrapper { display: flex; min-height: 100vh; }
+.doc-sidebar {
+  width: 260px; min-width: 260px;
+  background: var(--surface-900);
+  border-right: 1px solid #2a2a3e;
+  flex-direction: column;
+  position: sticky; top: 0; height: 100vh;
+  overflow-y: auto;
+  transition: width 0.25s, min-width 0.25s;
+}
+
+/* ── Bare mode: 默认隐藏侧边栏/工具栏，URL 入参驱动显示 ── */
+.doc-sidebar { display: none; }
+.top-toolbar { display: none; }
+body.show-sidebar .doc-sidebar { display: flex; }
+body.show-toolbar .top-toolbar { display: flex; }
+.doc-sidebar.collapsed { width: 48px; min-width: 48px; }
+.doc-sidebar-resize {
+  position: absolute; right: -4px; top: 0; bottom: 0; width: 8px;
+  cursor: col-resize; z-index: 20; transition: background 0.15s;
+}
+.doc-sidebar-resize:hover, .doc-sidebar-resize.active { background: var(--cobalt-600); opacity: 0.4; }
+.doc-sidebar.collapsed .doc-sidebar-header,
+.doc-sidebar.collapsed .doc-toc,
+.doc-sidebar.collapsed .doc-sidebar-footer { display: none; }
+.doc-sidebar-icon { display: none; font-size: 1.2rem; justify-content: center; align-items: center; padding: 14px 0 8px; cursor: pointer; user-select: none; }
+.doc-sidebar.collapsed .doc-sidebar-icon { display: flex; }
+.doc-sidebar-icon:hover { background: rgba(79,70,229,0.15); }
+.doc-sidebar-header {
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid #2a2a3e;
+  flex-shrink: 0;
+}
+.doc-sidebar-header .sidebar-title { font-size: 13px; font-weight: 700; color: var(--cobalt-400); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.doc-sidebar-header .sidebar-title:hover { color: var(--cobalt-300); }
+.doc-sidebar-header .sub { font-size: 11px; color: #6b7280; margin-top: 2px; }
+.doc-sidebar-header .sub-row { display: flex; align-items: center; justify-content: space-between; }
+.doc-h3-toggle { display: flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; font-size: 0.65rem; color: #6b7280; white-space: nowrap; }
+.doc-h3-toggle:hover { color: #9ca3af; }
+.doc-h3-toggle.on { color: var(--cobalt-400); }
+.doc-toc { flex: 1; overflow-y: auto; padding: 8px 0; }
+.doc-toc ul { list-style: none; padding: 0; margin: 0; }
+.doc-toc a {
+  display: block;
+  padding: 7px 18px 7px 0;
+  font-size: 0.8rem; color: #9ca3af;
+  text-decoration: none;
+  border-left: 3px solid transparent;
+  transition: all 0.15s;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.doc-toc a:hover { background: rgba(79,70,229,0.06); color: #e0e0e0; }
+.doc-toc a.active {
+  background: rgba(79,70,229,0.1);
+  color: var(--cobalt-400);
+  border-left-color: var(--cobalt-600);
+}
+.doc-toc .toc-h2 { padding-left: 16px; font-size: 0.75rem; }
+.doc-toc .toc-h3 { padding-left: 28px; font-size: 0.72rem; color: #6b7280; display: none; }
+.doc-toc .toc-h3.show { display: block; }
+
+.doc-main { flex: 1; min-width: 0; overflow-y: auto; }
+.doc-header {
+  padding: 0 80px;
+  margin-top: 30px;
+  position: sticky; top: 0; z-index: 10;
+  background: var(--surface-950);
+}
+/* CL059/A7: 锚点跳转补偿 —— sticky header 实测 58.5px（含 meta 行更高），不加补偿时 TOC 跳转后
+   目标标题被压在 header 下（实测 coveredPx 58.4）。两处都写：容器滚动走 scroll-padding，
+   window 滚动走 scroll-margin，避免依赖「谁在滚」。96px = header 高 + 一行 meta 余量。 */
+.doc-main { scroll-padding-top: 96px; }
+.doc-main h1, .doc-main h2, .doc-main h3, .doc-main h4, .doc-main h5, .doc-main h6 {
+  scroll-margin-top: 96px;
+}
+.doc-header h1 { font-size: 1.3rem; font-weight: 700; color: #f0f0f0; margin: 0; }
+.doc-header .meta { font-size: 0.75rem; color: #6b7280; line-height: 1.6; margin-top: 6px; }
+.doc-header .meta code { font-size: 0.72rem; background: rgba(255,255,255,0.04); padding: 1px 5px; }
+/* ── md 路径行: 默认隐藏, ?show-md=1 显示 (隐私) ── */
+.meta-path { display: none; }
+body.show-md .meta-path { display: inline; }
+.doc-body { padding: 0 80px; max-width: 960px; padding-bottom: 40px; font-size: 0.88rem; }
+/* ── Content width levels: ?width=narrow|medium|wide|xwide (default medium=960px) ── */
+body.width-narrow .doc-body { max-width: 720px; }
+body.width-wide .doc-body { max-width: 1280px; }
+/* xwide（CL048）: 跟随容器、上限 1600px —— 供嵌在宽容器（≈1340-1600）的知识站正文用，
+   避免 `wide` 1280 在 1600 视口留 ~60px、1920 留 ~250px 右侧空白（上游转交 20261128）。 */
+body.width-xwide .doc-body { max-width: min(100%, 1600px); }
+
+.doc-body h1 { font-size: 1.5rem; font-weight: 700; color: #f0f0f0; margin: 0.25rem 0 0.5rem; padding-bottom: 8px; border-bottom: 1px solid #2a2a3e; }
+.doc-body h1:first-child { margin-top: 0; }
+.doc-body h2 { font-size: 1.25rem; font-weight: 600; color: #e0e0e0; margin: 1rem 0 1rem 0; }
+.doc-body h3 { font-size: 1.05rem; font-weight: 600; color: #d0d0d0; margin: 0.5rem 0 0.3rem; }
+.doc-body h4 { font-size: 0.95rem; font-weight: 600; color: #c0c0c0; margin: 0.75rem 0 0.3rem; }
+.doc-body h5 { font-size: 0.88rem; font-weight: 600; color: #b0b0b0; margin: 0.6rem 0 0.25rem; }
+.doc-body h6 { font-size: 0.82rem; font-weight: 600; color: #a0a0a0; margin: 0.5rem 0 0.2rem; }
+.doc-body p { font-size: 0.88rem; line-height: 1.8; margin: 0.5rem 0; }
+.doc-body ul, .doc-body ol { margin: 0.6rem 0; padding-left: 1.5rem; }
+.doc-body li { line-height: 1.8; margin: 3px 0; }
+.doc-body table { border-collapse: collapse; margin: 0.75rem 0; width: 100%; font-size: 0.8rem; }
+.doc-body th, .doc-body td { border: 1px solid #2a2a3e; padding: 8px 12px; text-align: left; }
+.doc-body th { background: #0d0d1a; font-weight: 600; color: #9ca3af; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; }
+.doc-body tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+.doc-body tr:hover { background: rgba(79,70,229,0.06); }
+.doc-body code { font-family: var(--font-mono); font-size: 0.78rem; background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 3px; }
+.doc-body pre { position: relative; background: #0d0d1a; border: 1px solid #2a2a3e; border-radius: var(--radius-md); padding: 14px 16px; overflow-x: auto; margin: 0.75rem 0; }
+.doc-body pre code { background: none; padding: 0; font-size: 0.78rem; }
+.copy-btn { position: absolute; top: 6px; right: 6px; background: rgba(255,255,255,0.06); border: 1px solid #2a2a3e; color: #9ca3af; padding: 3px 8px; border-radius: var(--radius-sm); font-size: 0.65rem; cursor: pointer; font-family: inherit; transition: all 0.15s; opacity: 0; }
+pre:hover .copy-btn { opacity: 1; }
+.copy-btn:hover { background: rgba(79,70,229,0.2); color: var(--cobalt-400); border-color: var(--cobalt-600); }
+.doc-body blockquote { border-left: 3px solid var(--cobalt-600); margin: 0.1rem 0; padding: 2px 16px; background: rgba(79,70,229,0.06); color: #b0b0c0; }
+.doc-body hr { border: none; border-top: 1px solid #2a2a3e; margin: 0.5rem 0; }
+.doc-body img { max-width: 100%; border-radius: var(--radius-md); margin: 1rem 0; }
+.doc-footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #2a2a3e; font-size: 0.75rem; color: #6b7280; }
+
+.progress-bar { position: fixed; top: 0; left: 0; width: 0; height: 2px; background: var(--cobalt-600); z-index: 999; transition: width 0.1s linear; }
+
+.lightbox { display: none; position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.85); align-items: center; justify-content: center; cursor: zoom-out; }
+.lightbox.active { display: flex; }
+.lightbox img { max-width: 90vw; max-height: 90vh; border-radius: 8px; box-shadow: 0 8px 40px rgba(0,0,0,0.5); cursor: default; }
+.lightbox .lb-close { position: fixed; top: 16px; right: 20px; font-size: 28px; color: #aaa; cursor: pointer; line-height: 1; }
+.lightbox .lb-close:hover { color: #fff; }
+.doc-body img { cursor: zoom-in; }
+
+.anchor-link { opacity: 0; text-decoration: none; color: var(--cobalt-500); font-size: 0.75em; margin-left: 4px; font-weight: 400; transition: opacity 0.15s; }
+h2:hover .anchor-link, h3:hover .anchor-link, h4:hover .anchor-link, h5:hover .anchor-link, h6:hover .anchor-link { opacity: 1; }
+.anchor-link:hover { color: var(--cobalt-400); }
+
+.code-with-lines { counter-reset: line; padding-left: 0; }
+.code-with-lines .line::before { counter-increment: line; content: counter(line); display: inline-block; width: 2.5em; min-width: 2.5em; text-align: right; padding-right: 1em; color: #4a5568; user-select: none; }
+
+.doc-body blockquote.callout { border-left-width: 4px; padding: 10px 16px; margin: 0.75rem 0; }
+.doc-body blockquote.callout strong { font-weight: 700; }
+.doc-body blockquote.callout.note { border-left-color: var(--cobalt-500); background: rgba(79,70,229,0.08); color: #c0c4f0; }
+.doc-body blockquote.callout.tip { border-left-color: #34d399; background: rgba(52,211,153,0.08); color: #a7f3d0; }
+.doc-body blockquote.callout.warning { border-left-color: #fbbf24; background: rgba(251,191,36,0.08); color: #fde68a; }
+.doc-body blockquote.callout.danger { border-left-color: #f87171; background: rgba(248,113,113,0.08); color: #fecaca; }
+
+/* ── Sidebar Footer ── */
+.doc-sidebar-footer { padding: 8px 12px; border-top: 1px solid #2a2a3e; display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.doc-sidebar-footer .sb-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; border: 1px solid #2a2a3e; background: transparent; color: #6b7280; cursor: pointer; font-size: 0.7rem; transition: all 0.15s; font-family: inherit; }
+.doc-sidebar-footer .sb-btn:hover { background: rgba(79,70,229,0.1); color: #e0e0e0; }
+
+/* ── TOC Search ── */
+.doc-toc-search { display: none; padding: 6px 12px; border-bottom: 1px solid #2a2a3e; }
+.doc-toc-search.active { display: block; }
+.doc-toc-search input { width: 100%; box-sizing: border-box; padding: 6px 10px; border: 1px solid #2a2a3e; border-radius: 6px; background: #0d0d1a; color: #e0e0e0; font-size: 0.72rem; outline: none; font-family: inherit; }
+.doc-toc-search input:focus { border-color: var(--cobalt-600); }
+.doc-toc-search input::placeholder { color: #555; }
+:root.light .doc-toc-search { border-color: #e5e5e5; }
+:root.light .doc-toc-search input { background: #f5f5f5; border-color: #ddd; color: #333; }
+.doc-toc a.filtered-out { display: none; }
+
+/* ── Top-Right Toolbar ── */
+.top-toolbar { position: fixed; top: 12px; right: 88px; z-index: 900; align-items: center; gap: 2px; background: rgba(17,17,27,0.88); backdrop-filter: blur(12px); border: 1px solid #2a2a3e; border-radius: 28px; padding: 3px 5px; }
+:root.light .top-toolbar { background: rgba(255,255,255,0.88); border-color: #ddd; }
+.tb-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; border: none; background: transparent; color: #9ca3af; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; font-family: inherit; }
+.tb-btn:hover { background: rgba(79,70,229,0.15); color: #e0e0e0; }
+.tb-btn.active { background: var(--cobalt-600); color: #fff; }
+.tb-divider { width: 1px; height: 18px; background: #2a2a3e; margin: 0 3px; }
+
+/* ── Light Theme ── */
+:root.light { --surface-950: #f5f5f5; --surface-900: #ffffff; --surface-850: #f0f0f0; --surface-800: #e8e8e8; --cobalt-950: #eef2ff; --cobalt-600: #6366f1; }
+:root.light body { color: #333; background: #f5f5f5; }
+:root.light .doc-sidebar { background: #fff; border-color: #e5e5e5; }
+:root.light .doc-sidebar-header { border-color: #e5e5e5; }
+:root.light .doc-sidebar-footer { border-color: #e5e5e5; }
+:root.light .doc-toc a { color: #666; }
+:root.light .doc-toc a:hover { background: rgba(79,70,229,0.04); color: #333; }
+:root.light .doc-toc a.active { background: rgba(79,70,229,0.08); color: var(--cobalt-600); }
+:root.light .doc-body h2 { color: #222; }
+:root.light .doc-body h3 { color: #333; }
+:root.light .doc-body h4 { color: #444; }
+:root.light .doc-body h5 { color: #555; }
+:root.light .doc-body h6 { color: #666; }
+:root.light .doc-body p, :root.light .doc-body li { color: #444; }
+:root.light .doc-body code { background: rgba(0,0,0,0.06); color: #555; }
+:root.light .doc-body pre { background: #f0f0f0; border-color: #ddd; color: #333; }
+:root.light .doc-body blockquote { background: rgba(79,70,229,0.04); color: #555; border-color: var(--cobalt-400); }
+:root.light .doc-body table th { background: #f0f0f0; color: #555; }
+:root.light .doc-body table td { border-color: #ddd; }
+:root.light .doc-body hr { border-color: #ddd; }
+:root.light .doc-header { background: #f5f5f5; }
+:root.light .doc-header h1 { color: #222; }
+
+@media (max-width: 768px) {
+  .doc-sidebar { display: none; }
+  .doc-sidebar.open { display: flex; position: fixed; top: 0; left: 0; width: 260px; height: 100vh; z-index: 50; box-shadow: 4px 0 20px rgba(0,0,0,0.5); }
+  .doc-body { padding: 0 16px 40px; }
+  .doc-header { padding: 0 16px; }
+}
+
+@media print {
+  .doc-sidebar, .top-toolbar, .progress-bar, .github-corner, .github-corner-hit, .home-link { display: none !important; }
+  .doc-body { color: #000; }
+  .doc-body pre { background: #f5f5f5; border: 1px solid #ccc; color: #000; }
+  .doc-body code { background: #f0f0f0; color: #000; }
+  .doc-body a { color: #000; text-decoration: underline; }
+}
+/* ── GitHub Corner ── */
+.github-corner { position: fixed; top: 0; right: 0; z-index: 950; color: #9ca3af; pointer-events: none; }
+.github-corner-hit { position: fixed; top: 36px; right: 0; width: 36px; height: 36px; z-index: 951; cursor: pointer; }
+body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-hit, body:not(.show-toolbar) .home-link { display: none; }
+.github-corner:hover .octo-arm { animation: octocat-wave 560ms ease-in-out; }
+@keyframes octocat-wave { 0%,100%{transform:rotate(0)} 20%,60%{transform:rotate(-25deg)} 40%,80%{transform:rotate(10deg)} }
+  .home-link { position: fixed; top: 84px; right: 12px; z-index: 949; width: 36px; height: 36px; border-radius: 8px; background: rgba(0,0,0,0.41); display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 1rem; }
+  .home-link:hover { background: rgba(0,0,0,0.6); }
+  
+
+</style>
+<script data-favicon-chain="1">(function(){var q=["/static/img/favicon.png", "https://www.jaden.tech/static/img/favicon.png", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAI0lEQVR42mPwd3v6nxLMMAwNIAToYwAu544kAwY2FkZgXgAA0G21l0mxILoAAAAASUVORK5CYII="],i=0,l=document.querySelector('link[rel="icon"]'),g=function(){if(i>=q.length)return;var p=new Image();p.onload=function(){l&&(l.href=q[i])};p.onerror=function(){i++;g()};p.src=q[i]};g()})();</script>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <span class="lb-close" onclick="closeLightbox()">✕</span>
+  <img id="lightboxImg" src="" alt="">
+</div>
+
+<!-- Top-Right Toolbar -->
+<div class="top-toolbar" id="topToolbar">
+  <button class="tb-btn active" id="langZh" onclick="setLang('zh')" title="中文">🇨🇳</button>
+  <button class="tb-btn" id="langEn" onclick="setLang('en')" title="English">🇺🇸</button>
+  <span class="tb-divider"></span>
+  <button class="tb-btn" id="themeBtn" onclick="toggleTheme()" title="切换主题">🌙</button>
+</div>
+
+
+
+<div class="doc-wrapper">
+  <aside class="doc-sidebar" id="sidebar">
+    <div class="doc-sidebar-resize" id="sbResize"></div>
+    <div class="doc-sidebar-icon" onclick="toggleSidebar()" title="展开侧边栏">📄</div>
+    <div class="doc-sidebar-header">
+      <div class="sidebar-title" title="落地页案例" id="sidebarTitle">📄 落地页案例</div>
+      <div class="sub-row">
+        <div class="sub"></div>
+        <div class="doc-h3-toggle" id="h3Toggle" onclick="toggleH3()">H3</div>
+      </div>
+    </div>
+    <nav class="doc-toc" id="toc"></nav>
+    <!-- TOC Search -->
+    <div class="doc-toc-search" id="tocSearchWrap">
+      <input type="text" id="tocSearchInput" placeholder="搜索章节..." onkeydown="tocSearchKey(event)">
+    </div>
+    <div class="doc-sidebar-footer">
+      <button class="sb-btn" id="tocSearchBtn" onclick="toggleTocSearch()" title="搜索 TOC">🔍</button>
+      <span style="flex:1"></span>
+      <button class="sb-btn" id="collapseBtn" onclick="toggleSidebar()" title="折叠侧边栏">◀◀</button>
+    </div>
+  </aside>
+  <div class="doc-main" id="docMain">
+    <div class="doc-header">
+      <h1>落地页案例</h1>
+      <div class="meta">字数: 3,844 · 阅读约 13 分钟<span class="meta-path"> · 路径: <code>pages-content-handbook.md</code></span></div>
+    </div>
+    <div class="doc-body" id="docBody"><blockquote>本文是站点展示层与内容案例的主题手册，覆盖三面：① 首页落地页与索引（根 index.html + demos/index.html 双源、pages-index skill、demos-index 表）；② drama「以剧读史」内容案例（knowledge 入口 + 多表格内容页）；③ provinces/countries 双表数据案例（provinces-match.py 数据工程）。内容以 2026-09-08 当前实现为准（HEAD 835a682 实测：根 index.html、demos/index.html、data/、scripts/、demos/_registry.json、features.md 互证）；设计文档年代数字仅作历史基线。</blockquote>
+<h2 id="1-功能定位">1. 功能定位</h2>
+<ul>
+<li><strong>落地页双源</strong>：根 index.html 是 GitHub Pages 首页（CNAME html-gen.lab.jaden.tech 的 dogfood 落地页），demos/index.html 是 4 模板展示子页。二者为<strong>独立维护的两份副本</strong>（双源），靠防漂移测试兜底。</li>
+<li><strong>内容案例</strong>：drama（knowledge+table 组合：以剧读史知识库 + 每剧 概述 doc/时间轴 table/36 计策 table）、provinces/countries（两张互相关联的 A 型表格 + 数据匹配脚本）。</li>
+<li>共同载体：<code>html-gen demo --rebuild</code> 自动扫描 demos/*.html 生成 demos/_registry.json（featured 由双首页链接驱动）；<code>skills/pages-index/SKILL.md</code> 沉淀落地页实现规范。</li>
+</ul>
+<h2 id="2-演进主线与审计结论-均无-cl-编号">2. 演进主线与审计结论（均无 CL 编号）</h2>
+<table><thead><tr>
+<th>族</th>
+<th>时段</th>
+<th>内容</th>
+<th>结论链</th>
+</tr></thead><tbody>
+<tr>
+<td>A 落地页/索引</td>
+<td>2026-08-22~25</td>
+<td>根落地页 + 双源同步 + 索引优化</td>
+<td>设计 95/A → 实现 100/A → UI polish 100/A → 回归 100/A → sync 75/B → 复查 100/A → optimize 95/A → 复查 100/A → pages-index sync 100/A</td>
+</tr>
+<tr>
+<td>B drama</td>
+<td>2026-08-06 + 08-22</td>
+<td>kb 框架改造 + 朱院长（2006）剧集</td>
+<td>设计 CONDITIONAL 90/A → 实现 100/A → 朱院长 95/A → 尾项复核 100/A</td>
+</tr>
+<tr>
+<td>C provinces</td>
+<td>2026-08-24</td>
+<td>省表 + 国家表关联</td>
+<td>设计 v1.0 70/B → v1.1 100/A → v1.2 变更 100/A → 实现 100/A → 尾项复核 100/A</td>
+</tr>
+</tbody></table>
+<p>测试计数演进：73 → 146 → 154 → 180 → 183（文档时代）→ 现仓 312 collected。</p>
+<h2 id="3-落地页与索引-族-a">3. 落地页与索引（族 A）</h2>
+<h3 id="3-1-页面结构与命令形态">3.1 页面结构与命令形态</h3>
+<ul>
+<li><strong>根 index.html（537 行，手工维护，非 html-gen 生成）</strong>：</li>
+</ul>
+<p>  - 一屏 hero：<code>.hero-title</code> / <code>.hero-tagline</code>「零依赖 Python CLI：Markdown/JSON → 自包含单文件 HTML · 深色主题 · 中文优先」/ <code>.hero-badges</code> 4 项（⚡零依赖·🌙深色·🇨🇳中文优先·📦单文件）/ ⚡ 安装两条 code-block（<code>bash install.sh install</code> / <code>export PATH=...</code>——属性内嵌引号须 <code>&amp;quot;</code> 转义，HG-SEC-038 教训）/ 🚀 4 命令（doc/table/knowledge/slide）/ github-corner（rel=noopener）。</p>
+<p>  - 二屏 <code>.templates</code>（id="templates"）：<code>.template-grid</code> 四卡（A 表格📊/B 文档📄/C 知识库📚/D 幻灯片🖼️），每卡 tpl-icon + name + tpl-guide（demos/templates 前缀）+ 行数 + scenario-pill + 6 条 features + cli-box（copy-btn data-copy）+ 「案例演示」demo-item 列表；断点 1500px→2 列、1100px→1 列。</p>
+<p>  - <code>.scroll-hint</code>（↓ 滑屏）+ A/B 双形式回顶 + 主题切换 themeBtn（<code>html-gen:index_theme</code> key，与模板页 key 隔离）+ footer（GitHub/Gitee/PyPI favicon 外链）。</p>
+<p>  - 动态两屏：<code>updateHeroHeight() = (window.innerHeight - 55) + 'px'</code>（resize 重算；CSS 80vh 兜底；常量三处同步 index.html/AGENTS.md/SKILL.md）。</p>
+<p>  - 复制按钮双通道：clipboard API + execCommand fallback；hero 1 + 四卡 4 + 优化轮新增 = 现仓 11 处 data-copy。</p>
+<ul>
+<li><strong>demos/index.html（4 模板展示页）</strong>：被 README/cli-guide/hermes-profile-skills-list 多处引用不能移动；demo --rebuild featured 数据源。</li>
+<li><strong>README.md</strong>：精简 27 行（-68%），一句话定位 + 目录 + 站点链接 + 本地开发（<code>python3 -m http.server 8089</code>）+ 精简快速开始。</li>
+<li><strong>skills/pages-index/SKILL.md</strong>：沉淀落地页行为（骨架/主题/corner/两屏/复制/双源/测试/坑 八节），代码片段与实现逐行一致；<code>html-gen prompt pages-index --brief</code> 输出 9 章节。</li>
+<li><strong>demos/demos-index.html</strong>：A 型 table 索引（<code>html-gen table -d data/_demos-data.json</code> 生成，--title「DEMO 案例索引」）。</li>
+<li><strong>demos/_registry.json</strong>：<code>{version, count, demos:[{name,title,type,entry,featured,referenced,referenced_by}]}</code>（现仓 count 56）；<code>html-gen demo --rebuild</code> rglob demos/*.html 自动扫描，featured 需双首页加链接。</li>
+<li>回归测试 tests/test_index_landing.py（现仓 18 用例）：断言真实行为非快照（hero 比例、corner 可点、hover animationName、滑屏、回顶、data-copy 精确值、无旧仓库名链接）；file:// 加载无 http 依赖。</li>
+<li>双源防漂移：tests/test_demos_index.py test_05_dual_source_consistency 断言 12 项功能特征双源齐全。</li>
+</ul>
+<h3 id="3-2-双源同步纪律">3.2 双源同步纪律</h3>
+<ul>
+<li>根 index.html 与 demos/index.html 独立副本（1C），模板特性更新需同步两处 + 补防漂移测试特征。</li>
+<li>根页链接必须指 <code>demos/</code> 前缀相对路径；<strong>迁移清单逐条显式 17 处</strong>（SEC-007：通配符漏 2 文件教训），验证步骤 404 兜底。</li>
+<li>内部 target=_blank 一律 rel="noopener"（根页 17/17、demos 18/18）。</li>
+<li>深浅色对称保护：<code>:root.light a:hover</code> 全局规则会压制 (0,1,0) 组件规则（HG-SEC-031）。</li>
+<li>浅色模式硬编码深色系色值不达 WCAG AA → 语义变量（--text-<em>/--border-</em>/--code-*）。</li>
+<li>提交单元自洽：测试依赖的数据必须随 commit（HG-SEC-029 🔴 教训）。</li>
+</ul>
+<h2 id="4-drama-内容案例-族-b">4. drama 内容案例（族 B）</h2>
+<h3 id="4-1-形态">4.1 形态</h3>
+<pre><code class="language-">demos/drama.html（knowledge 入口，C 型：groups + kb-data items）
+  ├─ 每剧：drama/{drama}-overview.html（doc，章节式，?width=wide 适配 iframe 嵌入）
+  ├─ drama/{drama}-timeline-table.html（table：时间轴，可 tabs 双表/options.defaultFilter）
+  └─ drama/{drama}-strategy-table.html（table：36 计策/剧中有实例的计谋）
+原 13 个详情页 md/html 保留为表格行点击详情目标（onClick url / split，新标签页）</code></pre>
+<ul>
+<li>groups（现仓 4 组）：中国历史 🏛️ / 朱元璋（2006）⚔️ / 大明王朝1566（2007）📜 / 雍正王朝（1999）👑。</li>
+<li>kb-data（现仓 12 条）：<code>[{title, group, section, url}]</code>，title===section 单条目/组/节；url 相对 demos/。</li>
+<li>生成命令：<code>html-gen knowledge -d data/_drama-kb-data.json</code>；<code>html-gen table -d data/_drama-table-<em>.json -o demos/drama/</em>-table.html</code>；<code>html-gen doc -i demos/drama/*-overview.md</code>。</li>
+<li>表格数据 <code>{columns,data,tabs,options}</code>：分剧分化（history-strategy 11 列 36 行含 videos；daming/yongzheng/zhuyuanzhang 各 7 列）；timeline 含 source 列（出处标注：史实/剧中设定/演义）；options.defaultFilter={key:"era",value:"洪武"} 支持默认筛选。</li>
+</ul>
+<h3 id="4-2-模板支撑-layout-knowledge-html">4.2 模板支撑（layout-knowledge.html）</h3>
+<ul>
+<li>section 一级菜单化：<code>selectSection(group, sec)</code> 按 (group, section) 查找；section 下仅 1 item 且 title===sec（内容页约定）→ 不渲染 kw-item 行，标题直接可点。</li>
+<li><strong>title 跨组必然重复</strong> → selectItem 按 (group, title) 双参查找（K1；「大明组点击概述不串到中国历史」是专属回归断言）。</li>
+<li>状态恢复：localStorage <code>html-gen:kw_group</code>/<code>html-gen:kw_item</code> + URL 参数优先；旧 item 值失效自然回退默认，无需迁移。</li>
+<li>source 标注纪律：虚构事件（剧中设定）与史实/演义/史载有争议必须分列（D2-1）。</li>
+<li>列宽双写：生成物 COLUMNS 列宽压缩后必须回填 data JSON，否则重新生成回退旧宽度（HG-SEC-005）。</li>
+</ul>
+<h3 id="4-3-the-price-you-choose-案例-cl019-2026-10-22">4.3 the-price-you-choose 案例（CL019，2026-10-22）</h3>
+<pre><code class="language-">demos/the-price-you-choose.html（knowledge 入口，C 型；成品拷贝自 script-miner 57e191a）
+  ├─ demos/the-price-you-choose/chapter00..07.html（8 篇正文 doc，?width=wide）
+  ├─ demos/the-price-you-choose/highlights.html（亮点文章页：45 条回链 + 8 个 h2）
+  └─ demos/the-price-you-choose/01-xu..08-zicheng-renjian.html（8 个旧 slug 跳转桩）</code></pre>
+<ul>
+<li>上游：<code>~/CodeSpace/script-miner/projects/the-price-you-choose/</code>（commit <code>57e191a</code>）；本仓只拷成品，不改他仓。</li>
+<li>结构：3 tab（序 / 人之路 1~4章 / 天权 5~7章）· 9 条目（8 章 + 亮点句文章）· 首页 8 章 grid + 5 条精选 + <code>#rxHomeBtn</code>。</li>
+<li>落点改写：入口页 35 处相对引用加 <code>the-price-you-choose/</code> 前缀（22 处双引号 + 13 处 <code>rxOpen</code> 单引号）；追加「非出版本」版权声明。</li>
+<li>登记：<code>data/_the-price-you-choose-kb-data.json</code> 17 条（9 内容 + 8 桩，全部 referenced → 清单只显入口一行）；<code>…-source.json</code> 记 upstream commit + 17 个子页哈希（逐个校验）。</li>
+<li>别名：<strong>已移除</strong>（2026-11-30 用户裁定删除根级短链桩功能；<code>data/_aliases.json</code>、<code>/the-price-you-choose.html</code>、<code>/renxuan.html</code> 及 demos/ 旧路径桩一并删除，canonical 由模板输出承载）。</li>
+<li>旧 slug 映射：01-xu→chapter00 … 08-zicheng-renjian→chapter07；桩保留查询串并把 <code>#hl-＜oldslug＞-n</code> 重写为 <code>#hl-chapterNN-n</code>（救缓存里的旧 index）。</li>
+<li>判据：正文 8 页 <code>.rx-hl</code> 合计 49（含 4 处续行）；<code>.rx-hl-row</code> 首页为 0；旧深链 <code>01-xu.html#hl-01-xu-1</code> 落 <code>hl-chapter00-1</code>。</li>
+<li>回归：<code>tests/test_the_price_you_choose_demo.py</code>（8 例，自起 http）。</li>
+<li>坑：案例入口必须根级且不叫 <code>index.html</code>（<code>demo --rebuild</code> 按 basename 跳过）；子页 / 桩必须进 kb-data，否则会被当独立 demo 列出。</li>
+<li>汉字口径差：上游正文 30696 vs 按 docBody 复算 30942（+246 = 来源行已移到 docBody 末尾），对账时以「排除来源行」为准。</li>
+</ul>
+<h2 id="5-provinces-countries-数据案例-族-c">5. provinces/countries 数据案例（族 C）</h2>
+<h3 id="5-1-形态">5.1 形态</h3>
+<pre><code class="language-">data/_provinces-data.json（34 省级行政区，11 列）
+   └─ html-gen table → demos/provinces.html（现仓平铺根，design 期 demos/provinces/ 子目录）
+data/_countries-data.json（195 国，现仓 18 列：provinces 关联 3 列 + videos + note）
+   └─ html-gen table → demos/countries.html
+scripts/provinces-match.py（匹配脚本：读两数据 → 归一化 → 双向独立 top-3 命中 → 草稿不入 git）</code></pre>
+<ul>
+<li>省份列：province(110,freeze,split)/abbr(60)/capital(100)/region_tags(90,pills)/area_wan(110,number)/pop_wan(110)/gdp_yi(110)/area_country(170,pills)/pop_country(170)/gdp_country(170)/note(200)；tabs = 全部 + 7 大区域（contains:true）；options = pageSize 30 / exportCSV / searchFields [province,abbr,capital] / showIndex。</li>
+<li>国家表 3 个关联列 = 现仓第 14/15/16 列（country_zh..religions 后），随后 videos(17)/note(18)。</li>
+<li>数据口径：省份面积 = 官方万km²；人口 = 七普 2020（万）；GDP = 2023 亿元。国家侧归一化：area_km2÷10000 → 万km²；gdp_yi×7.08（2023 年均汇率）→ 亿元；人口直比。</li>
+<li>匹配规则：阈值 面积 |Δ|≤30% / 人口 ≤20% / GDP ≤30%（归一化后，禁止跨单位比较）；优先级 = 地理相邻 &gt; 知名度 &gt; 发展阶段相近；每项 2-3 个；v1.2 后<strong>双向独立 top-3</strong>（不强求对称）。</li>
+<li>无命中国家留空 + note 标注超限（动态取极值：新疆 166.49 / 澳门 0.0033 / 广东 / 西藏，非硬编码）；None 防护按维度（6 国缺 gdp_yi 仅 GDP 维度跳过；梵蒂冈 3 列全空）。</li>
+<li>数据源说明：demos/provinces.md / countries.md（主题/创建日期/来源（国家统计局、各省统计公报、七普 2020）/模板类型/数据文件/特性/字段清单/双向关联口径）。</li>
+<li>company-research-<em>.json + company-report.py/cloudwise-</em>.py 属 C 型公司知识库体系，与 provinces（A 型表格 + 匹配脚本）<strong>零代码依赖</strong>（勿混为一谈）。</li>
+</ul>
+<h3 id="5-2-数据纪律">5.2 数据纪律</h3>
+<ul>
+<li>生成命令：<code>html-gen table -d data/_provinces-data.json -o demos/provinces.html --title "中国省份速查表"</code>；countries 同理（195 国）；<code>html-gen demo --rebuild</code> 注册。</li>
+<li>单位换算先行（RIG-1 🔴：naive 跨单位比较静默 0 命中）；测试对照断言钉死 0-命中错误模式。</li>
+<li>backfill 事实源 = 最终 _provinces-data.json（HG-SEC-027：脚本硬编码 PROVINCES 致人工复核编辑后不对称格 → a331ac1 修复读最终表）。</li>
+<li>草稿 data/_provinces-source.json 必须 gitignore（.gitignore 命中），防 git add . 误提交。</li>
+<li>双向 top-3 截断造成 miss（30 个 rank 4-8）是设计内行为，互证率 90.1% 属正常，勿当缺陷修。</li>
+</ul>
+<h2 id="6-关键决策-原文编号">6. 关键决策（原文编号）</h2>
+<h3 id="6-1-落地页-族-a">6.1 落地页（族 A）</h3>
+<table><thead><tr>
+<th>编号</th>
+<th>决策</th>
+</tr></thead><tbody>
+<tr>
+<td>1C</td>
+<td>根 index.html 与 demos/index.html 两份独立维护，接受漂移风险</td>
+</tr>
+<tr>
+<td>2A+B+C</td>
+<td>Hero = 价值定位 + 安装 + 4 条快速开始命令（无导航锚点）</td>
+</tr>
+<tr>
+<td>3A</td>
+<td>首屏 = 真 100vh 整屏 hero，滚动进入模板区</td>
+</tr>
+<tr>
+<td>4B</td>
+<td>README 精简为仓库说明，功能移交首页</td>
+</tr>
+<tr>
+<td>5A/6A</td>
+<td>案例演示区保留；模板使用说明相对路径改 demos/templates/ 前缀</td>
+</tr>
+<tr>
+<td>SEC-007(🟡)</td>
+<td>路径迁移清单须完整逐条（通配符漏 2 templates 文件教训）</td>
+</tr>
+<tr>
+<td>HG-SEC-013</td>
+<td>内链 target=_blank 补 rel="noopener"</td>
+</tr>
+<tr>
+<td>HG-SEC-029(🔴)</td>
+<td>提交单元自洽：依赖数据随 commit</td>
+</tr>
+<tr>
+<td>HG-SEC-030</td>
+<td>浅色对比度不达 WCAG AA → 语义变量化</td>
+</tr>
+<tr>
+<td>HG-SEC-031</td>
+<td>深浅色对称 CSS 保护（a:hover 特异性压制）</td>
+</tr>
+<tr>
+<td>HG-SEC-038(🟡)</td>
+<td>PATH data-copy 内引号须 &quot; 转义（live DOM 截断）</td>
+</tr>
+<tr>
+<td>HG-SEC-039</td>
+<td>测试断言精确值而非非空（截断缺陷未被测试暴露的教训）</td>
+</tr>
+<tr>
+<td>决策 1A/2/3A/4A/5A/6A</td>
+<td>行内复制采纳 / 对比卡转置 / hero badges / footer favicon 图标化 / 品牌圆标 / 减留白 + 动态两屏 −55</td>
+</tr>
+</tbody></table>
+<h3 id="6-2-drama-族-b">6.2 drama（族 B）</h3>
+<table><thead><tr>
+<th>编号</th>
+<th>决策</th>
+</tr></thead><tbody>
+<tr>
+<td>1A~7A</td>
+<td>内容页走 table 独立页 + iframe 加载；侧栏 section 可点击；原详情页保留行点击；「千古名计」跨朝代表；大明双表；36 计策行粒度 6-8 行；多 table 用 tabs</td>
+</tr>
+<tr>
+<td>K1</td>
+<td>selectItem 按 (group,title) 双参查找（title 跨组重复必串组）</td>
+</tr>
+<tr>
+<td>K2</td>
+<td>section 一级菜单化 + 折叠规则（1 item 且 title===sec 不渲染行）</td>
+</tr>
+<tr>
+<td>K3</td>
+<td>localStorage 状态恢复兼容（旧值回退默认，无需迁移）</td>
+</tr>
+<tr>
+<td>T1-T4</td>
+<td>四张表格数据模型（朝代/大明时间轴/千古名计/大明计谋）</td>
+</tr>
+<tr>
+<td>D2-1/D2-2/D4-1</td>
+<td>source 列标注纪律 / 补完整 columns 结构化 JSON / section 点击断言</td>
+</tr>
+<tr>
+<td>1B/2A/3A/4B</td>
+<td>菜单标签带年份；沿用三 section 框架；时间轴含剧前剧后；豆瓣链接三剧覆盖</td>
+</tr>
+<tr>
+<td>HG-SEC-005</td>
+<td>列宽回填 data JSON（生成物压缩后回填，防重生成回退）</td>
+</tr>
+</tbody></table>
+<h3 id="6-3-provinces-族-c">6.3 provinces（族 C）</h3>
+<table><thead><tr>
+<th>编号</th>
+<th>决策</th>
+</tr></thead><tbody>
+<tr>
+<td>探讨 1A~6A</td>
+<td>双表互查 / 34 省字段集 / 关联规则 / 数据源策略 / 测试规划 / 扩展记录</td>
+</tr>
+<tr>
+<td>v1.2 1A/2A</td>
+<td>国家侧独立匹配（top-3 不挤掉阈值内）；无命中留空 + note 超限说明</td>
+</tr>
+<tr>
+<td>v1.2 3A/4B</td>
+<td>双向独立语义抽查（强对称不作验收）；ops 直改 + review 尾项复核</td>
+</tr>
+<tr>
+<td>RIG-1(🔴)</td>
+<td>单位换算（÷10000 / ×7.08）缺失阻断核心路径</td>
+</tr>
+<tr>
+<td>RIG-2/3/4(🟡)</td>
+<td>列宽显式指定 / 测试基线校正 / 示例须真实数据复算（荷兰反例）</td>
+</tr>
+<tr>
+<td>OBS-1~4</td>
+<td>脚本+草稿 gitignore / 港澳台归华南注明 / 国家表 3 列=15/16/17 位 / 方向不对称</td>
+</tr>
+<tr>
+<td>HG-SEC-027</td>
+<td>backfill 事实源 = 读最终省份表（a331ac1 修复）</td>
+</tr>
+<tr>
+<td>决策 4A/5A/3D</td>
+<td>数据源 ops 闭环草稿不入 git / 新增 test_provinces_table / 扩展方向 11 项不入本轮</td>
+</tr>
+</tbody></table>
+<h2 id="7-已知坑">7. 已知坑</h2>
+<table><thead><tr>
+<th>#</th>
+<th>坑</th>
+<th>处置</th>
+</tr></thead><tbody>
+<tr>
+<td>P1</td>
+<td>双源漂移（头号）</td>
+<td>独立副本接受漂移 + 12 项功能特征防漂移测试 + AGENTS.md 备注治理</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>相对路径/17 处清单</td>
+<td>逐条显式清单（禁通配符）+ 404 兜底验证（SEC-007）</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>单位换算静默 0 命中</td>
+<td>归一化先行 + 对照断言钉死（RIG-1）</td>
+</tr>
+<tr>
+<td>P4</td>
+<td>列宽未指定截断</td>
+<td>Cinema fixed 模型每列显式 width，pills ≥160px（RIG-2）</td>
+</tr>
+<tr>
+<td>P5</td>
+<td>匹配示例与规则矛盾</td>
+<td>示例用真实数据复算（RIG-4 荷兰 Δ76.9% 反例）</td>
+</tr>
+<tr>
+<td>P6</td>
+<td>backfill 事实源漂移</td>
+<td>读最终省份表 + 复核后重跑（HG-SEC-027）</td>
+</tr>
+<tr>
+<td>P7</td>
+<td>title 跨组重复串组</td>
+<td>(group,title) 双参查找（K1）</td>
+</tr>
+<tr>
+<td>P8</td>
+<td>URL 映射错误</td>
+<td>生成物 grep 0 残留验证（strategy→timeline 错映射教训）</td>
+</tr>
+<tr>
+<td>P9</td>
+<td>列宽双写漂移</td>
+<td>生成物压缩后回填 JSON（HG-SEC-005）</td>
+</tr>
+<tr>
+<td>P10</td>
+<td>属性内引号截断</td>
+<td><code>&quot;</code> 转义 + 精确值断言（HG-SEC-038/039）</td>
+</tr>
+<tr>
+<td>P11</td>
+<td>深浅色 CSS 不对称</td>
+<td>全局 a:hover 压制 → 对称保护（HG-SEC-031）</td>
+</tr>
+<tr>
+<td>P12</td>
+<td>提交单元不自洽</td>
+<td>依赖数据随 commit（HG-SEC-029）</td>
+</tr>
+<tr>
+<td>P13</td>
+<td>草稿数据入库</td>
+<td>gitignore 防护（_provinces-source.json）</td>
+</tr>
+<tr>
+<td>P14</td>
+<td>首页文案滞后</td>
+<td>drama 卡片「3 组」/AGENTS.md「2 组」vs 现仓 4 组（待核）</td>
+</tr>
+</tbody></table>
+<h2 id="8-漂移与待核记录-文档时代-vs-现仓">8. 漂移与待核记录（文档时代 vs 现仓）</h2>
+<ul>
+<li>国家表列序：design 14+3 = 15/16/17 位 → 现仓 18 列（provinces 3 列在 14/15/16，videos 17，note 18）。</li>
+<li>provinces 产物路径：demos/provinces/provinces.html（子目录）→ 现仓平铺 demos/provinces.html + .md。</li>
+<li>registry 计数 59/60 → 56（过期 demo 清理后）→ 65（CL017 案例）→ 74（CL019 更名 + 9 内容 + 8 桩）。</li>
+<li>drama kb 组数 2 → 4（文案滞后：根 index.html C 卡 desc「3 组」、AGENTS.md「2 组」）。</li>
+<li>落地页 hero 常量 −110 → −55（三处同步）。</li>
+<li>drama 表列结构多次演进（现仓 7-11 列分剧分化，含 videos/source/defaultFilter）。</li>
+</ul>
+<h2 id="9-参考文档">9. 参考文档</h2>
+<ul>
+<li>保留原位：根 index.html、demos/index.html、demos/demos-index.html、demos/drama.html、demos/drama/、demos/countries.html、demos/provinces.html、data/_drama-*.json、data/_provinces-data.json、data/_countries-data.json、scripts/provinces-match.py、skills/pages-index/SKILL.md、demos/_registry.json、features.md、AGENTS.md、review-log.md / .review-level.yaml（历史不追改）。</li>
+<li>本族过程文档（18 份）已归档（2026-09-08 执行） → <code>documents/archive/{solutions,root,review}-20260908/</code>：</li>
+</ul>
+<table><thead><tr>
+<th>素材</th>
+<th>归档路径</th>
+<th>归档桶</th>
+</tr></thead><tbody>
+<tr>
+<td>index-landing 设计 v1.0</td>
+<td>documents/archive/root-20260908/index-landing-design-v1.0-20260822.md</td>
+<td>root</td>
+</tr>
+<tr>
+<td>index-landing 设计评审 / 实现 / ui-polish / 回归</td>
+<td>documents/archive/review-20260908/index-landing-{design-review-v1.0,implementation-review-v1.0,ui-polish-implementation-review-v1.0,regression-implementation-review-v1.0}-20260823.md</td>
+<td>review</td>
+</tr>
+<tr>
+<td>index-landing sync 复查</td>
+<td>documents/archive/review-20260908/index-landing-sync-review-v1.0-20260824.md</td>
+<td>review</td>
+</tr>
+<tr>
+<td>索引优化复查</td>
+<td>documents/archive/review-20260908/html-gen-index-optimize-review-v1.0-20260825.md</td>
+<td>review</td>
+</tr>
+<tr>
+<td>pages/skills/demos 三处 index 同步</td>
+<td>documents/archive/review-20260908/pages-index-skill-demos-index-sync-review-v1.0-20260824.md</td>
+<td>review</td>
+</tr>
+<tr>
+<td>drama-kb-table 设计</td>
+<td>documents/archive/root-20260908/drama-kb-table-design-v1.0-20260806.md</td>
+<td>root</td>
+</tr>
+<tr>
+<td>drama 验证 prompt</td>
+<td>documents/archive/root-20260908/verify-prompt-doc-drama-20260806.md</td>
+<td>root</td>
+</tr>
+<tr>
+<td>drama kb 评审 / 实现评审 / 朱院长实现评审</td>
+<td>documents/archive/review-20260908/drama-{kb-table-review-v1.0,kb-table-implementation-review-v1.0,zhuyuanzhang-implementation-review-v1.0}-20260806/20260822.md</td>
+<td>review</td>
+</tr>
+<tr>
+<td>provinces 设计 v1.2</td>
+<td>documents/archive/solutions-20260908/provinces-design-v1.2-20260824.md</td>
+<td>solutions</td>
+</tr>
+<tr>
+<td>provinces 设计评审 v1.0/v1.1 / v1.2 变更 / 实现评审</td>
+<td>documents/archive/review-20260908/provinces-{design-review-v1.0,design-review-v1.1,design-v1.2-change-review,implementation-review-v1.0}-20260824.md</td>
+<td>review</td>
+</tr>
+</tbody></table></div>
+  </div>
+</div>
+<script>
+(function() {
+  // ── Bare mode: URL 入参驱动侧边栏/工具栏显示 ──
+  var params = new URLSearchParams(location.search);
+  // 默认展示；?sidebar=0 / ?toolbar=0 显式隐藏（知识库嵌入由 layout-knowledge 追加该参数）
+  if (params.get('sidebar') !== '0') document.body.classList.add('show-sidebar');
+  if (params.get('toolbar') !== '0') document.body.classList.add('show-toolbar');
+
+  // ── Content width: ?width=narrow|medium|wide|xwide (不持久化, 默认 medium) ──
+  var w = params.get('width');
+  if (w === 'narrow') document.body.classList.add('width-narrow');
+  else if (w === 'wide') document.body.classList.add('width-wide');
+  else if (w === 'xwide') document.body.classList.add('width-xwide');   // CL048: 跟随容器, 上限 1600
+  // medium 或未指定: 不加 class, 用默认 960px
+
+  // ── md 路径: ?show-md=1 显示 (默认隐藏, 隐私) ──
+  if (params.get('show-md') === '1') document.body.classList.add('show-md');
+
+  const body = document.getElementById('docBody');
+  const toc  = document.getElementById('toc');
+  const headings = body.querySelectorAll('h2, h3');
+  const tocItems = [];
+
+  /* ═══════ i18n & Theme ═══════ */
+  var _lang = localStorage.getItem('html-gen:doc_lang');
+  _lang = (_lang === 'zh' || _lang === 'en') ? _lang : 'zh';
+  var L = { zh: { pages: '共 {n} 节' }, en: { pages: '{n} sections' } };
+  function t(key, params) { var s = L[_lang][key]; Object.keys(params).forEach(function(k) { s = s.replace('{'+k+'}', params[k]); }); return s; }
+  document.getElementById('langZh').classList.toggle('active', _lang === 'zh');
+  document.getElementById('langEn').classList.toggle('active', _lang === 'en');
+
+  window.setLang = function(lang) {
+    if (lang !== 'zh' && lang !== 'en') return;
+    _lang = lang;
+    try { localStorage.setItem('html-gen:doc_lang', lang); } catch(e) {}
+    document.getElementById('langZh').classList.toggle('active', lang === 'zh');
+    document.getElementById('langEn').classList.toggle('active', lang === 'en');
+    updateSub();
+  };
+
+  var _theme = localStorage.getItem('html-gen:doc_theme');
+  if (_theme === 'light') document.documentElement.classList.add('light');
+  document.getElementById('themeBtn').textContent = (_theme === 'light') ? '☀️' : '🌙';
+
+  window.toggleTheme = function() {
+    var r = document.documentElement;
+    var isLight = !r.classList.contains('light');
+    r.classList.toggle('light', isLight);
+    try { localStorage.setItem('html-gen:doc_theme', isLight ? 'light' : 'dark'); } catch(e) {}
+    document.getElementById('themeBtn').textContent = isLight ? '☀️' : '🌙';
+  };
+
+  // Title click → copy path (via meta text)
+  document.getElementById('sidebarTitle').addEventListener('click', function() {
+    var metaEl = document.querySelector('.doc-header .meta');
+    var m = metaEl ? metaEl.textContent.match(/路径:\s*(.+)/) : null;
+    var target = m ? m[1].trim() : decodeURI(window.location.href);
+    if (/^(https?:|\/|~\/|[\w.\- ]+$)/.test(target)) {
+      copyText(target, '已复制: ' + target);
+    }
+  });
+
+  function showToast(msg) {
+    var el = document.getElementById('docToast'); if (!el) { el = document.createElement('div'); el.id = 'docToast'; el.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:8px 20px;background:var(--cobalt-950);color:#e0e0e0;border-radius:8px;font-size:0.78rem;z-index:9999;border:1px solid var(--cobalt-700);opacity:0;transition:opacity 0.2s;white-space:nowrap;pointer-events:none'; document.body.appendChild(el); }
+    el.textContent = msg; el.style.opacity = '1';
+    clearTimeout(el._hide); el._hide = setTimeout(function() { el.style.opacity = '0'; }, 2500);
+  }
+
+  /* ═══════ html-gen:clipboard-copy v1 BEGIN —— canonical, 四模板逐字节一致, 守卫测试锁定 ═══════ */
+  function copyText(text, okMsg, failMsg, onOk) {
+    var _toast = (typeof showToast === 'function') ? showToast
+      : (typeof showKwToast === 'function') ? showKwToast
+      : function (m) { try { console.log('[html-gen] ' + m); } catch (e) {} };
+    var done = function () { if (onOk) onOk(); if (okMsg) _toast(okMsg); };
+    var fail = function () { _toast(failMsg || '复制失败，请手动选中文本复制'); };
+    var fallback = function () {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:-1000px;left:-1000px;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) { done(); } else { fail(); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else {
+      fallback();                       /* 非安全上下文 ⇒ 直接回退, 不得依赖 catch */
+    }
+  }
+  /* ═══════ html-gen:clipboard-copy v1 END ═══════ */
+
+  // Section count
+  var _h2Count = body.querySelectorAll('h2').length;
+  function updateSub() {
+    var subEl = document.querySelector('.doc-sidebar-header .sub');
+    if (!subEl) return;
+    var base = (subEl.textContent || '').replace(/\s*共\s*\d+\s*节.*|\s*\d+\s*sections.*/, '').trim();
+    var text = t('pages', {n: _h2Count});
+    subEl.textContent = (base ? base + ' · ' : '') + text;
+  }
+  updateSub();
+
+  /* ═══════ H3 Toggle ═══════ */
+  var _h3Visible = false;
+  window.toggleH3 = function() {
+    _h3Visible = !_h3Visible;
+    var btn = document.getElementById('h3Toggle');
+    if (btn) { btn.classList.toggle('on', _h3Visible); btn.textContent = _h3Visible ? 'H3 ✓' : 'H3'; }
+    try { localStorage.setItem('html-gen:doc:h3-visible', _h3Visible); } catch(e) {}
+    var h3s = document.querySelectorAll('.toc-h3');
+    for (var i = 0; i < h3s.length; i++) h3s[i].classList.toggle('show', _h3Visible);
+  };
+  try { if (localStorage.getItem('html-gen:doc:h3-visible') === 'true') { _h3Visible = true; document.getElementById('h3Toggle').classList.add('on'); document.getElementById('h3Toggle').textContent = 'H3 ✓'; } } catch(e) {}
+
+  /* ═══════ Sidebar Collapse ═══════ */
+  var _sidebarCollapsed = false;
+  window.toggleSidebar = function() {
+    _sidebarCollapsed = !_sidebarCollapsed;
+    var sb = document.getElementById('sidebar'); var btn = document.getElementById('collapseBtn');
+    if (sb) sb.classList.toggle('collapsed', _sidebarCollapsed);
+    if (btn) btn.textContent = _sidebarCollapsed ? '▶▶' : '◀◀';
+    try { localStorage.setItem('html-gen:doc:sidebar-collapsed', _sidebarCollapsed); } catch(e) {}
+    setTimeout(function() { updateProgress(); }, 300);
+  };
+  window.collapseSidebar = function() { if (!_sidebarCollapsed) toggleSidebar(); };
+  window.expandSidebar = function() { if (_sidebarCollapsed) toggleSidebar(); };
+  try { if (localStorage.getItem('html-gen:doc:sidebar-collapsed') === 'true') toggleSidebar(); } catch(e) {}
+
+  document.addEventListener('keydown', function(e) {
+    if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
+    if (!e.metaKey && !e.ctrlKey) {
+      if (e.key === '[') { e.preventDefault(); collapseSidebar(); }
+      else if (e.key === ']') { e.preventDefault(); expandSidebar(); }
+    }
+  });
+
+  /* ═══════ TOC Search ═══════ */
+  var _tocSearchActive = false, _tocSearchTimer;
+  window.toggleTocSearch = function() {
+    _tocSearchActive = !_tocSearchActive;
+    var wrap = document.getElementById('tocSearchWrap');
+    var input = document.getElementById('tocSearchInput');
+    var btn = document.getElementById('tocSearchBtn');
+    if (wrap) wrap.classList.toggle('active', _tocSearchActive);
+    if (btn) btn.style.color = _tocSearchActive ? 'var(--cobalt-400)' : '';
+    if (_tocSearchActive) {
+      setTimeout(function() { input.focus(); input.select(); }, 50);
+    } else {
+      input.value = '';
+      doTocFilter('');
+    }
+  };
+
+  function doTocFilter(q) {
+    tocItems.forEach(function(a) {
+      a.classList.toggle('filtered-out', q.length >= 2 && a.textContent.toLowerCase().indexOf(q) === -1);
+    });
+  }
+
+  document.getElementById('tocSearchInput').addEventListener('input', function() {
+    var q = this.value.toLowerCase().trim();
+    clearTimeout(_tocSearchTimer);
+    _tocSearchTimer = setTimeout(function() { doTocFilter(q); }, 150);
+  });
+
+  window.tocSearchKey = function(e) {
+    if (e.key === 'Escape') {
+      _tocSearchActive = true; toggleTocSearch(); // force close
+    } else if (e.key === 'Enter') {
+      var q = document.getElementById('tocSearchInput').value.toLowerCase().trim();
+      if (q.length >= 2) {
+        var match = tocItems.find(function(a){ return !a.classList.contains('filtered-out'); });
+        if (match) match.click();
+        toggleTocSearch();
+      }
+    }
+  };
+
+  // Click away to close
+  document.addEventListener('click', function(e) {
+    if (_tocSearchActive && !e.target.closest('.doc-toc-search') && e.target !== document.getElementById('tocSearchBtn')) {
+      _tocSearchActive = true; toggleTocSearch();
+    }
+  });
+
+  /* ═══════ TOC ═══════ */
+  headings.forEach(function(h, i) {
+    if (!h.id) h.id = 'section-' + i;
+    var anchor = document.createElement('a'); anchor.className = 'anchor-link'; anchor.textContent = '\u00b6'; anchor.href = '#' + h.id;
+    anchor.addEventListener('click', function(e) { e.preventDefault(); var url = window.location.href.split('#')[0] + '#' + h.id; copyText(url, null, '复制失败，请手动复制链接', function() { anchor.textContent = '\u2713'; setTimeout(function() { anchor.textContent = '\u00b6'; }, 1500); }); });
+    h.appendChild(anchor);
+    var level = h.tagName.toLowerCase().replace('h', '');
+    var link = document.createElement('a'); link.href = '#' + h.id; link.textContent = h.textContent; link.className = 'toc-h' + level; link.dataset.target = h.id;
+    link.addEventListener('click', function(e) { e.preventDefault(); var t = document.getElementById(this.dataset.target); if (t) t.scrollIntoView({ behavior: 'smooth' }); });
+    toc.appendChild(link); tocItems.push(link);
+  });
+
+  // h4-h6 anchors (not in TOC)
+  document.querySelectorAll('.doc-body h4, .doc-body h5, .doc-body h6').forEach(function(h, i) {
+    if (!h.id) h.id = 'section-' + i;
+    var anchor = document.createElement('a');
+    anchor.className = 'anchor-link';
+    anchor.href = '#' + h.id;
+    anchor.textContent = '\u00b6';
+    h.appendChild(anchor);
+  });
+
+  function onScroll() {
+    var current = ''; headings.forEach(function(h) { if (h.getBoundingClientRect().top <= 100) current = h.id; });
+    tocItems.forEach(function(a) { a.classList.toggle('active', a.dataset.target === current); });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  body.querySelectorAll('pre').forEach(function(pre) {
+    var btn = document.createElement('button'); btn.className = 'copy-btn'; btn.textContent = '复制';
+    btn.addEventListener('click', function() {
+      var code = pre.querySelector('code'); var text = code ? code.textContent : pre.textContent;
+      copyText(text, null, null, function() { btn.textContent = '已复制'; setTimeout(function() { btn.textContent = '复制'; }, 2000); });
+    });
+    pre.appendChild(btn);
+  });
+
+  body.querySelectorAll('pre code').forEach(function(code) {
+    var text = code.textContent; var lines = text.split('\n'); if (lines.length > 0 && lines[lines.length-1] === '') lines.pop(); if (lines.length < 2) return;
+    code.textContent = ''; lines.forEach(function(line, idx) { var span = document.createElement('span'); span.className = 'line'; span.textContent = line; code.appendChild(span); if (idx < lines.length-1) code.appendChild(document.createTextNode('\n')); });
+    code.classList.add('code-with-lines');
+  });
+
+  var main = document.getElementById('docMain'); var bar = document.getElementById('progressBar');
+  function updateProgress() { var p = main.scrollTop / (main.scrollHeight - main.clientHeight); bar.style.width = (p * 100) + '%'; }
+  main.addEventListener('scroll', updateProgress, { passive: true }); updateProgress();
+
+  var lb = document.getElementById('lightbox'); var lbImg = document.getElementById('lightboxImg');
+  body.querySelectorAll('img').forEach(function(img) { img.addEventListener('click', function(e) { e.stopPropagation(); lbImg.src = this.src; lb.classList.add('active'); }); });
+  window.closeLightbox = function(e) { if (!e || e.target === lb || e.target === document.querySelector('.lb-close')) lb.classList.remove('active'); };
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && lb.classList.contains('active')) lb.classList.remove('active'); });
+
+  /* ── Sidebar Resize ── */
+  (function() {
+    var sb = document.getElementById('sidebar');
+    var handle = document.getElementById('sbResize');
+    var dragging = false;
+    handle.addEventListener('mousedown', function(e) {
+      e.preventDefault();
+      dragging = true;
+      handle.classList.add('active');
+    });
+    document.addEventListener('mousemove', function(e) {
+      if (!dragging) return;
+      var w = e.clientX;
+      w = Math.max(200, Math.min(400, w));
+      sb.style.width = w + 'px';
+      sb.style.minWidth = w + 'px';
+    });
+    document.addEventListener('mouseup', function() {
+      if (dragging) {
+        dragging = false;
+        handle.classList.remove('active');
+        try { localStorage.setItem('html-gen:doc:sidebar-width', sb.style.width); } catch(e) {}
+      }
+    });
+    try { var sw = localStorage.getItem('html-gen:doc:sidebar-width'); if (sw) { sb.style.width = sw; sb.style.minWidth = sw; } } catch(e) {}
+  })();
+})();
+</script>
+</body>
+</html>
