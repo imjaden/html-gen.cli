@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.14+tpl79925cdd">
+<meta name="generator" content="html-gen v3.15+tpl79925cdd">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>📚 知识库（模板C）</title>
@@ -511,7 +511,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>📚 知识库（模板C）</h1>
-      <div class="meta">字数: 2,172 · 阅读约 7 分钟<span class="meta-path"> · 路径: <code>knowledge-guide.md</code></span></div>
+      <div class="meta">字数: 2,230 · 阅读约 7 分钟<span class="meta-path"> · 路径: <code>knowledge-guide.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><hr>
 <h2 id="一-使用场景">一、使用场景</h2>
@@ -774,7 +774,7 @@ groups.json ────┤                       ├── right content pane
 </tr>
 <tr>
 <td>侧边栏折叠 + 搜索面板</td>
-<td>折叠 48px（<code>[</code> 快捷键）；<code>⌘/Ctrl+K</code> 或 🔍 打开独立面板（匹配 条目名/子分类/描述/全名/类目；<code>↑↓←→</code>/<code>Enter</code>/<code>Esc</code>；<code><mark></code> 高亮）</td>
+<td>折叠 48px（<code>[</code> 快捷键）；<code>⌘/Ctrl+K</code>、<code>Ctrl+F</code> 或 🔍 打开独立面板（匹配 条目名/子分类/描述/全名/类目；<code>↑↓←→</code>/<code>Enter</code>/<code>Esc</code>；<code><mark></code> 高亮）</td>
 <td>P0</td>
 </tr>
 <tr>
@@ -783,8 +783,8 @@ groups.json ────┤                       ├── right content pane
 <td>P0</td>
 </tr>
 <tr>
-<td><code>⌘F</code> 归浏览器</td>
-<td>模板不拦截原生查找，与面板（<code>⌘K</code>）并存</td>
+<td><code>⌘F</code> 归浏览器 / <code>Ctrl+F</code> 开面板</td>
+<td><code>⌘F</code> 模板不拦截原生查找；<code>Ctrl+F</code> 幂等打开面板并聚焦输入框，与 <code>⌘K</code> 并存</td>
 <td>P0</td>
 </tr>
 <tr>
@@ -988,6 +988,11 @@ html-gen knowledge \\
 <td>v2.4</td>
 <td>2026-11-23</td>
 <td>根页菜单地图 + 搜索面板（<code>⌘/Ctrl+K</code>）+ 点标题回根页 + <code>⌘F</code> 归还浏览器；移除跨组同名跟随与侧栏过滤</td>
+</tr>
+<tr>
+<td>v2.5</td>
+<td>2026-12-16</td>
+<td>菜单地图列回归 table-cell 布局（td 不再 display:flex）；<code>Ctrl+F</code> 打开搜索面板并聚焦输入框（<code>⌘F</code> 仍归浏览器）</td>
 </tr>
 </tbody></table></div>
   </div>

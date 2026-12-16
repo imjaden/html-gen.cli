@@ -92,8 +92,8 @@ html-gen knowledge -d data.json -g groups.json --title "我的知识库" \
 - 左侧 section-as-menu（section 标题可点击跳转）
 - **根页 = 欢迎语 + 菜单地图表**（列 = 横向页签，行 = `section`，格内条目名 + badge，点击直达）
 - 点侧栏标题回根页（清 URL `item=` 与 localStorage）；复制路径走标题右侧 ⧉ 按钮
-- **搜索面板**：`⌘/Ctrl+K` 或侧栏 🔍 打开（匹配 条目名 / 子分类 / 描述 / 全名 / 类目；`↑↓←→` / `Enter` / `Esc`；命中 `<mark>` 高亮；无匹配空态）
-- `⌘F` / `Ctrl+F` **不拦截**，浏览器原生查找照旧可用（面板走 `⌘K`，两条路互不冲突）
+- **搜索面板**：`⌘/Ctrl+K`、`Ctrl+F` 或侧栏 🔍 打开（匹配 条目名 / 子分类 / 描述 / 全名 / 类目；`↑↓←→` / `Enter` / `Esc`；命中 `<mark>` 高亮；无匹配空态）
+- `⌘F` **不拦截**（浏览器原生查找照旧可用）；`Ctrl+F` 幂等打开面板并聚焦输入框（面板走 `⌘K`/`Ctrl+F`，两条路互不冲突）
 - 折叠/展开侧边栏（`[` 快捷键，localStorage）
 - 双内容模式（`url` → iframe / `desc` → 内联）
 - localStorage 状态恢复（group + item）；`?view=root` 强制回根页
@@ -124,3 +124,4 @@ html-gen knowledge -d data.json -g groups.json --title "我的知识库" \
 - v1.0.0 (2026-08-08): 首次提炼自 drama 知识库实施经验 + AGENTS.md
 - v2.0.0 (2026-11-23): 对齐 html-gen v3.6 — 根页菜单地图 + 搜索面板（`⌘/Ctrl+K`）+ 点标题回根页 + `⌘F` 归还浏览器；移除跨组同名跟随与侧栏过滤面板
 - v2.1.0 (2026-11-27): item 键 7 → **9**（补 `width` / `page_title`）；新增最小可跑示例（2 类目 4 条目）与 6 条自检清单 —— 让 AI 只读本页即可写出合规案例
+- v2.2.0 (2026-12-16): `Ctrl+F` 打开搜索面板并聚焦输入框（`⌘F` 仍归浏览器原生查找）；菜单地图列回归 table-cell 布局
