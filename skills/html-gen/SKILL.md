@@ -260,8 +260,8 @@ html-gen knowledge -d data.json -g groups.json --title "知识库" --welcome "�
 ### 交互（v3.6 起）
 
 - **根页**：欢迎语 + 菜单地图表（列 = 横向页签 / 行 = `section` / 格内条目 + badge，点击直达）；点侧栏标题回根页
-- **搜索**：`⌘/Ctrl+K` 或侧栏 🔍 打开独立面板（匹配 条目名 / 子分类 / 描述 / 全名 / 类目，不含正文），`↑↓←→` / `Enter` / `Esc`
-- **`⌘F` 归浏览器**：模板不拦截原生查找；两条搜索互不冲突
+- **搜索**：`⌘/Ctrl+K`、`Ctrl+F` 或侧栏 🔍 打开独立面板（匹配 条目名 / 子分类 / 描述 / 全名 / 类目，不含正文），`↑↓←→` / `Enter` / `Esc`
+- **`⌘F` 归浏览器 / `Ctrl+F` 开面板**：模板不拦截原生查找；Ctrl+F 幂等打开并聚焦输入框；两条搜索互不冲突
 - **复制路径**：标题右侧 ⧉（中文参数解码为原文）；切页签回根页；`?view=root` 强制根页
 
 ## AI 工作流程
@@ -320,6 +320,7 @@ Markdown 图片语法 `![alt](url)` 不解析。用 `<img src="...">` 代替。
 - v2.7.0 (2026-09-12): prompt --site 28→31 文件（新增 github-issue-feedback skill 挂载: 跨项目 Issue 数据反馈闭环规范）
 - v2.6.0 (2026-09-10): table 专属 `--feedback-repo`（GitHub Issue 反馈通道 + scripts/countries-issue-sync.py 数据反馈闭环）
 - v3.2.0 (2026-11-28): 门户定名 **HG Prompt**（`all.md` → `# HG Prompt 合集`）+ knowledge 规范补「内部分发（不同 Agent 接入）」
+- v3.3.0 (2026-12-16): C 型交互补 `Ctrl+F` 开搜索面板（`⌘F` 仍归浏览器）
 - v3.1.0 (2026-11-27): prompts 门户改名 HM Prompt → 分组话术「表格（模板A）…」；guide/case 条目名同步模板话术
 - v3.0.0 (2026-11-23): C 型段补「交互」小节（根页地图 / `⌘K` 搜索面板 / `⌘F` 原生 / ⧉ 复制路径），对齐 html-gen v3.6
 - v2.5.0 (2026-09-02): prompt 子命令段补 `--site`（prompts/ 在线阅读站点 28 文件: C 型 knowledge 门户 5 tab + kb/{skill}.html detail + curl 契约）

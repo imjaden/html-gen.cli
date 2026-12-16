@@ -109,9 +109,9 @@ groups.json ────┤                       ├── right content pane
 | 概述页宽屏 | url 含 overview 时 iframe 自动附加 width=wide（doc 1280px） | P0 |
 | 切页签回根页 | 切顶部 tab 一律回根页，不再自动选中该组首条（v3.6 起，取代原「跨组 section 保持」） | P0 |
 | section 图标 | 数据 section_icon 字段渲染图标前缀（📋/📅/🧮） | P1 |
-| 侧边栏折叠 + 搜索面板 | 折叠 48px（`[` 快捷键）；`⌘/Ctrl+K` 或 🔍 打开独立面板（匹配 条目名/子分类/描述/全名/类目；`↑↓←→`/`Enter`/`Esc`；`<mark>` 高亮） | P0 |
+| 侧边栏折叠 + 搜索面板 | 折叠 48px（`[` 快捷键）；`⌘/Ctrl+K`、`Ctrl+F` 或 🔍 打开独立面板（匹配 条目名/子分类/描述/全名/类目；`↑↓←→`/`Enter`/`Esc`；`<mark>` 高亮） | P0 |
 | 回根页 / 复制路径 | 点侧栏标题回根页（清 URL `item=` 与 localStorage）；复制路径走标题右侧 ⧉（中文参数解码） | P0 |
-| `⌘F` 归浏览器 | 模板不拦截原生查找，与面板（`⌘K`）并存 | P0 |
+| `⌘F` 归浏览器 / `Ctrl+F` 开面板 | `⌘F` 模板不拦截原生查找；`Ctrl+F` 幂等打开面板并聚焦输入框，与 `⌘K` 并存 | P0 |
 | 裸模式 (Bare) | 默认隐藏 sidebar/toolbar，?sidebar=1&toolbar=1 展示；嵌入 iframe 自动降级 | P1 |
 | 单条目 section 直开 | 单条目 section 点击标题直接加载 (K2) | P1 |
 
@@ -229,3 +229,4 @@ html-gen knowledge -h
 | v2.2 | 2026-08-19 | 跨组 section 保持；概述页 iframe 宽屏 width=wide；标题点击复制中文 URL |
 | v2.3 | 2026-08-23 | 新增「模板案例」章节（★ featured 精选） |
 | v2.4 | 2026-11-23 | 根页菜单地图 + 搜索面板（`⌘/Ctrl+K`）+ 点标题回根页 + `⌘F` 归还浏览器；移除跨组同名跟随与侧栏过滤 |
+| v2.5 | 2026-12-16 | 菜单地图列回归 table-cell 布局（td 不再 display:flex）；`Ctrl+F` 打开搜索面板并聚焦输入框（`⌘F` 仍归浏览器） |

@@ -399,7 +399,9 @@ class TestTemplateStaticGuards(unittest.TestCase):
         for m in self.SPOT_MARKERS:
             self.assertIn(m, tmpl, f'模板缺少 CL047 标记: {m}')
         self.assertIn("e.key === 'k'", tmpl, '⌘/Ctrl+K 入口须存在')
-        self.assertIn('搜索（⌘/Ctrl+K）', tmpl, '搜索按钮 title 要写新快捷键')
+        self.assertIn('搜索（⌘/Ctrl+K · Ctrl+F）', tmpl, '搜索按钮 title 要写新快捷键')
+        self.assertIn("e.ctrlKey && !e.metaKey", tmpl, 'Ctrl+F 开面板入口须存在')
+        self.assertIn('Ctrl+F 搜索', tmpl, '搜索面板提示栏须写 Ctrl+F')
         # CL047：⌘F 归还原生查找（CL044 的拦截段必须消失）
         self.assertNotIn("e.key !== 'f'", tmpl, '不得再拦截 ⌘F（浏览器原生查找要保留）')
         self.assertNotIn('kwSearchWrap', tmpl, '侧栏过滤面板应已被搜索面板取代')

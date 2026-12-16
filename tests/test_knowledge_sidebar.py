@@ -183,6 +183,19 @@ class TestKnowledgeSidebar(unittest.TestCase):
             "document.dispatchEvent(ev); return ev.defaultPrevented;")
         self.assertFalse(prevented, '⌘F 不得被拦截（浏览器原生查找要保留）')
         self.assertFalse(self._spot_active(), '⌘F 不应打开搜索面板')
+        # Ctrl+F（非 ⌘F）：幂等打开并聚焦 #kwSpotInput；连按两次仍打开；Esc 关闭
+        prevented_ctrl = self._key('f', ctrlKey=True)
+        time.sleep(0.15)
+        self.assertTrue(prevented_ctrl, 'Ctrl+F 应 preventDefault（打开站内搜索面板）')
+        self.assertTrue(self._spot_active(), 'Ctrl+F 应打开搜索面板')
+        self.assertEqual(self.driver.execute_script("return document.activeElement.id"),
+                         'kwSpotInput', 'Ctrl+F 后焦点应落在 #kwSpotInput')
+        self._key('f', ctrlKey=True)
+        time.sleep(0.1)
+        self.assertTrue(self._spot_active(), '连按两次 Ctrl+F 仍应为打开态（不误关）')
+        self._key('Escape')
+        time.sleep(0.15)
+        self.assertFalse(self._spot_active(), 'Escape 应关闭面板')
 
     def test_10_cmdk_opens_idempotent_and_esc(self):
         prevented = self._key('k', metaKey=True)
@@ -246,6 +259,17 @@ class TestKnowledgeSidebar(unittest.TestCase):
         self.assertEqual(len(rows), 1, '地图应只有一行数据行，每组一列纵向平铺')
         cols_cell = self.driver.find_elements(By.CSS_SELECTOR, '#kwMap tbody td.kw-map-col')
         self.assertEqual(len(cols_cell), len(groups), '每个类目一列（.kw-map-col）')
+        # v3.15：td 不得改成 flex，否则各列会退化成竖排挤在首列
+        geo = self.driver.execute_script(
+            "return [...document.querySelectorAll('#kwMap tbody td.kw-map-col')].map(function(td) {"
+            "  var r = td.getBoundingClientRect();"
+            "  return {display: getComputedStyle(td).display, x: Math.round(r.x), y: Math.round(r.y)};"
+            "});")
+        self.assertTrue(all(g['display'] == 'table-cell' for g in geo),
+                        f'kw-map-col 应保持 table-cell: {geo}')
+        self.assertEqual(len({g['x'] for g in geo}), len(groups),
+                         f'各分组列应横向并排（x 互不相同）: {geo}')
+        self.assertEqual(len({g['y'] for g in geo}), 1, f'各分组列应同一行（y 相同）: {geo}')
         map_items = self.driver.find_elements(By.CSS_SELECTOR, '#kwMap .kw-map-item')
         self.assertEqual(len(map_items), len(items), '格内条目总数应等于数据条目数')
         map_items[0].click()

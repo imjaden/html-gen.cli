@@ -87,10 +87,10 @@ source: AGENTS.md 外移（HTML-GEN-CL023）
 - **键规范**（点击模式 3 / item 9 / groups 3 / 数据源与输出目标 / CLI 参数 10）见 `html-gen help knowledge` 的键规范段（单一事实源：`TEMPLATE_CONTRACT['knowledge']`）
 - 顶部横向标签栏（按 group 分组），与侧边栏标题行对齐
 - 左侧章节列表（按 section 分组，badge 标记显式）；条目文本单行 `ellipsis`（侧栏 260px，约容 24 列），全名走 `title` 属性悬停提示：取 `item.page_title` → 回退 `item.title`
-- 搜索面板（`⌘/Ctrl+K` 或 🔍 按钮 → 浮层 Spotlight：默认输入框 + 输入即匹配清单，`↑↓←→` 选择、`Enter` 打开、
+- 搜索面板（`⌘/Ctrl+K`、`Ctrl+F` 或 🔍 按钮 → 浮层 Spotlight：默认输入框 + 输入即匹配清单，`↑↓←→` 选择、`Enter` 打开、
   `Esc`/外点关闭、`<mark>` 命中高亮、无匹配空态；匹配面 = 条目标题 `title` / 副标题 `section` / 描述 `desc` /
   全名 `page_title` / 分组，**不含 `url` 与正文**）。面板 DOM 与 script-miner `tool-nav-manager` 的 Spotlight 同构
-- `⌘F` / `Ctrl+F` **不拦截**：浏览器原生查找照旧可用（v3.6 起，撤销 v3.5 的捕获阶段拦截）
+- `Ctrl+F`（`e.ctrlKey && !e.metaKey`，不带 ⌘）幂等打开搜索面板并聚焦/全选 `#kwSpotInput`；`⌘F` **不拦截**：浏览器原生查找照旧可用（v3.6 起撤销 v3.5 的捕获阶段拦截，v3.15 把 Ctrl+F 接回面板）
 - 根页（`#welcomePanel`）：标题 + 欢迎语（`--welcome`）+ 徽章图例 + **菜单地图表**（列 = 横向页签，行 = `section`，
   格内条目名 + badge，点击直达该条目）；点侧栏标题 `.sidebar-title` 回根页，复制路径走标题右侧 ⧉ 按钮
 - 页签切换只切类目并回根页（v3.6 起不再自动选中该组首条）

@@ -76,7 +76,6 @@ H3 子项开关 (localStorage 记忆, 载入恢复) ✅ — templates/layout-sli
 键规范 (列类型 6 / 列属性 22 / Tab 6 / options 16 / feedback 5 / actions 7 / videos 5 / URL 状态 3 / CLI 9) ✅ — html-gen help table
 实时搜索 (300ms debounce) ✅ — templates/layout-table.html
 Cmd+F Spotlight 弹窗搜索 (匹配计数, 实时同步) ✅ — templates/layout-table.html
-Cmd+F / Ctrl+F 侧栏搜索 (拦截原生查找, 窄屏展开侧栏) ✅ — templates/layout-knowledge.html
 多字段排序 (locale/数字/日期/字符串, Shift+点击二级排序) ✅ — templates/layout-table.html
 默认排序 (options.defaultSort {key,asc}, 加载即排序 + 表头箭头点亮; 数值列按起始年 + 稳定序) ✅ — templates/layout-table.html
 常驻行高亮 (options.highlight {key,values}, tr.hl-row 只高亮不筛选; 冻结列/右侧固定列背景同步覆盖) ✅ — templates/layout-table.html
@@ -130,9 +129,9 @@ copyAction() / shareLink() 走 canonical copyText (execCommand('copy') 回退 + 
 条目 / 类目键规范 (item 7 / groups 3) ✅ — html-gen help knowledge
 顶部横向标签栏 (按 group 分组, 彩色圆点, 与侧边栏标题行对齐) ✅ — templates/layout-knowledge.html
 左侧章节列表 (按 section 分组, badge 标记) ✅ — templates/layout-knowledge.html
-搜索面板 (⌘/Ctrl+K 与 🔍, 与 tool-nav-manager Spotlight 同构: 输入即匹配 / ↑↓←→ / Enter 打开 / Esc 关 / `<mark>` 高亮 / 无匹配空态) ✅ — templates/layout-knowledge.html
+搜索面板 (⌘/Ctrl+K、Ctrl+F 与 🔍, 与 tool-nav-manager Spotlight 同构: 输入即匹配 / ↑↓←→ / Enter 打开 / Esc 关 / `<mark>` 高亮 / 无匹配空态) ✅ — templates/layout-knowledge.html
 搜索匹配面 (条目标题 title + 副标题 section + 描述 desc + 全名 page_title + 分组; 不含 url/正文) ✅ — templates/layout-knowledge.html
-⌘F / Ctrl+F 归还浏览器原生查找 (v3.6 起不再拦截) ✅ — templates/layout-knowledge.html
+⌘F 归还浏览器原生查找 / Ctrl+F 打开搜索面板 (v3.6 ⌘F 不再拦截; v3.15 Ctrl+F 开面板并聚焦输入框) ✅ — templates/layout-knowledge.html
 根页菜单地图 (列 = 横向页签 / 组内一条一行纵向平铺（v3.10 前为「行 = section」）/ 格内条目 + badge / 点击直达) ✅ — templates/layout-knowledge.html
 根页返回 (点 sidebar-title 回根页, 清 URL `item=` 与 localStorage) ✅ — templates/layout-knowledge.html
 侧边栏折叠/展开 (48px 收起态, `[` 快捷键, 图标点击展开) ✅ — templates/layout-knowledge.html
@@ -214,6 +213,8 @@ doc 锚点遮挡修复 (v3.14, 2026-12-10) — `templates/layout-doc.html` 补 `
 分栏行布局空轨对照示例 (v3.13, 2026-12-04) — `demos/split-grid-gap-demo.html`（源 `data/_split-grid-gap-demo.json`）：`span:N` 只占列不分宽，跨行 maxCols 不一致时短行右侧留空轨；要补位用 `span:"full"` 吃剩余轨。`test_14` 守两条几何（短行不被拉伸 / full 贴右缘），`test_15` 守示例页 ✅ — demos/split-grid-gap-demo.html
 分栏行布局示例页 + 判据补齐 (v3.12, 2026-12-04) — 新建 `demos/split-grid-demo.html`（单源 `data/_split-grid-demo.json`）覆盖显式行/整行跨列/权重 span/通配+hide/空值不占格/时间双列；`test_12` 补「行宽≈容器宽±2px + 相邻行 top 不同」，`test_13` 守示例页键位 ✅ — demos/split-grid-demo.html
 knowledge 菜单地图长列折叠 (v3.11, 2026-11-30) — 单列条目 >12 条时前 12 条直显、其余收进 `.kw-map-rest`，列尾出「＋N 更多」按钮点击展开/收起（knowledge-demo 3 个长列 19/14/27 条 → 各首屏 12 条，地图高 3321 → 2644px；地图区内部滚动） ✅ — templates/layout-knowledge.html
+knowledge 菜单地图列布局修复 (v3.15, 2026-12-16) — `td.kw-map-col` 不再 `display:flex`（td 改 flex 使三列挤在首列竖排的根因），保持 table-cell，列内条目各自 `display:flex;width:100%` ✅ — templates/layout-knowledge.html
+knowledge Ctrl+F 打开搜索面板 (v3.15, 2026-12-16) — `e.ctrlKey && !e.metaKey` + f/F 幂等开面板并聚焦/全选 `#kwSpotInput`；⌘F 不拦归浏览器原生查找；⌘/Ctrl+K 保留；hint 与两处搜索按钮 title 补 Ctrl+F ✅ — templates/layout-knowledge.html
 table 筛选标签统一 chip 语法 (v3.9, 2026-11-29) — `.tab-btn` 与 `.fb-chip` 收敛为 1acl Task 列表 `button.chip` 观感（6px 圆角 / 选中实心 `--cobalt-600` + 白字 / padding 2px 8px / 高约 22px；`inline-block` 保持「全部195」单行文本） ✅ — templates/layout-table.html / documents/templates.md
 table 序号列默认开启且页内编号 (v3.9) — 第 1 列「序号」1..本页条数（`showIndex: false` 可关；`data-idx` 仍为全表下标） ✅ — templates/layout-table.html / html-gen.py TEMPLATE_CONTRACT
 table 分栏态隐藏标题行右侧控件 (v3.9) — `.split-mode` 下隐藏搜索/导出/全屏/分栏比例/设置与 `.table-desc`，保留标题、统计 pill 与拖拽分隔条；退出分栏自动恢复 ✅ — templates/layout-table.html
