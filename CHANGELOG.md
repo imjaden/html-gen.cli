@@ -15,6 +15,7 @@
 
 - **根页菜单地图的分组列全挤到首列竖排** —— 之前：`td.kw-map-col` 被设成 `display:flex`，表格布局退化，三列 bounding x 全相同；现在：td 保持 `table-cell`，列内条目各自 `display:flex;width:100%` 纵向排布。
 - **Ctrl+F 被浏览器原生查找接管，站内搜索只能按 ⌘K** —— 之后：`Ctrl+F`（非 ⌘F）幂等打开搜索面板并聚焦/全选输入框；`⌘F` 仍不拦截（原生查找保留）；`⌘/Ctrl+K` 保留；提示栏与两处搜索按钮 title 补 Ctrl+F。顺带消除 `features.md` 两行矛盾。
+- **文档口径还停在上古布局** —— 之前：`html-gen help knowledge` 与 `documents/templates.md` / 两个 SKILL / `demos/knowledge-guide.md` 仍写「菜单地图 = 列 页签 × 行 子分类（格内条目）」（v3.10 前的结构），help 搜索行也漏了 Ctrl+F；现在：统一改为「列 = 页签 / 每列纵向平铺该组条目 / 长列 >12 折叠「＋N 更多」」，help 搜索行补 `Ctrl+F`，v3.6 历史设计文档加「已被 v3.10/v3.11/v3.15 取代」注；prompts / 知识库页 / 43 产物与基线同步重生成。
 
 ### 3.13 — 分栏表格「跨度不等于权重」有了可对照的示例页
 

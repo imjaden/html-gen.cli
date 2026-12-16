@@ -91,14 +91,13 @@ source: AGENTS.md 外移（HTML-GEN-CL023）
   `Esc`/外点关闭、`<mark>` 命中高亮、无匹配空态；匹配面 = 条目标题 `title` / 副标题 `section` / 描述 `desc` /
   全名 `page_title` / 分组，**不含 `url` 与正文**）。面板 DOM 与 script-miner `tool-nav-manager` 的 Spotlight 同构
 - `Ctrl+F`（`e.ctrlKey && !e.metaKey`，不带 ⌘）幂等打开搜索面板并聚焦/全选 `#kwSpotInput`；`⌘F` **不拦截**：浏览器原生查找照旧可用（v3.6 起撤销 v3.5 的捕获阶段拦截，v3.15 把 Ctrl+F 接回面板）
-- 根页（`#welcomePanel`）：标题 + 欢迎语（`--welcome`）+ 徽章图例 + **菜单地图表**（列 = 横向页签，行 = `section`，
-  格内条目名 + badge，点击直达该条目）；点侧栏标题 `.sidebar-title` 回根页，复制路径走标题右侧 ⧉ 按钮
+- 根页（`#welcomePanel`）：标题 + 欢迎语（`--welcome`）+ 徽章图例 + **菜单地图表**（列 = 横向页签，每列该组条目自上而下平铺（v3.10 起无 `section` 行表头；v3.11 起单列 >12 条折叠进「＋N 更多」），条目名 + badge，点击直达该条目）；点侧栏标题 `.sidebar-title` 回根页，复制路径走标题右侧 ⧉ 按钮
 - 页签切换只切类目并回根页（v3.6 起不再自动选中该组首条）
 - **嵌入降级**：条目带 `url` 时以 iframe 加载详情页，并在该 URL 追加 `sidebar=0&toolbar=0` 使其进入 Bare 模式（知识库页自身无 sidebar/toolbar URL 状态；键口径见 `html-gen help doc` 的「URL 状态」段）
 - 折叠/展开侧边栏（48px 收起态，`[` 快捷键）
 - 双内容模式：条目带详情页地址 → iframe 加载；带正文 HTML → 内联渲染（键名见 `html-gen help knowledge`）
 - section 标题可点击：单条目 section 点击标题直接加载 (K2)
-- 根页（未选条目时的落点）：欢迎语 + 菜单地图表（列 = 页签 / 行 = section / 点格内条目直达）
+- 根页（未选条目时的落点）：欢迎语 + 菜单地图表（列 = 页签 / 每列纵向平铺该组条目 / 长列折叠 / 点条目直达）
 - 上次选择状态 localStorage 恢复（group + item）；`?view=root` 强制回根页
 
 ## 影响面矩阵（改模板能力必查）

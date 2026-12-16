@@ -83,7 +83,7 @@ html-gen knowledge -d data.json -g groups.json --title "我的知识库" \
 
 1. 新标记齐全：`grep -c 'kwGoRoot\|kw-map-table\|kw-spot-overlay' kb.html` ≥ 3
 2. `⌘F` 已归还浏览器：`grep -c "e.key !== 'f'" kb.html` = 0；`grep -c kwSearchWrap kb.html` = 0
-3. 根页地图：行数 = 去重后的 `section` 数，格内条目之和 = 条目总数
+3. 根页地图：列数 = `groups` 键数（无 `groups` 时 = 去重后的 `group` 数），各列条目之和 = 条目总数；单列 >12 条折叠（`.kw-map-rest` + 「＋N 更多」）
 4. 每个 `item.group` 都能在 `groups[].key` 里找到；每条恰好有 `url` 或 `desc` 之一
 5. iframe 目标与 `kb.html` 同源，相对路径以 `kb.html` 所在目录为基准
 6. 改的是模板能力（不是数据）时，按 `documents/templates.md` §影响面矩阵 逐面清点
@@ -99,7 +99,7 @@ html-gen knowledge -d data.json -g groups.json --title "我的知识库" \
 ## 模板特性
 - 顶部横向标签栏（按 group 分组）；切页签一律回根页，不再自动选中该组首条
 - 左侧 section-as-menu（section 标题可点击跳转）
-- **根页 = 欢迎语 + 菜单地图表**（列 = 横向页签，行 = `section`，格内条目名 + badge，点击直达）
+- **根页 = 欢迎语 + 菜单地图表**（列 = 横向页签，每列纵向平铺该组条目（v3.10 起无 `section` 行），单列 >12 条折叠「＋N 更多」，条目名 + badge，点击直达）
 - 点侧栏标题回根页（清 URL `item=` 与 localStorage）；复制路径走标题右侧 ⧉ 按钮
 - **搜索面板**：`⌘/Ctrl+K`、`Ctrl+F` 或侧栏 🔍 打开（匹配 条目名 / 子分类 / 描述 / 全名 / 类目；`↑↓←→` / `Enter` / `Esc`；命中 `<mark>` 高亮；无匹配空态）
 - `⌘F` **不拦截**（浏览器原生查找照旧可用）；`Ctrl+F` 幂等打开面板并聚焦输入框（面板走 `⌘K`/`Ctrl+F`，两条路互不冲突）
