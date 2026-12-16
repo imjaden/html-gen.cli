@@ -504,7 +504,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>html-gen-knowledge</h1>
-      <div class="meta">字数: 1,517 · 阅读约 5 分钟<span class="meta-path"> · 路径: <code>html-gen-knowledge.md</code></span></div>
+      <div class="meta">字数: 1,554 · 阅读约 5 分钟<span class="meta-path"> · 路径: <code>html-gen-knowledge.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><h2 id="概述">概述</h2>
 <p>C 型知识库通过顶部 tab 分组、左侧 section-as-menu 的导航结构，以 iframe 或内联 HTML 展示内容。专为多主题知识索引场景设计。</p>
@@ -597,7 +597,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <ul>
 <li>新标记齐全：<code>grep -c 'kwGoRoot\|kw-map-table\|kw-spot-overlay' kb.html</code> ≥ 3</li>
 <li><code>⌘F</code> 已归还浏览器：<code>grep -c "e.key !== 'f'" kb.html</code> = 0；<code>grep -c kwSearchWrap kb.html</code> = 0</li>
-<li>根页地图：行数 = 去重后的 <code>section</code> 数，格内条目之和 = 条目总数</li>
+<li>根页地图：列数 = <code>groups</code> 键数（无 <code>groups</code> 时 = 去重后的 <code>group</code> 数），各列条目之和 = 条目总数；单列 &gt;12 条折叠（<code>.kw-map-rest</code> + 「＋N 更多」）</li>
 <li>每个 <code>item.group</code> 都能在 <code>groups[].key</code> 里找到；每条恰好有 <code>url</code> 或 <code>desc</code> 之一</li>
 <li>iframe 目标与 <code>kb.html</code> 同源，相对路径以 <code>kb.html</code> 所在目录为基准</li>
 <li>改的是模板能力（不是数据）时，按 <code>documents/templates.md</code> §影响面矩阵 逐面清点</li>
@@ -609,7 +609,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <ul>
 <li>顶部横向标签栏（按 group 分组）；切页签一律回根页，不再自动选中该组首条</li>
 <li>左侧 section-as-menu（section 标题可点击跳转）</li>
-<li><strong>根页 = 欢迎语 + 菜单地图表</strong>（列 = 横向页签，行 = <code>section</code>，格内条目名 + badge，点击直达）</li>
+<li><strong>根页 = 欢迎语 + 菜单地图表</strong>（列 = 横向页签，每列纵向平铺该组条目（v3.10 起无 <code>section</code> 行），单列 &gt;12 条折叠「＋N 更多」，条目名 + badge，点击直达）</li>
 <li>点侧栏标题回根页（清 URL <code>item=</code> 与 localStorage）；复制路径走标题右侧 ⧉ 按钮</li>
 <li><strong>搜索面板</strong>：<code>⌘/Ctrl+K</code>、<code>Ctrl+F</code> 或侧栏 🔍 打开（匹配 条目名 / 子分类 / 描述 / 全名 / 类目；<code>↑↓←→</code> / <code>Enter</code> / <code>Esc</code>；命中 <code>&lt;mark&gt;</code> 高亮；无匹配空态）</li>
 <li><code>⌘F</code> <strong>不拦截</strong>（浏览器原生查找照旧可用）；<code>Ctrl+F</code> 幂等打开面板并聚焦输入框（面板走 <code>⌘K</code>/<code>Ctrl+F</code>，两条路互不冲突）</li>

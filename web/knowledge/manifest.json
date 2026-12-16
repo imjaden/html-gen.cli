@@ -2,9 +2,9 @@
   "documents/docs-index.md": {
     "slug": "docs-index",
     "kind": "doc",
-    "md_sha256": "eb20445d6c45ffe75436eb03cbc79e6a2a6f460be06ae4d79fe398c26e244477",
+    "md_sha256": "f4663c09c00704c5840961e65a7c39782b367f23df922b95f34e399d2732780c",
     "page": "pages/docs-index.html",
-    "page_sha256": "01630245103f7c1801b620db38f4f0e63052d99a8abe29bfbd79895c48429e18"
+    "page_sha256": "781214648a6c2237b9a94208dff87d25b2045b95730b391f541aa9a0eb89a855"
   },
   "documents/cli-reference.md": {
     "slug": "cli-reference",
@@ -16,9 +16,9 @@
   "documents/templates.md": {
     "slug": "templates",
     "kind": "doc",
-    "md_sha256": "2c7a539b753ec9a7f5cb2f1e85034a14ebefd8b84c5795a45f7b0e7dc484a92c",
+    "md_sha256": "2799632bdc2e47d730ceee5f5558edb0857aa1ebd9cca692321f734e889cff2f",
     "page": "pages/templates.html",
-    "page_sha256": "97a386194c4c3bfcd555b17f3f414032edb3702f274088846606d0d45afa3ea6"
+    "page_sha256": "0f9058af152da5f0fa1e4d709db0635b630c976560d4fd566b83d81775916f0a"
   },
   "documents/data-formats.md": {
     "slug": "data-formats",

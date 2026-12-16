@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- hm-docs-src-sha256: 2c7a539b753ec9a7f5cb2f1e85034a14ebefd8b84c5795a45f7b0e7dc484a92c -->
+<!-- hm-docs-src-sha256: 2799632bdc2e47d730ceee5f5558edb0857aa1ebd9cca692321f734e889cff2f -->
 <html lang="zh-CN">
 <head>
 <meta name="generator" content="html-gen v3.15+tpl79925cdd">
@@ -506,7 +506,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>模板体系</h1>
-      <div class="meta">字数: 3,810 · 阅读约 12 分钟<span class="meta-path"> · 路径: <code>templates.md</code></span></div>
+      <div class="meta">字数: 3,849 · 阅读约 12 分钟<span class="meta-path"> · 路径: <code>templates.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><blockquote>由 <code>AGENTS.md</code> 外移（HTML-GEN-CL023）：细则只在本文件维护，<code>AGENTS.md</code> 只留指针，两处不重复同一段文本。</blockquote>
 <h2 id="模板注入机制">模板注入机制</h2>
@@ -598,16 +598,13 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <p>  全名 <code>page_title</code> / 分组，<strong>不含 <code>url</code> 与正文</strong>）。面板 DOM 与 script-miner <code>tool-nav-manager</code> 的 Spotlight 同构</p>
 <ul>
 <li><code>Ctrl+F</code>（<code>e.ctrlKey &amp;&amp; !e.metaKey</code>，不带 ⌘）幂等打开搜索面板并聚焦/全选 <code>#kwSpotInput</code>；<code>⌘F</code> <strong>不拦截</strong>：浏览器原生查找照旧可用（v3.6 起撤销 v3.5 的捕获阶段拦截，v3.15 把 Ctrl+F 接回面板）</li>
-<li>根页（<code>#welcomePanel</code>）：标题 + 欢迎语（<code>--welcome</code>）+ 徽章图例 + <strong>菜单地图表</strong>（列 = 横向页签，行 = <code>section</code>，</li>
-</ul>
-<p>  格内条目名 + badge，点击直达该条目）；点侧栏标题 <code>.sidebar-title</code> 回根页，复制路径走标题右侧 ⧉ 按钮</p>
-<ul>
+<li>根页（<code>#welcomePanel</code>）：标题 + 欢迎语（<code>--welcome</code>）+ 徽章图例 + <strong>菜单地图表</strong>（列 = 横向页签，每列该组条目自上而下平铺（v3.10 起无 <code>section</code> 行表头；v3.11 起单列 &gt;12 条折叠进「＋N 更多」），条目名 + badge，点击直达该条目）；点侧栏标题 <code>.sidebar-title</code> 回根页，复制路径走标题右侧 ⧉ 按钮</li>
 <li>页签切换只切类目并回根页（v3.6 起不再自动选中该组首条）</li>
 <li><strong>嵌入降级</strong>：条目带 <code>url</code> 时以 iframe 加载详情页，并在该 URL 追加 <code>sidebar=0&amp;toolbar=0</code> 使其进入 Bare 模式（知识库页自身无 sidebar/toolbar URL 状态；键口径见 <code>html-gen help doc</code> 的「URL 状态」段）</li>
 <li>折叠/展开侧边栏（48px 收起态，<code>[</code> 快捷键）</li>
 <li>双内容模式：条目带详情页地址 → iframe 加载；带正文 HTML → 内联渲染（键名见 <code>html-gen help knowledge</code>）</li>
 <li>section 标题可点击：单条目 section 点击标题直接加载 (K2)</li>
-<li>根页（未选条目时的落点）：欢迎语 + 菜单地图表（列 = 页签 / 行 = section / 点格内条目直达）</li>
+<li>根页（未选条目时的落点）：欢迎语 + 菜单地图表（列 = 页签 / 每列纵向平铺该组条目 / 长列折叠 / 点条目直达）</li>
 <li>上次选择状态 localStorage 恢复（group + item）；<code>?view=root</code> 强制回根页</li>
 </ul>
 <h2 id="影响面矩阵-改模板能力必查">影响面矩阵（改模板能力必查）</h2>

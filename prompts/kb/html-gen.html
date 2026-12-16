@@ -504,7 +504,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>html-gen</h1>
-      <div class="meta">字数: 2,561 · 阅读约 8 分钟<span class="meta-path"> · 路径: <code>html-gen.md</code></span></div>
+      <div class="meta">字数: 2,575 · 阅读约 8 分钟<span class="meta-path"> · 路径: <code>html-gen.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><h2 id="概述">概述</h2>
 <p><code>html-gen</code> 是一个零依赖 Python CLI 工具，将 Markdown/JSON 数据注入 HTML 模板，输出自包含单文件 HTML。深色主题，4 种模板类型。</p>
@@ -793,7 +793,7 @@ html-gen knowledge -d data.json --title "知识库" -o kb.html
 html-gen knowledge -d data.json -g groups.json --title "知识库" --welcome "从上方类目选择" -o kb.html</code></pre>
 <h3 id="交互-v3-6-起">交互（v3.6 起）</h3>
 <ul>
-<li><strong>根页</strong>：欢迎语 + 菜单地图表（列 = 横向页签 / 行 = <code>section</code> / 格内条目 + badge，点击直达）；点侧栏标题回根页</li>
+<li><strong>根页</strong>：欢迎语 + 菜单地图表（列 = 横向页签 / 每列纵向平铺该组条目 / 长列 &gt;12 折叠「＋N 更多」/ 条目 + badge，点击直达）；点侧栏标题回根页</li>
 <li><strong>搜索</strong>：<code>⌘/Ctrl+K</code>、<code>Ctrl+F</code> 或侧栏 🔍 打开独立面板（匹配 条目名 / 子分类 / 描述 / 全名 / 类目，不含正文），<code>↑↓←→</code> / <code>Enter</code> / <code>Esc</code></li>
 <li><strong><code>⌘F</code> 归浏览器 / <code>Ctrl+F</code> 开面板</strong>：模板不拦截原生查找；Ctrl+F 幂等打开并聚焦输入框；两条搜索互不冲突</li>
 <li><strong>复制路径</strong>：标题右侧 ⧉（中文参数解码为原文）；切页签回根页；<code>?view=root</code> 强制根页</li>
