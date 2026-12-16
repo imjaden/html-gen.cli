@@ -4,97 +4,97 @@
     "kind": "doc",
     "md_sha256": "eb20445d6c45ffe75436eb03cbc79e6a2a6f460be06ae4d79fe398c26e244477",
     "page": "pages/docs-index.html",
-    "page_sha256": "4f079081fcbf82f3a2f320874d2f646d13667d96134d355b8b22550466e476bb"
+    "page_sha256": "01630245103f7c1801b620db38f4f0e63052d99a8abe29bfbd79895c48429e18"
   },
   "documents/cli-reference.md": {
     "slug": "cli-reference",
     "kind": "doc",
     "md_sha256": "ea096b2e06b05a65f3f979bc3d1ee18d96134dc15aaea5635d47d0470871da42",
     "page": "pages/cli-reference.html",
-    "page_sha256": "fd6af558df54260a03ab97cda4b88899b325a637426f86128f01d429a94c675a"
+    "page_sha256": "8368799821a4ac0a839ae3296241b86a7e8dd8b1af0025d0655e943919dda8e7"
   },
   "documents/templates.md": {
     "slug": "templates",
     "kind": "doc",
-    "md_sha256": "dd2a7aa8d2075e3cf5e78459f03da9a1ef45881c388ff632dd7400a59f79103c",
+    "md_sha256": "2c7a539b753ec9a7f5cb2f1e85034a14ebefd8b84c5795a45f7b0e7dc484a92c",
     "page": "pages/templates.html",
-    "page_sha256": "917d75ed864e3019aa331362b2de918d93deafa31eeaf4acd982d1044ccaaf1a"
+    "page_sha256": "97a386194c4c3bfcd555b17f3f414032edb3702f274088846606d0d45afa3ea6"
   },
   "documents/data-formats.md": {
     "slug": "data-formats",
     "kind": "doc",
     "md_sha256": "cd41e0c8200910fb9865187be23799cc5633b7e0fcc0df2a52bdff85f56d6960",
     "page": "pages/data-formats.html",
-    "page_sha256": "36a12cc9a3bb28812e835370f434d178ba05191a163c2eddfefb5d9624830699"
+    "page_sha256": "d5abf27bb034072c3583486235a24d5b57afbbb7e1ab6e0501c5eec2d708f9a3"
   },
   "documents/testing.md": {
     "slug": "testing",
     "kind": "doc",
     "md_sha256": "09f689cc189e1afe93ecc198f6966d31efbafa213e545587f3fbdb3bbf17a805",
     "page": "pages/testing.html",
-    "page_sha256": "c983864bd01d61503b61b92ce33d80ec6a2e5e5a8c4909e46728afcd3b6342d8"
+    "page_sha256": "14b4b36e3143d7c1ed8edadbb24364c2e421d93742a2306006542759de68666b"
   },
   "documents/directory-layout.md": {
     "slug": "directory-layout",
     "kind": "doc",
     "md_sha256": "f832584ad3972aff771e0b58d9b7ccaaaa63fde104555de09a373361e859d18a",
     "page": "pages/directory-layout.html",
-    "page_sha256": "1b647c4c15c94f416b157c3649cfcb2e466c6dbd4dff5bdce46d205247296831"
+    "page_sha256": "fc22342ae395a12ebc37cfbe8190c5f730dcc6bd8af866e86e615a147ca88992"
   },
   "documents/html-gen-cli-handbook-v1.0-20260908.md": {
     "slug": "html-gen-cli-handbook",
     "kind": "doc",
     "md_sha256": "b89a2321cdb5023090b95c5d4b9770dee87d9a1448a923e9ae2332fdd3b20931",
     "page": "pages/html-gen-cli-handbook.html",
-    "page_sha256": "5b450f0729905cc7d49c1877371214f7aae0f8c680857cc02ff664ad24150094"
+    "page_sha256": "cb84753f2144e34ef31718c4e1b82f4219bb48a83076d29a81cdef0b1ab5a97f"
   },
   "documents/doc-slide-template-handbook-v1.0-20260908.md": {
     "slug": "doc-slide-template-handbook",
     "kind": "doc",
     "md_sha256": "299da62695605103f83ac9013376aea23ab44a9cf8a26ba02be07aff7df7ef30",
     "page": "pages/doc-slide-template-handbook.html",
-    "page_sha256": "f526a97372f66234e5298e9eedc5026504a6e995f7c19ee8702d6feafa56e5a1"
+    "page_sha256": "f79be0034273ff55aea90d73a8a24f49f49f1378e4ca75b1c89e958c9c40dd5a"
   },
   "documents/table-template-handbook-v1.0-20260908.md": {
     "slug": "table-template-handbook",
     "kind": "doc",
     "md_sha256": "201eb39c3a4102b72de3b41c43e131aad59cb904c5001aba06db1714fcccd375",
     "page": "pages/table-template-handbook.html",
-    "page_sha256": "856b1d0f8a8c707ed1d6881c4fe073b600b4384c71d576eaa9e369e98be8047b"
+    "page_sha256": "7d1fbb3c356780abaa5bee2e1dd6aac726b3906da8c2444b562bb0dd85a44247"
   },
   "documents/pages-content-handbook-v1.0-20260908.md": {
     "slug": "pages-content-handbook",
     "kind": "doc",
     "md_sha256": "4d3e9c61a719982824c1ceb13d921b2f166cab6a069e6ee8f27d915c07bee9aa",
     "page": "pages/pages-content-handbook.html",
-    "page_sha256": "627183d71f955bf2c066f0ce5583c1b7fedde3a0c549f5dc78be6d58dd962c4b"
+    "page_sha256": "489461c9833ceb0bf357b53e12be1b93ed6911a14c08d83061adf363331fbba4"
   },
   "documents/engineering-testing-handbook-v1.0-20260908.md": {
     "slug": "engineering-testing-handbook",
     "kind": "doc",
     "md_sha256": "5af2fe92c22ac1b6db3dc498030e17a6159dba70016feafdad8729639416bbc8",
     "page": "pages/engineering-testing-handbook.html",
-    "page_sha256": "ec9ebd9a1901519bcc504c647042ba7ec8cd58edab386e515b2e16d248731abf"
+    "page_sha256": "cadbb91fbde1cc7ffd6c738521aacecfd8487b244c00fdc9f20cea993799c6e6"
   },
   "README.md": {
     "slug": "readme",
     "kind": "doc",
     "md_sha256": "0a2acf1c6c94bb1f85705f3dacc9c287cea5443bb6e3978c3445f2f343b1e079",
     "page": "pages/readme.html",
-    "page_sha256": "32afaae16e9cb3beaf165fcfd535a65df466f0fc390633ad937a661542bd7d7e"
+    "page_sha256": "9f4ad80658b24e60d6401abead4fe3a1fdacc48089b1db24c6df64e4f160014e"
   },
   "AGENTS.md": {
     "slug": "agents",
     "kind": "doc",
     "md_sha256": "9d49d26e3478d0a72783c5e5f2b63324b460f508e804b63890802726897b14e9",
     "page": "pages/agents.html",
-    "page_sha256": "1397f0545f60ae746d511e2b2e0aca23aec6b5ba67460b592a71c29dac3197b7"
+    "page_sha256": "27742b81f0ed84f70d2c585a935f7f52c1e54557f7b4a1590d46efd465330049"
   },
   "features.md": {
     "slug": "features",
     "kind": "doc",
-    "md_sha256": "c70ae3c9b0ac21f2a82aa73df77b72058c0ad011882e8bf7b94aedf45711c60b",
+    "md_sha256": "4e10983c39f929df505df7824568c3be6ffea6b320c3c628f653c278df8d1ef1",
     "page": "pages/features.html",
-    "page_sha256": "ba46c4d78b7c5cb478b07095a522e11456b01c9b478bc316a50bfa6465ab2712"
+    "page_sha256": "6a9bfa14068bdad446097a6ec58ffa1632114108ae109333fe012b81ecc9c774"
   }
 }
