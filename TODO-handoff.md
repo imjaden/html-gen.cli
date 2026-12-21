@@ -1,10 +1,13 @@
 # 会话轮转入口 — html-gen.cli
-<!-- generated: 2026-12-21 · source: cache/draft/TODO-20261221.md · sha256:5bb972f2 -->
-> 派生: 待执行 **0** 条 · 最近闭环 **CL72** · 差异知会 无（未找到含「差异知会」的设计文档）
+<!-- generated: 2026-12-21 · source: cache/draft/TODO-20261221.md · sha256:b377b9ca -->
+> 派生: 待执行 **2** 条 · 最近闭环 **CL74** · 差异知会 无（未找到含「差异知会」的设计文档）
 > （本行由 `hm loop entry-page` 自动统计，人工段勿复述这些数字；`hm check handoff` 校验人工段声明与实数一致）
 ## 一、已登记待执行（来源: live draft cache/draft/TODO-20261221.md）
 
-- (无已登记待执行条目)
+| 编号 | 标题 | 状态（派生摘要·全文见 draft） | kind | priority | 方案文档 |
+|:--|:--|:--|:--|:--|:--|
+| HTML-GEN-CL073 | HTML-GEN-CL073 表格解析转义切格 · 单元格内转义竖线不劈列 | 完成 | fix | P1 | - |
+| HTML-GEN-CL074 | HTML-GEN-CL074 markdown 软换行拼接 · 段落/列表续行/引用 | 完成 | feat | P2 | - |
 <!-- generated end -->
 
 > 新会话开场只读本页：① 当前批次状态 ② 待执行清单（**串行，按序做**） ③ 关键指针。
