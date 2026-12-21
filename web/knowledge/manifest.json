@@ -30,9 +30,9 @@
   "documents/testing.md": {
     "slug": "testing",
     "kind": "doc",
-    "md_sha256": "c08d9a1ee068142770b8570e52f5f95c013e2213ea81cd5215ed77f626baed97",
+    "md_sha256": "ccb52d5c15592f1c442a4e809b06b39a4e4de6a7f061b49c60df248f7d9e75e0",
     "page": "pages/testing.html",
-    "page_sha256": "8d53fa62df4dc8a18f57cf92969cc851de7a6aef9ced35fbd31d24a2f6a1102f"
+    "page_sha256": "39c600d1249b2ecd51dca84aa7bc0db2ee32618031fac3546e0b15c3f0a2ec9d"
   },
   "documents/directory-layout.md": {
     "slug": "directory-layout",
@@ -86,9 +86,9 @@
   "AGENTS.md": {
     "slug": "agents",
     "kind": "doc",
-    "md_sha256": "226913f697d2e46bb41f122adbc2af5dd13b20b42ca61dfbba1e22ae08bbcbbf",
+    "md_sha256": "ef98bbb44a3bdf83552ebd905feed8e74665830e8b5a86988de43ffb50e33abe",
     "page": "pages/agents.html",
-    "page_sha256": "eadbd199858c72852fd2bb8ce2bf6ec48afb5edf329a93e767632227ad4ee3ff"
+    "page_sha256": "6ce7ea13dfad9a0ae29685ed16def0d53c838f885dd3c7c622431ac521d6058a"
   },
   "features.md": {
     "slug": "features",
