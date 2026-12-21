@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<!-- hm-docs-src-sha256: 09f689cc189e1afe93ecc198f6966d31efbafa213e545587f3fbdb3bbf17a805 -->
+<!-- hm-docs-src-sha256: c08d9a1ee068142770b8570e52f5f95c013e2213ea81cd5215ed77f626baed97 -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.15+tpl79925cdd">
+<meta name="generator" content="html-gen v3.16+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>测试细则</title>
@@ -363,6 +363,15 @@ body.width-xwide .doc-body { max-width: min(100%, 1600px); }
 pre:hover .copy-btn { opacity: 1; }
 .copy-btn:hover { background: rgba(79,70,229,0.2); color: var(--cobalt-400); border-color: var(--cobalt-600); }
 .doc-body blockquote { border-left: 3px solid var(--cobalt-600); margin: 0.1rem 0; padding: 2px 16px; background: rgba(79,70,229,0.06); color: #b0b0c0; }
+/* CL069: 引用块每行一个 .bq-line（一个 blockquote 容纳连续引用行） */
+.doc-body blockquote .bq-line + .bq-line { margin-top: 2px; }
+/* CL070: 顶部引用折叠 — >4 行折叠为前 3 行 + 「…点击查看完整引用」；单行溢出省略可点开 */
+.doc-body blockquote.doc-quote-collapsed .bq-line:nth-child(n+4) { display: none; }
+.doc-body blockquote .bq-more { display: none; cursor: pointer; color: var(--cobalt-400, #8b8bf0); font-size: 0.8rem; margin-top: 2px; }
+.doc-body blockquote.doc-quote-collapsed .bq-more { display: block; }
+.doc-body blockquote.doc-quote-one .bq-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-body blockquote.doc-quote-one.clampable .bq-line { cursor: pointer; }
+.doc-body blockquote.doc-quote-one.expanded .bq-line { white-space: normal; overflow: visible; }
 .doc-body hr { border: none; border-top: 1px solid #2a2a3e; margin: 0.5rem 0; }
 .doc-body img { max-width: 100%; border-radius: var(--radius-md); margin: 1rem 0; }
 .doc-footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #2a2a3e; font-size: 0.75rem; color: #6b7280; }
@@ -508,7 +517,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
       <h1>测试细则</h1>
       <div class="meta">字数: 2,558 · 阅读约 8 分钟<span class="meta-path"> · 路径: <code>testing.md</code></span></div>
     </div>
-    <div class="doc-body" id="docBody"><blockquote>由 <code>AGENTS.md</code> 外移（HTML-GEN-CL023）：细则只在本文件维护，<code>AGENTS.md</code> 只留指针，两处不重复同一段文本。</blockquote>
+    <div class="doc-body" id="docBody"><blockquote><div class="bq-line">由 <code>AGENTS.md</code> 外移（HTML-GEN-CL023）：细则只在本文件维护，<code>AGENTS.md</code> 只留指针，两处不重复同一段文本。</div></blockquote>
 <h2 id="测试治理">测试治理</h2>
 <ul>
 <li>Selenium 测试：headless Chrome，<code>localStorage.clear()</code> setUp，<code>window.__testErrors</code> 跟踪</li>
@@ -537,9 +546,9 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <p>  变异实证：<code>tmp 目录常量/'名'</code> 拼接形态曾被只查尾斜杠的旧判据漏掉（HG-SEC-238），现两种形态各注入一次均红；</p>
 <p>  <code>TmpDirMixin</code> 用 <code>addClassCleanup</code> 注册清理（<code>setUpClass</code> 中途抛错也会清；清理<strong>不</strong>放 <code>tearDownClass</code>，那种情况它根本不执行）。</p>
 <p>  为什么用测试而非探针守这条：它不是形状断言，退化实现（新夹具写死固定名）会真的让用例在并发下互顶。</p>
-<blockquote>用例计数与全量命令以 <code>AGENTS.md</code> 的「测试计数」子节为唯一权威（本节只写细则，不重复计数）。</blockquote>
+<blockquote><div class="bq-line">用例计数与全量命令以 <code>AGENTS.md</code> 的「测试计数」子节为唯一权威（本节只写细则，不重复计数）。</div></blockquote>
 <ul>
-<li>组成：52 文件，共 106 subtests（下表为旧快照，缺 <code>test_table_default_state 10</code> / <code>test_split_span_empty 10</code> / <code>test_media_columns 14</code> / <code>test_link_safety 5</code> / <code>test_split_grid 13</code> / <code>test_baseline_gate 10</code> / <code>test_backfill_tool 4</code> / <code>test_selenium_infra 4</code>（3 例为 CL029 返工新增）；总计以 AGENTS.md「测试计数」为准）；test_issue_feedback 37 / test_help_contract 22 / test_sync_videos 21 / test_templates 23 / test_index_landing 18 / test_aliases 17 / test_drama_knowledge 16 / test_hermes_skills 15 / test_table_features 14 / test_json_output 14 / test_provinces_table 13 / test_prompt_site 13 / test_countries_table 13 / test_clipboard_fallback 12 / test_table_default_state 10 / test_demo_cmd 10 / test_the_price_you_choose_demo 8 / test_videos 8 / test_knowledge_sidebar 15 / test_doc_width 8 / test_word_count 7 / test_render_summary 7 / test_rebuild_refs 7 / test_history_tables 7 / test_doc_sidebar 7 / test_xss_escape 6 / test_url_state 6 / test_sticky_width 6 / test_prompt_cmd 6 / test_md_highlight 6 / test_heading_levels 6 / test_doc_bare 6 / test_demos_index 6 / test_corner_privacy 6 / test_initial_hidden_split 5 / test_knowledge_width 5 / test_split_detail 5 / test_slimdown_plan 17 / test_slimdown_frozen 2 / test_cli_version 5 / test_slide_h3_toggle 4 / test_datetime_clickmode 3）</li>
+<li>组成：55 文件，共 106 subtests（下表为旧快照，缺 <code>test_table_default_state 10</code> / <code>test_split_span_empty 10</code> / <code>test_media_columns 14</code> / <code>test_link_safety 5</code> / <code>test_split_grid 13</code> / <code>test_baseline_gate 10</code> / <code>test_backfill_tool 4</code> / <code>test_selenium_infra 4</code>（3 例为 CL029 返工新增）；总计以 AGENTS.md「测试计数」为准）；test_issue_feedback 37 / test_help_contract 22 / test_sync_videos 21 / test_templates 23 / test_index_landing 18 / test_aliases 17 / test_drama_knowledge 16 / test_hermes_skills 15 / test_table_features 14 / test_json_output 14 / test_provinces_table 13 / test_prompt_site 13 / test_countries_table 13 / test_clipboard_fallback 12 / test_table_default_state 10 / test_demo_cmd 10 / test_the_price_you_choose_demo 8 / test_videos 8 / test_knowledge_sidebar 15 / test_doc_width 8 / test_word_count 7 / test_render_summary 7 / test_rebuild_refs 7 / test_history_tables 7 / test_doc_sidebar 7 / test_xss_escape 6 / test_url_state 6 / test_sticky_width 6 / test_prompt_cmd 6 / test_md_highlight 6 / test_heading_levels 6 / test_doc_bare 6 / test_demos_index 6 / test_corner_privacy 6 / test_initial_hidden_split 5 / test_knowledge_width 5 / test_split_detail 5 / test_slimdown_plan 17 / test_slimdown_frozen 2 / test_cli_version 5 / test_slide_h3_toggle 4 / test_datetime_clickmode 3）</li>
 <li><strong>全量命令</strong>（pytest-xdist 并行，见 pytest.ini <code>addopts = -n 4</code>）：</li>
 </ul>
 <p>  <code>`</code>bash</p>
@@ -655,6 +664,38 @@ python3 scripts/baseline.py --update         # 重建基线（默认先 --verify
   const toc  = document.getElementById('toc');
   const headings = body.querySelectorAll('h2, h3');
   const tocItems = [];
+
+  /* ═══════ CL070: 顶部引用折叠 ═══════
+     >4 行 → 只显前 3 行 + 第 4 行「…点击查看完整引用」可点开；
+     单行引用溢出 → 单行省略 + 点击切换展开/收起。 */
+  (function initTopQuote() {
+    var q = body && body.firstElementChild;
+    if (!q || q.tagName !== 'BLOCKQUOTE' || q.classList.contains('callout')) return;
+    var lines = q.querySelectorAll('.bq-line');
+    if (!lines.length) return;
+    if (lines.length > 4) {
+      q.classList.add('doc-quote-collapsed');
+      var more = document.createElement('div');
+      more.className = 'bq-more';
+      more.setAttribute('role', 'button');
+      more.setAttribute('tabindex', '0');
+      more.textContent = '…点击查看完整引用';
+      var expand = function() { q.classList.remove('doc-quote-collapsed'); };
+      more.addEventListener('click', expand);
+      more.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') expand(); });
+      q.appendChild(more);
+    } else if (lines.length === 1) {
+      var ln = lines[0];
+      q.classList.add('doc-quote-one');   // 先上 nowrap 再量，否则换行态量不出溢出
+      if (ln.scrollWidth > ln.clientWidth + 1) {
+        q.classList.add('clampable');
+        ln.title = '点击展开完整引用';
+        ln.addEventListener('click', function() { q.classList.toggle('expanded'); });
+      } else {
+        q.classList.remove('doc-quote-one');
+      }
+    }
+  })();
 
   /* ═══════ i18n & Theme ═══════ */
   var _lang = localStorage.getItem('html-gen:doc_lang');

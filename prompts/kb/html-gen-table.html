@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.15+tpl79925cdd">
+<meta name="generator" content="html-gen v3.16+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>html-gen-table</title>
@@ -362,6 +362,15 @@ body.width-xwide .doc-body { max-width: min(100%, 1600px); }
 pre:hover .copy-btn { opacity: 1; }
 .copy-btn:hover { background: rgba(79,70,229,0.2); color: var(--cobalt-400); border-color: var(--cobalt-600); }
 .doc-body blockquote { border-left: 3px solid var(--cobalt-600); margin: 0.1rem 0; padding: 2px 16px; background: rgba(79,70,229,0.06); color: #b0b0c0; }
+/* CL069: 引用块每行一个 .bq-line（一个 blockquote 容纳连续引用行） */
+.doc-body blockquote .bq-line + .bq-line { margin-top: 2px; }
+/* CL070: 顶部引用折叠 — >4 行折叠为前 3 行 + 「…点击查看完整引用」；单行溢出省略可点开 */
+.doc-body blockquote.doc-quote-collapsed .bq-line:nth-child(n+4) { display: none; }
+.doc-body blockquote .bq-more { display: none; cursor: pointer; color: var(--cobalt-400, #8b8bf0); font-size: 0.8rem; margin-top: 2px; }
+.doc-body blockquote.doc-quote-collapsed .bq-more { display: block; }
+.doc-body blockquote.doc-quote-one .bq-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-body blockquote.doc-quote-one.clampable .bq-line { cursor: pointer; }
+.doc-body blockquote.doc-quote-one.expanded .bq-line { white-space: normal; overflow: visible; }
 .doc-body hr { border: none; border-top: 1px solid #2a2a3e; margin: 0.5rem 0; }
 .doc-body img { max-width: 100%; border-radius: var(--radius-md); margin: 1rem 0; }
 .doc-footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #2a2a3e; font-size: 0.75rem; color: #6b7280; }
@@ -541,11 +550,7 @@ html-gen table -d data.json --title "项目列表" -o projects.html</code></pre>
   "options": {"pageSize": 30, "exportCSV": true, "rowSelect": true}
 }</code></pre>
 <h2 id="列配置-columns">列配置 (COLUMNS)</h2>
-<blockquote><strong>键规范单一事实源</strong>: 列属性（22 键）、列类型（6 类）及其取值/默认值的完整定义只在</blockquote>
-<blockquote><strong><code>html-gen help table</code></strong> 的「列属性」「列类型」段（实现: <code>html-gen.py</code> 的</blockquote>
-<blockquote><code>TEMPLATE_CONTRACT['table']</code>，由 <code>tests/test_help_contract.py</code> 对 <code>layout-table.html</code></blockquote>
-<blockquote>实测消费做双向守卫）。本篇不再维护键表 —— 复制即漂移（CL013 起因: 「默认收起」列属性</blockquote>
-<blockquote>长期未被任何面向人的文档收录，下游据旧文档把正确写法判成「臆造属性」）。</blockquote>
+<blockquote><div class="bq-line"><strong>键规范单一事实源</strong>: 列属性（22 键）、列类型（6 类）及其取值/默认值的完整定义只在</div><div class="bq-line"><strong><code>html-gen help table</code></strong> 的「列属性」「列类型」段（实现: <code>html-gen.py</code> 的</div><div class="bq-line"><code>TEMPLATE_CONTRACT['table']</code>，由 <code>tests/test_help_contract.py</code> 对 <code>layout-table.html</code></div><div class="bq-line">实测消费做双向守卫）。本篇不再维护键表 —— 复制即漂移（CL013 起因: 「默认收起」列属性</div><div class="bq-line">长期未被任何面向人的文档收录，下游据旧文档把正确写法判成「臆造属性」）。</div></blockquote>
 <h3 id="用法要点-键名与取值以-html-gen-help-table-为准">用法要点（键名与取值以 `html-gen help table` 为准）</h3>
 <ul>
 <li><strong>列宽</strong> <code>width</code> 仅作初始值：列宽拖拽会记忆到 localStorage（<code>html-gen:table:col-widths</code>），</li>
@@ -733,6 +738,38 @@ options: {pageSize, exportCSV, search, columnsSplit}</code></pre>
   const toc  = document.getElementById('toc');
   const headings = body.querySelectorAll('h2, h3');
   const tocItems = [];
+
+  /* ═══════ CL070: 顶部引用折叠 ═══════
+     >4 行 → 只显前 3 行 + 第 4 行「…点击查看完整引用」可点开；
+     单行引用溢出 → 单行省略 + 点击切换展开/收起。 */
+  (function initTopQuote() {
+    var q = body && body.firstElementChild;
+    if (!q || q.tagName !== 'BLOCKQUOTE' || q.classList.contains('callout')) return;
+    var lines = q.querySelectorAll('.bq-line');
+    if (!lines.length) return;
+    if (lines.length > 4) {
+      q.classList.add('doc-quote-collapsed');
+      var more = document.createElement('div');
+      more.className = 'bq-more';
+      more.setAttribute('role', 'button');
+      more.setAttribute('tabindex', '0');
+      more.textContent = '…点击查看完整引用';
+      var expand = function() { q.classList.remove('doc-quote-collapsed'); };
+      more.addEventListener('click', expand);
+      more.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') expand(); });
+      q.appendChild(more);
+    } else if (lines.length === 1) {
+      var ln = lines[0];
+      q.classList.add('doc-quote-one');   // 先上 nowrap 再量，否则换行态量不出溢出
+      if (ln.scrollWidth > ln.clientWidth + 1) {
+        q.classList.add('clampable');
+        ln.title = '点击展开完整引用';
+        ln.addEventListener('click', function() { q.classList.toggle('expanded'); });
+      } else {
+        q.classList.remove('doc-quote-one');
+      }
+    }
+  })();
 
   /* ═══════ i18n & Theme ═══════ */
   var _lang = localStorage.getItem('html-gen:doc_lang');

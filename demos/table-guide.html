@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.15+tpl79925cdd">
+<meta name="generator" content="html-gen v3.16+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🗂 表格（模板A）</title>
@@ -362,6 +362,15 @@ body.width-xwide .doc-body { max-width: min(100%, 1600px); }
 pre:hover .copy-btn { opacity: 1; }
 .copy-btn:hover { background: rgba(79,70,229,0.2); color: var(--cobalt-400); border-color: var(--cobalt-600); }
 .doc-body blockquote { border-left: 3px solid var(--cobalt-600); margin: 0.1rem 0; padding: 2px 16px; background: rgba(79,70,229,0.06); color: #b0b0c0; }
+/* CL069: 引用块每行一个 .bq-line（一个 blockquote 容纳连续引用行） */
+.doc-body blockquote .bq-line + .bq-line { margin-top: 2px; }
+/* CL070: 顶部引用折叠 — >4 行折叠为前 3 行 + 「…点击查看完整引用」；单行溢出省略可点开 */
+.doc-body blockquote.doc-quote-collapsed .bq-line:nth-child(n+4) { display: none; }
+.doc-body blockquote .bq-more { display: none; cursor: pointer; color: var(--cobalt-400, #8b8bf0); font-size: 0.8rem; margin-top: 2px; }
+.doc-body blockquote.doc-quote-collapsed .bq-more { display: block; }
+.doc-body blockquote.doc-quote-one .bq-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-body blockquote.doc-quote-one.clampable .bq-line { cursor: pointer; }
+.doc-body blockquote.doc-quote-one.expanded .bq-line { white-space: normal; overflow: visible; }
 .doc-body hr { border: none; border-top: 1px solid #2a2a3e; margin: 0.5rem 0; }
 .doc-body img { max-width: 100%; border-radius: var(--radius-md); margin: 1rem 0; }
 .doc-footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #2a2a3e; font-size: 0.75rem; color: #6b7280; }
@@ -680,9 +689,7 @@ Layer 3: html-gen.py → table 子命令 (数据注入)</code></pre>
 <p><strong>核心差异</strong>：A 型追求极简和零依赖，适合作为 CI/CD 产物、静态站点的一部分或临时数据查看工具。不是 Notion/Airtable 的替代品，而是在「需要快速展示结构化数据」场景下的轻量级补充。</p>
 <hr>
 <h2 id="四-功能清单">四、功能清单</h2>
-<blockquote>键规范（列属性 / 列类型 / options / Tab / actions / videos）<strong>只在</strong></blockquote>
-<blockquote><code>html-gen help table</code> 的键规范段（实现: <code>html-gen.py</code> 的 <code>TEMPLATE_CONTRACT['table']</code>）。</blockquote>
-<blockquote>本清单只记<strong>能力</strong>，不枚举键名。</blockquote>
+<blockquote><div class="bq-line">键规范（列属性 / 列类型 / options / Tab / actions / videos）<strong>只在</strong></div><div class="bq-line"><code>html-gen help table</code> 的键规范段（实现: <code>html-gen.py</code> 的 <code>TEMPLATE_CONTRACT['table']</code>）。</div><div class="bq-line">本清单只记<strong>能力</strong>，不枚举键名。</div></blockquote>
 <h3 id="已实现">已实现 ✅</h3>
 <table><thead><tr>
 <th>功能</th>
@@ -880,7 +887,7 @@ open index.html</code></pre>
     "最后提交": "2026-07-06"
   }
 ]</code></pre>
-<blockquote><strong>输出目标（CL003）</strong>：结构化 JSON 顶层可带 <code>"output": "demos/xxx.html"</code> 指定渲染目标。优先级 CLI <code>-o</code> &gt; JSON <code>output</code>；均无 → 提示中断（exit 1）。简单数组格式无元数据能力，必须 CLI <code>-o</code>。</blockquote>
+<blockquote><div class="bq-line"><strong>输出目标（CL003）</strong>：结构化 JSON 顶层可带 <code>"output": "demos/xxx.html"</code> 指定渲染目标。优先级 CLI <code>-o</code> &gt; JSON <code>output</code>；均无 → 提示中断（exit 1）。简单数组格式无元数据能力，必须 CLI <code>-o</code>。</div></blockquote>
 <h3 id="数据源维护指南">数据源维护指南</h3>
 <h4 id="数据源与产物的关系">数据源与产物的关系</h4>
 <p><strong>数据 JSON 是唯一事实源，生成的 HTML 是产物</strong>：</p>
@@ -995,7 +1002,7 @@ git commit -m "data@drama: ..."</code></pre>
 </tbody></table>
 <hr>
 <h2 id="七-影响面说明">七、影响面说明</h2>
-<blockquote>改本模板的能力/键/行为时按此表逐面清点；<strong>单源权威是 <code>documents/templates.md</code> §影响面矩阵</strong>（含判据命令与 1→8 标准流程），这里只列本模板落点。</blockquote>
+<blockquote><div class="bq-line">改本模板的能力/键/行为时按此表逐面清点；<strong>单源权威是 <code>documents/templates.md</code> §影响面矩阵</strong>（含判据命令与 1→8 标准流程），这里只列本模板落点。</div></blockquote>
 <table><thead><tr>
 <th>面</th>
 <th>本模板落点</th>
@@ -1033,7 +1040,7 @@ git commit -m "data@drama: ..."</code></pre>
 <td>script-miner <code>skills/html-templates/layout-table.html</code>（+ 其 vendor 测试）、hermes-manager <code>skills-active/hermes-skills.html</code> 等表格页、<code>__version__</code> / <code>README×2</code> / <code>AGENTS.md</code> 计数</td>
 </tr>
 </tbody></table>
-<blockquote>反例参照 CL047（2026-11-23）：模板改完漏了 Skills 面、案例面、打包面三处，靠事后全量扫描才发现。</blockquote>
+<blockquote><div class="bq-line">反例参照 CL047（2026-11-23）：模板改完漏了 Skills 面、案例面、打包面三处，靠事后全量扫描才发现。</div></blockquote>
 <h2 id="迭代记录">迭代记录</h2>
 <table><thead><tr>
 <th>版本</th>
@@ -1095,6 +1102,38 @@ git commit -m "data@drama: ..."</code></pre>
   const toc  = document.getElementById('toc');
   const headings = body.querySelectorAll('h2, h3');
   const tocItems = [];
+
+  /* ═══════ CL070: 顶部引用折叠 ═══════
+     >4 行 → 只显前 3 行 + 第 4 行「…点击查看完整引用」可点开；
+     单行引用溢出 → 单行省略 + 点击切换展开/收起。 */
+  (function initTopQuote() {
+    var q = body && body.firstElementChild;
+    if (!q || q.tagName !== 'BLOCKQUOTE' || q.classList.contains('callout')) return;
+    var lines = q.querySelectorAll('.bq-line');
+    if (!lines.length) return;
+    if (lines.length > 4) {
+      q.classList.add('doc-quote-collapsed');
+      var more = document.createElement('div');
+      more.className = 'bq-more';
+      more.setAttribute('role', 'button');
+      more.setAttribute('tabindex', '0');
+      more.textContent = '…点击查看完整引用';
+      var expand = function() { q.classList.remove('doc-quote-collapsed'); };
+      more.addEventListener('click', expand);
+      more.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') expand(); });
+      q.appendChild(more);
+    } else if (lines.length === 1) {
+      var ln = lines[0];
+      q.classList.add('doc-quote-one');   // 先上 nowrap 再量，否则换行态量不出溢出
+      if (ln.scrollWidth > ln.clientWidth + 1) {
+        q.classList.add('clampable');
+        ln.title = '点击展开完整引用';
+        ln.addEventListener('click', function() { q.classList.toggle('expanded'); });
+      } else {
+        q.classList.remove('doc-quote-one');
+      }
+    }
+  })();
 
   /* ═══════ i18n & Theme ═══════ */
   var _lang = localStorage.getItem('html-gen:doc_lang');

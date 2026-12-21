@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.15+tpl79925cdd">
+<meta name="generator" content="html-gen v3.16+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>github-issue-feedback</title>
@@ -362,6 +362,15 @@ body.width-xwide .doc-body { max-width: min(100%, 1600px); }
 pre:hover .copy-btn { opacity: 1; }
 .copy-btn:hover { background: rgba(79,70,229,0.2); color: var(--cobalt-400); border-color: var(--cobalt-600); }
 .doc-body blockquote { border-left: 3px solid var(--cobalt-600); margin: 0.1rem 0; padding: 2px 16px; background: rgba(79,70,229,0.06); color: #b0b0c0; }
+/* CL069: 引用块每行一个 .bq-line（一个 blockquote 容纳连续引用行） */
+.doc-body blockquote .bq-line + .bq-line { margin-top: 2px; }
+/* CL070: 顶部引用折叠 — >4 行折叠为前 3 行 + 「…点击查看完整引用」；单行溢出省略可点开 */
+.doc-body blockquote.doc-quote-collapsed .bq-line:nth-child(n+4) { display: none; }
+.doc-body blockquote .bq-more { display: none; cursor: pointer; color: var(--cobalt-400, #8b8bf0); font-size: 0.8rem; margin-top: 2px; }
+.doc-body blockquote.doc-quote-collapsed .bq-more { display: block; }
+.doc-body blockquote.doc-quote-one .bq-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-body blockquote.doc-quote-one.clampable .bq-line { cursor: pointer; }
+.doc-body blockquote.doc-quote-one.expanded .bq-line { white-space: normal; overflow: visible; }
 .doc-body hr { border: none; border-top: 1px solid #2a2a3e; margin: 0.5rem 0; }
 .doc-body img { max-width: 100%; border-radius: var(--radius-md); margin: 1rem 0; }
 .doc-footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #2a2a3e; font-size: 0.75rem; color: #6b7280; }
@@ -712,9 +721,7 @@ python3 scripts/&lt;case&gt;-issue-sync.py --target &lt;name&gt; --config &lt;pa
 <hr>
 <h2 id="feedback-targets-schema">feedback-targets-schema</h2>
 <h1 id="feedback-targets-yaml-字段契约与校验链">feedback-targets.yaml 字段契约与校验链</h1>
-<blockquote>配置示例：<code>html-gen.cli/scripts/feedback-targets.yaml</code>（target <code>countries</code>）。</blockquote>
-<blockquote>解析入口：<code>scripts/countries-issue-sync.py</code>（<code>load_target()</code> / <code>plan_issues()</code> / <code>guarded_fields()</code>）。</blockquote>
-<blockquote>依赖：仅 PyYAML（<strong>dev 依赖</strong>；html-gen 运行时零依赖不受影响）。</blockquote>
+<blockquote><div class="bq-line">配置示例：<code>html-gen.cli/scripts/feedback-targets.yaml</code>（target <code>countries</code>）。</div><div class="bq-line">解析入口：<code>scripts/countries-issue-sync.py</code>（<code>load_target()</code> / <code>plan_issues()</code> / <code>guarded_fields()</code>）。</div><div class="bq-line">依赖：仅 PyYAML（<strong>dev 依赖</strong>；html-gen 运行时零依赖不受影响）。</div></blockquote>
 <h2 id="1-target-字段表-19-项-16-具体字段-3-隐式机制">1. target 字段表（19 项：16 具体字段 + 3 隐式机制）</h2>
 <table><thead><tr>
 <th>字段</th>
@@ -1089,9 +1096,7 @@ python3 scripts/&lt;case&gt;-issue-sync.py --target &lt;name&gt; --config &lt;pa
 <hr>
 <h2 id="issue-feedback-adoption-prompt">issue-feedback-adoption-prompt</h2>
 <h1 id="跨项目接入-prompt-github-issue-数据反馈闭环">跨项目接入 Prompt：GitHub Issue 数据反馈闭环</h1>
-<blockquote>用法：把本文整体交给目标项目的 agent（或人），按步骤执行即可接入。</blockquote>
-<blockquote>参考实现：<code>html-gen.cli</code> 的 countries 案例（<code>scripts/countries-issue-sync.py</code> + <code>scripts/feedback-targets.yaml</code>）。</blockquote>
-<blockquote>前置知识：<code>github-issue-feedback</code> SKILL.md（能力总览/安全红线）。</blockquote>
+<blockquote><div class="bq-line">用法：把本文整体交给目标项目的 agent（或人），按步骤执行即可接入。</div><div class="bq-line">参考实现：<code>html-gen.cli</code> 的 countries 案例（<code>scripts/countries-issue-sync.py</code> + <code>scripts/feedback-targets.yaml</code>）。</div><div class="bq-line">前置知识：<code>github-issue-feedback</code> SKILL.md（能力总览/安全红线）。</div></blockquote>
 <h2 id="0-适用判定-不满足则不要接入">0. 适用判定（不满足则不要接入）</h2>
 <table><thead><tr>
 <th>前置</th>
@@ -1380,9 +1385,7 @@ git log -1 --name-only                                       # 期望：仅 data
 <hr>
 <h2 id="issue-form-template">issue-form-template</h2>
 <h1 id="issue-form-模板与约束">Issue Form 模板与约束</h1>
-<blockquote>参考实现：<code>html-gen.cli/.github/ISSUE_TEMPLATE/data-fix-countries.yml</code>（84 行，可直接复制）</blockquote>
-<blockquote>同目录 <code>config.yml</code> 关闭 blank issue（<strong>参考实现当前仅 1 行 <code>blank_issues_enabled: false</code></strong>；</blockquote>
-<blockquote>§3 的 <code>contact_links</code> 为<strong>增强可选项</strong>，接入方可按需启用）。</blockquote>
+<blockquote><div class="bq-line">参考实现：<code>html-gen.cli/.github/ISSUE_TEMPLATE/data-fix-countries.yml</code>（84 行，可直接复制）</div><div class="bq-line">同目录 <code>config.yml</code> 关闭 blank issue（<strong>参考实现当前仅 1 行 <code>blank_issues_enabled: false</code></strong>；</div><div class="bq-line">§3 的 <code>contact_links</code> 为<strong>增强可选项</strong>，接入方可按需启用）。</div></blockquote>
 <h2 id="1-完整模板-复制后改-3-处">1. 完整模板（复制后改 3 处）</h2>
 <pre><code class="language-yaml">name: 数据反馈
 description: 报告案例表格中的数据错误或过时信息（页面上的「✏️」按钮会自动填写上下文）
@@ -1454,8 +1457,7 @@ body:
       description: 可选，其他需要说明的信息
     validations:
       required: false</code></pre>
-<blockquote>示例下拉（countries 案例，15 项）：</blockquote>
-<blockquote><code>- 首都｜capital_zh</code> / <code>- 备注｜note</code> / <code>- 人口(万)｜pop_wan</code> …（<strong>不含</strong> <code>country_zh</code> / <code>country_en</code> / <code>videos</code>）</blockquote>
+<blockquote><div class="bq-line">示例下拉（countries 案例，15 项）：</div><div class="bq-line"><code>- 首都｜capital_zh</code> / <code>- 备注｜note</code> / <code>- 人口(万)｜pop_wan</code> …（<strong>不含</strong> <code>country_zh</code> / <code>country_en</code> / <code>videos</code>）</div></blockquote>
 <h2 id="2-机制约束-为什么这样设计">2. 机制约束（为什么这样设计）</h2>
 <table><thead><tr>
 <th>约束</th>
@@ -1569,6 +1571,38 @@ contact_links:
   const toc  = document.getElementById('toc');
   const headings = body.querySelectorAll('h2, h3');
   const tocItems = [];
+
+  /* ═══════ CL070: 顶部引用折叠 ═══════
+     >4 行 → 只显前 3 行 + 第 4 行「…点击查看完整引用」可点开；
+     单行引用溢出 → 单行省略 + 点击切换展开/收起。 */
+  (function initTopQuote() {
+    var q = body && body.firstElementChild;
+    if (!q || q.tagName !== 'BLOCKQUOTE' || q.classList.contains('callout')) return;
+    var lines = q.querySelectorAll('.bq-line');
+    if (!lines.length) return;
+    if (lines.length > 4) {
+      q.classList.add('doc-quote-collapsed');
+      var more = document.createElement('div');
+      more.className = 'bq-more';
+      more.setAttribute('role', 'button');
+      more.setAttribute('tabindex', '0');
+      more.textContent = '…点击查看完整引用';
+      var expand = function() { q.classList.remove('doc-quote-collapsed'); };
+      more.addEventListener('click', expand);
+      more.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') expand(); });
+      q.appendChild(more);
+    } else if (lines.length === 1) {
+      var ln = lines[0];
+      q.classList.add('doc-quote-one');   // 先上 nowrap 再量，否则换行态量不出溢出
+      if (ln.scrollWidth > ln.clientWidth + 1) {
+        q.classList.add('clampable');
+        ln.title = '点击展开完整引用';
+        ln.addEventListener('click', function() { q.classList.toggle('expanded'); });
+      } else {
+        q.classList.remove('doc-quote-one');
+      }
+    }
+  })();
 
   /* ═══════ i18n & Theme ═══════ */
   var _lang = localStorage.getItem('html-gen:doc_lang');

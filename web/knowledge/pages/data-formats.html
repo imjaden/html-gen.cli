@@ -2,7 +2,7 @@
 <!-- hm-docs-src-sha256: cd41e0c8200910fb9865187be23799cc5633b7e0fcc0df2a52bdff85f56d6960 -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.15+tpl79925cdd">
+<meta name="generator" content="html-gen v3.16+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>数据格式</title>
@@ -363,6 +363,15 @@ body.width-xwide .doc-body { max-width: min(100%, 1600px); }
 pre:hover .copy-btn { opacity: 1; }
 .copy-btn:hover { background: rgba(79,70,229,0.2); color: var(--cobalt-400); border-color: var(--cobalt-600); }
 .doc-body blockquote { border-left: 3px solid var(--cobalt-600); margin: 0.1rem 0; padding: 2px 16px; background: rgba(79,70,229,0.06); color: #b0b0c0; }
+/* CL069: 引用块每行一个 .bq-line（一个 blockquote 容纳连续引用行） */
+.doc-body blockquote .bq-line + .bq-line { margin-top: 2px; }
+/* CL070: 顶部引用折叠 — >4 行折叠为前 3 行 + 「…点击查看完整引用」；单行溢出省略可点开 */
+.doc-body blockquote.doc-quote-collapsed .bq-line:nth-child(n+4) { display: none; }
+.doc-body blockquote .bq-more { display: none; cursor: pointer; color: var(--cobalt-400, #8b8bf0); font-size: 0.8rem; margin-top: 2px; }
+.doc-body blockquote.doc-quote-collapsed .bq-more { display: block; }
+.doc-body blockquote.doc-quote-one .bq-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-body blockquote.doc-quote-one.clampable .bq-line { cursor: pointer; }
+.doc-body blockquote.doc-quote-one.expanded .bq-line { white-space: normal; overflow: visible; }
 .doc-body hr { border: none; border-top: 1px solid #2a2a3e; margin: 0.5rem 0; }
 .doc-body img { max-width: 100%; border-radius: var(--radius-md); margin: 1rem 0; }
 .doc-footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #2a2a3e; font-size: 0.75rem; color: #6b7280; }
@@ -508,7 +517,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
       <h1>数据格式</h1>
       <div class="meta">字数: 637 · 阅读约 2 分钟<span class="meta-path"> · 路径: <code>data-formats.md</code></span></div>
     </div>
-    <div class="doc-body" id="docBody"><blockquote>由 <code>AGENTS.md</code> 外移（HTML-GEN-CL023）：细则只在本文件维护，<code>AGENTS.md</code> 只留指针，两处不重复同一段文本。</blockquote>
+    <div class="doc-body" id="docBody"><blockquote><div class="bq-line">由 <code>AGENTS.md</code> 外移（HTML-GEN-CL023）：细则只在本文件维护，<code>AGENTS.md</code> 只留指针，两处不重复同一段文本。</div></blockquote>
 <h2 id="数据格式">数据格式</h2>
 <h3 id="table-输入">table 输入</h3>
 <p><strong>简单格式</strong>（JSON 数组，向后兼容）：</p>
@@ -533,9 +542,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   ],
   "options": {"exportCSV": true, "rowSelect": true, "pageSize": 30}
 }</code></pre>
-<blockquote><strong>键表不在本文档</strong>：列类型（7）/ 列属性（23）/ Tab 属性（6）/ 选项（18）/ <code>options.feedback</code>（5）/</blockquote>
-<blockquote><code>actions[]</code>（7）/ <code>videos</code>（6）的完整定义（取值、默认值、语义差异）见 <code>html-gen help table</code> 的键规范段</blockquote>
-<blockquote>（单一事实源：<code>TEMPLATE_CONTRACT['table']</code>）。以下仅保留渲染要点，键名以 help 为准：</blockquote>
+<blockquote><div class="bq-line"><strong>键表不在本文档</strong>：列类型（7）/ 列属性（23）/ Tab 属性（6）/ 选项（18）/ <code>options.feedback</code>（5）/</div><div class="bq-line"><code>actions[]</code>（7）/ <code>videos</code>（6）的完整定义（取值、默认值、语义差异）见 <code>html-gen help table</code> 的键规范段</div><div class="bq-line">（单一事实源：<code>TEMPLATE_CONTRACT['table']</code>）。以下仅保留渲染要点，键名以 help 为准：</div></blockquote>
 <ul>
 <li><strong>Videos 视频列</strong>：行字段为对象数组（地址必填 + 标题/时长/平台可选），每视频渲染 pill <code>[平台图标] 标题 (时长)</code>；</li>
 </ul>
@@ -548,7 +555,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <li><strong>两种隐藏语义</strong>不可混用：「永不可见」与「默认收起·可开启」—— help「列属性」段并列写明</li>
 </ul>
 <h3 id="knowledge-输入-json-数组">knowledge 输入（JSON 数组）</h3>
-<blockquote>item / groups 键与数据源三态见 <code>html-gen help knowledge</code> 的键规范段。</blockquote>
+<blockquote><div class="bq-line">item / groups 键与数据源三态见 <code>html-gen help knowledge</code> 的键规范段。</div></blockquote>
 <pre><code class="language-json">[{
   "title": "条目名称",      // 必填
   "group": "所属类目",      // 必填，对应顶部 Tab
@@ -559,7 +566,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 }]</code></pre>
 <p>输出目标：结构化 dict 顶层可带 <code>"output"</code>（渲染目标；仅 data 文件识别，groups 文件忽略；CLI <code>-o</code> 覆盖；均无 → 中断 exit 1）</p>
 <h3 id="groups-输入-json-数组">groups 输入（JSON 数组）</h3>
-<blockquote>类目键见 <code>html-gen help knowledge</code> 的「groups 类目键」段。</blockquote>
+<blockquote><div class="bq-line">类目键见 <code>html-gen help knowledge</code> 的「groups 类目键」段。</div></blockquote>
 <pre><code class="language-json">[{"key": "类目key", "label": "显示名", "icon": "🏢"}]</code></pre></div>
   </div>
 </div>
@@ -585,6 +592,38 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   const toc  = document.getElementById('toc');
   const headings = body.querySelectorAll('h2, h3');
   const tocItems = [];
+
+  /* ═══════ CL070: 顶部引用折叠 ═══════
+     >4 行 → 只显前 3 行 + 第 4 行「…点击查看完整引用」可点开；
+     单行引用溢出 → 单行省略 + 点击切换展开/收起。 */
+  (function initTopQuote() {
+    var q = body && body.firstElementChild;
+    if (!q || q.tagName !== 'BLOCKQUOTE' || q.classList.contains('callout')) return;
+    var lines = q.querySelectorAll('.bq-line');
+    if (!lines.length) return;
+    if (lines.length > 4) {
+      q.classList.add('doc-quote-collapsed');
+      var more = document.createElement('div');
+      more.className = 'bq-more';
+      more.setAttribute('role', 'button');
+      more.setAttribute('tabindex', '0');
+      more.textContent = '…点击查看完整引用';
+      var expand = function() { q.classList.remove('doc-quote-collapsed'); };
+      more.addEventListener('click', expand);
+      more.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') expand(); });
+      q.appendChild(more);
+    } else if (lines.length === 1) {
+      var ln = lines[0];
+      q.classList.add('doc-quote-one');   // 先上 nowrap 再量，否则换行态量不出溢出
+      if (ln.scrollWidth > ln.clientWidth + 1) {
+        q.classList.add('clampable');
+        ln.title = '点击展开完整引用';
+        ln.addEventListener('click', function() { q.classList.toggle('expanded'); });
+      } else {
+        q.classList.remove('doc-quote-one');
+      }
+    }
+  })();
 
   /* ═══════ i18n & Theme ═══════ */
   var _lang = localStorage.getItem('html-gen:doc_lang');
