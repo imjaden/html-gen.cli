@@ -2,7 +2,7 @@
 <!-- hm-docs-src-sha256: ea096b2e06b05a65f3f979bc3d1ee18d96134dc15aaea5635d47d0470871da42 -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.16+tpl149e036c">
+<meta name="generator" content="html-gen v3.17+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CLI 参考</title>
@@ -596,18 +596,13 @@ python3 scripts/countries-issue-sync.py --apply --no-commit  # 只写盘重建�
 <li>复用：新增案例只需追加一份 target（join key：countries=country_zh、provinces=province、drama=strategy/era）</li>
 </ul>
 <h2 id="发版与交付产物">发版与交付产物</h2>
-<p>本仓未上 PyPI（短名 <code>html-gen</code> 被占；<code>html-gen-cli</code> 空位待批准），「发版」= 重建 <code>dist/</code> 并保证</p>
-<p>「<code>html-gen.py</code> 的 <code>__version__</code> <mark class="hl"> <code>dist/</code> 产物文件名版本 </mark> 产物内 <code>generator</code> 戳」三处一致。</p>
+<p>本仓未上 PyPI（短名 <code>html-gen</code> 被占；<code>html-gen-cli</code> 空位待批准），「发版」= 重建 <code>dist/</code> 并保证「<code>html-gen.py</code> 的 <code>__version__</code> <mark class="hl"> <code>dist/</code> 产物文件名版本 </mark> 产物内 <code>generator</code> 戳」三处一致。</p>
 <pre><code class="language-bash">python3 scripts/build-package.py          # 先同步 src/html_gen/（templates/ skills/ 变动后必跑）
 python3 scripts/build-dist.py --dry-run   # 打印将删除的旧产物 + 构建命令
 python3 scripts/build-dist.py             # 删旧 → python -m build --no-isolation → 版本自检</code></pre>
 <ul>
 <li><code>dist/</code> 被 <code>.gitignore</code> 忽略 ⇒ 无人对账时会静默停留在很久以前的版本（实测曾停在 3.3 而源码已 3.14）</li>
-<li>守卫 <code>tests/test_dist_version_sync.py</code>：dist 非空 / <strong>全部</strong>产物版本等于源码（残留旧版本也红）/ 解析器反例自证；</li>
-</ul>
-<p>  另守产物内 <code>＜meta name="generator"＞</code> 戳：版本段 == <code>__version__</code>、模板段 ∈ 当前五模板 sha8 集合</p>
-<p>  （<code>demos/slimdown/</code> 为冻结副本、真源在 script-miner-CL389，按预期停在 v3.8，用例显式排除）</p>
-<ul>
+<li>守卫 <code>tests/test_dist_version_sync.py</code>：dist 非空 / <strong>全部</strong>产物版本等于源码（残留旧版本也红）/ 解析器反例自证；另守产物内 <code>＜meta name="generator"＞</code> 戳：版本段 == <code>__version__</code>、模板段 ∈ 当前五模板 sha8 集合（<code>demos/slimdown/</code> 为冻结副本、真源在 script-miner-CL389，按预期停在 v3.8，用例显式排除）</li>
 <li><strong>干净克隆验收一键化</strong>：<code>python3 scripts/verify-clean-clone.py</code>（<code>--no-tests</code> 只验安装链 / <code>--keep</code> 保留现场 / <code>$HG_PY</code> 覆盖解释器）跑「克隆 → 克隆内 <code>src/</code> 缺失不变量 → <code>build-package.py</code> → venv <code>pip install -e .</code> → 版本 == <code>__version__</code> → 全量测试」，退出码 0/1/2。CL049 的判据由此固化，不再靠人肉记忆（2026-12-13 实测 5/5 通过）。</li>
 <li>版本日志 <code>CHANGELOG.md</code>：<code>## Unreleased</code> 随手追加；<code>## YYYY-MM-DD（版本号）</code> 为已发版账本</li>
 <li><strong>安装路径有两套，别混</strong>：① 支持路径 = <code>bash install.sh -i</code>（符号链接 <code>html-gen.py</code>，跑仓内源码，<strong>不需要</strong> <code>src/</code>）；② 打包路径 = <code>build-package.py</code> → <code>build-dist.py</code> 出 wheel。<strong>干净克隆直接 <code>pip install .</code> 会失败</strong>（<code>src/</code> 被 gitignore、尚未生成）——这是设计使然而非缺陷；要 pip 装就先跑 <code>build-package.py</code>（2026-12-13 实测：<code>pip install -e .</code> → <code>html-gen v3.14</code>，套件 532 passed / 1 skipped，<code>TestPackageSourceSync</code> 通过未 skip）</li>

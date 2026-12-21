@@ -2,7 +2,7 @@
 <!-- hm-docs-src-sha256: 0a2acf1c6c94bb1f85705f3dacc9c287cea5443bb6e3978c3445f2f343b1e079 -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.16+tpl149e036c">
+<meta name="generator" content="html-gen v3.17+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>项目说明</title>
@@ -517,15 +517,9 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
       <h1>项目说明</h1>
       <div class="meta">字数: 883 · 阅读约 4 分钟<span class="meta-path"> · 路径: <code>readme.md</code></span></div>
     </div>
-    <div class="doc-body" id="docBody"><p>&lt;p align="center"&gt;</p>
-<p>  &lt;a href="README.zh.md"&gt;🇨🇳&lt;/a&gt; · &lt;a href="README.md"&gt;🇬🇧&lt;/a&gt;</p>
-<p>&lt;/p&gt;</p>
+    <div class="doc-body" id="docBody"><p>&lt;p align="center"&gt; &lt;a href="README.zh.md"&gt;🇨🇳&lt;/a&gt; · &lt;a href="README.md"&gt;🇬🇧&lt;/a&gt; &lt;/p&gt;</p>
 <p>&lt;h1 align="center"&gt;html-gen&lt;/h1&gt;</p>
-<p>&lt;p align="center"&gt;</p>
-<p>  &lt;a href="https://github.com/imjaden/html-gen.cli"&gt;&lt;img src="https://github.com/favicon.ico" width="16" height="16" alt="GitHub"&gt; GitHub&lt;/a&gt;</p>
-<p>  &lt;span&gt; · &lt;/span&gt;</p>
-<p>  &lt;a href="https://pypi.org/project/html-gen-cli"&gt;&lt;img src="https://pypi.org/static/images/favicon.35549fe8.ico" width="16" height="16" alt="PyPI"&gt; PyPI&lt;/a&gt;</p>
-<p>&lt;/p&gt;</p>
+<p>&lt;p align="center"&gt; &lt;a href="https://github.com/imjaden/html-gen.cli"&gt;&lt;img src="https://github.com/favicon.ico" width="16" height="16" alt="GitHub"&gt; GitHub&lt;/a&gt; &lt;span&gt; · &lt;/span&gt; &lt;a href="https://pypi.org/project/html-gen-cli"&gt;&lt;img src="https://pypi.org/static/images/favicon.35549fe8.ico" width="16" height="16" alt="PyPI"&gt; PyPI&lt;/a&gt; &lt;/p&gt;</p>
 <blockquote><div class="bq-line">Markdown / JSON → self-contained single-file HTML. Zero dependencies.</div><div class="bq-line">Dark theme, Chinese-first. Four template types: B-doc (TOC sidebar), A-table (search / sort / paginate), C-knowledge (tabs + sections), D-slide (h2 pages).</div><div class="bq-line">html-gen is an independent tool — unrelated to the npm package "html-gen".</div></blockquote>
 <ul>
 <li>[x] <strong>Zero External Dependencies</strong> — Python stdlib only; output is a self-contained single HTML file (CSS inlined)</li>
@@ -594,15 +588,14 @@ html-gen knowledge -d kb.json -g groups.json -o kb.html</code></pre>
 </tr>
 </tbody></table>
 <blockquote><div class="bq-line">Output: <code>table</code>/<code>knowledge</code> <code>-o/--output</code> is <strong>required</strong> — pass CLI <code>-o</code> or a top-level JSON <code>output</code> field (both missing → error + exit 1)</div></blockquote>
-<blockquote><div class="bq-line"><strong>Key spec — single source of truth</strong>: every data-contract key (column attrs / column types / tabs /</div><div class="bq-line">options / <code>options.feedback</code> / actions / videos / knowledge item &amp; groups / URL state / CLI flags)</div><div class="bq-line">is defined <strong>only</strong> in <code>html-gen help ＜type＞</code> (implemented as <code>TEMPLATE_CONTRACT</code> in <code>html-gen.py</code></div><div class="bq-line">and guarded by <code>tests/test_help_contract.py</code>). Other documents reference it instead of copying key</div><div class="bq-line">tables — copies drift.</div></blockquote>
+<blockquote><div class="bq-line"><strong>Key spec — single source of truth</strong>: every data-contract key (column attrs / column types / tabs / options / <code>options.feedback</code> / actions / videos / knowledge item &amp; groups / URL state / CLI flags)</div><div class="bq-line">is defined <strong>only</strong> in <code>html-gen help ＜type＞</code> (implemented as <code>TEMPLATE_CONTRACT</code> in <code>html-gen.py</code> and guarded by <code>tests/test_help_contract.py</code>). Other documents reference it instead of copying key tables — copies drift.</div></blockquote>
 <h2 id="ai-interchange">AI Interchange</h2>
 <pre><code class="language-bash">html-gen prompt                   # list all skills (name + description)
 html-gen prompt html-gen-table    # full usage guide for one skill
 html-gen prompt html-gen-table --brief
 html-gen prompt --json            # machine-readable envelope</code></pre>
 <h3 id="read-online-curl-fetch-site">Read Online &amp; curl Fetch (`--site`)</h3>
-<p>Generate the <code>prompts/</code> site (31 files) for GitHub Pages serving — C-type knowledge</p>
-<p>portal + per-skill detail pages + plain-markdown/JSON-envelope downloads:</p>
+<p>Generate the <code>prompts/</code> site (31 files) for GitHub Pages serving — C-type knowledge portal + per-skill detail pages + plain-markdown/JSON-envelope downloads:</p>
 <pre><code class="language-bash">html-gen prompt --site                        # → prompts/ (repo root)
 html-gen prompt --site --dir ＜path＞           # output dir override</code></pre>
 <table><thead><tr>
@@ -641,7 +634,7 @@ curl -s https://html-gen.cli.jaden.tech/prompts/kb/html-gen.html # skill detail
 curl -s https://html-gen.cli.jaden.tech/prompts/all.md          # full collection
 curl -s https://html-gen.cli.jaden.tech/prompts/html-gen.md     # one skill (markdown)
 curl -s https://html-gen.cli.jaden.tech/prompts/html-gen.json   # one skill (JSON)</code></pre>
-<blockquote><div class="bq-line">Site artifacts strip YAML frontmatter (GitHub Pages serves them verbatim), so they</div><div class="bq-line">differ from <code>html-gen prompt ＜skill＞</code> terminal output (which keeps frontmatter) by</div><div class="bq-line">that one section only. Never hand-edit <code>prompts/</code> — regenerate with <code>html-gen prompt --site</code>.</div><div class="bq-line"><code>--site</code> is mutually exclusive with <code>skill</code> / <code>--brief</code> / <code>--json</code>.</div></blockquote>
+<blockquote><div class="bq-line">Site artifacts strip YAML frontmatter (GitHub Pages serves them verbatim), so they differ from <code>html-gen prompt ＜skill＞</code> terminal output (which keeps frontmatter) by that one section only. Never hand-edit <code>prompts/</code> — regenerate with <code>html-gen prompt --site</code>.</div><div class="bq-line"><code>--site</code> is mutually exclusive with <code>skill</code> / <code>--brief</code> / <code>--json</code>.</div></blockquote>
 <h2 id="data-directory">Data Directory</h2>
 <ul>
 <li><code>data/*.json</code> — source data (tables / knowledge bases)</li>

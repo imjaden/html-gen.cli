@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.16+tpl149e036c">
+<meta name="generator" content="html-gen v3.17+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🗂 表格（模板A）</title>
@@ -689,7 +689,7 @@ Layer 3: html-gen.py → table 子命令 (数据注入)</code></pre>
 <p><strong>核心差异</strong>：A 型追求极简和零依赖，适合作为 CI/CD 产物、静态站点的一部分或临时数据查看工具。不是 Notion/Airtable 的替代品，而是在「需要快速展示结构化数据」场景下的轻量级补充。</p>
 <hr>
 <h2 id="四-功能清单">四、功能清单</h2>
-<blockquote><div class="bq-line">键规范（列属性 / 列类型 / options / Tab / actions / videos）<strong>只在</strong></div><div class="bq-line"><code>html-gen help table</code> 的键规范段（实现: <code>html-gen.py</code> 的 <code>TEMPLATE_CONTRACT['table']</code>）。</div><div class="bq-line">本清单只记<strong>能力</strong>，不枚举键名。</div></blockquote>
+<blockquote><div class="bq-line">键规范（列属性 / 列类型 / options / Tab / actions / videos）<strong>只在</strong> <code>html-gen help table</code> 的键规范段（实现: <code>html-gen.py</code> 的 <code>TEMPLATE_CONTRACT['table']</code>）。</div><div class="bq-line">本清单只记<strong>能力</strong>，不枚举键名。</div></blockquote>
 <h3 id="已实现">已实现 ✅</h3>
 <table><thead><tr>
 <th>功能</th>
@@ -908,9 +908,7 @@ open index.html</code></pre>
     { "strategy": "瞒天过海", "category": "胜战计" }
   ]
 }</code></pre>
-<p>列属性 / 列类型 / options / Tab 属性的<strong>完整键表</strong>见 <code>html-gen help table</code> 的键规范段</p>
-<p>（单一事实源: <code>html-gen.py</code> 的 <code>TEMPLATE_CONTRACT['table']</code>）—— 本指南不再复制键表，</p>
-<p>只保留上述「数据 JSON 是唯一事实源、产物勿手改」的维护纪律与示例。</p>
+<p>列属性 / 列类型 / options / Tab 属性的<strong>完整键表</strong>见 <code>html-gen help table</code> 的键规范段（单一事实源: <code>html-gen.py</code> 的 <code>TEMPLATE_CONTRACT['table']</code>）—— 本指南不再复制键表，只保留上述「数据 JSON 是唯一事实源、产物勿手改」的维护纪律与示例。</p>
 <h4 id="字段操作三路径">字段操作三路径</h4>
 <p><strong>修改字段内容</strong>：改 <code>data</code> 数组 → 目标行对象 → 对应 key 的值 → 重新生成。</p>
 <p><strong>添加字段（新增一列）</strong>：</p>

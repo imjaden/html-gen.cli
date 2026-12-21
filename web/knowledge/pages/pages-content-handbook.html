@@ -2,7 +2,7 @@
 <!-- hm-docs-src-sha256: 4d3e9c61a719982824c1ceb13d921b2f166cab6a069e6ee8f27d915c07bee9aa -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.16+tpl149e036c">
+<meta name="generator" content="html-gen v3.17+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>落地页案例</title>
@@ -556,11 +556,11 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <ul>
 <li><strong>根 index.html（537 行，手工维护，非 html-gen 生成）</strong>：</li>
 </ul>
-<p>  - 一屏 hero：<code>.hero-title</code> / <code>.hero-tagline</code>「零依赖 Python CLI：Markdown/JSON → 自包含单文件 HTML · 深色主题 · 中文优先」/ <code>.hero-badges</code> 4 项（⚡零依赖·🌙深色·🇨🇳中文优先·📦单文件）/ ⚡ 安装两条 code-block（<code>bash install.sh install</code> / <code>export PATH=...</code>——属性内嵌引号须 <code>&amp;quot;</code> 转义，HG-SEC-038 教训）/ 🚀 4 命令（doc/table/knowledge/slide）/ github-corner（rel=noopener）。</p>
-<p>  - 二屏 <code>.templates</code>（id="templates"）：<code>.template-grid</code> 四卡（A 表格📊/B 文档📄/C 知识库📚/D 幻灯片🖼️），每卡 tpl-icon + name + tpl-guide（demos/templates 前缀）+ 行数 + scenario-pill + 6 条 features + cli-box（copy-btn data-copy）+ 「案例演示」demo-item 列表；断点 1500px→2 列、1100px→1 列。</p>
-<p>  - <code>.scroll-hint</code>（↓ 滑屏）+ A/B 双形式回顶 + 主题切换 themeBtn（<code>html-gen:index_theme</code> key，与模板页 key 隔离）+ footer（GitHub/Gitee/PyPI favicon 外链）。</p>
-<p>  - 动态两屏：<code>updateHeroHeight() = (window.innerHeight - 55) + 'px'</code>（resize 重算；CSS 80vh 兜底；常量三处同步 index.html/AGENTS.md/SKILL.md）。</p>
-<p>  - 复制按钮双通道：clipboard API + execCommand fallback；hero 1 + 四卡 4 + 优化轮新增 = 现仓 11 处 data-copy。</p>
+<p>- 一屏 hero：<code>.hero-title</code> / <code>.hero-tagline</code>「零依赖 Python CLI：Markdown/JSON → 自包含单文件 HTML · 深色主题 · 中文优先」/ <code>.hero-badges</code> 4 项（⚡零依赖·🌙深色·🇨🇳中文优先·📦单文件）/ ⚡ 安装两条 code-block（<code>bash install.sh install</code> / <code>export PATH=...</code>——属性内嵌引号须 <code>&amp;quot;</code> 转义，HG-SEC-038 教训）/ 🚀 4 命令（doc/table/knowledge/slide）/ github-corner（rel=noopener）。</p>
+<p>- 二屏 <code>.templates</code>（id="templates"）：<code>.template-grid</code> 四卡（A 表格📊/B 文档📄/C 知识库📚/D 幻灯片🖼️），每卡 tpl-icon + name + tpl-guide（demos/templates 前缀）+ 行数 + scenario-pill + 6 条 features + cli-box（copy-btn data-copy）+ 「案例演示」demo-item 列表；断点 1500px→2 列、1100px→1 列。</p>
+<p>- <code>.scroll-hint</code>（↓ 滑屏）+ A/B 双形式回顶 + 主题切换 themeBtn（<code>html-gen:index_theme</code> key，与模板页 key 隔离）+ footer（GitHub/Gitee/PyPI favicon 外链）。</p>
+<p>- 动态两屏：<code>updateHeroHeight() = (window.innerHeight - 55) + 'px'</code>（resize 重算；CSS 80vh 兜底；常量三处同步 index.html/AGENTS.md/SKILL.md）。</p>
+<p>- 复制按钮双通道：clipboard API + execCommand fallback；hero 1 + 四卡 4 + 优化轮新增 = 现仓 11 处 data-copy。</p>
 <ul>
 <li><strong>demos/index.html（4 模板展示页）</strong>：被 README/cli-guide/hermes-profile-skills-list 多处引用不能移动；demo --rebuild featured 数据源。</li>
 <li><strong>README.md</strong>：精简 27 行（-68%），一句话定位 + 目录 + 站点链接 + 本地开发（<code>python3 -m http.server 8089</code>）+ 精简快速开始。</li>

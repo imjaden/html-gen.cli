@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<!-- hm-docs-src-sha256: ccb52d5c15592f1c442a4e809b06b39a4e4de6a7f061b49c60df248f7d9e75e0 -->
+<!-- hm-docs-src-sha256: cb9de04842769f0bfde93dbdbfb9a4cf3906dfb1913191958ae455c204f6716c -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.16+tpl149e036c">
+<meta name="generator" content="html-gen v3.17+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>测试细则</title>
@@ -521,125 +521,45 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <h2 id="测试治理">测试治理</h2>
 <ul>
 <li>Selenium 测试：headless Chrome，<code>localStorage.clear()</code> setUp，<code>window.__testErrors</code> 跟踪</li>
-<li>Chromedriver: <code>tests/conftest.py</code> 的 <code>CHROMEDRIVER</code>（env 覆盖；缺省 = <code>os.path.expanduser('~')</code> + <code>CodeSpace/script-miner/cache/chromedriver/chromedriver</code>，</li>
-</ul>
-<p>  <strong>不写死用户名</strong>）。二进制不存在时 <code>chromedriver_service()</code> 抛 <code>SkipTest</code>（带路径 + env 提示）；</p>
-<p>  <strong>CI 必须置 <code>CHROMEDRIVER_REQUIRED=1</code></strong> —— 此时缺驱动抛 <code>RuntimeError</code>（门禁不许静默放水）。</p>
-<p>  所有 <code>tests/test_*.py</code> 一律 <code>from conftest import chromedriver_service</code>，不得再写用户绝对路径</p>
-<p>  （判据不在文档里手写 grep —— 直接跑 <code>pytest tests/test_selenium_infra.py -n 0</code>：<code>test_01_*</code> 递归扫 <code>tests/</code>，</p>
-<p>  只豁免 <code>#</code> 注释行与带 <code>noqa: user-path-guard</code> 标注的判据自身；手写 grep 会命中判据自身的两个字面量）</p>
-<ul>
+<li>Chromedriver: <code>tests/conftest.py</code> 的 <code>CHROMEDRIVER</code>（env 覆盖；缺省 = <code>os.path.expanduser('~')</code> + <code>CodeSpace/script-miner/cache/chromedriver/chromedriver</code>， <strong>不写死用户名</strong>）。二进制不存在时 <code>chromedriver_service()</code> 抛 <code>SkipTest</code>（带路径 + env 提示）； <strong>CI 必须置 <code>CHROMEDRIVER_REQUIRED=1</code></strong> —— 此时缺驱动抛 <code>RuntimeError</code>（门禁不许静默放水）。所有 <code>tests/test_<em>.py</code> 一律 <code>from conftest import chromedriver_service</code>，不得再写用户绝对路径（判据不在文档里手写 grep —— 直接跑 <code>pytest tests/test_selenium_infra.py -n 0</code>：<code>test_01_</em></code> 递归扫 <code>tests/</code>，只豁免 <code>#</code> 注释行与带 <code>noqa: user-path-guard</code> 标注的判据自身；手写 grep 会命中判据自身的两个字面量）</li>
 <li><strong>table 模板回归判据（CL036）</strong>：① 分享按钮必须在 <code>.table-header</code> 内且位于 <code>.flex-1</code> 之前；② 无 tab 页 <code>#tabsRow</code> 带 <code>no-tabs</code> 且 <code>display:none</code>；③ 密度入口恒在（<code>input[name=density]</code> 恒 3 个）；④ 切档改 <code>--table-fs</code> 且写 <code>?density=</code>、<code>buildShareUrl()</code> 带上；⑤ <code>help table --json</code> 的 <code>template_stamps.table</code> == 产物 <code>＜meta name="generator"＞</code>；⑥ <code>--strict</code> 未知键 exit 2、宽松模式 stderr 带 <code>WARN_UNKNOWN_KEY</code> 且不污染 stdout。（<code>tests/test_cl036_table_density_actions.py</code> 六例守这些）</li>
 <li>测试文件命名：<code>tests/test_{feature}.py</code>，继承 <code>unittest.TestCase</code></li>
 <li>每个测试方法独立加载页面，<code>_errors()</code> 检查 JS 错误</li>
-<li><strong>夹具输出一律 <code>tempfile.mkdtemp()</code>，禁写固定 <code>/tmp/＜name＞</code></strong>（CL034）：固定共享名会被并发会话 /</li>
+<li><strong>夹具输出一律 <code>tempfile.mkdtemp()</code>，禁写固定 <code>/tmp/＜name＞</code></strong>（CL034）：固定共享名会被并发会话 / <code>-n 4</code> 并行 worker 覆盖掉，页面被顶掉后整片用例红。反证配方：起一个循环覆盖该路径的第三者进程，用例应仍绿（探针：<code>bash scripts/probe-tmp-pollution.sh</code>，第三者循环覆盖该路径、期望 <code>TOTAL_FAILS=0</code>；探针自带 <code>CHROMEDRIVER_REQUIRED=1</code> + 「必须真跑满 2 passed」两条防假绿，自身故意写 <code>/tmp</code> 属例外）。 Selenium 等待用 <code>WebDriverWait</code> 等「元素就位 + <code>document.readyState === 'complete'</code>」，勿用固定 <code>time.sleep</code>。 <strong>存量已清零（CL035）</strong>：落地时 <code>tests/</code> 有 25 处固定 <code>/tmp</code> 路径，现全部改为 <code>conftest.TmpDirMixin</code>（<code>setUpClass</code> 建 <code>mkdtemp</code>、<code>addClassCleanup</code> 清）或类内 <code>mkdtemp</code> + <code>addCleanup</code>；守卫 <code>tests/test_selenium_infra.py::test_05_no_fixed_temp_paths_in_tests</code> 扫 <code>tests/<strong>/<em>.py</code>，命中「带引号的 tmp 绝对路径」任一形态（<code>…/tmp/名</code>、纯 tmp 目录、tmp 目录常量后接拼接）即红，除非同行 <code>noqa: tmp-path-guard</code>（现存两处是 <code>test_02</code> 的 <code>CHROMEDRIVER</code> </strong>env 取值字符串<strong>，不落盘）。变异实证：<code>tmp 目录常量/'名'</code> 拼接形态曾被只查尾斜杠的旧判据漏掉（HG-SEC-238），现两种形态各注入一次均红； <code>TmpDirMixin</code> 用 <code>addClassCleanup</code> 注册清理（<code>setUpClass</code> 中途抛错也会清；清理</strong>不</em>*放 <code>tearDownClass</code>，那种情况它根本不执行）。为什么用测试而非探针守这条：它不是形状断言，退化实现（新夹具写死固定名）会真的让用例在并发下互顶。</li>
 </ul>
-<p>  <code>-n 4</code> 并行 worker 覆盖掉，页面被顶掉后整片用例红。反证配方：起一个循环覆盖该路径的第三者进程，</p>
-<p>  用例应仍绿（探针：<code>bash scripts/probe-tmp-pollution.sh</code>，第三者循环覆盖该路径、期望 <code>TOTAL_FAILS=0</code>；</p>
-<p>  探针自带 <code>CHROMEDRIVER_REQUIRED=1</code> + 「必须真跑满 2 passed」两条防假绿，自身故意写 <code>/tmp</code> 属例外）。</p>
-<p>  Selenium 等待用 <code>WebDriverWait</code> 等「元素就位 + <code>document.readyState === 'complete'</code>」，勿用固定 <code>time.sleep</code>。</p>
-<p>  <strong>存量已清零（CL035）</strong>：落地时 <code>tests/</code> 有 25 处固定 <code>/tmp</code> 路径，现全部改为</p>
-<p>  <code>conftest.TmpDirMixin</code>（<code>setUpClass</code> 建 <code>mkdtemp</code>、<code>addClassCleanup</code> 清）或类内 <code>mkdtemp</code> + <code>addCleanup</code>；</p>
-<p>  守卫 <code>tests/test_selenium_infra.py::test_05_no_fixed_temp_paths_in_tests</code> 扫 <code>tests/<em>*/</em>.py</code>，</p>
-<p>  命中「带引号的 tmp 绝对路径」任一形态（<code>…/tmp/名</code>、纯 tmp 目录、tmp 目录常量后接拼接）即红，</p>
-<p>  除非同行 <code>noqa: tmp-path-guard</code>（现存两处是 <code>test_02</code> 的 <code>CHROMEDRIVER</code> <strong>env 取值字符串</strong>，不落盘）。</p>
-<p>  变异实证：<code>tmp 目录常量/'名'</code> 拼接形态曾被只查尾斜杠的旧判据漏掉（HG-SEC-238），现两种形态各注入一次均红；</p>
-<p>  <code>TmpDirMixin</code> 用 <code>addClassCleanup</code> 注册清理（<code>setUpClass</code> 中途抛错也会清；清理<strong>不</strong>放 <code>tearDownClass</code>，那种情况它根本不执行）。</p>
-<p>  为什么用测试而非探针守这条：它不是形状断言，退化实现（新夹具写死固定名）会真的让用例在并发下互顶。</p>
 <blockquote><div class="bq-line">用例计数与全量命令以 <code>AGENTS.md</code> 的「测试计数」子节为唯一权威（本节只写细则，不重复计数）。</div></blockquote>
 <ul>
-<li>组成：55 文件，共 107 subtests（下表为旧快照，缺 <code>test_table_default_state 10</code> / <code>test_split_span_empty 10</code> / <code>test_media_columns 14</code> / <code>test_link_safety 5</code> / <code>test_split_grid 13</code> / <code>test_baseline_gate 10</code> / <code>test_backfill_tool 4</code> / <code>test_selenium_infra 4</code>（3 例为 CL029 返工新增）；总计以 AGENTS.md「测试计数」为准）；test_issue_feedback 37 / test_help_contract 22 / test_sync_videos 21 / test_templates 23 / test_index_landing 18 / test_aliases 17 / test_drama_knowledge 16 / test_hermes_skills 15 / test_table_features 14 / test_json_output 14 / test_provinces_table 13 / test_prompt_site 13 / test_countries_table 13 / test_clipboard_fallback 12 / test_table_default_state 10 / test_demo_cmd 10 / test_the_price_you_choose_demo 8 / test_videos 8 / test_knowledge_sidebar 15 / test_doc_width 8 / test_word_count 7 / test_render_summary 7 / test_rebuild_refs 7 / test_history_tables 7 / test_doc_sidebar 7 / test_xss_escape 6 / test_url_state 6 / test_sticky_width 6 / test_prompt_cmd 6 / test_md_highlight 6 / test_heading_levels 6 / test_doc_bare 6 / test_demos_index 6 / test_corner_privacy 6 / test_initial_hidden_split 5 / test_knowledge_width 5 / test_split_detail 5 / test_slimdown_plan 17 / test_slimdown_frozen 2 / test_cli_version 5 / test_slide_h3_toggle 4 / test_datetime_clickmode 3）</li>
+<li>组成：57 文件，共 107 subtests（下表为旧快照，缺 <code>test_table_default_state 10</code> / <code>test_split_span_empty 10</code> / <code>test_media_columns 14</code> / <code>test_link_safety 5</code> / <code>test_split_grid 13</code> / <code>test_baseline_gate 10</code> / <code>test_backfill_tool 4</code> / <code>test_selenium_infra 4</code>（3 例为 CL029 返工新增）；总计以 AGENTS.md「测试计数」为准）；test_issue_feedback 37 / test_help_contract 22 / test_sync_videos 21 / test_templates 23 / test_index_landing 18 / test_aliases 17 / test_drama_knowledge 16 / test_hermes_skills 15 / test_table_features 14 / test_json_output 14 / test_provinces_table 13 / test_prompt_site 13 / test_countries_table 13 / test_clipboard_fallback 12 / test_table_default_state 10 / test_demo_cmd 10 / test_the_price_you_choose_demo 8 / test_videos 8 / test_knowledge_sidebar 15 / test_doc_width 8 / test_word_count 7 / test_render_summary 7 / test_rebuild_refs 7 / test_history_tables 7 / test_doc_sidebar 7 / test_xss_escape 6 / test_url_state 6 / test_sticky_width 6 / test_prompt_cmd 6 / test_md_highlight 6 / test_heading_levels 6 / test_doc_bare 6 / test_demos_index 6 / test_corner_privacy 6 / test_initial_hidden_split 5 / test_knowledge_width 5 / test_split_detail 5 / test_slimdown_plan 17 / test_slimdown_frozen 2 / test_cli_version 5 / test_slide_h3_toggle 4 / test_datetime_clickmode 3）</li>
 <li><strong>全量命令</strong>（pytest-xdist 并行，见 pytest.ini <code>addopts = -n 4</code>）：</li>
 </ul>
-<p>  <code>`</code>bash</p>
-<p>  python3 -m pytest tests/ -q -n 4     # 并行全量 (~55s)</p>
-<p>  python3 -m pytest tests/ -q -n 0     # 单线程调试</p>
-<p>  <code>`</code></p>
+<p><code>`</code>bash python3 -m pytest tests/ -q -n 4     # 并行全量 (~55s) python3 -m pytest tests/ -q -n 0     # 单线程调试</p>
+<p><code>`</code></p>
 <ul>
 <li><strong>等待机制约定</strong>：</li>
 </ul>
-<p>  - setUp 页面加载 wait 用 <code>WebDriverWait</code>（主元素：table <code>.data-table</code> / knowledge <code>.kw-tab</code> / doc <code>.doc-body</code> / slide <code>.slide-sidebar</code>）</p>
-<p>  - 交互 wait 用调低后的固定 sleep（0.3/0.4/0.5/0.6/0.8/0.9 → 减半；0.08/0.1/0.15/0.2/0.25 不动）</p>
-<p>  - sleep 调低用 <code>skills/test-speed-optimization/scripts/speedup_sleeps.py</code>（--dry-run/--apply/--restore）</p>
+<p>- setUp 页面加载 wait 用 <code>WebDriverWait</code>（主元素：table <code>.data-table</code> / knowledge <code>.kw-tab</code> / doc <code>.doc-body</code> / slide <code>.slide-sidebar</code>）</p>
+<p>- 交互 wait 用调低后的固定 sleep（0.3/0.4/0.5/0.6/0.8/0.9 → 减半；0.08/0.1/0.15/0.2/0.25 不动）</p>
+<p>- sleep 调低用 <code>skills/test-speed-optimization/scripts/speedup_sleeps.py</code>（--dry-run/--apply/--restore）</p>
 <ul>
 <li>依赖：<code>pytest-xdist＞=3.8.0</code>（见 requirements-dev.txt）</li>
 </ul>
 <h2 id="渲染基线门禁-cl029-v1-2-cl032-v1-3-cl032-尾项">渲染基线门禁（CL029 → v1.2 CL032 → v1.3 CL032 尾项）</h2>
-<p><code>scripts/baseline.py</code>：对<strong>可判定子集</strong>（5 个模板/样式源含 <code>layout-slide.html</code> + 2 个手写落地页 + <code>demos-index</code> 就地重建 + <strong>43 个可 verify 产物</strong> = <strong>51 项</strong>）钉 sha256+字节数，</p>
-<p>基线文件 <code>data/_render-baseline.json</code> 随仓入库（<code>version: 2</code>，带 <code>verified</code> 标记）。</p>
+<p><code>scripts/baseline.py</code>：对<strong>可判定子集</strong>（5 个模板/样式源含 <code>layout-slide.html</code> + 2 个手写落地页 + <code>demos-index</code> 就地重建 + <strong>43 个可 verify 产物</strong> = <strong>51 项</strong>）钉 sha256+字节数，基线文件 <code>data/_render-baseline.json</code> 随仓入库（<code>version: 2</code>，带 <code>verified</code> 标记）。</p>
 <pre><code class="language-bash">python3 scripts/baseline.py --check          # 0 一致 / 1 漂移 / 2 无基线 / 3 基线损坏
 python3 scripts/baseline.py --check --json   # {"ok","total","mismatches"}（错误分支也带 total+error）
 python3 scripts/baseline.py --verify         # 重渲比 sha：产物是否由当前模板产出
 python3 scripts/baseline.py --update         # 重建基线（默认先 --verify；落后则拒，--force 越权并标 verified=false）</code></pre>
 <ul>
-<li><strong>两道门 + 参数存在性钉子（HG-SEC-237）</strong>：<code>--check</code> 证「文件没被改过」；<code>--verify</code> 证「产物是当前模板产出的」。</li>
-</ul>
-<p>  <code>--verify</code> 的参数是<strong>从产物自己回收</strong>的 ⇒ 某次重建漏了 <code>--github-url</code>/<code>--home-url</code> 时，回收也一起消失、</p>
-<p>  verify 永远绿（实测：CL032 首次重刷 5 个产物丢 corner 而全绿）。故 <code>--update</code> 在基线里额外记</p>
-<p>  <code>corner</code>/<code>home</code> 存在性，<code>--check</code> 见「基线有、产物没有」即报 <code>param-lost:corner|home</code>。</p>
-<p>  变异实证：漏 <code>--github-url</code> 重生成 ⇒ <code>--check --json</code> 出现 1 条 <code>param-lost</code>；补回 ⇒ 49/49 一致。</p>
-<p>  <strong><code>--update</code> 同批也拦（HG-SEC-245）</strong>：漏参重建后立刻 <code>--update</code> 会被拒（rc=1，基线不动，提示按原参数重刷），</p>
-<p>  否则新基线会把 <code>corner:false</code> 写进去、钉子当场洗白；确属产品决策要摘角标时才 <code>--force</code>（并标 <code>verified=false</code>）。</p>
-<p>  后者用<strong>从产物回收的参数集</strong>（title/subtitle/welcome/corner/home 全从产物解析）重渲到临时目录比 sha，</p>
-<p>  脚本里不维护第二份参数副本 —— 参数漂移是 CL002 FIND-002 的老坑。</p>
-<ul>
-<li><strong>覆盖清单（v1.3）</strong>：table 5（countries / provinces / table-features / table-actions / hermes-skills）+ slide 1（slide-guide）</li>
-</ul>
-<p>  + doc 5（cli-guide / doc-guide / table-guide / knowledge-guide / doc-features-demo，md 源走<strong>同目录同名约定</strong></p>
-<p>  <code>demos/＜name＞.html</code> ← <code>demos/＜name＞.md</code>）+ knowledge 4（knowledge-demo / drama / chaitin / cloudwise，</p>
-<p>  台账逐页登记 <code>产物 → (kb-data, groups)</code>）= 基础 <strong>15 件判定</strong>；</p>
-<p>  <strong>+ 案例目录产物（v1.3 新增）</strong>：<code>demos/{chaitin,cloudwise,drama}/*.md</code> 有同名 html 的 19 件 doc 页自动列举</p>
-<p>  （<code>case_doc_products()</code>，新目录须显式加进 <code>CASE_DOC_DIRS</code>）+ <code>CASE_TABLE_PRODUCTS</code> 8 件 table 页</p>
-<p>  （4 个 drama timeline + 4 个 strategy）= <strong>42 件判定</strong>。</p>
-<ul>
-<li><strong>SKIP 逐条带理由（禁静默漏过），含目录型</strong>：<code>demos/demos-index.html</code>（就地重建型）/ <code>demos/index.html</code>（半手写落地页）/</li>
-</ul>
-<p>  <code>index.html</code>（仓根手写）/ <code>demos/slide-features-demo.html</code>（无 .md 源，手工同步）/ <code>demos/the-price-you-choose.html</code></p>
-<p>  （生成后注入层 rx-patch，CLI 直渲 ≠ 产物）；<code>CASE_SKIP</code> 里 <code>demos/chaitin/</code>（无 md 源的自建页，**展开时排除已判定的</p>
-<p>  <code>menu-design.html</code>**）/ <code>demos/slimdown/</code>（自建构建链 <code>scripts/build-slimdown.py</code>，重跑逐字节可复现）/</p>
-<p>  <code>demos/the-price-you-choose/</code>（md 源不在本仓；01-08 为旧 slug 跳转桩）。</p>
-<p>  3 个 drama strategy 表<strong>已由 CL038 回填后纳入判定</strong>（产物 10 列 / 源 JSON 原为 7 列，见下条）。</p>
-<p>  新增页面若不进 <code>build_jobs</code> 也不进 skip（单条或目录型），<code>test_08</code> 直接红；扫描面自 v1.3 起是 <code>demos/<em>*/</em>.html</code>（含子目录）。</p>
-<ul>
-<li><strong>产物 → 数据源回填（CL038）</strong>：页面被改过（列扩/收）而 <code>data/_＜x＞.json</code> 落后时，任何「按数据源重刷」都会</li>
-</ul>
-<p>  把页面改回去。回收工具 <code>scripts/backfill-table-json.py --pair ＜html＞=＜json＞ [--dry-run|--apply]</code>：</p>
-<p>  从产物取 <code>const COLUMNS/DATA</code> 写回源，并给<strong>字段级</strong>差异（不看 unified diff —— DATA 是压缩单行）。</p>
-<p>  旧行里产物已不渲染的字段（如 schema 迁移后拆成多列的 <code>idiom</code>）默认存顶层 <code>legacy: {字段: {行名: 值}}</code></p>
-<p>  （模板只序列化 columns/data ⇒ 顶层额外键不进产物，既保数据又不改页面字节）；<code>--drop-orphans</code> 才丢。</p>
-<p>  回填后判据 = 用新源重刷、<code>COLUMNS</code>/<code>DATA</code>/<code>title</code>/<code>corner</code> 四项与回填前逐字相等，方可纳入基线。</p>
-<ul>
-<li><strong>为什么不许 <code>--force</code> 常态化</strong>：产物落后于模板时重建基线，等于把「模板已前进、产物没重刷」的漂移一次性拍成绿</li>
-</ul>
-<p>  （复审实测就是这种状态：countries/provinces/table-features/table-actions/hermes-skills/slide-guide 六个产物都落后）。</p>
-<ul>
-<li><strong><code>verified</code> 的语义（CL040）</strong>：= 「本份基线是在 verify 绿、且无参数回归的前提下建立的」。</li>
-</ul>
-<p>  <code>--force</code> 也跑 verify（force 只解除拒绝，不再无条件写 true）；旧基线若带 <code>verified=false</code>，</p>
-<p>  普通 <code>--update</code> 一律拒 —— 否则「先 force 洗成 false、再普通 update」当场把钉子洗白，</p>
-<p>  而 <code>--verify</code> 因参数从产物回收永远抓不到（HG-SEC-249）。洗白要两次显式 <code>--force</code> 才回到 true。</p>
-<p>  <code>--check</code> 见 <code>verified=false</code> 时在 stderr 打 ⚠️（rc 不变，避免破坏既有 rc=0 断言）；</p>
-<p>  <code>--check --json</code> 带 <code>verified</code> 与 <code>drifted</code>（HG-SEC-261），其中 <code>drifted</code> 按<strong>不同产物</strong>计数——</p>
-<p>  同一产物既「内容变了」又「参数丢了」只算 1 项，判据条数另报（HG-SEC-266，旧口径 2/50 实为 1 件）。</p>
-<ul>
-<li>回填工具 <code>scripts/backfill-table-json.py</code> 的输入拒绝面（CL040）：源/产物行数不等或行标识重复 ⇒</li>
-</ul>
-<p>  <strong>rc=2 且不写盘</strong>（<code>--drop-orphans</code> 才放行并清掉既有 <code>legacy</code> 段）；字段差异按 `+新增带新值 /</p>
-<p>  -摘除带旧值 / ~变更带双值<code> 输出；</code>legacy` 里按行名 join 不到的键会报「悬空」。</p>
-<ul>
-<li>测试：<code>tests/test_baseline_gate.py</code> 13 例，全部在 <code>--root</code> 临时副本上跑（真仓零写入）：</li>
-</ul>
-<p>  未改绿 / 改一字节红且只报该项（含 stderr 漂移提示断言）/ JSON 形状 / 缺文件 / 无基线 exit 2 /</p>
-<p>  基线损坏 exit 3 / 产物落后时 <code>--update</code> 拒绝且 <code>--force</code> 标 <code>verified=false</code> / <code>--update</code> 复原 /</p>
-<p>  <em>*无页面漏网（jobs ∪ SKIP 覆盖 <code>demos/</em>.html</code>，子集 ⊇ 全部 jobs）/ doc·kb 作业带单源与回收标题 /</p>
-<p>  参数回归拒写 + 越权基线拒普通 --update + 二次 force 才恢复（test_10）**。</p>
-<p>  子集项数由测试 import <code>baseline.SUBSET</code> 现取，不再写死常数；文档里的「N 个可 verify 产物 / N 项」</p>
-<p>  也在 test_08 里与 <code>len(build_jobs)</code> / <code>len(SUBSET)</code> 绑死（改口径忘改文档即红）。</p>
-<ul>
-<li>测试：<code>tests/test_backfill_tool.py</code> 5 例（CL040）：行数不等拒写 / 行标识重复拒写 / 字段差异方向与真值 /</li>
-</ul>
-<p>  legacy 悬空键报告（含真数据三表零悬空）/ 改名当轮即报悬空（HG-SEC-260）；</p>
-<p>  坏路径给「输入不存在」+ rc=2 而非裸 traceback（HG-SEC-262）。夹具用 <code>mkdtemp</code> 子目录，脚本走 subprocess。</p></div>
+<li><strong>两道门 + 参数存在性钉子（HG-SEC-237）</strong>：<code>--check</code> 证「文件没被改过」；<code>--verify</code> 证「产物是当前模板产出的」。 <code>--verify</code> 的参数是<strong>从产物自己回收</strong>的 ⇒ 某次重建漏了 <code>--github-url</code>/<code>--home-url</code> 时，回收也一起消失、 verify 永远绿（实测：CL032 首次重刷 5 个产物丢 corner 而全绿）。故 <code>--update</code> 在基线里额外记 <code>corner</code>/<code>home</code> 存在性，<code>--check</code> 见「基线有、产物没有」即报 <code>param-lost:corner|home</code>。变异实证：漏 <code>--github-url</code> 重生成 ⇒ <code>--check --json</code> 出现 1 条 <code>param-lost</code>；补回 ⇒ 49/49 一致。 <strong><code>--update</code> 同批也拦（HG-SEC-245）</strong>：漏参重建后立刻 <code>--update</code> 会被拒（rc=1，基线不动，提示按原参数重刷），否则新基线会把 <code>corner:false</code> 写进去、钉子当场洗白；确属产品决策要摘角标时才 <code>--force</code>（并标 <code>verified=false</code>）。后者用<strong>从产物回收的参数集</strong>（title/subtitle/welcome/corner/home 全从产物解析）重渲到临时目录比 sha，脚本里不维护第二份参数副本 —— 参数漂移是 CL002 FIND-002 的老坑。</li>
+<li><strong>覆盖清单（v1.3）</strong>：table 5（countries / provinces / table-features / table-actions / hermes-skills）+ slide 1（slide-guide） + doc 5（cli-guide / doc-guide / table-guide / knowledge-guide / doc-features-demo，md 源走<strong>同目录同名约定</strong> <code>demos/＜name＞.html</code> ← <code>demos/＜name＞.md</code>）+ knowledge 4（knowledge-demo / drama / chaitin / cloudwise，台账逐页登记 <code>产物 → (kb-data, groups)</code>）= 基础 <strong>15 件判定</strong>； <strong>+ 案例目录产物（v1.3 新增）</strong>：<code>demos/{chaitin,cloudwise,drama}/*.md</code> 有同名 html 的 19 件 doc 页自动列举（<code>case_doc_products()</code>，新目录须显式加进 <code>CASE_DOC_DIRS</code>）+ <code>CASE_TABLE_PRODUCTS</code> 8 件 table 页（4 个 drama timeline + 4 个 strategy）= <strong>42 件判定</strong>。</li>
+<li><strong>SKIP 逐条带理由（禁静默漏过），含目录型</strong>：<code>demos/demos-index.html</code>（就地重建型）/ <code>demos/index.html</code>（半手写落地页）/ <code>index.html</code>（仓根手写）/ <code>demos/slide-features-demo.html</code>（无 .md 源，手工同步）/ <code>demos/the-price-you-choose.html</code> （生成后注入层 rx-patch，CLI 直渲 ≠ 产物）；<code>CASE_SKIP</code> 里 <code>demos/chaitin/</code>（无 md 源的自建页，<strong>展开时排除已判定的 <code>menu-design.html</code></strong>）/ <code>demos/slimdown/</code>（自建构建链 <code>scripts/build-slimdown.py</code>，重跑逐字节可复现）/ <code>demos/the-price-you-choose/</code>（md 源不在本仓；01-08 为旧 slug 跳转桩）。 3 个 drama strategy 表<strong>已由 CL038 回填后纳入判定</strong>（产物 10 列 / 源 JSON 原为 7 列，见下条）。新增页面若不进 <code>build_jobs</code> 也不进 skip（单条或目录型），<code>test_08</code> 直接红；扫描面自 v1.3 起是 <code>demos/<em>*/</em>.html</code>（含子目录）。</li>
+<li><strong>产物 → 数据源回填（CL038）</strong>：页面被改过（列扩/收）而 <code>data/_＜x＞.json</code> 落后时，任何「按数据源重刷」都会把页面改回去。回收工具 <code>scripts/backfill-table-json.py --pair ＜html＞=＜json＞ [--dry-run|--apply]</code>：从产物取 <code>const COLUMNS/DATA</code> 写回源，并给<strong>字段级</strong>差异（不看 unified diff —— DATA 是压缩单行）。旧行里产物已不渲染的字段（如 schema 迁移后拆成多列的 <code>idiom</code>）默认存顶层 <code>legacy: {字段: {行名: 值}}</code> （模板只序列化 columns/data ⇒ 顶层额外键不进产物，既保数据又不改页面字节）；<code>--drop-orphans</code> 才丢。回填后判据 = 用新源重刷、<code>COLUMNS</code>/<code>DATA</code>/<code>title</code>/<code>corner</code> 四项与回填前逐字相等，方可纳入基线。</li>
+<li><strong>为什么不许 <code>--force</code> 常态化</strong>：产物落后于模板时重建基线，等于把「模板已前进、产物没重刷」的漂移一次性拍成绿（复审实测就是这种状态：countries/provinces/table-features/table-actions/hermes-skills/slide-guide 六个产物都落后）。</li>
+<li><strong><code>verified</code> 的语义（CL040）</strong>：= 「本份基线是在 verify 绿、且无参数回归的前提下建立的」。 <code>--force</code> 也跑 verify（force 只解除拒绝，不再无条件写 true）；旧基线若带 <code>verified=false</code>，普通 <code>--update</code> 一律拒 —— 否则「先 force 洗成 false、再普通 update」当场把钉子洗白，而 <code>--verify</code> 因参数从产物回收永远抓不到（HG-SEC-249）。洗白要两次显式 <code>--force</code> 才回到 true。 <code>--check</code> 见 <code>verified=false</code> 时在 stderr 打 ⚠️（rc 不变，避免破坏既有 rc=0 断言）； <code>--check --json</code> 带 <code>verified</code> 与 <code>drifted</code>（HG-SEC-261），其中 <code>drifted</code> 按<strong>不同产物</strong>计数——同一产物既「内容变了」又「参数丢了」只算 1 项，判据条数另报（HG-SEC-266，旧口径 2/50 实为 1 件）。</li>
+<li>回填工具 <code>scripts/backfill-table-json.py</code> 的输入拒绝面（CL040）：源/产物行数不等或行标识重复 ⇒ <strong>rc=2 且不写盘</strong>（<code>--drop-orphans</code> 才放行并清掉既有 <code>legacy</code> 段）；字段差异按 <code>+新增带新值 / -摘除带旧值 / ~变更带双值</code> 输出；<code>legacy</code> 里按行名 join 不到的键会报「悬空」。</li>
+<li>测试：<code>tests/test_baseline_gate.py</code> 13 例，全部在 <code>--root</code> 临时副本上跑（真仓零写入）：未改绿 / 改一字节红且只报该项（含 stderr 漂移提示断言）/ JSON 形状 / 缺文件 / 无基线 exit 2 / 基线损坏 exit 3 / 产物落后时 <code>--update</code> 拒绝且 <code>--force</code> 标 <code>verified=false</code> / <code>--update</code> 复原 / <strong>无页面漏网（jobs ∪ SKIP 覆盖 <code>demos/*.html</code>，子集 ⊇ 全部 jobs）/ doc·kb 作业带单源与回收标题 / 参数回归拒写 + 越权基线拒普通 --update + 二次 force 才恢复（test_10）</strong>。子集项数由测试 import <code>baseline.SUBSET</code> 现取，不再写死常数；文档里的「N 个可 verify 产物 / N 项」也在 test_08 里与 <code>len(build_jobs)</code> / <code>len(SUBSET)</code> 绑死（改口径忘改文档即红）。</li>
+<li>测试：<code>tests/test_backfill_tool.py</code> 5 例（CL040）：行数不等拒写 / 行标识重复拒写 / 字段差异方向与真值 / legacy 悬空键报告（含真数据三表零悬空）/ 改名当轮即报悬空（HG-SEC-260）；坏路径给「输入不存在」+ rc=2 而非裸 traceback（HG-SEC-262）。夹具用 <code>mkdtemp</code> 子目录，脚本走 subprocess。</li>
+</ul></div>
   </div>
 </div>
 <script>

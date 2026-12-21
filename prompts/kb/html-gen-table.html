@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.16+tpl149e036c">
+<meta name="generator" content="html-gen v3.17+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>html-gen-table</title>
@@ -550,17 +550,11 @@ html-gen table -d data.json --title "项目列表" -o projects.html</code></pre>
   "options": {"pageSize": 30, "exportCSV": true, "rowSelect": true}
 }</code></pre>
 <h2 id="列配置-columns">列配置 (COLUMNS)</h2>
-<blockquote><div class="bq-line"><strong>键规范单一事实源</strong>: 列属性（22 键）、列类型（6 类）及其取值/默认值的完整定义只在</div><div class="bq-line"><strong><code>html-gen help table</code></strong> 的「列属性」「列类型」段（实现: <code>html-gen.py</code> 的</div><div class="bq-line"><code>TEMPLATE_CONTRACT['table']</code>，由 <code>tests/test_help_contract.py</code> 对 <code>layout-table.html</code></div><div class="bq-line">实测消费做双向守卫）。本篇不再维护键表 —— 复制即漂移（CL013 起因: 「默认收起」列属性</div><div class="bq-line">长期未被任何面向人的文档收录，下游据旧文档把正确写法判成「臆造属性」）。</div></blockquote>
+<blockquote><div class="bq-line"><strong>键规范单一事实源</strong>: 列属性（22 键）、列类型（6 类）及其取值/默认值的完整定义只在 <strong><code>html-gen help table</code></strong> 的「列属性」「列类型」段（实现: <code>html-gen.py</code> 的 <code>TEMPLATE_CONTRACT['table']</code>，由 <code>tests/test_help_contract.py</code> 对 <code>layout-table.html</code> 实测消费做双向守卫）。本篇不再维护键表 —— 复制即漂移（CL013 起因: 「默认收起」列属性长期未被任何面向人的文档收录，下游据旧文档把正确写法判成「臆造属性」）。</div></blockquote>
 <h3 id="用法要点-键名与取值以-html-gen-help-table-为准">用法要点（键名与取值以 `html-gen help table` 为准）</h3>
 <ul>
-<li><strong>列宽</strong> <code>width</code> 仅作初始值：列宽拖拽会记忆到 localStorage（<code>html-gen:table:col-widths</code>），</li>
-</ul>
-<p>  刷新后覆盖配置；改配置后需清 localStorage 或重新拖拽才生效。</p>
-<ul>
-<li><strong>两种「隐藏」语义不同</strong>：一种<strong>永不可见</strong>（表格/筛选/分栏详情全部排除），另一种是</li>
-</ul>
-<p>  <strong>默认收起</strong>且 ⚙️ 面板可开启、分栏详情仍全列渲染 —— 语义与键名对照见 help（此差异是 CL013 的直接动因）。</p>
-<ul>
+<li><strong>列宽</strong> <code>width</code> 仅作初始值：列宽拖拽会记忆到 localStorage（<code>html-gen:table:col-widths</code>），刷新后覆盖配置；改配置后需清 localStorage 或重新拖拽才生效。</li>
+<li><strong>两种「隐藏」语义不同</strong>：一种<strong>永不可见</strong>（表格/筛选/分栏详情全部排除），另一种是 <strong>默认收起</strong>且 ⚙️ 面板可开启、分栏详情仍全列渲染 —— 语义与键名对照见 help（此差异是 CL013 的直接动因）。</li>
 <li><strong>点击筛选默认关</strong>：单元格点击筛选必须显式开启；标签列（pills）的标签点击筛选默认开、可关。</li>
 <li><strong>HTML 转义默认开启</strong>（CL010 起）：只有显式关闭才豁免，不要把它当成 opt-in。</li>
 <li><strong>分栏模式列集</strong>：任一列标记为「分栏可见」时，分栏表只显示这些列；也可用选项显式指定分栏列集。</li>
@@ -568,8 +562,7 @@ html-gen table -d data.json --title "项目列表" -o projects.html</code></pre>
 <li><strong>中文排序</strong>设 <code>locale: "zh"</code>（走 <code>localeCompare(text, 'zh')</code>）。</li>
 </ul>
 <h3 id="操作按钮-actions">操作按钮 (actions)</h3>
-<p>操作按钮列（<code>type: "actions"</code>）的按钮子键与优先级（<code>copyKey</code> &gt; <code>hrefKey</code> &gt; <code>handler</code>/<code>desc</code>）</p>
-<p>见 <code>html-gen help table</code> 的「actions[] 操作按钮子键」段。示例：</p>
+<p>操作按钮列（<code>type: "actions"</code>）的按钮子键与优先级（<code>copyKey</code> &gt; <code>hrefKey</code> &gt; <code>handler</code>/<code>desc</code>）见 <code>html-gen help table</code> 的「actions[] 操作按钮子键」段。示例：</p>
 <pre><code class="language-json">{
   "icon": "📋",        // Emoji 图标
   "label": "复制",     // title 提示文本
@@ -579,8 +572,7 @@ html-gen table -d data.json --title "项目列表" -o projects.html</code></pre>
 }</code></pre>
 <p>只生效第一个匹配的模式；<code>handler</code> 为自定义 JS 函数名（模板调 <code>window.{handler}(event, row)</code>）。</p>
 <h2 id="tab-分类过滤-tabs">Tab 分类过滤 (TABS)</h2>
-<p>Tab 键（<code>key</code> / <code>label</code> / <code>field</code> / <code>match</code> / <code>contains</code> / <code>value</code>）、匹配语义与默认字段见</p>
-<p><code>html-gen help table</code> 的「Tab 属性」段。示例：</p>
+<p>Tab 键（<code>key</code> / <code>label</code> / <code>field</code> / <code>match</code> / <code>contains</code> / <code>value</code>）、匹配语义与默认字段见 <code>html-gen help table</code> 的「Tab 属性」段。示例：</p>
 <pre><code class="language-json">[
   {"key": "all", "label": "全部"},
   {"key": "Python", "label": "🐍 Python", "field": "lang"},
@@ -600,12 +592,9 @@ html-gen table -d data.json --title "项目列表" -o projects.html</code></pre>
 </ul>
 <p>即：普通单元格默认无筛选；需要按值筛选的列显式开启；标签列默认可点筛选。</p>
 <h2 id="全局选项-options">全局选项 (OPTIONS)</h2>
-<p>13 个 options 顶层键（含 <code>searchFields</code> / <code>showIndex</code> / <code>defaultFilter</code> / <code>feedback</code> /</p>
-<p><code>clickMode</code> 单数兼容别名）及其默认值见 <code>html-gen help table</code> 的「选项」段；</p>
-<p><code>options.feedback</code> 子键（5 项）见「options.feedback 子键」段。</p>
+<p>13 个 options 顶层键（含 <code>searchFields</code> / <code>showIndex</code> / <code>defaultFilter</code> / <code>feedback</code> / <code>clickMode</code> 单数兼容别名）及其默认值见 <code>html-gen help table</code> 的「选项」段； <code>options.feedback</code> 子键（5 项）见「options.feedback 子键」段。</p>
 <h2 id="url-状态分享">URL 状态分享 (🔗)</h2>
-<p>URL 状态键（<code>?tab</code> / <code>?q</code> / <code>?split</code>）的取值口径见 <code>html-gen help table</code> 的「URL 状态」段。</p>
-<p>行为：</p>
+<p>URL 状态键（<code>?tab</code> / <code>?q</code> / <code>?split</code>）的取值口径见 <code>html-gen help table</code> 的「URL 状态」段。行为：</p>
 <ul>
 <li>状态变化用 <code>history.replaceState</code> 静默同步（不产生历史记录），默认参数（空值）自动剔除</li>
 <li><strong>表头按钮区 <code>.table-header</code></strong>（CL036；CL005 原在 tabs 行居右）：🔗 分享按钮紧跟统计 pill，拷贝<strong>含当前视图</strong>的规范化 URL（<code>?tab&amp;q&amp;split&amp;density</code>；canonical copyText：execCommand('copy') 回退 + 失败反馈，headless 兼容）；🏠 home 入口（<code>--home-url</code> 注入，同容器 36px 圆角深底）。无 tab 页 <code>.tabs-row</code> 自动折叠（<code>no-tabs</code>）；<code>.tabs-actions</code> 容器保留但不放按钮（跨仓后处理依赖该锚点）</li>
@@ -692,16 +681,13 @@ html-gen table -d data.json --title "项目列表" -o projects.html</code></pre>
 <h2 id="任务">任务</h2>
 <p>使用 <code>html-gen table</code> 命令将 JSON 数据转为自包含 HTML 数据表格页。</p>
 <h2 id="数据规范">数据规范</h2>
-<p>四个顶层分区: <code>columns</code>（列定义）/ <code>data</code>（数据行, 别名 <code>rows</code>）/ <code>tabs</code>（标签页）/ <code>options</code>（选项）。</p>
-<p><strong>键名、取值与默认值一律以 <code>html-gen help table</code> 的键规范段为准</strong>（单一事实源: <code>html-gen.py</code> 的</p>
-<p><code>TEMPLATE_CONTRACT['table']</code>）。下列仅为写法示例 —— 示例可含键名, 规范以 help 为准:</p>
+<p>四个顶层分区: <code>columns</code>（列定义）/ <code>data</code>（数据行, 别名 <code>rows</code>）/ <code>tabs</code>（标签页）/ <code>options</code>（选项）。 <strong>键名、取值与默认值一律以 <code>html-gen help table</code> 的键规范段为准</strong>（单一事实源: <code>html-gen.py</code> 的 <code>TEMPLATE_CONTRACT['table']</code>）。下列仅为写法示例 —— 示例可含键名, 规范以 help 为准:</p>
 <pre><code class="language-">columns: [{key, label, type, width, preview, onCellClick}]
 data:    [{&lt;字段名&gt;: &lt;值&gt;}]
 tabs:    [{key, label, field}]
 options: {pageSize, exportCSV, search, columnsSplit}</code></pre>
 <h2 id="列类型">列类型</h2>
-<p>文本(默认) / 数值 / 日期 / 标签 / 视频 / 操作按钮 六类; 取值名与排序口径见</p>
-<p><code>html-gen help table</code> 的「列类型」段。</p>
+<p>文本(默认) / 数值 / 日期 / 标签 / 视频 / 操作按钮 六类; 取值名与排序口径见 <code>html-gen help table</code> 的「列类型」段。</p>
 <h2 id="默认行为须知">默认行为须知</h2>
 <ul>
 <li>标签点击筛选默认开、单元格快速筛选默认关（两者均可在列属性覆盖, 键名与默认值见 help「列属性」段）</li>

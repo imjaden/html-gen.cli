@@ -2,7 +2,7 @@
 <!-- hm-docs-src-sha256: b89a2321cdb5023090b95c5d4b9770dee87d9a1448a923e9ae2332fdd3b20931 -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.16+tpl149e036c">
+<meta name="generator" content="html-gen v3.17+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CLI 全解</title>
@@ -579,8 +579,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <tr>
 <td><code>demo</code></td>
 <td>demo 列表与详情</td>
-<td>`list\</td>
-<td>＜name＞<code>；</code>--rebuild`</td>
+<td><code>list|＜name＞</code>；<code>--rebuild</code></td>
 <td>文本/HTML</td>
 </tr>
 </tbody></table>
@@ -720,10 +719,7 @@ html-gen prompt --site --dir ＜path＞ # 输出目录覆盖（测试/临时预�
   "output": "demos/videos-table.html"   // 可选；与 CLI -o 二选一
 }</code></pre>
 <ul>
-<li>中断文案（<code>--quiet</code> 下也打印，错误不静默）：</li>
-</ul>
-<p>  <code>❌ 未指定输出文件: 请补充 -o ＜output.html＞，或 JSON 顶层加 "output": "demos/xxx.html"</code></p>
-<ul>
+<li>中断文案（<code>--quiet</code> 下也打印，错误不静默）： <code>❌ 未指定输出文件: 请补充 -o ＜output.html＞，或 JSON 顶层加 "output": "demos/xxx.html"</code></li>
 <li>中断必须位于写盘之前；简单数组格式（无元数据能力）CLI-only，同样触发中断。</li>
 <li>knowledge 结构化键 = <code>items</code>/<code>data</code>（与 table 的 <code>columns</code> 不同），<code>output</code> 取 dict 顶层；groups 文件不带 output。</li>
 <li>路径基准 = 命令执行 cwd（与 -o 一致）；不校验 .html 后缀；不保护覆盖（与现状一致）。</li>

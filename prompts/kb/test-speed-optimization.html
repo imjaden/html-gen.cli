@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.16+tpl149e036c">
+<meta name="generator" content="html-gen v3.17+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>test-speed-optimization</title>
@@ -525,20 +525,16 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <ul>
 <li><strong>sleep 分布统计</strong>：扫描 tests/*.py 统计 <code>time.sleep(X)</code> 分布，定位大值 sleep</li>
 </ul>
-<p>   <code>`</code>python</p>
-<p>   import re</p>
-<p>   from pathlib import Path</p>
-<p>   for f in sorted(Path('tests').glob('test_*.py')):</p>
-<p>       sleeps = re.findall(r'time\.sleep\(([\d.]+)\)', f.read_text())</p>
-<p>       # 按值聚合计次</p>
-<p>   <code>`</code></p>
+<p><code>`</code>python import re from pathlib import Path for f in sorted(Path('tests').glob('test_*.py')): sleeps = re.findall(r'time\.sleep\(([\d.]+)\)', f.read_text())</p>
+<p># 按值聚合计次</p>
+<p><code>`</code></p>
 <ul>
 <li><strong>--durations 定位</strong>：<code>pytest tests/ -q --durations=10</code> 看最慢的 10 个用例</li>
 <li><strong>区分 sleep 类型</strong>：</li>
 </ul>
-<p>   - setUp 页面加载 wait（<code>get()</code> 后的大 sleep）→ 用 WebDriverWait（D'）</p>
-<p>   - 交互 wait（点击后的小 sleep）→ 调低映射（D）</p>
-<p>   - localStorage 上下文 wait（clear 前的 sleep）→ 保持或微调</p>
+<p>- setUp 页面加载 wait（<code>get()</code> 后的大 sleep）→ 用 WebDriverWait（D'）</p>
+<p>- 交互 wait（点击后的小 sleep）→ 调低映射（D）</p>
+<p>- localStorage 上下文 wait（clear 前的 sleep）→ 保持或微调</p>
 <h2 id="三方案">三方案</h2>
 <h3 id="方案-c-pytest-xdist-并行-最大收益-零逻辑风险">方案 C — pytest-xdist 并行（最大收益，零逻辑风险）</h3>
 <pre><code class="language-ini"># pytest.ini

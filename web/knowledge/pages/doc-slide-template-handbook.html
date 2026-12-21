@@ -2,7 +2,7 @@
 <!-- hm-docs-src-sha256: 299da62695605103f83ac9013376aea23ab44a9cf8a26ba02be07aff7df7ef30 -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.16+tpl149e036c">
+<meta name="generator" content="html-gen v3.17+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>doc/slide 模板</title>
@@ -559,10 +559,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <tr>
 <td>doc-body 四级宽度</td>
 <td>2026-08-19（xwide 2026-11-28）</td>
-<td>`?width=narrow\</td>
-<td>medium\</td>
-<td>wide\</td>
-<td>xwide`</td>
+<td><code>?width=narrow|medium|wide|xwide</code></td>
 <td>review PASS 100/A</td>
 </tr>
 <tr>
@@ -763,9 +760,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 </tr>
 <tr>
 <td>M4-1(🔴)</td>
-<td>第二道 URL 闸门 `/^(https?:</td>
-<td>\/</td>
-<td>~\/)/<code> 不匹配纯文件名 → 复制+toast 静默失效；修复 = 正则加 </code>[\w.\- ]+$` 分支</td>
+<td>第二道 URL 闸门 <code>/^(https?:|\/|~\/)/</code> 不匹配纯文件名 → 复制+toast 静默失效；修复 = 正则加 <code>[\w.\- ]+$</code> 分支</td>
 </tr>
 <tr>
 <td>slide 处理</td>

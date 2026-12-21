@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.16+tpl149e036c">
+<meta name="generator" content="html-gen v3.17+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>方案B · Markdown 规范说明</title>
@@ -624,15 +624,15 @@ def hello():
 </tr></thead><tbody>
 <tr>
 <td><strong>重音符号</strong></td>
-<td>必须用反引号 <code>` </code> <code>`，不支持 </code>~~~`</td>
+<td>必须用反引号 <code>` </code> <code>`，不支持 </code>~~~` |</td>
 </tr>
 <tr>
 <td><strong>最小 3 个</strong></td>
-<td><code> </code><code>` </code> 及以上</td>
+<td><code> </code><code>` </code> 及以上 |</td>
 </tr>
 <tr>
 <td><strong>语言标识</strong></td>
-<td>开 fence 后跟语言名，如 <code> </code><code>`python </code></td>
+<td>开 fence 后跟语言名，如 <code> </code><code>`python </code> |</td>
 </tr>
 <tr>
 <td><strong>关闭</strong></td>
@@ -662,14 +662,14 @@ def hello():
 <td>关闭行后另起一行写文字</td>
 </tr>
 <tr>
-<td>代码块内 <code> </code> <code>`</code> <code>` </code> 文字`</td>
-<td>同上一</td>
-<td>外层用 4 反引号 <code>`</code><code> </code><code>`</code><code>` </code><code>`</code></td>
+<td>代码块内 <code> </code> <code>`</code> <code>` </code> 文字<code> | 同上一 | 外层用 4 反引号 </code><code>`</code> <code>`</code><code>`</code> <code>`</code>` |</td>
+<td></td>
+<td></td>
 </tr>
 <tr>
 <td>用 <code>~~~</code> 围栏</td>
 <td>不识别，当普通文本</td>
-<td>用 <code>`</code></td>
+<td>用 <code>`</code> |</td>
 </tr>
 </tbody></table>
 <hr>
@@ -686,16 +686,11 @@ def hello():
 </tr></thead><tbody>
 <tr>
 <td><strong>行首</strong></td>
-<td>每行必须以 `\</td>
-<td>` 开头</td>
+<td>每行必须以 <code>|</code> 开头</td>
 </tr>
 <tr>
 <td><strong>分隔行</strong></td>
-<td>第二行 `\</td>
-<td>:---\</td>
-<td>:---\</td>
-<td>:---:\</td>
-<td>` 标记对齐方式</td>
+<td>第二行 <code>|:---|:---|:---:|</code> 标记对齐方式</td>
 </tr>
 <tr>
 <td><strong>对齐</strong></td>
@@ -716,8 +711,7 @@ def hello():
 <th>后果</th>
 </tr></thead><tbody>
 <tr>
-<td>行首无 `\</td>
-<td>`</td>
+<td>行首无 <code>|</code></td>
 <td>不被识别为表格</td>
 </tr>
 <tr>
@@ -955,7 +949,7 @@ def hello():
 <tr>
 <td><code>~~~</code> 代码围栏</td>
 <td>渲染器限制</td>
-<td>用 <code> </code><code>` </code></td>
+<td>用 <code> </code><code>` </code> |</td>
 </tr>
 <tr>
 <td><code>!<a href="url" target="_blank" rel="noopener">图片</a></code></td>

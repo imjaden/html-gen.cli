@@ -2,7 +2,7 @@
 <!-- hm-docs-src-sha256: 201eb39c3a4102b72de3b41c43e131aad59cb904c5001aba06db1714fcccd375 -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.16+tpl149e036c">
+<meta name="generator" content="html-gen v3.17+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>table 模板</title>
@@ -591,9 +591,9 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <ul>
 <li>三种行为模式，<strong>优先级 <code>copyKey</code> &gt; <code>hrefKey</code> &gt; <code>desc</code>（只生效第一个匹配）</strong>：</li>
 </ul>
-<p>  - <code>copyKey</code>：复制行数据指定字段到剪贴板（copyAction → clipboard + execCommand fallback + toast）；</p>
-<p>  - <code>hrefKey</code>：<code>window.open(url, '_blank', 'noopener,noreferrer')</code> 新标签打开；</p>
-<p>  - <code>desc</code>：点击弹 Toast 展示 <code>＜icon＞ ＜label＞: ＜desc＞</code>，2.5s 自动消失（demo 模式）。</p>
+<p>- <code>copyKey</code>：复制行数据指定字段到剪贴板（copyAction → clipboard + execCommand fallback + toast）；</p>
+<p>- <code>hrefKey</code>：<code>window.open(url, '_blank', 'noopener,noreferrer')</code> 新标签打开；</p>
+<p>- <code>desc</code>：点击弹 Toast 展示 <code>＜icon＞ ＜label＞: ＜desc＞</code>，2.5s 自动消失（demo 模式）。</p>
 <ul>
 <li>ActionButton 字段：<code>icon</code>(emoji)/<code>label</code>(title 提示)/<code>copyKey?</code>/<code>hrefKey?</code>/<code>desc?</code>/<code>class?</code>；三模式可同列混合。</li>
 <li>所有 onclick 必须 <code>event.stopPropagation()</code>（防触发行点击/分栏）；URL 入 onclick 用 <code>JSON.stringify(...).replace(/"/g,'&amp;quot;')</code> 转义。</li>
@@ -1002,9 +1002,7 @@ countries:
 <li>设计 D6 一处路径 <code>demos/countries/countries.html</code> 为文档笔误（实际根路径 <code>demos/countries.html</code>）。</li>
 </ul>
 <h2 id="9-github-issue-反馈通道-cl009-2026-09-10">9. GitHub Issue 反馈通道（CL009，2026-09-10）</h2>
-<p>读者在 A 型表格发现数据错误 → 分栏预览 header 的 ✏️ 按钮 → GitHub Issue Form（预填上下文）→</p>
-<p><code>scripts/countries-issue-sync.py</code> 白名单校验写回 → 重建产物。原则：静态站无后端，页面只负责</p>
-<p>「发起」，解析与写回全部在本地脚本完成（先 dry-run 后 apply）。</p>
+<p>读者在 A 型表格发现数据错误 → 分栏预览 header 的 ✏️ 按钮 → GitHub Issue Form（预填上下文）→ <code>scripts/countries-issue-sync.py</code> 白名单校验写回 → 重建产物。原则：静态站无后端，页面只负责「发起」，解析与写回全部在本地脚本完成（先 dry-run 后 apply）。</p>
 <table><thead><tr>
 <th>环节</th>
 <th>载体</th>
@@ -1051,9 +1049,7 @@ countries:
 <td>固化 <code>--github-url</code>/<code>--home-url</code>/<code>--favicon</code>/<code>--feedback-repo</code>；apply 时打印 <code>[执行]</code></td>
 </tr>
 </tbody></table>
-<p>已知边界：预填字段可被人工篡改（靠白名单 + 人工 dry-run 兜底）；videos 列不走本通道（归 videos syncer）；</p>
-<p>doc / knowledge / slide 模板无「数据行」概念不适用。设计:</p>
-<p><code>documents/solutions/countries-issue-feedback-design-v1.1-20260910.md</code>。</p>
+<p>已知边界：预填字段可被人工篡改（靠白名单 + 人工 dry-run 兜底）；videos 列不走本通道（归 videos syncer）； doc / knowledge / slide 模板无「数据行」概念不适用。设计: <code>documents/solutions/countries-issue-feedback-design-v1.1-20260910.md</code>。</p>
 <h2 id="10-参考文档">10. 参考文档</h2>
 <ul>
 <li>保留原位：features.md、layout-table.html、html-gen.py、scripts/tool-table-videos-syncer.py、data/_countries-data.json、demos/countries.html、review-log.md / .review-level.yaml（历史不追改）。</li>

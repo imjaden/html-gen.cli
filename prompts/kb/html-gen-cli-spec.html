@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.16+tpl149e036c">
+<meta name="generator" content="html-gen v3.17+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>html-gen-cli-spec</title>
@@ -515,17 +515,12 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
       <h1>html-gen-cli-spec</h1>
       <div class="meta">字数: 1,070 · 阅读约 3 分钟<span class="meta-path"> · 路径: <code>html-gen-cli-spec.md</code></span></div>
     </div>
-    <div class="doc-body" id="docBody"><blockquote><div class="bq-line">本文档定义 html-gen 项目的 CLI 规范（对齐 hermes-manager 治理规范</div><div class="bq-line">「CLI 规范」条目 + cli-args-reference.md 统一 JSON 信封）。</div><div class="bq-line">2026-08-19 定稿（决策: 1B 2A 3B 4A 5C 6A 7A）。</div></blockquote>
+    <div class="doc-body" id="docBody"><blockquote><div class="bq-line">本文档定义 html-gen 项目的 CLI 规范（对齐 hermes-manager 治理规范「CLI 规范」条目 + cli-args-reference.md 统一 JSON 信封）。</div><div class="bq-line">2026-08-19 定稿（决策: 1B 2A 3B 4A 5C 6A 7A）。</div></blockquote>
 <h2 id="1-入口与命名">1. 入口与命名</h2>
 <ul>
 <li>入口: <code>html-gen.py</code>（argparse 子指令分发, <code>main()</code> 内 <code>add_subparsers</code>）</li>
 <li>辅助脚本: <code>company-report.py</code>（独立入口, 不并入 html-gen 主 CLI）</li>
-<li>Handler 命名: <code>cmd_{指令}</code>（如 <code>cmd_doc</code> / <code>cmd_slide</code> / <code>cmd_table</code> /</li>
-</ul>
-<p>  <code>cmd_knowledge</code> / <code>cmd_prompt</code> / <code>cmd_demo</code> / <code>cmd_help</code>）</p>
-<p>  —— 为 hermes-manager <code>handle_{指令}</code> 惯例的项目变体（cmd_ 前缀,</p>
-<p>  语义等价, 2026-08-19 决策保留不改）</p>
-<ul>
+<li>Handler 命名: <code>cmd_{指令}</code>（如 <code>cmd_doc</code> / <code>cmd_slide</code> / <code>cmd_table</code> / <code>cmd_knowledge</code> / <code>cmd_prompt</code> / <code>cmd_demo</code> / <code>cmd_help</code>）—— 为 hermes-manager <code>handle_{指令}</code> 惯例的项目变体（cmd_ 前缀, 语义等价, 2026-08-19 决策保留不改）</li>
 <li>分发: <code>{'help': cmd_help, ...}<a href="args" target="_blank" rel="noopener">args.command</a></code>（dict 映射）</li>
 </ul>
 <h2 id="2-子指令表">2. 子指令表</h2>
@@ -570,31 +565,20 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <td>文本 / JSON</td>
 </tr>
 </tbody></table>
-<blockquote><div class="bq-line"><strong>参数（必填 / 可选 / 默认 / env 兜底）不在本文档枚举</strong> —— 单一事实源是</div><div class="bq-line"><code>html-gen help &lt;type&gt;</code> 的「CLI 参数」段（实现: <code>html-gen.py</code> 的 <code>TEMPLATE_CONTRACT[type]['cli']</code>，</div><div class="bq-line">由 <code>tests/test_help_contract.py</code> 对 argparse 实测提取做双向守卫）。复制到本文档即漂移。</div></blockquote>
+<blockquote><div class="bq-line"><strong>参数（必填 / 可选 / 默认 / env 兜底）不在本文档枚举</strong> —— 单一事实源是 <code>html-gen help &lt;type&gt;</code> 的「CLI 参数」段（实现: <code>html-gen.py</code> 的 <code>TEMPLATE_CONTRACT[type]['cli']</code>，由 <code>tests/test_help_contract.py</code> 对 argparse 实测提取做双向守卫）。复制到本文档即漂移。</div></blockquote>
 <h3 id="2-1-cl036-新增-跨仓契约面">2.1 CL036 新增（跨仓契约面）</h3>
 <ul>
 <li><code>html-gen help &lt;topic&gt; --json</code>：机器可读契约（<code>{status,data,error}</code> 信封；<code>data.contract</code> + <code>data.template_stamps</code>），跨仓生成器可在生成前比对键集合与模板指纹。</li>
 <li><code>html-gen table --strict</code>：未知配置键 ⇒ exit 2（缺省仅 stderr 告警）。</li>
-<li>未知键告警带稳定令牌 <code>WARN_UNKNOWN_KEY</code>（写 stderr，<code>--quiet</code> 不吞），调用方 <code>grep</code> 即可感知，不必解析中文。</li>
-</ul>
-<p>  覆盖面如实：仅 <code>columns[].&lt;属性&gt;</code> / <code>columns[].type</code> / <code>options.&lt;键&gt;</code>（含 <code>options.feedback.&lt;子键&gt;</code>）三类；</p>
-<p>  <code>data[]</code> 行内字段名与 <code>col.actions[]</code>/<code>col.videos</code> 嵌套项<strong>不校验</strong>。</p>
-<ul>
+<li>未知键告警带稳定令牌 <code>WARN_UNKNOWN_KEY</code>（写 stderr，<code>--quiet</code> 不吞），调用方 <code>grep</code> 即可感知，不必解析中文。覆盖面如实：仅 <code>columns[].&lt;属性&gt;</code> / <code>columns[].type</code> / <code>options.&lt;键&gt;</code>（含 <code>options.feedback.&lt;子键&gt;</code>）三类； <code>data[]</code> 行内字段名与 <code>col.actions[]</code>/<code>col.videos</code> 嵌套项<strong>不校验</strong>。</li>
 <li>产物 <code>&lt;head&gt;</code> 注入 <code>&lt;meta name="generator" content="html-gen v{ver}+tpl{sha8}"&gt;</code>（模板指纹，供 drift 检测）。</li>
 </ul>
 <h2 id="3-参数惯例-对齐-cli-args-reference-md">3. 参数惯例（对齐 cli-args-reference.md）</h2>
 <ul>
-<li>长形 flag 是键（如 <code>--data</code> / <code>--output</code> / <code>--input</code> / <code>--groups</code>），短形仅为别名：</li>
+<li>长形 flag 是键（如 <code>--data</code> / <code>--output</code> / <code>--input</code> / <code>--groups</code>），短形仅为别名： <code>-d</code> / <code>-o</code> / <code>-i</code> / <code>-g</code>（短形不计入契约 <code>cli</code> 键集）。</li>
+<li>逐模板长形 flag 清单、默认值、<code>HTML_GEN_*</code> env 兜底与「显式空串禁用」约定: <code>html-gen help doc|slide|table|knowledge</code> 的「CLI 参数」段。</li>
+<li><code>--json</code> / <code>--brief</code> / <code>--site</code> / <code>--dir</code>（prompt）与 <code>--json</code> / <code>--all</code> / <code>--open</code> / <code>--rebuild</code>（demo）属<strong>手写帮助主题</strong>（描述 CLI 子命令而非数据契约），见 <code>html-gen help prompt|demo</code>。</li>
 </ul>
-<p>  <code>-d</code> / <code>-o</code> / <code>-i</code> / <code>-g</code>（短形不计入契约 <code>cli</code> 键集）。</p>
-<ul>
-<li>逐模板长形 flag 清单、默认值、<code>HTML_GEN_*</code> env 兜底与「显式空串禁用」约定:</li>
-</ul>
-<p>  <code>html-gen help doc|slide|table|knowledge</code> 的「CLI 参数」段。</p>
-<ul>
-<li><code>--json</code> / <code>--brief</code> / <code>--site</code> / <code>--dir</code>（prompt）与 <code>--json</code> / <code>--all</code> / <code>--open</code> /</li>
-</ul>
-<p>  <code>--rebuild</code>（demo）属<strong>手写帮助主题</strong>（描述 CLI 子命令而非数据契约），见 <code>html-gen help prompt|demo</code>。</p>
 <h2 id="4-json-统一信封-checkpoint-协议">4. --json 统一信封（checkpoint 协议）</h2>
 <p><code>prompt</code> / <code>demo</code> 子指令的 <code>--json</code> 输出统一使用 checkpoint 信封:</p>
 <pre><code class="language-json">{"status": "ok", "error": "", "data": ...}        // 成功
@@ -622,30 +606,19 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <h2 id="5-skills-与-profile-运行时-skill-的关系-2026-09-17-实测订正">5. skills/ 与 profile 运行时 skill 的关系（2026-09-17 实测订正）</h2>
 <blockquote><div class="bq-line">⚠️ 旧表述（「真源 = dev profile，编辑后 <code>cp -R</code> 覆盖项目副本」）<strong>已作废</strong> —— 与实测不符。</div></blockquote>
 <ul>
-<li>两侧是<strong>命名相同的两套独立文档</strong>（内容 / 版本 / 语言均不同）。实测: <code>html-gen-table</code> 仓内 209 行·中文·v2.4.0</li>
-</ul>
-<p>  vs dev profile 544 行·英文·v4.0.0；<code>html-gen-doc</code> 68 行 vs 143 行；ops 侧 <code>html-gen-knowledge</code> 102 行（含「工作流 / 踩坑」段）。</p>
-<p>  仓内副本被 <code>html-gen prompt</code> / <code>--site</code> 消费（生成 <code>prompts/</code>），profile 侧是 agent 运行时加载处。</p>
-<ul>
+<li>两侧是<strong>命名相同的两套独立文档</strong>（内容 / 版本 / 语言均不同）。实测: <code>html-gen-table</code> 仓内 209 行·中文·v2.4.0 vs dev profile 544 行·英文·v4.0.0；<code>html-gen-doc</code> 68 行 vs 143 行；ops 侧 <code>html-gen-knowledge</code> 102 行（含「工作流 / 踩坑」段）。仓内副本被 <code>html-gen prompt</code> / <code>--site</code> 消费（生成 <code>prompts/</code>），profile 侧是 agent 运行时加载处。</li>
 <li><strong>同步纪律</strong>（任何方向都必须先逐文件 diff 分类）:</li>
 </ul>
-<p>  - 单向缺行（副本零独有行）= <strong>陈旧</strong> → 可定向 <code>cp</code>（改前 <code>tar</code> 备份 + 改后双侧 <code>sha256</code> 比对）</p>
-<p>  - 含副本独有行 = <strong>变体</strong> → <strong>禁止强行对齐</strong>（会抹掉 profile 定制内容）</p>
-<p>  - 副本无该文件 = 缺失 → <strong>不新建</strong>（除非确认该 profile 确实需要）</p>
+<p>- 单向缺行（副本零独有行）= <strong>陈旧</strong> → 可定向 <code>cp</code>（改前 <code>tar</code> 备份 + 改后双侧 <code>sha256</code> 比对）</p>
+<p>- 含副本独有行 = <strong>变体</strong> → <strong>禁止强行对齐</strong>（会抹掉 profile 定制内容）</p>
+<p>- 副本无该文件 = 缺失 → <strong>不新建</strong>（除非确认该 profile 确实需要）</p>
 <ul>
-<li>实测分布（2026-09-17）: 副本存在于 <code>dev</code> / <code>ops</code> / <code>summarizer</code> 三个 profile；<code>html-gen-slide/SKILL.md</code> 属陈旧（已同步），</li>
-</ul>
-<p>  <code>html-gen-{table,doc}</code> 与 ops 的 <code>html-gen-knowledge</code> 属变体（不同步），<code>references/table-demo-prompt.md</code> 在 profile 侧不存在（不新建）；</p>
-<p>  <code>~/.hermes/skills/</code>（default 运行时）无副本。</p>
-<ul>
+<li>实测分布（2026-09-17）: 副本存在于 <code>dev</code> / <code>ops</code> / <code>summarizer</code> 三个 profile；<code>html-gen-slide/SKILL.md</code> 属陈旧（已同步）， <code>html-gen-{table,doc}</code> 与 ops 的 <code>html-gen-knowledge</code> 属变体（不同步），<code>references/table-demo-prompt.md</code> 在 profile 侧不存在（不新建）； <code>~/.hermes/skills/</code>（default 运行时）无副本。</li>
 <li>⇒ <strong>本仓 <code>skills/</strong></code> 的改动不会自动传播到 profile（反之亦然）**；「两侧一致」不是不变式，勿按旧命令盲抄。</li>
 </ul>
 <h2 id="6-审计入口">6. 审计入口</h2>
 <ul>
-<li><code>hm check cli &lt;path&gt;</code>（治理规范 CLI 规范条目）: 检查 --json 检出 +</li>
-</ul>
-<p>  handle_{指令} 命名 + help/version 内置</p>
-<ul>
+<li><code>hm check cli &lt;path&gt;</code>（治理规范 CLI 规范条目）: 检查 --json 检出 + handle_{指令} 命名 + help/version 内置</li>
 <li>本规范文件: <code>html-gen/skills/html-gen-cli-spec/SKILL.md</code></li>
 </ul></div>
   </div>

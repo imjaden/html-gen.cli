@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.16+tpl149e036c">
+<meta name="generator" content="html-gen v3.17+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>html-gen</title>
@@ -629,13 +629,7 @@ curl -s https://html-gen.cli.jaden.tech/prompts/all.md         # 全量合集</c
 </tr>
 <tr>
 <td>表格</td>
-<td>`\</td>
-<td>A \</td>
-<td>B \</td>
-<td><code> + </code>\</td>
-<td>:---\</td>
-<td>:---\</td>
-<td>`</td>
+<td><code>| A | B |</code> + <code>|:---|:---|</code></td>
 <td>第二行为对齐分隔行</td>
 </tr>
 <tr>
@@ -705,8 +699,7 @@ curl -s https://html-gen.cli.jaden.tech/prompts/all.md         # 全量合集</c
 &gt; **Danger:** ...   &gt; **危险**：...
 &gt; **Caution:** ...  &gt; **注意**：...</code></pre>
 <h2 id="b-型-文档阅读-doc">B 型 · 文档阅读 (doc)</h2>
-<p><strong>输入</strong>: Markdown 文件  </p>
-<p><strong>输出</strong>: 侧边栏 TOC + 内容区 HTML 文档</p>
+<p><strong>输入</strong>: Markdown 文件 <strong>输出</strong>: 侧边栏 TOC + 内容区 HTML 文档</p>
 <p>自动功能：</p>
 <ul>
 <li>从 h2/h3 生成侧边栏目录，点击平滑滚动</li>
@@ -723,8 +716,7 @@ curl -s https://html-gen.cli.jaden.tech/prompts/all.md         # 全量合集</c
 
 &gt; 默认隐藏侧边栏/工具栏（Bare 模式）；独立完整浏览加 `?sidebar=1&amp;toolbar=1` --title "标题" --subtitle "副标题"</code></pre>
 <h2 id="d-型-幻灯片-slide">D 型 · 幻灯片 (slide)</h2>
-<p><strong>输入</strong>: Markdown 文件（每个 <code>##</code> 为一页）  </p>
-<p><strong>输出</strong>: h2 分页幻灯片 + 底部圆点导航</p>
+<p><strong>输入</strong>: Markdown 文件（每个 <code>##</code> 为一页） <strong>输出</strong>: h2 分页幻灯片 + 底部圆点导航</p>
 <p>自动功能：</p>
 <ul>
 <li>封面页（h1 标题 + 副标题 + 元信息 + 节数统计）</li>
@@ -740,8 +732,7 @@ curl -s https://html-gen.cli.jaden.tech/prompts/all.md         # 全量合集</c
 <p><strong>用法</strong>:</p>
 <pre><code class="language-shell">html-gen slide -i slides.md -o slides.html --title "标题" --subtitle "副标题"</code></pre>
 <h2 id="a-型-数据表格-table">A 型 · 数据表格 (table)</h2>
-<p><strong>输入</strong>: JSON 数据（简单数组 或 结构化对象）  </p>
-<p><strong>输出</strong>: 可搜索/排序/分页的交互表格</p>
+<p><strong>输入</strong>: JSON 数据（简单数组 或 结构化对象） <strong>输出</strong>: 可搜索/排序/分页的交互表格</p>
 <h3 id="简单格式">简单格式</h3>
 <pre><code class="language-json">[{"名称": "项目A", "数量": 10}, {"名称": "项目B", "数量": 20}]</code></pre>
 <p>列名自动从首条 key 推导。</p>
@@ -767,8 +758,7 @@ curl -s https://html-gen.cli.jaden.tech/prompts/all.md         # 全量合集</c
 }</code></pre>
 <p>列类型: <code>string</code>(默认) / <code>number</code> / <code>actions</code>。详见 <code>html-gen-table</code> skill。</p>
 <h2 id="c-型-知识库-knowledge">C 型 · 知识库 (knowledge)</h2>
-<p><strong>输入</strong>: JSON 条目 + 可选类目分组  </p>
-<p><strong>输出</strong>: 顶部标签栏 + 左侧章节 + 右侧内容区</p>
+<p><strong>输入</strong>: JSON 条目 + 可选类目分组 <strong>输出</strong>: 顶部标签栏 + 左侧章节 + 右侧内容区</p>
 <h3 id="数据格式">数据格式</h3>
 <pre><code class="language-json">[
   {
@@ -811,10 +801,10 @@ html-gen knowledge -d data.json -g groups.json --title "知识库" --welcome "�
 <p>当用户要求生成 HTML 页面时：</p>
 <ul>
 <li><strong>确定类型</strong>: 根据用户需求选择 A/B/C/D 型</li>
-<li><strong>准备数据</strong>: </li>
+<li><strong>准备数据</strong>:</li>
 </ul>
-<p>   - B/D 型: 按规范编写 Markdown 文件</p>
-<p>   - A/C 型: 按 schema 编写 JSON 数据文件</p>
+<p>- B/D 型: 按规范编写 Markdown 文件</p>
+<p>- A/C 型: 按 schema 编写 JSON 数据文件</p>
 <ul>
 <li><strong>生成</strong>: 执行对应 CLI 命令</li>
 <li><strong>交付</strong>: 输出 <code>.html</code> 文件路径</li>

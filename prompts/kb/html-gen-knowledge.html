@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.16+tpl149e036c">
+<meta name="generator" content="html-gen v3.17+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>html-gen-knowledge</title>
@@ -525,7 +525,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 </ul>
 <h2 id="cli-用法">CLI 用法</h2>
 <pre><code class="language-">html-gen knowledge -d data.json [-g groups.json] [--title "标题"] [--welcome "欢迎语"] [-o kb.html]</code></pre>
-<blockquote><div class="bq-line">逐 flag 清单、默认值（<code>--title</code> 默认「知识库」、<code>--welcome</code> 默认欢迎文案）与输出目标三态</div><div class="bq-line">见 <strong><code>html-gen help knowledge</code></strong> 的「CLI 参数」段。</div></blockquote>
+<blockquote><div class="bq-line">逐 flag 清单、默认值（<code>--title</code> 默认「知识库」、<code>--welcome</code> 默认欢迎文案）与输出目标三态见 <strong><code>html-gen help knowledge</code></strong> 的「CLI 参数」段。</div></blockquote>
 <h2 id="数据格式">数据格式</h2>
 <p>条目 <strong>9 键</strong>（契约真值 = <code>TEMPLATE_CONTRACT['knowledge']['data']['item']</code>，<code>html-gen help knowledge</code> 的「item 条目键」段同源）：</p>
 <table><thead><tr>
@@ -579,8 +579,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <td>侧栏悬停 tooltip 的全名（缺省用 <code>title</code>）</td>
 </tr>
 </tbody></table>
-<p>数据源三态：顶层数组 / <code>{items: […]}</code> / <code>{data: […]}</code>；结构化 dict 顶层可带 <code>"output"</code></p>
-<p>（仅 data 文件识别，groups 文件忽略）。输出目标优先级 <code>-o</code> &gt; JSON <code>output</code> &gt; 均无则 exit 1。</p>
+<p>数据源三态：顶层数组 / <code>{items: […]}</code> / <code>{data: […]}</code>；结构化 dict 顶层可带 <code>"output"</code> （仅 data 文件识别，groups 文件忽略）。输出目标优先级 <code>-o</code> &gt; JSON <code>output</code> &gt; 均无则 exit 1。</p>
 <h3 id="最小可跑示例-2-类目-4-条目-1-个-url-3-个-desc">最小可跑示例（2 类目 / 4 条目 / 1 个 url + 3 个 desc）</h3>
 <p><code>data.json</code>：</p>
 <pre><code class="language-json">[

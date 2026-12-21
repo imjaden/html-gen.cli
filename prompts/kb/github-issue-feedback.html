@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.16+tpl149e036c">
+<meta name="generator" content="html-gen v3.17+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>github-issue-feedback</title>
@@ -515,8 +515,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
       <h1>github-issue-feedback</h1>
       <div class="meta">字数: 5,685 · 阅读约 18 分钟<span class="meta-path"> · 路径: <code>github-issue-feedback.md</code></span></div>
     </div>
-    <div class="doc-body" id="docBody"><p>把「读者发现数据错误 → 提 Issue → 维护者一键写回数据 JSON → 重建静态页 → 回评」的闭环，</p>
-<p>做成<strong>配置驱动、可跨项目复制</strong>的能力。已在 html-gen 的 countries 表案例落地（CL009 + CL010）。</p>
+    <div class="doc-body" id="docBody"><p>把「读者发现数据错误 → 提 Issue → 维护者一键写回数据 JSON → 重建静态页 → 回评」的闭环，做成<strong>配置驱动、可跨项目复制</strong>的能力。已在 html-gen 的 countries 表案例落地（CL009 + CL010）。</p>
 <h2 id="何时使用">何时使用</h2>
 <ul>
 <li>已有<strong>静态 HTML 数据页</strong>（由 <code>html-gen table</code> 生成）挂在 GitHub Pages，读者能看但不能改</li>
@@ -524,8 +523,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <li>仓库有 GitHub 远端 + <code>gh</code> CLI 已认证，且你愿意让"数据纠错"走 Issue 流程而非直接提 PR</li>
 <li>想要<strong>白名单 + 类型校验 + 主键保护</strong>的安全写回，而不是任人改数据文件</li>
 </ul>
-<p>不适用：数据在数据库/API（应做后台表单）；页面非 html-gen 生成（无 ✏️ 按钮注入点）；</p>
-<p>需要读者直接改文件（用 PR 流程更简单）。</p>
+<p>不适用：数据在数据库/API（应做后台表单）；页面非 html-gen 生成（无 ✏️ 按钮注入点）；需要读者直接改文件（用 PR 流程更简单）。</p>
 <h2 id="能力总览">能力总览</h2>
 <p>四件套，缺一不可：</p>
 <table><thead><tr>
@@ -600,8 +598,7 @@ cp scripts/countries-issue-sync.py scripts/&lt;case&gt;-issue-sync.py</code></pr
 <td>案例自描述；<code>repo</code> 为空 → 不渲染按钮</td>
 </tr>
 </tbody></table>
-<p>未配置 <code>repo</code> 时<strong>不渲染 ✏️ 按钮</strong>（既有页面零变更）。其余字段：<code>dataset</code>（表单数据集校验）、</p>
-<p><code>key</code>（行主键列，默认 <code>name</code>）、<code>altKey</code>（二次校验列，可空）、<code>template</code>（表单模板名，默认 <code>data-fix.yml</code>）。</p>
+<p>未配置 <code>repo</code> 时<strong>不渲染 ✏️ 按钮</strong>（既有页面零变更）。其余字段：<code>dataset</code>（表单数据集校验）、 <code>key</code>（行主键列，默认 <code>name</code>）、<code>altKey</code>（二次校验列，可空）、<code>template</code>（表单模板名，默认 <code>data-fix.yml</code>）。</p>
 <p><strong>脚本侧（十态）</strong></p>
 <pre><code class="language-shell">python3 scripts/&lt;case&gt;-issue-sync.py --list          # 列待处理 issue（零写盘）
 python3 scripts/&lt;case&gt;-issue-sync.py                 # 预览（默认 --dry-run，零写盘）
@@ -613,14 +610,10 @@ python3 scripts/&lt;case&gt;-issue-sync.py --issue 12 --field note --value-file 
 python3 scripts/&lt;case&gt;-issue-sync.py --check-template      # 表单下拉 ↔ 配置一致性校验
 python3 scripts/&lt;case&gt;-issue-sync.py --json                # 机器可读输出
 python3 scripts/&lt;case&gt;-issue-sync.py --target &lt;name&gt; --config &lt;path&gt;  # 多 target / 自定义配置</code></pre>
-<p>退出码：<code>0</code> 正常；<code>1</code> 预检脏/预检失败/提交失败；<code>2</code> 参数错误或配置缺失。</p>
-<p>字段级契约见 <strong><code>references/feedback-targets-schema.md</code></strong>。</p>
+<p>退出码：<code>0</code> 正常；<code>1</code> 预检脏/预检失败/提交失败；<code>2</code> 参数错误或配置缺失。字段级契约见 <strong><code>references/feedback-targets-schema.md</code></strong>。</p>
 <h2 id="安全红线-必读">安全红线（必读）</h2>
 <ul>
-<li><strong>白名单 + 硬保护双层</strong>：可写字段必须在 <code>target.editable</code>；<code>key_field</code> / <code>alt_key</code> / <code>key_guard</code> / <code>protected</code></li>
-</ul>
-<p>   在代码层硬拦（配置误列也无效）。</p>
-<ul>
+<li><strong>白名单 + 硬保护双层</strong>：可写字段必须在 <code>target.editable</code>；<code>key_field</code> / <code>alt_key</code> / <code>key_guard</code> / <code>protected</code> 在代码层硬拦（配置误列也无效）。</li>
 <li><strong>入库 XSS 防护</strong>：string 字段建议值含 <code>&lt;</code> 或 <code>&gt;</code> → 拒绝（防止载荷经 Issue 入库后由页面 raw 渲染执行）。</li>
 <li><strong>显式 pathspec</strong>：<code>git add --</code> / <code>git commit -- &lt;data&gt; &lt;html&gt;</code>；<strong>禁 <code>git add -A</code></strong>（并行会话 WIP 会被裹走）。</li>
 <li><strong>写盘前预检</strong>：目标文件有未提交改动 → 拒绝（<code>exit 1</code>），确保本次提交只含本次处置。</li>
@@ -938,11 +931,9 @@ python3 scripts/&lt;case&gt;-issue-sync.py --target &lt;name&gt; --config &lt;pa
 <td><code>X 与 #N 冲突，取最新</code></td>
 </tr>
 </tbody></table>
-<p><strong>行定位细节</strong>：主键列命中唯一即通过；主键 0 命中（或未填）时用 <code>alt_key</code> 再试；</p>
-<p>两者都歧义/都未命中 → 跳过。<code>key_guard</code> 保证主键<strong>永不被写</strong>。</p>
+<p><strong>行定位细节</strong>：主键列命中唯一即通过；主键 0 命中（或未填）时用 <code>alt_key</code> 再试；两者都歧义/都未命中 → 跳过。<code>key_guard</code> 保证主键<strong>永不被写</strong>。</p>
 <h2 id="3-parse_fields-映射">3. `parse_fields` 映射</h2>
-<p>issue body 被解析为「<code>### 标签</code> → 值」字典（首段需以 <code>### </code> 开头；同 id 多段自动合并）。</p>
-<p><code>parse_fields</code> 把表单 <code>id</code> 映射到 body 段落标签：</p>
+<p>issue body 被解析为「<code>### 标签</code> → 值」字典（首段需以 <code>### </code> 开头；同 id 多段自动合并）。 <code>parse_fields</code> 把表单 <code>id</code> 映射到 body 段落标签：</p>
 <pre><code class="language-yaml">parse_fields:
   page: 页面            # ↦ 表单 input id=page
   dataset: 数据集
@@ -1207,19 +1198,15 @@ python3 scripts/&lt;case&gt;-issue-sync.py --target &lt;name&gt; --config &lt;pa
 <td>Issue Form 文件名；缺省 <code>data-fix.yml</code></td>
 </tr>
 </tbody></table>
-<p><strong>替代入口</strong>（不改数据文件时）：<code>html-gen table --feedback-repo owner/repo</code>，或 env <code>HTML_GEN_FEEDBACK_REPO</code>。</p>
-<p>优先级 <strong>CLI &gt; env &gt; JSON</strong>；显式空串禁用 env 兜底。</p>
-<p><strong>验证</strong>：重建产物 → 打开页面 → 点任意行打开分栏预览 → header 出现 ✏️ → 点击跳 GitHub 新建 issue，</p>
-<p>URL 带 <code>template/page/dataset/row/row_en/title</code>（<strong>不含</strong> <code>field</code>：下拉不可 URL 预填）。</p>
+<p><strong>替代入口</strong>（不改数据文件时）：<code>html-gen table --feedback-repo owner/repo</code>，或 env <code>HTML_GEN_FEEDBACK_REPO</code>。优先级 <strong>CLI &gt; env &gt; JSON</strong>；显式空串禁用 env 兜底。</p>
+<p><strong>验证</strong>：重建产物 → 打开页面 → 点任意行打开分栏预览 → header 出现 ✏️ → 点击跳 GitHub 新建 issue， URL 带 <code>template/page/dataset/row/row_en/title</code>（<strong>不含</strong> <code>field</code>：下拉不可 URL 预填）。</p>
 <h2 id="3-step-2-生成命令与重建参数固化">3. Step 2 — 生成命令与重建参数固化</h2>
 <pre><code class="language-shell">python3 html-gen.py table -d data/&lt;case&gt;-data.json -o demos/&lt;case&gt;.html \
   --github-url https://github.com/&lt;owner&gt;/&lt;repo&gt; \
   --home-url https://&lt;site-root&gt;/ \
   --favicon https://&lt;favicon-url&gt; \
   --feedback-repo &lt;owner&gt;/&lt;repo&gt;</code></pre>
-<p><strong>为什么必须固化</strong>：<code>--apply</code> 写回后会调生成命令重建产物；若重建命令漏参数，corner/home/feedback</p>
-<p>会静默丢失（CL002 FIND-002 同类缺陷，实测复发过一次）。故把这四项写进</p>
-<p><code>feedback-targets.yaml</code> 的 <code>target.rebuild.args</code>，让脚本每次重建都带上。</p>
+<p><strong>为什么必须固化</strong>：<code>--apply</code> 写回后会调生成命令重建产物；若重建命令漏参数，corner/home/feedback 会静默丢失（CL002 FIND-002 同类缺陷，实测复发过一次）。故把这四项写进 <code>feedback-targets.yaml</code> 的 <code>target.rebuild.args</code>，让脚本每次重建都带上。</p>
 <h2 id="4-step-3-issue-form-模板">4. Step 3 — Issue Form 模板</h2>
 <pre><code class="language-shell">cp .github/ISSUE_TEMPLATE/data-fix-countries.yml .github/ISSUE_TEMPLATE/data-fix-&lt;case&gt;.yml</code></pre>
 <p>改三处：<code>title</code> 前缀、<code>page</code> 的 <code>placeholder</code>、<code>field</code> 下拉的选项列表。</p>
@@ -1232,8 +1219,7 @@ python3 scripts/&lt;case&gt;-issue-sync.py --target &lt;name&gt; --config &lt;pa
       options:
         - 首都｜capital_zh
         - 备注｜note</code></pre>
-<p><strong>规则</strong>：选项<strong>不含</strong>主键/匹配键（双层保护第一层）；不含由其他脚本托管的列（如 videos）。</p>
-<p>细节与完整模板见 <code>references/issue-form-template.md</code>。</p>
+<p><strong>规则</strong>：选项<strong>不含</strong>主键/匹配键（双层保护第一层）；不含由其他脚本托管的列（如 videos）。细节与完整模板见 <code>references/issue-form-template.md</code>。</p>
 <h2 id="5-step-4-label-与-config-yml">5. Step 4 — label 与 config.yml</h2>
 <pre><code class="language-shell">gh label create data-fix --repo &lt;owner&gt;/&lt;repo&gt; --color FBCA04 \
   --description "案例数据纠错反馈（由页面 ✏️ 按钮发起）"</code></pre>
@@ -1323,8 +1309,7 @@ contact_links:
 <td><code>--help</code> 显示错名字</td>
 </tr>
 </tbody></table>
-<p>不改：<code>DEFAULT_CONFIG</code>（通用路径 <code>scripts/feedback-targets.yaml</code>）；脚本内<strong>无</strong> <code>DEFAULT_TARGET</code> 硬编码</p>
-<p>（单 target 自动选用，多 target 需 <code>--target</code>）。</p>
+<p>不改：<code>DEFAULT_CONFIG</code>（通用路径 <code>scripts/feedback-targets.yaml</code>）；脚本内<strong>无</strong> <code>DEFAULT_TARGET</code> 硬编码（单 target 自动选用，多 target 需 <code>--target</code>）。</p>
 <h2 id="8-首次验收清单-逐条可复跑">8. 首次验收清单（逐条可复跑）</h2>
 <pre><code class="language-shell"># 1) 模板 ↔ 配置 ↔ 数据列 一致性
 python3 scripts/&lt;case&gt;-issue-sync.py --check-template        # 期望：一致（N 项），exit 0
@@ -1507,8 +1492,7 @@ contact_links:
 </ul>
 <h2 id="5-一致性校验">5. 一致性校验</h2>
 <pre><code class="language-shell">python3 scripts/&lt;case&gt;-issue-sync.py --check-template</code></pre>
-<p>校验三项：表单 dropdown 选项 ↔ <code>config.editable</code> ↔ 数据 JSON 列标签。</p>
-<p>期望输出「一致（N 项）」，exit 0；不一致会逐项列出差异。<strong>改完表单/配置/数据列后必跑。</strong></p>
+<p>校验三项：表单 dropdown 选项 ↔ <code>config.editable</code> ↔ 数据 JSON 列标签。期望输出「一致（N 项）」，exit 0；不一致会逐项列出差异。<strong>改完表单/配置/数据列后必跑。</strong></p>
 <h2 id="6-页面侧预填参数-对应本文表单的-id">6. 页面侧预填参数（对应本文表单的 `id`）</h2>
 <table><thead><tr>
 <th>页面参数</th>

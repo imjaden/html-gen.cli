@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<!-- hm-docs-src-sha256: ad9f599cd36495dbf632ff70c567b6424e89ba017b8398a433679ef988912a06 -->
+<!-- hm-docs-src-sha256: 66475a0a613655cdbf61a4222dccccb6e47e75d8ff5eeb37be53cf57c9729393 -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.16+tpl149e036c">
+<meta name="generator" content="html-gen v3.17+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>模板体系</title>
@@ -515,7 +515,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>模板体系</h1>
-      <div class="meta">字数: 4,036 · 阅读约 13 分钟<span class="meta-path"> · 路径: <code>templates.md</code></span></div>
+      <div class="meta">字数: 4,155 · 阅读约 13 分钟<span class="meta-path"> · 路径: <code>templates.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><blockquote><div class="bq-line">由 <code>AGENTS.md</code> 外移（HTML-GEN-CL023）：细则只在本文件维护，<code>AGENTS.md</code> 只留指针，两处不重复同一段文本。</div></blockquote>
 <h2 id="模板注入机制">模板注入机制</h2>
@@ -551,11 +551,11 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <li><strong>密度切换</strong>：紧凑(28px) / 标准(34px) / 舒适(42px)，设置面板横向展示</li>
 <li><strong>五种点击模式</strong>（由选项控制）：</li>
 </ul>
-<p>  - 🔗 新标签页：<code>window.open(url, '_blank', 'noopener,noreferrer')</code></p>
-<p>  - 📋 弹出面板：居中 overlay，键值列表（textContent 安全渲染）；支持自定义渲染器（<code>options.modalRenderer: 'skills'</code>）</p>
-<p>  - 📑 分栏预览：表格 + 预览并排，拖拽分栏线，比例预设 (▦)，▲▼ 导航；支持 SKILL.md 加载；<strong>分栏态下标题行右侧控件（搜索 / 导出 / 全屏 / 分栏比例 / 设置）与 <code>.table-desc</code> 自动隐藏</strong>，保留标题、统计 pill 与拖拽条，退出分栏即恢复（CL049）</p>
-<p>  - 📂 行内展开：手风琴模式，点击展开详情网格</p>
-<p>  - 🎯 单元格点击：<code>col.onCellClick: 'split'</code> 直接打开分栏</p>
+<p>- 🔗 新标签页：<code>window.open(url, '_blank', 'noopener,noreferrer')</code></p>
+<p>- 📋 弹出面板：居中 overlay，键值列表（textContent 安全渲染）；支持自定义渲染器（<code>options.modalRenderer: 'skills'</code>）</p>
+<p>- 📑 分栏预览：表格 + 预览并排，拖拽分栏线，比例预设 (▦)，▲▼ 导航；支持 SKILL.md 加载；<strong>分栏态下标题行右侧控件（搜索 / 导出 / 全屏 / 分栏比例 / 设置）与 <code>.table-desc</code> 自动隐藏</strong>，保留标题、统计 pill 与拖拽条，退出分栏即恢复（CL049）</p>
+<p>- 📂 行内展开：手风琴模式，点击展开详情网格</p>
+<p>- 🎯 单元格点击：<code>col.onCellClick: 'split'</code> 直接打开分栏</p>
 <ul>
 <li><strong>筛选标签样式</strong>（CL049）：<code>options.tabs</code> 的 <code>.tab-btn</code> 与 <code>options.filterBar</code> 的 <code>.fb-chip</code> 共用一套 chip 语法——6px 圆角、选中态实心 <code>--cobalt-600</code> + 白字、padding <code>2px 8px</code>、高约 22px（对齐 1acl Task 列表 <code>button.chip</code>）</li>
 <li><strong>序号列</strong>（CL049）：默认开启，第 1 列「序号」，编号为<strong>页内</strong> 1..本页条数（翻页重新从 1 起）；<code>options.showIndex: false</code> 关闭；行 <code>data-idx</code> 仍是全表下标</li>
@@ -564,20 +564,20 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <li><strong>右侧固定列</strong>：水平滚动时保持在视口右侧</li>
 <li><strong>媒体列</strong>（CL026）：<code>type: 'image'</code>（值为图片 URL 或 <code>{src|alt}</code>，单元格出缩略图、点击灯箱放大，分栏详情出大图；<code>src</code> 仅放行 http(s)/file/data:image(png|jpeg|gif|webp|svg+xml)，其余伪协议不渲染）与 <code>videos</code> 项可选 <code>cover</code>（有封面时单元格/分栏先出封面图，点击外链到该视频）。缩略图高度随密度走（紧凑 18 / 标准 22 / 舒适 30px），不撑行。</li>
 </ul>
-<p>  - CL028 加固：外链<strong>目标</strong>另有过一道白名单 <code>linkSafe</code>（只放行 http(s)）—— <code>video.url</code> 非 http(s) 时 pill / 封面 / 分栏链接都降级为纯文本，不产生可点击面（<code>noopener</code> 已挡同源 XSS，这条是纵深）。</p>
-<p>  - CL028 文本口径：搜索/排序/quickFilter/CSV 统一走 <code>cellTextFor</code>（媒体类型取 <code>mediaTextValue</code>）。<strong>行为差异</strong>：<code>0</code> / <code>false</code> 这类假值过去被 <code>String(row[k] || '')</code> 折成空串，现在按原值参与筛选与导出（更正确，但若旧页面依赖「0 视为空」需显式处理）。</p>
-<p>  - CL030 加固：外链白名单同口径延伸到 <code>actions.hrefKey</code> 与 <code>clickMode: 'tab'</code> 的行级 <code>row.url</code>（非法目标渲染 <code>action-btn-disabled</code> 不可点按钮 / 行点击直接 no-op）；属性上下文一律用 <code>escapeHtmlAttr</code>（<code>title</code> 曾用 <code>escapeHtml</code>，双引号不转义 ⇒ 可注入事件属性）；<code>onclick</code> 的 JSON 注入走 <code>jsAttr</code>（单引号属性内 <code>'</code> 也转义）。</p>
+<p>- CL028 加固：外链<strong>目标</strong>另有过一道白名单 <code>linkSafe</code>（只放行 http(s)）—— <code>video.url</code> 非 http(s) 时 pill / 封面 / 分栏链接都降级为纯文本，不产生可点击面（<code>noopener</code> 已挡同源 XSS，这条是纵深）。</p>
+<p>- CL028 文本口径：搜索/排序/quickFilter/CSV 统一走 <code>cellTextFor</code>（媒体类型取 <code>mediaTextValue</code>）。<strong>行为差异</strong>：<code>0</code> / <code>false</code> 这类假值过去被 <code>String(row[k] || '')</code> 折成空串，现在按原值参与筛选与导出（更正确，但若旧页面依赖「0 视为空」需显式处理）。</p>
+<p>- CL030 加固：外链白名单同口径延伸到 <code>actions.hrefKey</code> 与 <code>clickMode: 'tab'</code> 的行级 <code>row.url</code>（非法目标渲染 <code>action-btn-disabled</code> 不可点按钮 / 行点击直接 no-op）；属性上下文一律用 <code>escapeHtmlAttr</code>（<code>title</code> 曾用 <code>escapeHtml</code>，双引号不转义 ⇒ 可注入事件属性）；<code>onclick</code> 的 JSON 注入走 <code>jsAttr</code>（单引号属性内 <code>'</code> 也转义）。</p>
 <ul>
 <li><strong>分栏详情跨列与空值</strong>（CL025）：列属性 <code>splitSpan</code> = <code>"full"</code>（整行，旧 <code>splitFull</code> 等价）或正整数 N（<code>grid-column:span N</code>，上限 6；数字与数字字符串 <code>"2"</code> 等价）；选项 <code>hideEmptyCells: true</code> 时空值字段整格不渲染、剩余格自动重排（缺省 false 保持全列，向后兼容）。</li>
 <li><strong>分栏详情声明式行布局</strong>（CL031）：选项 <code>options.splitGrid = { grid, hide, skipEmpty }</code>。<code>grid</code> 是「行数组的数组」，格元素三态：<code>"key"</code> / <code>{key, span: "full"|N}</code> / <code>"*"</code>（catch-all，只认最后一个，展开为「未显式引用 + 未 hide」的列，展开集为空则该行<strong>零节点不留空轨</strong>）。JS 逐格写 <code>grid-row</code> / <code>grid-column</code>（<code>display:contents</code> 不产生行边界，见 <code>documents/solutions/table-split-grid-design-v1.0-20261109.md</code> §3）；轨道数 = 各行 span 之和的最大值。<code>hide</code> 里的列保留数据但不渲染；<code>skipEmpty</code> 缺省继承 <code>hideEmptyCells</code>。<strong>不写该键 ⇒ 走原扁平 auto-fill，行为不变</strong>；<code>splitSpan</code>/<code>splitFull</code> 在 <code>splitGrid</code> 存在时让位，<code>preview</code>/<code>columnsSplit</code> 属表格侧、与它零交叉。</li>
 </ul>
-<p>  - <code>span: "full"</code>（CL033 起）：该行<strong>唯一格</strong> ⇒ 占满整行（<code>1 / -1</code>）；行内<strong>还有兄弟格</strong> ⇒ 只吃「本行剩余轨」——先扣掉其后兄弟格所需轨，其余填满（不做隐式换行，<code>grid</code> 行数与视觉行数保持 1:1）。「剩余轨」的基准是 <code>maxCols</code>（= 各行 span 之和的最大值，写在容器 <code>--kv-cols</code> 上），不是本行 span 之和 ⇒ 短行里的 full 会一直填到整行宽度。CL031 时恒写 <code>1 / -1</code>，会让行中/行首的 full 盖住同行兄弟格且无任何提示。</p>
-<p>  - <strong><code>span</code> ≠ weight</strong>（v3.13，daily-checker 实战提醒）：<code>span:N</code> 是「占 N 条列」，轨道<strong>等宽</strong>、不按内容比例分；<code>--kv-cols</code> 由「各行 span 之和的最大值」决定。<strong>跨行 maxCols 不一致时，短行右侧会留空轨</strong>（这是显式坐标的必然，不是 bug）：要补位就把该行末格写 <code>span:"full"</code>（行内唯一格 ⇒ <code>1/-1</code>；有兄弟格 ⇒ 吃剩余轨）。对照示例：<code>demos/split-grid-gap-demo.html</code>（源 <code>data/_split-grid-gap-demo.json</code>）第 2 行留空 vs 第 3 行 full 吃满。</p>
-<p>  - <strong>行内权重用 <code>span</code> 表达</strong>（v3.12）：轨道等宽（<code>--kv-cols</code> 轨数 = 各行 span 之和最大值），<code>span:2 + span:1</code> 视觉即 2fr:1fr；不提供 <code>field:weight</code> 第二套语法。</p>
-<p>  - <strong><code>skipEmpty</code> 缺省 = 继承 <code>hideEmptyCells</code>（缺省 false）</strong>（v3.12）：要用「空值不占格」必须显式 <code>splitGrid.skipEmpty: true</code>；空行零节点始终生效（与 skipEmpty 无关）。</p>
-<p>  - <strong>时间语义归数据方</strong>（v3.12）：模板不取数、没有「采集动作」，不提供 <code>timeSource</code> 之类装饰键；「行情时间 / 采集时刻」由数据方给两列并列，模板原样渲染。</p>
-<p>  - <strong>最小复现示例</strong>：<code>demos/split-grid-demo.html</code>（源 <code>data/_split-grid-demo.json</code>）覆盖 ①整行跨列 ②空值不占格 ③行内权重 ④显式行边界 ⑤通配+hide ⑨时间双列；<code>tests/test_split_grid.py::test_13</code> 守「示例页在、键在」。</p>
-<p>  - 逐格 <code>grid-row</code> 属<strong>意图显式</strong>（抗未来 <code>grid-auto-flow</code> 变动）：当前行首恒落第 1 轨 + CSS 稀疏自动流的排布结果与仅写 <code>grid-column</code> 一致 ⇒ 删掉 <code>grid-row</code> 是<strong>等价变异</strong>（<code>test_01b</code> 只守「短行不吸收下一行」的结果，不构成它的判别力，评审已复核）。</p>
+<p>- <code>span: "full"</code>（CL033 起）：该行<strong>唯一格</strong> ⇒ 占满整行（<code>1 / -1</code>）；行内<strong>还有兄弟格</strong> ⇒ 只吃「本行剩余轨」——先扣掉其后兄弟格所需轨，其余填满（不做隐式换行，<code>grid</code> 行数与视觉行数保持 1:1）。「剩余轨」的基准是 <code>maxCols</code>（= 各行 span 之和的最大值，写在容器 <code>--kv-cols</code> 上），不是本行 span 之和 ⇒ 短行里的 full 会一直填到整行宽度。CL031 时恒写 <code>1 / -1</code>，会让行中/行首的 full 盖住同行兄弟格且无任何提示。</p>
+<p>- <strong><code>span</code> ≠ weight</strong>（v3.13，daily-checker 实战提醒）：<code>span:N</code> 是「占 N 条列」，轨道<strong>等宽</strong>、不按内容比例分；<code>--kv-cols</code> 由「各行 span 之和的最大值」决定。<strong>跨行 maxCols 不一致时，短行右侧会留空轨</strong>（这是显式坐标的必然，不是 bug）：要补位就把该行末格写 <code>span:"full"</code>（行内唯一格 ⇒ <code>1/-1</code>；有兄弟格 ⇒ 吃剩余轨）。对照示例：<code>demos/split-grid-gap-demo.html</code>（源 <code>data/_split-grid-gap-demo.json</code>）第 2 行留空 vs 第 3 行 full 吃满。</p>
+<p>- <strong>行内权重用 <code>span</code> 表达</strong>（v3.12）：轨道等宽（<code>--kv-cols</code> 轨数 = 各行 span 之和最大值），<code>span:2 + span:1</code> 视觉即 2fr:1fr；不提供 <code>field:weight</code> 第二套语法。</p>
+<p>- <strong><code>skipEmpty</code> 缺省 = 继承 <code>hideEmptyCells</code>（缺省 false）</strong>（v3.12）：要用「空值不占格」必须显式 <code>splitGrid.skipEmpty: true</code>；空行零节点始终生效（与 skipEmpty 无关）。</p>
+<p>- <strong>时间语义归数据方</strong>（v3.12）：模板不取数、没有「采集动作」，不提供 <code>timeSource</code> 之类装饰键；「行情时间 / 采集时刻」由数据方给两列并列，模板原样渲染。</p>
+<p>- <strong>最小复现示例</strong>：<code>demos/split-grid-demo.html</code>（源 <code>data/_split-grid-demo.json</code>）覆盖 ①整行跨列 ②空值不占格 ③行内权重 ④显式行边界 ⑤通配+hide ⑨时间双列；<code>tests/test_split_grid.py::test_13</code> 守「示例页在、键在」。</p>
+<p>- 逐格 <code>grid-row</code> 属<strong>意图显式</strong>（抗未来 <code>grid-auto-flow</code> 变动）：当前行首恒落第 1 轨 + CSS 稀疏自动流的排布结果与仅写 <code>grid-column</code> 一致 ⇒ 删掉 <code>grid-row</code> 是<strong>等价变异</strong>（<code>test_01b</code> 只守「短行不吸收下一行」的结果，不构成它的判别力，评审已复核）。</p>
 <ul>
 <li><strong>分栏模式列过滤</strong>：标记为「分栏可见」的列显示于分栏表格；可用选项显式指定分栏列集</li>
 <li><strong>列隐藏双语义</strong>：「永不可见」vs「默认收起·可开启·分栏仍全列」—— 语义与键名对照见 <code>html-gen help table</code></li>
@@ -602,11 +602,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <li><strong>键规范</strong>（点击模式 3 / item 9 / groups 3 / 数据源与输出目标 / CLI 参数 10）见 <code>html-gen help knowledge</code> 的键规范段（单一事实源：<code>TEMPLATE_CONTRACT['knowledge']</code>）</li>
 <li>顶部横向标签栏（按 group 分组），与侧边栏标题行对齐</li>
 <li>左侧章节列表（按 section 分组，badge 标记显式）；条目文本单行 <code>ellipsis</code>（侧栏 260px，约容 24 列），全名走 <code>title</code> 属性悬停提示：取 <code>item.page_title</code> → 回退 <code>item.title</code></li>
-<li>搜索面板（<code>⌘/Ctrl+K</code>、<code>Ctrl+F</code> 或 🔍 按钮 → 浮层 Spotlight：默认输入框 + 输入即匹配清单，<code>↑↓←→</code> 选择、<code>Enter</code> 打开、</li>
-</ul>
-<p>  <code>Esc</code>/外点关闭、<code>＜mark＞</code> 命中高亮、无匹配空态；匹配面 = 条目标题 <code>title</code> / 副标题 <code>section</code> / 描述 <code>desc</code> /</p>
-<p>  全名 <code>page_title</code> / 分组，<strong>不含 <code>url</code> 与正文</strong>）。面板 DOM 与 script-miner <code>tool-nav-manager</code> 的 Spotlight 同构</p>
-<ul>
+<li>搜索面板（<code>⌘/Ctrl+K</code>、<code>Ctrl+F</code> 或 🔍 按钮 → 浮层 Spotlight：默认输入框 + 输入即匹配清单，<code>↑↓←→</code> 选择、<code>Enter</code> 打开、 <code>Esc</code>/外点关闭、<code>＜mark＞</code> 命中高亮、无匹配空态；匹配面 = 条目标题 <code>title</code> / 副标题 <code>section</code> / 描述 <code>desc</code> / 全名 <code>page_title</code> / 分组，<strong>不含 <code>url</code> 与正文</strong>）。面板 DOM 与 script-miner <code>tool-nav-manager</code> 的 Spotlight 同构</li>
 <li><code>Ctrl+F</code>（<code>e.ctrlKey &amp;&amp; !e.metaKey</code>，不带 ⌘）幂等打开搜索面板并聚焦/全选 <code>#kwSpotInput</code>；<code>⌘F</code> <strong>不拦截</strong>：浏览器原生查找照旧可用（v3.6 起撤销 v3.5 的捕获阶段拦截，v3.15 把 Ctrl+F 接回面板）</li>
 <li>根页（<code>#welcomePanel</code>）：标题 + 欢迎语（<code>--welcome</code>）+ 徽章图例 + <strong>菜单地图表</strong>（列 = 横向页签，每列该组条目自上而下平铺（v3.10 起无 <code>section</code> 行表头；v3.11 起单列 &gt;12 条折叠进「＋N 更多」），条目名 + badge，点击直达该条目）；点侧栏标题 <code>.sidebar-title</code> 回根页，复制路径走标题右侧 ⧉ 按钮</li>
 <li>页签切换只切类目并回根页（v3.6 起不再自动选中该组首条）</li>
@@ -633,8 +629,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <tr>
 <td><strong>Skills 面</strong></td>
 <td><code>skills/html-gen-＜theme＞/SKILL.md</code>（模板专篇）+ <code>skills/html-gen/SKILL.md</code>（总入口 C/B/A/D 段与变更记录）</td>
-<td>`python3 html-gen.py prompt html-gen-＜theme＞ \</td>
-<td>grep -c '＜新能力关键词＞'`</td>
+<td><code>python3 html-gen.py prompt html-gen-＜theme＞ | grep -c '＜新能力关键词＞'</code></td>
 </tr>
 <tr>
 <td><strong>文档面</strong></td>
@@ -685,10 +680,11 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <li>h1–h6 标题（自动加 id 锚点，h4-h6 不入 TOC）</li>
 <li><code><strong>加粗</strong></code>、<code><em>斜体</em></code>、<code><mark class="hl">高亮</mark></code>（→ <code>＜mark class="hl"＞</code>）、<code>` </code>代码<code> </code><code>、</code><a href="url" target="_blank" rel="noopener">链接</a>`</li>
 <li>围栏代码块（支持变长 fence 嵌套）</li>
-<li>表格（Markdown pipe table）</li>
+<li>表格（Markdown pipe table）；单元内写 <code>\|</code> 表字面竖线，反引号内 <code>|</code> 不作分隔，残行补齐 / 多列截断到表头宽度（CL073）</li>
 <li>无序/有序列表（连续自动合并为 <code>＜ul＞</code>）</li>
 <li>Callout：<code>＞ <strong>Note/Warning/Tip/Danger/注意/警告/提示/危险</strong>：内容</code></li>
 <li>分隔线 <code>---</code>、引用 <code>＞ 文字</code>；连续 <code>＞</code> 行（含裸 <code>＞</code>）聚成一个 <code>＜blockquote＞</code>，每行一个 <code>.bq-line</code>；裸 <code>＞</code> 只作分段、不产出文本（CL069，旧版会输出 <code>＜p＞&amp;gt;＜/p＞</code>）</li>
+<li>软换行拼接（CL074）：段落 = 连续非块级起始行并成一段；<code>- x</code> / <code>1. x</code> 之后 ≥2 空格缩进续行并入同一 <code>＜li＞</code>；引用块内上一行末无句末句读标点时才并入上一 <code>.bq-line</code>（有标点仍独立成行）。拼接口径：两侧皆 CJK 字符不插空格，其余补一个空格</li>
 <li>不解析图片（安全限制）</li>
 </ul></div>
   </div>

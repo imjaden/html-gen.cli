@@ -2,7 +2,7 @@
 <!-- hm-docs-src-sha256: cd41e0c8200910fb9865187be23799cc5633b7e0fcc0df2a52bdff85f56d6960 -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.16+tpl149e036c">
+<meta name="generator" content="html-gen v3.17+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>数据格式</title>
@@ -542,15 +542,9 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   ],
   "options": {"exportCSV": true, "rowSelect": true, "pageSize": 30}
 }</code></pre>
-<blockquote><div class="bq-line"><strong>键表不在本文档</strong>：列类型（7）/ 列属性（23）/ Tab 属性（6）/ 选项（18）/ <code>options.feedback</code>（5）/</div><div class="bq-line"><code>actions[]</code>（7）/ <code>videos</code>（6）的完整定义（取值、默认值、语义差异）见 <code>html-gen help table</code> 的键规范段</div><div class="bq-line">（单一事实源：<code>TEMPLATE_CONTRACT['table']</code>）。以下仅保留渲染要点，键名以 help 为准：</div></blockquote>
+<blockquote><div class="bq-line"><strong>键表不在本文档</strong>：列类型（7）/ 列属性（23）/ Tab 属性（6）/ 选项（18）/ <code>options.feedback</code>（5）/ <code>actions[]</code>（7）/ <code>videos</code>（6）的完整定义（取值、默认值、语义差异）见 <code>html-gen help table</code> 的键规范段（单一事实源：<code>TEMPLATE_CONTRACT['table']</code>）。以下仅保留渲染要点，键名以 help 为准：</div></blockquote>
 <ul>
-<li><strong>Videos 视频列</strong>：行字段为对象数组（地址必填 + 标题/时长/平台可选），每视频渲染 pill <code>[平台图标] 标题 (时长)</code>；</li>
-</ul>
-<p>  超出条数折叠 "+N" 点击展开全部（不折叠回，re-render 重置）；平台图标映射（归一化 trim().toLowerCase()）：</p>
-<p>  douyin/抖音→🎵、bilibili/B站/b站→📺、youtube→▶️、其他→📹；点击 pill 新标签页打开</p>
-<p>  （window.open noopener,noreferrer，onclick 转义 JSON.stringify+&amp;quot;）；默认搜索排除 videos 列；</p>
-<p>  split 预览 / expand 展开对 videos 数组 Array.isArray 特判逐条渲染 + url 链接（勿 String(v) → [object Object]）</p>
-<ul>
+<li><strong>Videos 视频列</strong>：行字段为对象数组（地址必填 + 标题/时长/平台可选），每视频渲染 pill <code>[平台图标] 标题 (时长)</code>；超出条数折叠 "+N" 点击展开全部（不折叠回，re-render 重置）；平台图标映射（归一化 trim().toLowerCase()）： douyin/抖音→🎵、bilibili/B站/b站→📺、youtube→▶️、其他→📹；点击 pill 新标签页打开（window.open noopener,noreferrer，onclick 转义 JSON.stringify+&amp;quot;）；默认搜索排除 videos 列； split 预览 / expand 展开对 videos 数组 Array.isArray 特判逐条渲染 + url 链接（勿 String(v) → [object Object]）</li>
 <li><strong>转义默认开启</strong>（CL010）：列级关闭转义是唯一豁免口（键名见 help「列属性」段）</li>
 <li><strong>两种隐藏语义</strong>不可混用：「永不可见」与「默认收起·可开启」—— help「列属性」段并列写明</li>
 </ul>
