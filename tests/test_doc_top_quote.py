@@ -43,8 +43,8 @@ class TestDocTopQuote(unittest.TestCase):
         opts.add_argument('--disable-dev-shm-usage')
         cls.driver = webdriver.Chrome(service=chromedriver_service(), options=opts)
         cls.tmp = tempfile.mkdtemp(prefix='cl070-')
-        cls.html6 = _build('> 第一句\n>\n> 第二句\n> 第三句\n> 第四句\n> 第五句\n> 第六句\n\n## 正文\n\n段落\n', cls.tmp, 'q6')
-        cls.html4 = _build('> 甲\n> 乙\n> 丙\n> 丁\n\n## 正文\n\n段落\n', cls.tmp, 'q4')
+        cls.html6 = _build('> 第一句。\n>\n> 第二句。\n> 第三句。\n> 第四句。\n> 第五句。\n> 第六句。\n\n## 正文\n\n段落\n', cls.tmp, 'q6')
+        cls.html4 = _build('> 甲。\n> 乙。\n> 丙。\n> 丁。\n\n## 正文\n\n段落\n', cls.tmp, 'q4')
         cls.html1 = _build('> ' + LONG + '\n\n## 正文\n\n段落\n', cls.tmp, 'q1')
 
     @classmethod

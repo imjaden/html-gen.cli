@@ -26,17 +26,17 @@ class TestMdBlockquote(unittest.TestCase):
 
     def test_01_bare_gt_not_rendered_as_paragraph(self):
         """裸 `>` 行不再输出 <p>&gt;</p>。"""
-        out = self.mod.md_to_html("> 第一句\n>\n> 第二句\n")
+        out = self.mod.md_to_html("> 第一句。\n>\n> 第二句。\n")
         self.assertNotIn('&gt;</p>', out)
         self.assertNotIn('<p>&gt;</p>', out)
 
     def test_02_consecutive_lines_merge_one_blockquote(self):
         """连续 `>` 行合为一个 <blockquote>，每行一个 .bq-line。"""
-        out = self.mod.md_to_html("> 第一句\n>\n> 第二句\n> 第三句\n")
+        out = self.mod.md_to_html("> 第一句。\n>\n> 第二句。\n> 第三句。\n")
         self.assertEqual(out.count('<blockquote>'), 1)
         self.assertEqual(out.count('class="bq-line"'), 3)
-        self.assertIn('<div class="bq-line">第一句</div>', out)
-        self.assertIn('<div class="bq-line">第三句</div>', out)
+        self.assertIn('<div class="bq-line">第一句。</div>', out)
+        self.assertIn('<div class="bq-line">第三句。</div>', out)
 
     def test_03_only_bare_gt_emits_nothing(self):
         """整块都是裸 `>` ⇒ 不产出任何引用/段落噪声。"""
@@ -47,8 +47,8 @@ class TestMdBlockquote(unittest.TestCase):
 
     def test_04_single_line_quote_uses_bq_line(self):
         """单行引用统一走 .bq-line（doc 模板折叠逻辑据此计数）。"""
-        out = self.mod.md_to_html("> 仅一句\n")
-        self.assertIn('<blockquote><div class="bq-line">仅一句</div></blockquote>', out)
+        out = self.mod.md_to_html("> 仅一句。\n")
+        self.assertIn('<blockquote><div class="bq-line">仅一句。</div></blockquote>', out)
 
     def test_05_callout_single_line_kept(self):
         """原有单行 Callout（> **Note:** …）行为不变。"""
@@ -59,7 +59,7 @@ class TestMdBlockquote(unittest.TestCase):
 
     def test_06_blank_line_breaks_blockquote(self):
         """空行隔开的两组 `>` 各自成块（不合并）。"""
-        out = self.mod.md_to_html("> 甲\n\n> 乙\n")
+        out = self.mod.md_to_html("> 甲。\n\n> 乙。\n")
         self.assertEqual(out.count('<blockquote>'), 2)
 
 

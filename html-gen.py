@@ -12,7 +12,7 @@ Layer 3: 将 JSON/Markdown 注入模板，输出单文件 HTML
 import html, json, re, sys, os, time, argparse, types, unicodedata, hashlib
 from pathlib import Path
 
-__version__ = "3.16"             # CL016: 版本号 (格式 \d+\.\d+) —— 唯一来源(勿在 docstring 写死)
+__version__ = "3.17"             # CL016: 版本号 (格式 \d+\.\d+) —— 唯一来源(勿在 docstring 写死)
 __release_date__ = "2026-11-30"  # CL016: 发版日期 (格式 YYYY-MM-DD, 与版本同步)
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -184,6 +184,41 @@ def feedback_repo_args(args, options):
 
 
 # ═══ Markdown → HTML (minimal, no deps) ═══
+_CJK_END = tuple('，。、：；！？（）「」『』“”‘’…—《》')
+_SENT_END = tuple('。！？：；.!?;:）)」』”…—')
+
+
+def _is_cjk(ch):
+    return ('\u4e00' <= ch <= '\u9fff') or ch in _CJK_END
+
+
+def _join_wrap(parts):
+    """CL074: 软换行拼接 —— 折行片段并成一段（CJK 相邻不插空格，其余补一个空格）。"""
+    out = parts[0]
+    for p in parts[1:]:
+        if out and p and _is_cjk(out[-1]) and _is_cjk(p[0]):
+            out += p
+        else:
+            out += ' ' + p
+    return out
+
+
+def _ends_sentence(s):
+    """行末有句末/句读标点 ⇒ 视为有意断行（引用块内不再与下一行拼接）。"""
+    s = s.rstrip()
+    return bool(s) and s.endswith(_SENT_END)
+
+
+def _is_block_start(line):
+    """块级语法行首（段落拼接到此为止）。"""
+    s = line.strip()
+    if not s:
+        return True
+    if s.startswith(('#', '|', '>', '```')):
+        return True
+    return bool(re.match(r'^[-*] ', s) or re.match(r'^\d+\.\s', s) or re.match(r'^-{3,}$', s))
+
+
 def md_to_html(text):
     lines = text.split('\n')
     html = []
@@ -237,9 +272,24 @@ def md_to_html(text):
             html.append(parse_table(tbl))
             continue
         elif re.match(r'^[-*] ', line):
-            html.append(f'<li>{inline_format(_md_escape(line[2:]))}</li>')
+            # CL074: 列表项 + ≥2 空格缩进续行并入同一 <li>（折行列表项不再掉成 <p> 碎片）
+            body = [line[2:].strip()]
+            i += 1
+            while (i < len(lines) and lines[i].startswith('  ')
+                   and lines[i].strip() and not _is_block_start(lines[i])):
+                body.append(lines[i].strip())
+                i += 1
+            html.append(f'<li>{inline_format(_md_escape(_join_wrap(body)))}</li>')
+            continue
         elif re.match(r'^\d+\.\s', line):
-            html.append(f'<li>{inline_format(_md_escape(line.split(". ",1)[1]))}</li>')
+            body = [line.split('. ', 1)[1].strip()]
+            i += 1
+            while (i < len(lines) and lines[i].startswith('  ')
+                   and lines[i].strip() and not _is_block_start(lines[i])):
+                body.append(lines[i].strip())
+                i += 1
+            html.append(f'<li>{inline_format(_md_escape(_join_wrap(body)))}</li>')
+            continue
         elif re.match(r'^-{3,}$', line.strip()):
             html.append('<hr>')
         elif line.startswith('> ') or line.rstrip() == '>':
@@ -249,7 +299,21 @@ def md_to_html(text):
             while i < len(lines) and (lines[i].startswith('> ') or lines[i].rstrip() == '>'):
                 qb.append(lines[i])
                 i += 1
-            qlines = [q[2:] for q in qb if q.startswith('> ') and q[2:].strip()]
+            # CL074: 块内「上一行末无句末句读标点」的折行并入上一 .bq-line；裸 `>` 强制分段
+            qlines, brk = [], True
+            for q in qb:
+                if q.rstrip() == '>':
+                    brk = True
+                    continue
+                txt = q[2:].strip() if q.startswith('> ') else ''
+                if not txt:
+                    brk = True
+                    continue
+                if not brk and qlines and not _ends_sentence(qlines[-1]):
+                    qlines[-1] = _join_wrap([qlines[-1], txt])
+                else:
+                    qlines.append(txt)
+                brk = False
             cm = re.match(r'>\s*\*\*(注意|Note|提示|Tip|警告|Warning|危险|Danger|Caution)[：:]?\*\*[：:]?\s*(.*)', qb[0]) if len(qb) == 1 else None
             if cm:
                 ct_map = {'注意': 'note', 'Note': 'note', '提示': 'tip', 'Tip': 'tip',
@@ -267,9 +331,16 @@ def md_to_html(text):
         elif line.strip() == '':
             pass
         else:
-            t = inline_format(_md_escape(line))
+            # CL074: 段落 = 连续非块级起始行（源 md 硬折行并成一段，不再一行一个 <p>）
+            para = [line.strip()]
+            i += 1
+            while i < len(lines) and not _is_block_start(lines[i]):
+                para.append(lines[i].strip())
+                i += 1
+            t = inline_format(_md_escape(_join_wrap(para)))
             if t.strip():
                 html.append(f'<p>{t}</p>')
+            continue
         i += 1
     result = []
     in_ul = False
@@ -290,13 +361,46 @@ def md_to_html(text):
     return html_text
 
 
+def _split_table_row(line):
+    """CL073: 按未转义的 `|` 切格 —— `\\|` 为字面竖线，且反引号代码 span 内的 `|` 不作分隔。"""
+    s = line.strip()
+    cells, buf, tick, j = [], [], 0, 0
+    while j < len(s):
+        ch = s[j]
+        if ch == '\\' and j + 1 < len(s) and s[j + 1] == '|':
+            buf.append('|')
+            j += 2
+            continue
+        if ch == '`':
+            tick = 0 if tick else 1
+            buf.append(ch)
+            j += 1
+            continue
+        if ch == '|' and not tick:
+            cells.append(''.join(buf))
+            buf = []
+            j += 1
+            continue
+        buf.append(ch)
+        j += 1
+    cells.append(''.join(buf))
+    if cells and not cells[0].strip():      # 行首 `|` 产生的空 cell
+        cells = cells[1:]
+    if cells and not cells[-1].strip():     # 行尾 `|` 产生的空 cell
+        cells = cells[:-1]
+    return [c.strip() for c in cells]
+
+
 def parse_table(lines):
-    rows = []
-    for line in lines:
-        cells = [c.strip() for c in line.strip().strip('|').split('|')]
-        rows.append(cells)
+    rows = [_split_table_row(line) for line in lines]
     if not rows:
         return ''
+    ncol = len(rows[0])
+    for row in rows:                        # 列数对齐表头（残行补齐 / 多列截断，防整表错位）
+        if len(row) < ncol:
+            row.extend([''] * (ncol - len(row)))
+        elif len(row) > ncol:
+            del row[ncol:]
     body_start = 2 if len(rows) > 1 and all(re.match(r'^[-:\s]+$', c) for c in rows[1]) else 1
     html = ['<table><thead><tr>']
     for c in rows[0]:
@@ -1129,9 +1233,10 @@ HELP_DOC_SYNTAX = """\
   ### 标题          h3 (TOC 子项)
   - 列表项          无序列表 (连续自动合并)
   1. 列表项         有序列表 (连续自动合并)
-  | A | B |         表格 (第二行 |:---|:---| 为分隔)
+  | A | B |         表格 (第二行 |:---|:---| 为分隔; 单元内写 \\| 表字面竖线)
   ```lang ... ```   围栏代码块 (变长 fence 嵌套)
   > 文字            引用块 (连续 > 行聚为一块; 裸 > 只作分段; 每行一个 .bq-line)
+  段内折行          段落 / 列表缩进续行 / 引用折行自动拼接 (CL074; CJK 相邻不插空格, 引用按句末标点断行)
   ---               分隔线 (3+ 短横)
 
 行内元素:
