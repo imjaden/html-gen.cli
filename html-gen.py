@@ -12,7 +12,7 @@ Layer 3: 将 JSON/Markdown 注入模板，输出单文件 HTML
 import html, json, re, sys, os, time, argparse, types, unicodedata, hashlib
 from pathlib import Path
 
-__version__ = "3.15"             # CL016: 版本号 (格式 \d+\.\d+) —— 唯一来源(勿在 docstring 写死)
+__version__ = "3.16"             # CL016: 版本号 (格式 \d+\.\d+) —— 唯一来源(勿在 docstring 写死)
 __release_date__ = "2026-11-30"  # CL016: 发版日期 (格式 YYYY-MM-DD, 与版本同步)
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -242,8 +242,15 @@ def md_to_html(text):
             html.append(f'<li>{inline_format(_md_escape(line.split(". ",1)[1]))}</li>')
         elif re.match(r'^-{3,}$', line.strip()):
             html.append('<hr>')
-        elif line.startswith('> '):
-            cm = re.match(r'>\s*\*\*(注意|Note|提示|Tip|警告|Warning|危险|Danger|Caution)[：:]?\*\*[：:]?\s*(.*)', line)
+        elif line.startswith('> ') or line.rstrip() == '>':
+            # CL069: 连续引用行聚成一个 <blockquote>（每行一个 .bq-line）
+            # 裸 `>`（引用块内空行，合法 markdown 写法）只作分段，不再渲染成 <p>&gt;</p>
+            qb = []
+            while i < len(lines) and (lines[i].startswith('> ') or lines[i].rstrip() == '>'):
+                qb.append(lines[i])
+                i += 1
+            qlines = [q[2:] for q in qb if q.startswith('> ') and q[2:].strip()]
+            cm = re.match(r'>\s*\*\*(注意|Note|提示|Tip|警告|Warning|危险|Danger|Caution)[：:]?\*\*[：:]?\s*(.*)', qb[0]) if len(qb) == 1 else None
             if cm:
                 ct_map = {'注意': 'note', 'Note': 'note', '提示': 'tip', 'Tip': 'tip',
                           '警告': 'warning', 'Warning': 'warning', 'Caution': 'caution',
@@ -253,8 +260,10 @@ def md_to_html(text):
                 html.append(
                     f'<blockquote class="{cls}"><strong>{label}:</strong>'
                     f'{inline_format(_md_escape(cm.group(2)))}</blockquote>')
-            else:
-                html.append(f'<blockquote>{inline_format(_md_escape(line[2:]))}</blockquote>')
+            elif qlines:
+                inner = ''.join(f'<div class="bq-line">{inline_format(_md_escape(q))}</div>' for q in qlines)
+                html.append(f'<blockquote>{inner}</blockquote>')
+            continue
         elif line.strip() == '':
             pass
         else:
@@ -1034,6 +1043,7 @@ TEMPLATE_CONTRACT = {
             ('根页', '点侧栏标题回根页; 根页含菜单地图 (列 = 页签, 每列纵向平铺该组条目; 单列 >12 条折叠「＋N 更多」), 地图与面板均为模板内建, 无新增数据键'),
             ('搜索', '⌘/Ctrl+K、Ctrl+F 或侧栏 🔍 打开搜索面板 (匹配 条目名/子分类/描述/全名/类目); ⌘F 归浏览器原生查找'),
             ('记忆', 'URL group/item 与 localStorage 双层恢复; ?view=root 强制回根页'),
+            ('嵌入设置', '右上 ⚙️ 面板改嵌入参数 (文档侧栏/工具栏显隐 + 宽度 narrow|medium|wide|xwide), 实时重载 iframe 并记 localStorage; 优先级 用户设置 > item.width > overview 推导 > medium'),
         ],
         'section_order': ['behaviors', 'item', 'groups', 'data_source', 'cli'],
     },
@@ -1121,7 +1131,7 @@ HELP_DOC_SYNTAX = """\
   1. 列表项         有序列表 (连续自动合并)
   | A | B |         表格 (第二行 |:---|:---| 为分隔)
   ```lang ... ```   围栏代码块 (变长 fence 嵌套)
-  > 文字            引用 (单行)
+  > 文字            引用块 (连续 > 行聚为一块; 裸 > 只作分段; 每行一个 .bq-line)
   ---               分隔线 (3+ 短横)
 
 行内元素:
@@ -1133,6 +1143,9 @@ Callout 提示框:
   > **Warning:** ...  > **警告**：...
   > **Danger:** ...   > **危险**：...
   > **Caution:** ...
+
+顶部引用折叠:
+  首个引用块 >4 行 → 只显前 3 行 + 「…点击查看完整引用」可点开; 单行溢出 → 单行省略点击切换
 
 不支持:
   ✗ 缩进子列表 (平铺即可)

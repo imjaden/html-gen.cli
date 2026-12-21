@@ -11,6 +11,12 @@
 > 以下 3.4 – 3.13 已进源码与产物，但**从未打包**（`dist/` 曾长期停在 3.3）。3.14 已于 2026-12-13 打包，见下方已发版节。打包与守卫见 `tests/test_dist_version_sync.py`。
 
 
+### 3.16 — 引用块解析修复 + doc 顶部引用折叠 + knowledge 模板三项
+
+- **doc 页顶部冒出一行行 `<p>&gt;</p>`** —— 之前：md 解析的 blockquote 分支只认 `> ` 前缀，裸 `>`（引用块内空行的合法 markdown）掉进 else 被转义成 `<p>&gt;</p>`（12 仓 KB 49 处）；且连续引用行被逐行拆成多个 `<blockquote>`；现在：连续 `>` 行（含裸 `>`）聚成一个 `<blockquote>`，每行一个 `.bq-line`，裸 `>` 只作分段不产出文本（CL069）。
+- **顶部引用块占满首屏** —— 之后：doc 模板对首块引用组做折叠 —— >4 行只显前 3 行 + 第 4 行「…点击查看完整引用」可点开；单行引用溢出时单行省略、点击切换展开/收起（CL070）。
+- **knowledge 工具栏偏下 8px / 副标题两行且顺序反了 / 嵌入参数写死不可调** —— 现在：`.kw-toolbar` `top: 12px → 4px`（与 `#kwTabBar` 垂直居中）；`.kw-sidebar-header .sub` 单行 ellipsis 且重排为「共 N 条目 · M 篇 / G 组 · 源」；`#kwToolbar` 加 ⚙️ 设置面板（文档标题侧边栏 / 工具栏显隐 + 宽度模式 narrow·medium·wide·xwide，实时重载 iframe 并记 localStorage；优先级：用户显式设置 > `item.width` > overview 推导 > medium）（CL071）。
+
 ### 3.15 — knowledge 菜单地图列错位修复 + Ctrl+F 开搜索面板
 
 - **根页菜单地图的分组列全挤到首列竖排** —— 之前：`td.kw-map-col` 被设成 `display:flex`，表格布局退化，三列 bounding x 全相同；现在：td 保持 `table-cell`，列内条目各自 `display:flex;width:100%` 纵向排布。

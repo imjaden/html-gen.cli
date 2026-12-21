@@ -31,6 +31,7 @@ source: AGENTS.md 外移（HTML-GEN-CL023）
 - H3 子项开关，中/英双语，🌙/☀️ 主题切换
 - 标题点击复制路径（textContent 获取 meta 路径，脱敏文件名）
 - 代码复制（剪贴板 + fallback）、行号、Callout 提示框、阅读进度条、图片灯箱
+- 顶部引用折叠（CL070）：正文首块引用组 >4 行只显前 3 行 + 第 4 行「…点击查看完整引用」可点开；顶部单行引用溢出则单行省略、点击切换展开/收起
 
 ### layout-table.html（A 型表格）
 - **键规范**（列类型 6 / 列属性 22 / Tab 6 / 选项 16 / options.feedback 5 / actions 7 / videos 5 / URL 状态 3 / CLI 参数 9）见 `html-gen help table` 的键规范段（单一事实源：`TEMPLATE_CONTRACT['table']`，由 `tests/test_help_contract.py` 双向守卫）
@@ -94,6 +95,7 @@ source: AGENTS.md 外移（HTML-GEN-CL023）
 - 根页（`#welcomePanel`）：标题 + 欢迎语（`--welcome`）+ 徽章图例 + **菜单地图表**（列 = 横向页签，每列该组条目自上而下平铺（v3.10 起无 `section` 行表头；v3.11 起单列 >12 条折叠进「＋N 更多」），条目名 + badge，点击直达该条目）；点侧栏标题 `.sidebar-title` 回根页，复制路径走标题右侧 ⧉ 按钮
 - 页签切换只切类目并回根页（v3.6 起不再自动选中该组首条）
 - **嵌入降级**：条目带 `url` 时以 iframe 加载详情页，并在该 URL 追加 `sidebar=0&toolbar=0` 使其进入 Bare 模式（知识库页自身无 sidebar/toolbar URL 状态；键口径见 `html-gen help doc` 的「URL 状态」段）
+- 嵌入设置与外观（CL071）：右上 ⚙️ 设置面板可改嵌入参数 —— 文档标题侧边栏 / 工具栏显隐 + 宽度 narrow·medium·wide·xwide，实时重载 iframe 并记 localStorage（`html-gen:kw_embed`）；优先级：用户显式设置 > `item.width` 显式值 > url 含 overview 推导 wide > medium。`.kw-toolbar` `top:4px` 与 `#kwTabBar` 垂直居中；侧栏副标题单行 ellipsis 且「共 N 条目 · M 篇 / G 组 · 源」
 - 折叠/展开侧边栏（48px 收起态，`[` 快捷键）
 - 双内容模式：条目带详情页地址 → iframe 加载；带正文 HTML → 内联渲染（键名见 `html-gen help knowledge`）
 - section 标题可点击：单条目 section 点击标题直接加载 (K2)
@@ -138,5 +140,5 @@ source: AGENTS.md 外移（HTML-GEN-CL023）
 - 表格（Markdown pipe table）
 - 无序/有序列表（连续自动合并为 `<ul>`）
 - Callout：`> **Note/Warning/Tip/Danger/注意/警告/提示/危险**：内容`
-- 分隔线 `---`、引用 `> 文字`
+- 分隔线 `---`、引用 `> 文字`；连续 `>` 行（含裸 `>`）聚成一个 `<blockquote>`，每行一个 `.bq-line`；裸 `>` 只作分段、不产出文本（CL069，旧版会输出 `<p>&gt;</p>`）
 - 不解析图片（安全限制）
