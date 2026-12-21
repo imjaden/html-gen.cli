@@ -1,5 +1,5 @@
 # 会话轮转入口 — html-gen.cli
-<!-- generated: 2026-12-21 · source: cache/draft/TODO-20261221.md · sha256:a244c1c7 -->
+<!-- generated: 2026-12-21 · source: cache/draft/TODO-20261221.md · sha256:201695c3 -->
 > 派生: 待执行 **4** 条 · 最近闭环 **CL72** · 差异知会 无（未找到含「差异知会」的设计文档）
 > （本行由 `hm loop entry-page` 自动统计，人工段勿复述这些数字；`hm check handoff` 校验人工段声明与实数一致）
 ## 一、已登记待执行（来源: live draft cache/draft/TODO-20261221.md）
@@ -9,7 +9,7 @@
 | HTML-GEN-CL069 | HTML-GEN-CL069 doc 模板引用解析修复 · 裸 > 行 | 待实施 | fix | P1 | - |
 | HTML-GEN-CL070 | HTML-GEN-CL070 doc 顶部引用折叠 · 前3句+查看完整引用 | 待实施 | feat | P2 | - |
 | HTML-GEN-CL071 | HTML-GEN-CL071 knowledge 模板三项 · 工具栏对齐 + sub 单行 + 设置面板 | 待实施 | feat | P2 | - |
-| HTML-GEN-CL072 | HTML-GEN-CL072 各仓知识库小分组合并 · 转交 9 仓 | 已转交 | docs | P3 | - |
+| HTML-GEN-CL072 | HTML-GEN-CL072 各仓知识库小分组合并 · 转交 9 仓 | 已回执 | docs | P3 | - |
 <!-- generated end -->
 
 > 新会话开场只读本页：① 当前批次状态 ② 待执行清单（**串行，按序做**） ③ 关键指针。
