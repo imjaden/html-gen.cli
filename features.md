@@ -72,7 +72,7 @@ H3 子项开关 (localStorage 记忆, 载入恢复) ✅ — templates/layout-sli
 右上角工具栏 (语言/主题, glass-morphism) ✅ — templates/layout-slide.html
 键盘翻页 (← → PageUp PageDown Home End) ✅ — templates/layout-slide.html
 
-### templates/layout-table.html (A 型表格) — 1751 行
+### templates/layout-table.html (A 型表格) — 2212 行
 键规范 (列类型 6 / 列属性 22 / Tab 6 / options 16 / feedback 5 / actions 7 / videos 5 / URL 状态 3 / CLI 9) ✅ — html-gen help table
 实时搜索 (300ms debounce) ✅ — templates/layout-table.html
 Cmd+F Spotlight 弹窗搜索 (匹配计数, 实时同步) ✅ — templates/layout-table.html

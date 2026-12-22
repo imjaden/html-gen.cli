@@ -61,6 +61,9 @@
 .kw-item .kw-item-text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kw-item .kw-item-badge { font-size: 0.62rem; padding: 1px 6px; border-radius: 8px; font-weight: 600; letter-spacing: 0.02em; flex-shrink: 0; }
 
+/* ── B2: 侧栏首屏骨架容器（渲染后 JS 移除 kw-skel / is-loading 类） ── */
+.kw-skel { padding: 14px 16px; flex: 1; overflow: hidden; }
+
 /* ── Sidebar Footer ── */
 .kw-sidebar-footer { padding: 8px 12px; border-top: 1px solid #2a2a3e; display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
 .kw-sidebar-footer .sb-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; border: 1px solid #2a2a3e; background: transparent; color: #6b7280; cursor: pointer; font-size: 0.7rem; transition: all 0.15s; font-family: inherit; }
@@ -285,7 +288,15 @@
       </div>
       <div class="sub"><!--SUBTITLE--></div>
     </div>
-    <div id="kwSectionsContainer"></div>
+    <div id="kwSectionsContainer" class="kw-skel is-loading" aria-busy="true">
+      <!-- B2 首屏骨架：renderSidebar() 首帧整体替换 innerHTML -->
+      <div class="skel-stack">
+        <span class="skel skel-w-80"></span>
+        <span class="skel skel-w-60"></span>
+        <span class="skel skel-w-40"></span>
+      </div>
+      <span class="skel-text">加载中…</span>
+    </div>
     <div class="kw-sidebar-footer">
       <button class="sb-btn" id="kwSearchBtn" onclick="toggleKwSpot()" title="搜索（⌘/Ctrl+K · Ctrl+F）">🔍</button>
       <span style="flex:1"></span>
@@ -294,7 +305,7 @@
   </aside>
 
   <div class="kw-main">
-    <div class="kw-tab-bar" id="kwTabBar"></div>
+    <div class="kw-tab-bar" id="kwTabBar" aria-busy="true"><span class="skel skel-pill"></span><span class="skel skel-pill"></span><span class="skel skel-pill"></span></div>
     <div class="kw-content">
       <div class="kw-welcome active" id="welcomePanel">
         <div class="w-title">📚 <!--TITLE--></div>
@@ -489,6 +500,7 @@
         (g.icon ? '<span class="kw-tab-icon">' + g.icon + '</span>' : '<span class="kw-tab-icon" style="color:' + c + '">●</span>') +
         g.label + '</div>';
     }).join('');
+    bar.setAttribute('aria-busy', 'false');   // B2: 静态骨架 tab → 真实页签
     renderSidebar();
   }
 
@@ -551,6 +563,8 @@
       }
     });
     container.innerHTML = html || '<div style="padding:20px;text-align:center;color:#6b7280;font-size:0.78rem;">暂无内容</div>';
+    container.classList.remove('kw-skel', 'is-loading');   // B2: 首屏骨架 → 真实列表
+    container.setAttribute('aria-busy', 'false');
   }
 
   // ── Select section (click section title) ──

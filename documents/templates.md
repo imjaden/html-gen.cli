@@ -102,6 +102,32 @@ source: AGENTS.md 外移（HTML-GEN-CL023）
 - 根页（未选条目时的落点）：欢迎语 + 菜单地图表（列 = 页签 / 每列纵向平铺该组条目 / 长列折叠 / 点条目直达）
 - 上次选择状态 localStorage 恢复（group + item）；`?view=root` 强制回根页
 
+## 加载体验（首屏骨架 / 体积门禁）
+
+> 规范真源：`~/CodeSpace/hermes-manager/skills-governance/first-paint-and-loading-spec.md`（v1；2026-12-22 落地时该文件尚未产出，本节按转交件 AC 先行登记，规范落地后对齐）。落地批次：B1–B5（2026-12-22）。
+
+- **铁律不变**：CSS 内联进 `<style>`、JS 内联进尾部 `<script>`，产物仍自包含单文件；**不得**为「首屏更快」把 CSS/JS 拆外链，head 内不得新增同步 `<script src>`（A/B 型 = 尾部内联脚本首帧执行，故只做「静态壳 + 骨架」）。
+- **首帧非空**：JS 填充的容器必须**静态写出骨架**并挂 `aria-busy="true"`；首帧渲染由 JS **整体替换** `innerHTML` 并翻 `aria-busy="false"`（同一帧内，无中间态）。
+- **只列空容器**：`table` 的 `<tbody id="tbody">`（3 行 `<tr class="skel-row">`，`#statTotal` 初值 `…` 而非 `0`）、`knowledge` 的 `#kwSectionsContainer`（`.kw-skel is-loading` + `加载中…`）与 `#kwTabBar`（`.skel-pill`）。
+- **骨架类单源在 Layer 1**：`templates/style-guide.css` 提供 `.skel`（占位条）/ `.skel-w-25|40|60|80`（宽度）/ `.skel-stack`（条间距）/ `.skel-pill`（页签位）/ `.skel-text`（加载文案）/ `.is-loading`（容器加载态），四模板复用；`prefers-reduced-motion` 下关动画。
+- **体积门禁**：`tests/test_page_weight.py` 钉模板 5 件 + 抽样产物 3 件的 **gzip 预算**（阈值 = 落地实测 ×1.3）与「产物是否带骨架」（改模板忘重渲即红）。超预算先答「这 30% 被谁吃掉了」，再决定提预算或瘦身。
+- **断言口径**：骨架/加载态一律用 **class token**（正则词边界）断言，不写精确串 —— 加动画类、改宽度类不应让用例失配。
+
+**符合级别登记（L0–L3）**
+
+- L0：裸静态壳，首帧空容器（无占位、无提示）
+- L1：静态壳 + 尾部内联脚本（先壳后内容），无骨架
+- L2：L1 + 首屏骨架（`.skel` + `aria-busy` + 加载文案），首帧非空
+- L3：L2 + 体积门禁 + 产物同款守卫（真机/静态可复核）
+
+| 模板 / 文件 | 级别 | 现状 | 守卫 |
+|:---|:---:|:---|:---|
+| `templates/layout-table.html` | **L3** | tbody 3 行静态骨架 + `aria-busy` + `#statTotal` 初值「…」，`render()` 首帧替换 | `test_page_weight` 03/05/06 |
+| `templates/layout-knowledge.html` | **L3** | 侧栏骨架 + 「加载中…」、页签 `.skel-pill`，`renderSidebar()`/`renderTabs()` 首帧替换并清类 | `test_page_weight` 04/05/06 |
+| `templates/layout-doc.html` | L1 | 正文由 CLI 直写 HTML（无 JS 填充 ⇒ 首帧即有内容，无需骨架） | `test_page_weight` 06 |
+| `templates/layout-slide.html` | L1 | 同上（CLI 直写） | `test_page_weight` 06 |
+| `templates/style-guide.css` | — | 提供 `.skel` / `.is-loading` 骨架类（四模板共用） | `test_page_weight` 01/06 |
+
 ## 影响面矩阵（改模板能力必查）
 
 > **单源权威**：本节是全仓唯一的「改了模板要连带改哪里」清单；`demos/*-guide.md` 只放本模板的 8 行摘要并指回本节。

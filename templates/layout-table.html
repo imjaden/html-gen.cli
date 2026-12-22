@@ -335,7 +335,8 @@
 <div class="table-main" id="tableMain">
 <div class="table-header">
   <h1><!--TITLE--></h1>
-  <span class="stat-pill"><span class="num" id="statTotal">0</span> 条</span>
+  <!-- B1 首屏：总数在首帧前显示「…」，render() 首帧回填真实条数 -->
+  <span class="stat-pill"><span class="num" id="statTotal">…</span> 条</span>
   <span class="stat-pill" style="display:none" id="statFilteredPill"><span class="num" id="statFiltered">0</span> 已筛选</span>
   <span class="stat-pill" style="display:none" id="statSelectedPill"><span class="num" id="statSelected">0</span> 已选</span>
   <span class="filter-pill" style="display:none" id="quickFilterPill"></span>
@@ -362,7 +363,12 @@
 <div class="table-wrap">
   <table class="data-table">
     <thead id="thead"></thead>
-    <tbody id="tbody"></tbody>
+    <!-- B1 首屏骨架：3 行静态 <tr>（aria-busy），render() 首帧整体替换 innerHTML；避免首绘空表 -->
+    <tbody id="tbody" aria-busy="true">
+      <tr class="skel-row"><td><span class="skel skel-w-80"></span></td></tr>
+      <tr class="skel-row"><td><span class="skel skel-w-60"></span></td></tr>
+      <tr class="skel-row"><td><span class="skel skel-w-40"></span></td></tr>
+    </tbody>
   </table>
   <div class="empty-state" id="emptyState"><span class="icon">📭</span><span>无匹配数据</span></div>
 </div>
@@ -643,6 +649,7 @@
     else { emptyEl.style.display = 'none'; }
 
     var tbody = document.getElementById('tbody');
+    tbody.setAttribute('aria-busy', 'false');   // B1: 静态骨架 → 真实行（同一帧内完成，无中间态）
     if (!pageData.length) { tbody.innerHTML = ''; renderPager(totalPages); return; }
 
     var cols = visibleCols();
