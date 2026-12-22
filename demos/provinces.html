@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.17+tplf4dddf80">
+<meta name="generator" content="html-gen v3.17+tpl960f0056">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>中国省份速查表</title>
@@ -248,6 +248,28 @@ pre code { background: none; padding: 0; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #2a2a3e; border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: #3a3a5e; }
+
+/* ── Skeleton / Loading（B4：首屏骨架 + 加载态，四模板共用） ──
+   .skel = 占位条（静态写在模板体里，JS 首帧用真实内容整体替换）
+   .is-loading = 容器仍在加载态（配 aria-busy="true" 使用）
+   粒度：.skel-w-25/40/60/80 控制相对宽度；.skel-stack 内相邻条自动留 6px 间距 */
+.skel {
+  display: block; height: 10px; border-radius: var(--radius-sm);
+  background-color: var(--border-strong);
+  background-image: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.07) 50%, transparent 100%);
+  background-size: 200% 100%; background-repeat: no-repeat;
+  animation: skel-shimmer 1.2s ease-in-out infinite;
+}
+@keyframes skel-shimmer { 0% { background-position: -100% 0; } 100% { background-position: 200% 0; } }
+.skel-w-25 { width: 25%; }
+.skel-w-40 { width: 40%; }
+.skel-w-60 { width: 60%; }
+.skel-w-80 { width: 80%; }
+.skel-stack > .skel + .skel { margin-top: 6px; }
+.skel-pill { display: inline-block; width: 72px; height: 18px; border-radius: var(--radius-full); margin-right: 8px; }
+.skel-text { display: block; margin-top: 8px; font-size: 0.75rem; color: var(--text-muted); }
+.is-loading { cursor: progress; }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
 
 </style>
 <style>
@@ -586,7 +608,8 @@ pre code { background: none; padding: 0; }
 <div class="table-main" id="tableMain">
 <div class="table-header">
   <h1>中国省份速查表</h1>
-  <span class="stat-pill"><span class="num" id="statTotal">0</span> 条</span>
+  <!-- B1 首屏：总数在首帧前显示「…」，render() 首帧回填真实条数 -->
+  <span class="stat-pill"><span class="num" id="statTotal">…</span> 条</span>
   <span class="stat-pill" style="display:none" id="statFilteredPill"><span class="num" id="statFiltered">0</span> 已筛选</span>
   <span class="stat-pill" style="display:none" id="statSelectedPill"><span class="num" id="statSelected">0</span> 已选</span>
   <span class="filter-pill" style="display:none" id="quickFilterPill"></span>
@@ -613,7 +636,12 @@ pre code { background: none; padding: 0; }
 <div class="table-wrap">
   <table class="data-table">
     <thead id="thead"></thead>
-    <tbody id="tbody"></tbody>
+    <!-- B1 首屏骨架：3 行静态 <tr>（aria-busy），render() 首帧整体替换 innerHTML；避免首绘空表 -->
+    <tbody id="tbody" aria-busy="true">
+      <tr class="skel-row"><td><span class="skel skel-w-80"></span></td></tr>
+      <tr class="skel-row"><td><span class="skel skel-w-60"></span></td></tr>
+      <tr class="skel-row"><td><span class="skel skel-w-40"></span></td></tr>
+    </tbody>
   </table>
   <div class="empty-state" id="emptyState"><span class="icon">📭</span><span>无匹配数据</span></div>
 </div>
@@ -894,6 +922,7 @@ pre code { background: none; padding: 0; }
     else { emptyEl.style.display = 'none'; }
 
     var tbody = document.getElementById('tbody');
+    tbody.setAttribute('aria-busy', 'false');   // B1: 静态骨架 → 真实行（同一帧内完成，无中间态）
     if (!pageData.length) { tbody.innerHTML = ''; renderPager(totalPages); return; }
 
     var cols = visibleCols();

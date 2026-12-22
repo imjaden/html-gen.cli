@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- hm-docs-src-sha256: 66475a0a613655cdbf61a4222dccccb6e47e75d8ff5eeb37be53cf57c9729393 -->
+<!-- hm-docs-src-sha256: 3abe1af22dd18783000c88190ad6e7665d638589976eb8f48a519046e8112d68 -->
 <html lang="zh-CN">
 <head>
 <meta name="generator" content="html-gen v3.17+tpl149e036c">
@@ -249,6 +249,28 @@ pre code { background: none; padding: 0; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #2a2a3e; border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: #3a3a5e; }
+
+/* ── Skeleton / Loading（B4：首屏骨架 + 加载态，四模板共用） ──
+   .skel = 占位条（静态写在模板体里，JS 首帧用真实内容整体替换）
+   .is-loading = 容器仍在加载态（配 aria-busy="true" 使用）
+   粒度：.skel-w-25/40/60/80 控制相对宽度；.skel-stack 内相邻条自动留 6px 间距 */
+.skel {
+  display: block; height: 10px; border-radius: var(--radius-sm);
+  background-color: var(--border-strong);
+  background-image: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.07) 50%, transparent 100%);
+  background-size: 200% 100%; background-repeat: no-repeat;
+  animation: skel-shimmer 1.2s ease-in-out infinite;
+}
+@keyframes skel-shimmer { 0% { background-position: -100% 0; } 100% { background-position: 200% 0; } }
+.skel-w-25 { width: 25%; }
+.skel-w-40 { width: 40%; }
+.skel-w-60 { width: 60%; }
+.skel-w-80 { width: 80%; }
+.skel-stack > .skel + .skel { margin-top: 6px; }
+.skel-pill { display: inline-block; width: 72px; height: 18px; border-radius: var(--radius-full); margin-right: 8px; }
+.skel-text { display: block; margin-top: 8px; font-size: 0.75rem; color: var(--text-muted); }
+.is-loading { cursor: progress; }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
 
 </style>
 <style>
@@ -515,7 +537,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>模板体系</h1>
-      <div class="meta">字数: 4,155 · 阅读约 13 分钟<span class="meta-path"> · 路径: <code>templates.md</code></span></div>
+      <div class="meta">字数: 4,725 · 阅读约 15 分钟<span class="meta-path"> · 路径: <code>templates.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><blockquote><div class="bq-line">由 <code>AGENTS.md</code> 外移（HTML-GEN-CL023）：细则只在本文件维护，<code>AGENTS.md</code> 只留指针，两处不重复同一段文本。</div></blockquote>
 <h2 id="模板注入机制">模板注入机制</h2>
@@ -614,6 +636,60 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <li>根页（未选条目时的落点）：欢迎语 + 菜单地图表（列 = 页签 / 每列纵向平铺该组条目 / 长列折叠 / 点条目直达）</li>
 <li>上次选择状态 localStorage 恢复（group + item）；<code>?view=root</code> 强制回根页</li>
 </ul>
+<h2 id="加载体验-首屏骨架-体积门禁">加载体验（首屏骨架 / 体积门禁）</h2>
+<blockquote><div class="bq-line">规范真源：<code>~/CodeSpace/hermes-manager/skills-governance/first-paint-and-loading-spec.md</code>（v1；2026-12-22 落地时该文件尚未产出，本节按转交件 AC 先行登记，规范落地后对齐）。落地批次：B1–B5（2026-12-22）。</div></blockquote>
+<ul>
+<li><strong>铁律不变</strong>：CSS 内联进 <code>＜style＞</code>、JS 内联进尾部 <code>＜script＞</code>，产物仍自包含单文件；<strong>不得</strong>为「首屏更快」把 CSS/JS 拆外链，head 内不得新增同步 <code>＜script src＞</code>（A/B 型 = 尾部内联脚本首帧执行，故只做「静态壳 + 骨架」）。</li>
+<li><strong>首帧非空</strong>：JS 填充的容器必须<strong>静态写出骨架</strong>并挂 <code>aria-busy="true"</code>；首帧渲染由 JS <strong>整体替换</strong> <code>innerHTML</code> 并翻 <code>aria-busy="false"</code>（同一帧内，无中间态）。</li>
+<li><strong>只列空容器</strong>：<code>table</code> 的 <code>＜tbody id="tbody"＞</code>（3 行 <code>＜tr class="skel-row"＞</code>，<code>#statTotal</code> 初值 <code>…</code> 而非 <code>0</code>）、<code>knowledge</code> 的 <code>#kwSectionsContainer</code>（<code>.kw-skel is-loading</code> + <code>加载中…</code>）与 <code>#kwTabBar</code>（<code>.skel-pill</code>）。</li>
+<li><strong>骨架类单源在 Layer 1</strong>：<code>templates/style-guide.css</code> 提供 <code>.skel</code>（占位条）/ <code>.skel-w-25|40|60|80</code>（宽度）/ <code>.skel-stack</code>（条间距）/ <code>.skel-pill</code>（页签位）/ <code>.skel-text</code>（加载文案）/ <code>.is-loading</code>（容器加载态），四模板复用；<code>prefers-reduced-motion</code> 下关动画。</li>
+<li><strong>体积门禁</strong>：<code>tests/test_page_weight.py</code> 钉模板 5 件 + 抽样产物 3 件的 <strong>gzip 预算</strong>（阈值 = 落地实测 ×1.3）与「产物是否带骨架」（改模板忘重渲即红）。超预算先答「这 30% 被谁吃掉了」，再决定提预算或瘦身。</li>
+<li><strong>断言口径</strong>：骨架/加载态一律用 <strong>class token</strong>（正则词边界）断言，不写精确串 —— 加动画类、改宽度类不应让用例失配。</li>
+</ul>
+<p><strong>符合级别登记（L0–L3）</strong></p>
+<ul>
+<li>L0：裸静态壳，首帧空容器（无占位、无提示）</li>
+<li>L1：静态壳 + 尾部内联脚本（先壳后内容），无骨架</li>
+<li>L2：L1 + 首屏骨架（<code>.skel</code> + <code>aria-busy</code> + 加载文案），首帧非空</li>
+<li>L3：L2 + 体积门禁 + 产物同款守卫（真机/静态可复核）</li>
+</ul>
+<table><thead><tr>
+<th>模板 / 文件</th>
+<th>级别</th>
+<th>现状</th>
+<th>守卫</th>
+</tr></thead><tbody>
+<tr>
+<td><code>templates/layout-table.html</code></td>
+<td><strong>L3</strong></td>
+<td>tbody 3 行静态骨架 + <code>aria-busy</code> + <code>#statTotal</code> 初值「…」，<code>render()</code> 首帧替换</td>
+<td><code>test_page_weight</code> 03/05/06</td>
+</tr>
+<tr>
+<td><code>templates/layout-knowledge.html</code></td>
+<td><strong>L3</strong></td>
+<td>侧栏骨架 + 「加载中…」、页签 <code>.skel-pill</code>，<code>renderSidebar()</code>/<code>renderTabs()</code> 首帧替换并清类</td>
+<td><code>test_page_weight</code> 04/05/06</td>
+</tr>
+<tr>
+<td><code>templates/layout-doc.html</code></td>
+<td>L1</td>
+<td>正文由 CLI 直写 HTML（无 JS 填充 ⇒ 首帧即有内容，无需骨架）</td>
+<td><code>test_page_weight</code> 06</td>
+</tr>
+<tr>
+<td><code>templates/layout-slide.html</code></td>
+<td>L1</td>
+<td>同上（CLI 直写）</td>
+<td><code>test_page_weight</code> 06</td>
+</tr>
+<tr>
+<td><code>templates/style-guide.css</code></td>
+<td>—</td>
+<td>提供 <code>.skel</code> / <code>.is-loading</code> 骨架类（四模板共用）</td>
+<td><code>test_page_weight</code> 01/06</td>
+</tr>
+</tbody></table>
 <h2 id="影响面矩阵-改模板能力必查">影响面矩阵（改模板能力必查）</h2>
 <blockquote><div class="bq-line"><strong>单源权威</strong>：本节是全仓唯一的「改了模板要连带改哪里」清单；<code>demos/*-guide.md</code> 只放本模板的 8 行摘要并指回本节。</div><div class="bq-line">触发条件：新增/改名模板键、改交互行为（快捷键、根页、搜索、状态恢复）、改公共 CSS 变量或结构、升版本号。</div></blockquote>
 <table><thead><tr>
