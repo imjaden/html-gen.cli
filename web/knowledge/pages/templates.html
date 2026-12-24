@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- hm-docs-src-sha256: c6ef98c172d11b82c8b9b0985ae454885eb4e1bc9938c35e6eb200aefff8fdc9 -->
+<!-- hm-docs-src-sha256: ccb6addb87721a61fa504b6c3691dcd66bfac2e79e491075e09b15781965038f -->
 <html lang="zh-CN">
 <head>
 <meta name="generator" content="html-gen v3.18+tpl149e036c">
@@ -537,7 +537,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>模板体系</h1>
-      <div class="meta">字数: 5,472 · 阅读约 17 分钟<span class="meta-path"> · 路径: <code>templates.md</code></span></div>
+      <div class="meta">字数: 5,434 · 阅读约 17 分钟<span class="meta-path"> · 路径: <code>templates.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><blockquote><div class="bq-line">由 <code>AGENTS.md</code> 外移（HTML-GEN-CL023）：细则只在本文件维护，<code>AGENTS.md</code> 只留指针，两处不重复同一段文本。</div></blockquote>
 <h2 id="模板注入机制">模板注入机制</h2>
@@ -795,7 +795,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <tr>
 <td>B 型 doc</td>
 <td>✅ help doc</td>
-<td>✅ §Markdown 规则（输入是 md）</td>
+<td>✅ data-formats §doc/slide</td>
 <td>✅ doc-guide + doc-slide-template-handbook</td>
 <td>✅ skills/html-gen-doc</td>
 <td>✅ doc-features-demo</td>
@@ -817,10 +817,10 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <tr>
 <td>D 型 slide</td>
 <td>✅ help slide</td>
-<td>⚠️ 无独立段（同 doc，md 输入）</td>
+<td>✅ data-formats §doc/slide</td>
 <td>✅ slide-guide + doc-slide-template-handbook</td>
 <td>✅ skills/html-gen-slide</td>
-<td>⚠️ slide-features-demo 手写页、无 .md 源（baseline SKIP 已注理由）</td>
+<td>✅ slide-features-demo（← slide-features-demo.md）</td>
 <td>✅ test_slide_h3_toggle / test_templates::TestSlide</td>
 <td>✅ SLIDE_PRODUCTS</td>
 <td>✅</td>
@@ -837,10 +837,10 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <td>✅</td>
 </tr>
 </tbody></table>
-<p><strong>缺口登记（2026-12-24）</strong>：</p>
+<p><strong>缺口登记（2026-12-24，CL079 后已清零）</strong>：</p>
 <ul>
-<li>D 型 slide：<code>demos/slide-features-demo.html</code> 是 1,458 行手写页、无 <code>.md</code> 源（<code>scripts/baseline.py</code> SKIP_PRODUCTS 带理由）；补源需重写 md + 重建，已进台账。</li>
-<li>D 型 slide / B 型 doc：<code>documents/data-formats.md</code> 只覆盖 table / knowledge / groups 三段；doc 与 slide 的输入是 Markdown（规则在本文 §Markdown → HTML 转换规则），不再另设段。</li>
+<li>D 型 slide：<code>demos/slide-features-demo.md</code> 已补源并进 <code>SLIDE_PRODUCTS</code>（原 1,458 行手写页 → 生成式，md 33 个 h2/h3 与旧页逐一对应）；SKIP 条已删。</li>
+<li>D 型 slide / B 型 doc：<code>documents/data-formats.md</code> 新增 <code>§doc / slide 输入</code>。</li>
 <li>C 型 knowledge：主题手册 2026-12-24 已补齐（<code>knowledge-template-handbook-v1.0-20261224.md</code>）。</li>
 </ul>
 <h2 id="markdown-html-转换规则">Markdown → HTML 转换规则</h2>

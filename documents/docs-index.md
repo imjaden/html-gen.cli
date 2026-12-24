@@ -7,7 +7,7 @@
 |:-----|:-----|:-----|:-----|:-----|:-----|-----:|
 | documents/README.md | html-gen | readme | 1.0 | 2026-09-08 | current | 70 |
 | documents/cli-reference.md | html-gen | guide | 1.0 | 2026-11-09 | current | 168 |
-| documents/data-formats.md | html-gen | guide | 1.0 | 2026-11-09 | current | 106 |
+| documents/data-formats.md | html-gen | guide | 1.0 | 2026-11-09 | current | 117 |
 | documents/directory-layout.md | html-gen | guide | 1.0 | 2026-11-09 | current | 71 |
 | documents/doc-slide-template-handbook-v1.0-20260908.md | html-gen | guide | 1.0 | 2026-09-08 | current | 227 |
 | documents/engineering-testing-handbook-v1.0-20260908.md | html-gen | guide | 1.0 | 2026-09-08 | current | 121 |

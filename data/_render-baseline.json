@@ -81,8 +81,14 @@
       "home": false
     },
     "demos/slide-guide.html": {
-      "sha256": "80997d5fd4cf41931120c04e780dd47ac8d3be399b61824ef58d14aeb7b2ab32",
-      "bytes": 50535,
+      "sha256": "a41397cef46e285ddc97d4833a9209d188df6f104668cb2e2e04f788c8f67209",
+      "bytes": 50552,
+      "corner": false,
+      "home": false
+    },
+    "demos/slide-features-demo.html": {
+      "sha256": "7df347210c3c4bae0ad528673b0b5b9efbaa22da4b23d76ffb1173beaa441142",
+      "bytes": 56585,
       "corner": false,
       "home": false
     },
