@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.19+tpl5a47584a">
+<meta name="generator" content="html-gen v3.19+tpla693272d">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>E 型拓扑图 · 分栏预览演示</title>
@@ -785,7 +785,12 @@ body { overflow: hidden; display: flex; flex-direction: column; }
     } else {
       hideDetail();
       S.sel = null; saveState();
-      if (layoutCfg().split) pvEmpty.textContent = EMPTY_TIP;
+      if (layoutCfg().split) {
+        pvClearErr(); setPvLoading(false);
+        pvCurrent = null; pvPath.textContent = '—';
+        pvFrame.classList.remove('ready'); pvFrame.src = 'about:blank';
+        pvEmpty.textContent = EMPTY_TIP; pvEmpty.classList.add('on');
+      }
     }
   }
 
