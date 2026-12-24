@@ -1,6 +1,6 @@
 # 会话轮转入口 — html-gen.cli
-<!-- generated: 2026-12-24 · source: cache/draft/TODO-20261224.md · sha256:2b549b11 -->
-> 派生: 待执行 **2** 条 · 最近闭环 **CL80** · 差异知会 无（未找到含「差异知会」的设计文档）
+<!-- generated: 2026-12-24 · source: cache/draft/TODO-20261224.md · sha256:39435200 -->
+> 派生: 待执行 **3** 条 · 最近闭环 **CL81** · 差异知会 无（未找到含「差异知会」的设计文档）
 > （本行由 `hm loop entry-page` 自动统计，人工段勿复述这些数字；`hm check handoff` 校验人工段声明与实数一致）
 ## 一、已登记待执行（来源: live draft cache/draft/TODO-20261224.md）
 
@@ -8,6 +8,7 @@
 |:--|:--|:--|:--|:--|:--|
 | HTML-GEN-CL079 | HTML-GEN-CL079 模板成套缺口补齐 · slide demo 补 md 源 + data-formats 补 doc/slide 段 | 完成 | docs | P3 | - |
 | draft | HTML-GEN-CL080 favicon 缺省值为绝对域地址，消费仓逐页覆写 | 待开工 | docs | P3 | - |
+| HTML-GEN-CL081 | HTML-GEN-CL081 graph 交互打磨 · 详情浮层可关 + 缩放/收起/新页签按钮恢复 + 点根节点高亮整条链路 | 完成 | feat | P2 | - |
 <!-- generated end -->
 
 > 新会话开场只读本页：① 当前批次状态 ② 待执行清单（**串行，按序做**） ③ 关键指针。
