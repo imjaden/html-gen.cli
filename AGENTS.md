@@ -3,7 +3,7 @@
 ## Always Do
 
 - 提交一律 path-scoped：`git add <path>` + `git commit -q -m "type@scope: subject" --only -- <path>`；绝不 `git add -A`。
-- 改完跑全量回归：`python3 -m pytest tests/ -q -n 4`（期望 574 passed）；调试用 `-n 0`。
+- 改完跑全量回归：`python3 -m pytest tests/ -q -n 4`（期望 607 passed）；调试用 `-n 0`。
 - 改 CLI 参数或模板键时同步三面：`html-gen help <theme>` 键规范段、`TEMPLATE_CONTRACT`、`tests/test_help_contract.py`。
 - 数据/模板改动后重建产物：`python3 html-gen.py demo --rebuild`；同步脚本先 `--dry-run` 再 `--apply`；产物变更确认后跑 `python3 scripts/baseline.py --update`（CL029 门禁，`--check` 红即「改了没说」）。
 - 改本文件前先量 `wc -c AGENTS.md` ≤ 4,000B，改完跑三条自查（见 `### 引用与维护`）。
@@ -31,7 +31,7 @@
 
 ## 项目概述
 
-零依赖 Python CLI（仅标准库）：Markdown/JSON → 自包含单文件 HTML（深色主题、中文优先）。Layer 1 `style-guide.css` → Layer 2 `layout-*.html`（`<!--KEY-->` 由 `inject()` 替换，CSS 内联）→ Layer 3 `html-gen.py`（doc / slide / table / knowledge / demo / prompt / help / version）。核心文件与三层细节见 `documents/cli-reference.md`。
+零依赖 Python CLI（仅标准库）：Markdown/JSON → 自包含单文件 HTML（深色主题、中文优先）。Layer 1 `style-guide.css` → Layer 2 `layout-*.html`（`<!--KEY-->` 由 `inject()` 替换，CSS 内联）→ Layer 3 `html-gen.py`（doc / slide / table / knowledge / graph / demo / prompt / help / version）。核心文件与三层细节见 `documents/cli-reference.md`。
 
 ## 代码规范
 
@@ -41,8 +41,8 @@
 
 ### 测试计数
 
-- 574 tests（58 文件，含 107 subtests）；本节为仓内唯一计数权威，`README.md` / `README.zh.md` / `features.md` / `skills/pages-index/SKILL.md` 均指向此处。
-- `python3 -m pytest tests/ -q -n 4`（约 55s，py3.12）；调试 `-n 0`；细则见 `documents/testing.md`。
+- 607 tests（61 文件，含 187 subtests）；本节为仓内唯一计数权威，`README.md` / `README.zh.md` / `features.md` / `skills/pages-index/SKILL.md` 均指向此处。
+- `python3 -m pytest tests/ -q -n 4`（约 80s）；调试 `-n 0`；细则见 `documents/testing.md`。
 
 ## 项目独立性
 

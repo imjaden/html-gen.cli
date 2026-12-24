@@ -16,9 +16,10 @@ html-gen table — JSON 转 A 型数据表格 ✅ — templates/layout-table.htm
 html-gen table --feedback-repo — GitHub Issue 反馈通道开关 (table 专属, 默认不注入) ✅ — html-gen help table
 html-gen prompt github-issue-feedback — GitHub Issue 反馈通道接入规范 skill (跨项目复用: 表单/配置/脚本/安全红线) ✅ — skills/github-issue-feedback/SKILL.md
 html-gen knowledge — JSON 转 C 型知识库 (类目自动推导 / --groups 覆盖) ✅ — templates/layout-knowledge.html
+html-gen graph — JSON 转 E 型拓扑图 (构建期校验 + 分层布局 + 交互 + 可选 live) ✅ — templates/layout-graph.html
 html-gen help — 显示帮助 ✅ — html-gen.py
-html-gen help <topic> — 按主题显示帮助 (doc/slide/table/knowledge/prompt/demo) ✅ — html-gen.py
-**CLI 参数 (四渲染子命令)** — 长形 flag 清单 / 默认值 / env 兜底 / 「显式空串禁用」约定 ✅ — `html-gen help <type>` 的「CLI 参数」段
+html-gen help <topic> — 按主题显示帮助 (doc/slide/table/knowledge/graph/prompt/demo) ✅ — html-gen.py
+**CLI 参数 (五渲染子命令)** — 长形 flag 清单 / 默认值 / env 兜底 / 「显式空串禁用」约定 ✅ — `html-gen help <type>` 的「CLI 参数」段
 
 ### 脚本工具
 scripts/company-report.py — 公司调研报告生成器 (schema → C 型知识库) ✅ — scripts/company-research-schema.json
@@ -148,10 +149,18 @@ Badge 彩色标记 (知道/理解/能讲/能输出, 4 色方案) ✅ — templat
 
 ---
 
-### templates/layout-graph.html (E 型拓扑图) — 待建（CL075a–c）
+### templates/layout-graph.html (E 型拓扑图)
 
-- 设计方案见 `documents/graph-template-design-v1.0-20261224.md`；数据规范 = archify architecture 兼容子集 + `live` 扩展块。
-- 现状：未实现（契约/文档 075a → 模板/CLI 075b → 门禁/发布 075c）。
+键规范 (顶层键 9 / meta 5 / layout 7 / components 16 / connections 4 / boundaries 3 / live 5 / 节点类型 7 / 变更标记 4 / 交互行为 6 / CLI 参数 11) ✅ — html-gen help graph
+构建期校验 (必填/引用/重复 id/回环/pos) + Kahn 拓扑分层布局 (显式 pos > col/row > 自动) ✅ — html-gen.py (graph_validate / graph_layout)
+列分层渲染 (HTML 节点 + SVG 贝塞尔边 + 箭头 + 分组框; variant 实线/虚线) ✅ — templates/layout-graph.html
+节点选中高亮入出链 + 其余置灰 + Esc 取消 ✅ — templates/layout-graph.html
+详情抽屉 (detail markdown 构建期渲染; explanation 纯文本兜底) + sources ✅ — templates/layout-graph.html
+跨图 drilldown (href / drilldowns 新页签; parentHref 头部「← 返回」) ✅ — templates/layout-graph.html
+缩放 0.35-2.2 / 拖拽平移 / 重置视图 (0 键) ✅ — templates/layout-graph.html
+分栏预览 (layout.split + 节点 file → 右栏 iframe; 8s 看门狗 + HEAD 探针 + 错误卡 + 重试/新页签/忽略 + 拖拽 + localStorage + 移动端上下) ✅ — templates/layout-graph.html
+变更标记 (change added/modified/removed ghost 与 emphasis 重描边) ✅ — templates/layout-graph.html
+live 运行时取数 (IR live.url → 条件注入刷新引擎: 手动/定时/隐藏暂停/退避/AbortController/ETag; merge 对账保选中与视口; 页脚最近 fetch 时刻) ✅ — templates/layout-graph.html + html-gen.py (GRAPH_LIVE_JS)
 
 ## 数据格式
 
@@ -169,6 +178,12 @@ Badge 彩色标记 (知道/理解/能讲/能输出, 4 色方案) ✅ — templat
 数组 或 `{items|data}` 结构化对象 (条目键见 help) ✅ — templates/layout-knowledge.html
 groups JSON (类目定义, 键见 help) ✅ — templates/layout-knowledge.html
 输出目标三态 (CLI -o > JSON 顶层 output > 中断 exit 1; 仅 data 文件识别) ✅ — html-gen.py (cmd_knowledge, CL003)
+
+### graph 输入
+键规范段 (顶层键 / meta / layout / components / connections / boundaries / live / 节点类型 / 变更标记 / CLI 参数) ✅ — html-gen help graph
+JSON 关系数据 (components/connections/boundaries/meta/layout/live; 校验 exit 2) ✅ — html-gen.py (cmd_graph)
+输出目标三态 (CLI -o > JSON 顶层 output > 中断 exit 1) ✅ — html-gen.py (cmd_graph)
+live 块 (url/intervalMs/etag/rowKey/mode; 无 url 纯静态) ✅ — templates/layout-graph.html
 
 ### doc/slide 输入
 键规范段 (doc: URL 状态 + CLI 参数; slide: 交互行为 + CLI 参数) ✅ — html-gen help doc / html-gen help slide

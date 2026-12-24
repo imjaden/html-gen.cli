@@ -35,7 +35,7 @@ def main():
     tpl_dst = SRC / 'templates'
     tpl_dst.mkdir(parents=True, exist_ok=True)
     for f in ('style-guide.css', 'layout-doc.html', 'layout-table.html',
-              'layout-knowledge.html', 'layout-slide.html'):
+              'layout-knowledge.html', 'layout-slide.html', 'layout-graph.html'):
         shutil.copy2(ROOT / 'templates' / f, tpl_dst / f)
     shutil.copytree(ROOT / 'skills', SRC / 'skills')
     n_skills = len(list((SRC / 'skills').iterdir()))

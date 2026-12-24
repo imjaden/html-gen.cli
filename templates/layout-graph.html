@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><!--TITLE--></title>
+<!--FAVICON-->
+<link rel="stylesheet" href="style-guide.css">
+<style>
+/* ── E 型 · 拓扑图（layout-graph.html）── */
+html, body { height: 100%; }
+body { overflow: hidden; display: flex; flex-direction: column; }
+.g-header {
+  flex: 0 0 auto; display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px;
+  padding: 10px 16px 8px; border-bottom: 1px solid var(--border-strong); background: var(--surface-900);
+}
+.g-header h1 { font-size: 1.05rem; margin: 0; color: var(--text-primary); }
+.g-sub { font-size: 0.78rem; color: var(--text-secondary); }
+.g-tools { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.g-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 0.7rem; color: var(--text-secondary); }
+.g-chip i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; background: var(--c, #94a3b8); }
+.g-btn {
+  font: inherit; font-size: 0.72rem; color: var(--text-body); background: var(--surface-850);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 3px 8px; cursor: pointer;
+}
+.g-btn:hover { border-color: var(--cobalt-500); color: var(--text-primary); }
+.g-btn[disabled] { opacity: .45; cursor: default; }
+.g-main { flex: 1 1 auto; display: flex; min-height: 0; position: relative; }
+[hidden] { display: none !important; }
+.g-stage { flex: 1 1 auto; position: relative; overflow: hidden; background:
+  radial-gradient(circle at 1px 1px, rgba(255,255,255,.06) 1px, transparent 0) 0 0 / 22px 22px, var(--surface-950); }
+.g-canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.g-canvas svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.g-edge { fill: none; stroke: #7f8db0; stroke-width: 1.6; }
+.g-edge.dashed { stroke-dasharray: 6 5; }
+.g-edge.dim { opacity: .18; }
+.g-edge.hot { stroke: var(--accent-400); }
+.g-edge-label { font-size: 11px; fill: #b6c2e0; paint-order: stroke; stroke: var(--surface-950); stroke-width: 3px; }
+.g-boundary { position: absolute; border: 1px dashed #3f4a6b; border-radius: var(--radius-lg); background: rgba(99,102,241,.05); }
+.g-boundary > span { position: absolute; left: 8px; top: -9px; font-size: 11px; color: #9fb0d8; background: var(--surface-950); padding: 0 4px; }
+.g-node {
+  position: absolute; display: flex; flex-direction: column; justify-content: center;
+  padding: 5px 9px; border-radius: var(--radius-md); cursor: pointer;
+  background: var(--surface-900); border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--nc, #94a3b8); color: var(--text-body);
+  transition: opacity .12s, border-color .12s, box-shadow .12s;
+  box-shadow: 0 1px 0 rgba(0,0,0,.25);
+}
+.g-node:focus-visible { outline: 2px solid var(--cobalt-400); outline-offset: 1px; }
+.g-node .g-node-label { font-size: 0.8rem; font-weight: 600; color: var(--text-primary); line-height: 1.25;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-node .g-node-sub { font-size: 0.68rem; color: var(--text-secondary); line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-node .g-node-tag { position: absolute; right: 6px; top: 3px; font-size: 0.6rem; letter-spacing: .04em; color: var(--nc, #94a3b8); opacity: .85; }
+.g-node .g-node-open { position: absolute; right: 5px; bottom: 3px; font-size: 0.7rem; color: var(--cobalt-400); }
+.g-node .g-node-dot { position: absolute; left: -8px; top: 50%; margin-top: -4px; width: 8px; height: 8px; border-radius: 50%; }
+.g-node:hover { border-color: var(--cobalt-500); }
+.g-node.sel { border-color: var(--accent-400); box-shadow: 0 0 0 2px rgba(250,204,21,.25); }
+.g-node.emphasis { border-width: 1px; border-left-width: 5px; box-shadow: 0 0 0 1px #8ea0c4; }
+.g-node.dim { opacity: .28; }
+.g-node.ghost { border-style: dashed; opacity: .55; text-decoration: line-through; }
+.g-node.ch-added { box-shadow: 0 0 0 1px #34d399; }
+.g-node.ch-modified { box-shadow: 0 0 0 1px #fbbf24; }
+.g-hint { position: absolute; left: 12px; bottom: 8px; font-size: 0.68rem; color: var(--text-muted); pointer-events: none; }
+.g-status { font-size: 0.7rem; color: var(--text-secondary); }
+.g-status.err { color: #fca5a5; }
+/* ── 详情抽屉 ── */
+.g-detail {
+  position: absolute; right: 12px; top: 12px; width: min(360px, 46%); max-height: calc(100% - 24px);
+  overflow: auto; background: var(--surface-900); border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg); padding: 12px 14px; z-index: 5;
+  box-shadow: 0 8px 26px rgba(0,0,0,.45); font-size: 0.8rem;
+}
+.g-detail[hidden] { display: none; }
+.g-detail h3 { font-size: 0.9rem; margin: 0 24px 6px 0; color: var(--text-primary); }
+.g-detail .g-d-sub { font-size: 0.72rem; color: var(--text-secondary); margin-bottom: 6px; }
+.g-detail .g-d-body p { margin: 0 0 6px; }
+.g-detail .g-d-body code { font-size: 0.75rem; }
+.g-detail .g-d-links { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+.g-detail .g-d-links a { font-size: 0.76rem; }
+.g-detail .g-d-close { position: absolute; right: 8px; top: 8px; }
+.g-detail .g-d-src { margin-top: 8px; font-size: 0.68rem; color: var(--text-muted); }
+/* ── split 预览栏 ── */
+.g-preview { display: none; flex: 0 0 auto; width: 46%; min-width: 220px; flex-direction: column;
+  border-left: 1px solid var(--border-strong); background: var(--surface-900); position: relative; }
+.g-main.split .g-preview { display: flex; }
+.g-pv-bar { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 6px 10px;
+  border-bottom: 1px solid var(--border-soft); font-size: 0.72rem; color: var(--text-secondary); }
+.g-pv-path { flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-pv-body { flex: 1 1 auto; position: relative; min-height: 0; }
+.g-pv-body iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--surface-950); }
+.g-pv-err { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; text-align: center; padding: 16px; font-size: 0.78rem; color: var(--text-secondary); background: var(--surface-950); }
+.g-pv-err.on { display: flex; }
+.g-pv-resize { position: absolute; left: -3px; top: 0; bottom: 0; width: 6px; cursor: col-resize; }
+.g-pv-ok { display: none; padding: 12px; font-size: 0.78rem; color: var(--text-muted); }
+.g-pv-empty.on { display: block; }
+.g-footer { flex: 0 0 auto; display: flex; gap: 14px; align-items: center; padding: 4px 16px;
+  border-top: 1px solid var(--border-soft); font-size: 0.68rem; color: var(--text-muted); background: var(--surface-900); }
+.g-footer .g-sp { flex: 1 1 auto; }
+.g-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 0.85rem; }
+@media (max-width: 900px) {
+  .g-main.split { flex-direction: column; }
+  .g-main.split .g-preview { width: 100%; height: 46%; border-left: 0; border-top: 1px solid var(--border-strong); }
+  .g-pv-resize { display: none; }
+  .g-detail { width: calc(100% - 24px); max-height: 50%; }
+}
+</style>
+</head>
+<body>
+<!--GITHUB_CORNER-->
+<!--HOME_LINK-->
+<header class="g-header">
+  <h1><!--TITLE--></h1>
+  <span class="g-sub"><!--SUBTITLE--></span>
+  <div class="g-tools">
+    <span id="gLegend" class="g-tools" style="margin-left:0"></span>
+    <span id="gStatus" class="g-status"></span>
+    <button type="button" class="g-btn" id="gRefreshBtn" title="重新取数（运行时数据）" hidden>刷新</button>
+    <button type="button" class="g-btn" id="gFitBtn" title="重置视图 (0)">重置视图</button>
+  </div>
+</header>
+<div class="g-main" id="gMain">
+  <div class="g-stage" id="gStage">
+    <div class="g-canvas" id="gCanvas">
+      <svg id="gEdges" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="gArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#7f8db0"></path>
+          </marker>
+        </defs>
+      </svg>
+      <div id="gNodes"></div>
+    </div>
+    <div class="g-hint">拖拽平移 · 滚轮缩放 · 点击节点看详情</div>
+    <div class="g-empty" id="gEmpty" hidden>没有可显示的节点</div>
+    <aside class="g-detail" id="gDetail" hidden></aside>
+  </div>
+  <div class="g-preview" id="gPreview">
+    <div class="g-pv-resize" id="gPvResize"></div>
+    <div class="g-pv-bar">
+      <span class="g-pv-path" id="gPvPath">—</span>
+      <button type="button" class="g-btn" id="gPvOpenBtn" title="新页签打开">新页签</button>
+      <button type="button" class="g-btn" id="gPvRetryBtn" title="重新加载">重试</button>
+    </div>
+    <div class="g-pv-body">
+      <iframe id="gPvFrame" src="about:blank" title="预览"></iframe>
+      <div class="g-pv-empty on" id="gPvEmpty">点击带 file 的节点，在右侧加载对应页面</div>
+      <div class="g-pv-err" id="gPvErr">
+        <div id="gPvErrMsg">未能加载该页面</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+          <button type="button" class="g-btn" id="gPvErrRetry">重试</button>
+          <button type="button" class="g-btn" id="gPvErrOpen">新页签打开</button>
+          <button type="button" class="g-btn" id="gPvErrIgnore">忽略并继续</button>
+        </div>
+        <div style="font-size:.68rem;color:var(--text-muted)">请确认该 html 与本页在同一目录，或节点 file 路径正确。</div>
+      </div>
+    </div>
+  </div>
+</div>
+<footer class="g-footer">
+  <span id="gFootCount"></span>
+  <span class="g-sp"></span>
+  <span id="gFootLive"></span>
+</footer>
+<script type="application/json" id="graph-ir"><!--GRAPH_IR--></script>
+<script>
+(function() {
+  'use strict';
+  var TYPE_META = {
+    frontend: ['前端', '#60a5fa'], backend: ['后端', '#34d399'], database: ['数据', '#fbbf24'],
+    cloud: ['云', '#a78bfa'], security: ['安全', '#f472b6'], messagebus: ['消息', '#fb923c'],
+    external: ['外部', '#94a3b8']
+  };
+  var TYPE_COLOR = {};
+  Object.keys(TYPE_META).forEach(function(k) { TYPE_COLOR[k] = TYPE_META[k][1]; });
+
+  var raw = document.getElementById('graph-ir').textContent || '{}';
+  var IR;
+  try { IR = JSON.parse(raw); } catch (e) { IR = { components: [], connections: [] }; }
+
+  var stage = document.getElementById('gStage');
+  var canvas = document.getElementById('gCanvas');
+  var svg = document.getElementById('gEdges');
+  var nodesEl = document.getElementById('gNodes');
+  var detailEl = document.getElementById('gDetail');
+  var statusEl = document.getElementById('gStatus');
+  var mainEl = document.getElementById('gMain');
+  var previewEl = document.getElementById('gPreview');
+  var pvFrame = document.getElementById('gPvFrame');
+  var pvErr = document.getElementById('gPvErr');
+  var pvEmpty = document.getElementById('gPvEmpty');
+  var pvPath = document.getElementById('gPvPath');
+  var pvErrMsg = document.getElementById('gPvErrMsg');
+  var pvTimer = null, pvCurrent = null;
+
+  var view = { scale: 1, tx: 0, ty: 0 };
+  var sel = null;
+  var model = null;
+
+  function esc(s) { return String(s == null ? '' : s); }
+  function layoutCfg() { return IR.layout || {}; }
+  function nodeW() { return layoutCfg().nodeW || 176; }
+  function nodeH() { return layoutCfg().nodeH || 56; }
+  function gapX() { return layoutCfg().gapX || 74; }
+  function gapY() { return layoutCfg().gapY || 27; }
+
+  function buildModel(ir) {
+    var comps = (ir.components || []).slice();
+    var byId = {};
+    comps.forEach(function(c) { if (c && c.id) byId[c.id] = c; });
+    var edges = (ir.connections || []).filter(function(e) { return e && byId[e.from] && byId[e.to]; });
+    return { comps: comps, byId: byId, edges: edges, bounds: (ir.boundaries || []).slice() };
+  }
+
+  function placeMissing() {
+    var comps = model.comps, w = nodeW(), h = nodeH(), gx = gapX(), gy = gapY();
+    var cols = {};
+    comps.forEach(function(c) {
+      if (Array.isArray(c.pos) && c.pos.length === 2) {
+        var col = c.col != null ? c.col : Math.round(c.pos[0] / (w + gx));
+        (cols[col] = cols[col] || []).push({ c: c, y: c.pos[1] });
+      }
+    });
+    var maxCol = 0;
+    Object.keys(cols).forEach(function(k) { maxCol = Math.max(maxCol, Number(k)); });
+    comps.forEach(function(c) {
+      if (Array.isArray(c.pos) && c.pos.length === 2) return;
+      var col = c.col != null ? c.col : maxCol;
+      var list = cols[col] || (cols[col] = []);
+      var y = 0;
+      list.forEach(function(it) { y = Math.max(y, (it.y || 0) + h + gy); });
+      c.col = col; c.pos = [col * (w + gx), y];
+      list.push({ c: c, y: y });
+      maxCol = Math.max(maxCol, col);
+    });
+  }
+
+  /* ── 渲染 ── */
+  function applyView() {
+    canvas.style.transform = 'translate(' + view.tx + 'px,' + view.ty + 'px) scale(' + view.scale + ')';
+  }
+
+  function renderEdges(hot, dim) {
+    var w = nodeW(), h = nodeH();
+    var paths = ['<defs><marker id="gArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7f8db0"></path></marker></defs>'];
+    model.edges.forEach(function(e, i) {
+      var a = model.byId[e.from], b = model.byId[e.to];
+      if (!a.pos || !b.pos) return;
+      var ax = a.pos[0], ay = a.pos[1], bx = b.pos[0], by = b.pos[1];
+      var x1, y1, x2, y2, d;
+      if (Math.abs(bx - ax) < w / 2) {
+        var down = by >= ay;
+        x1 = ax + w / 2; y1 = down ? ay + h : ay;
+        x2 = bx + w / 2; y2 = down ? by : by + h;
+        var k = Math.max(28, Math.abs(y2 - y1) * 0.5);
+        d = 'M' + x1 + ',' + y1 + ' C' + x1 + ',' + (y1 + (down ? k : -k)) + ' ' + x2 + ',' + (y2 + (down ? -k : k)) + ' ' + x2 + ',' + y2;
+      } else {
+        var right = bx > ax;
+        x1 = right ? ax + w : ax; y1 = ay + h / 2;
+        x2 = right ? bx : bx + w; y2 = by + h / 2;
+        var kk = Math.max(30, Math.abs(x2 - x1) * 0.5);
+        d = 'M' + x1 + ',' + y1 + ' C' + (x1 + (right ? kk : -kk)) + ',' + y1 + ' ' + (x2 + (right ? -kk : kk)) + ',' + y2 + ' ' + x2 + ',' + y2;
+      }
+      var cls = 'g-edge';
+      if (e.variant === 'dashed') cls += ' dashed';
+      if (dim && !hot) cls += ' dim';
+      if (hot && hot[i]) cls += ' hot';
+      paths.push('<path class="' + cls + '" d="' + d + '" marker-end="url(#gArrow)" data-e="' + i + '"></path>');
+      if (e.label) {
+        var mx = (x1 + x2) / 2, my = (y1 + y2) / 2 - 4;
+        paths.push('<text class="g-edge-label" x="' + mx + '" y="' + my + '" text-anchor="middle">' + escapeXml(e.label) + '</text>');
+      }
+    });
+    svg.innerHTML = paths.join('');
+  }
+
+  function escapeXml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderBoundaries() {
+    var w = nodeW(), h = nodeH();
+    var old = nodesEl.querySelectorAll('.g-boundary');
+    Array.prototype.forEach.call(old, function(el) { el.parentNode.removeChild(el); });
+    model.bounds.forEach(function(b) {
+      var ids = b.wraps || [];
+      var xs = [], ys = [];
+      ids.forEach(function(id) {
+        var c = model.byId[id];
+        if (c && c.pos) { xs.push(c.pos[0]); ys.push(c.pos[1]); }
+      });
+      if (!xs.length) return;
+      var pad = b.pad == null ? 16 : b.pad;
+      var x1 = Math.min.apply(null, xs) - pad, y1 = Math.min.apply(null, ys) - pad - 16;
+      var x2 = Math.max.apply(null, xs) + w + pad, y2 = Math.max.apply(null, ys) + h + pad;
+      var el = document.createElement('div');
+      el.className = 'g-boundary';
+      el.style.left = x1 + 'px'; el.style.top = y1 + 'px';
+      el.style.width = (x2 - x1) + 'px'; el.style.height = (y2 - y1) + 'px';
+      var sp = document.createElement('span');
+      sp.textContent = esc(b.label || '');
+      el.appendChild(sp);
+      nodesEl.appendChild(el);
+    });
+  }
+
+  function neighborsOf(id) {
+    var ns = {}; ns[id] = true; var es = {};
+    model.edges.forEach(function(e, i) {
+      if (e.from === id) { ns[e.to] = true; es[i] = true; }
+      if (e.to === id) { ns[e.from] = true; es[i] = true; }
+    });
+    return { nodes: ns, edges: es };
+  }
+
+  function renderNodes() {
+    nodesEl.querySelectorAll('.g-node').forEach(function(el) { el.parentNode.removeChild(el); });
+    var w = nodeW(), h = nodeH();
+    var nb = sel ? neighborsOf(sel) : null;
+    model.comps.forEach(function(c) {
+      if (!c.pos) return;
+      var el = document.createElement('div');
+      var cls = 'g-node';
+      if (c.change) cls += ' ch-' + c.change;
+      if (c.change === 'removed') cls += ' ghost';
+      if (c.emphasis) cls += ' emphasis';
+      if (sel === c.id) cls += ' sel';
+      else if (nb && !nb.nodes[c.id]) cls += ' dim';
+      el.className = cls;
+      el.style.left = c.pos[0] + 'px'; el.style.top = c.pos[1] + 'px';
+      el.style.width = w + 'px'; el.style.height = h + 'px';
+      el.style.setProperty('--nc', TYPE_COLOR[c.type] || '#94a3b8');
+      el.setAttribute('data-id', c.id);
+      el.setAttribute('tabindex', '0');
+      el.setAttribute('role', 'button');
+      var tag = document.createElement('span');
+      tag.className = 'g-node-tag';
+      tag.textContent = esc(c.tag || '');
+      el.appendChild(tag);
+      var lab = document.createElement('div');
+      lab.className = 'g-node-label'; lab.textContent = esc(c.label || c.id);
+      el.appendChild(lab);
+      if (c.sublabel) {
+        var sub = document.createElement('div');
+        sub.className = 'g-node-sub'; sub.textContent = esc(c.sublabel);
+        el.appendChild(sub);
+      }
+      if (c.href || c.file || (c.drilldowns && (c.drilldowns.length || 0) > 0)) {
+        var op = document.createElement('span');
+        op.className = 'g-node-open'; op.textContent = '↗'; op.title = '打开链接';
+        el.appendChild(op);
+      }
+      el.addEventListener('click', function(ev) {
+        var t = ev.target;
+        var isOpenHot = (t && t.classList && t.classList.contains('g-node-open')) || ev.altKey;
+        if (isOpenHot) { openNodeTarget(c); return; }
+        selectNode(c.id, true);
+      });
+      el.addEventListener('dblclick', function() { openNodeTarget(c); });
+      el.addEventListener('keydown', function(ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); selectNode(c.id, true); }
+      });
+      nodesEl.appendChild(el);
+    });
+  }
+
+  function openNodeTarget(c) {
+    var target = null;
+    if (c.href) target = c.href;
+    else if (Array.isArray(c.drilldowns) && c.drilldowns.length) {
+      var d0 = c.drilldowns[0];
+      target = typeof d0 === 'string' ? d0 : (d0 && (d0.href || d0.url || d0.target));
+    } else if (c.file) target = c.file;
+    if (target) window.open(target, '_blank', 'noopener');
+  }
+
+  function selectNode(id, openDetail) {
+    sel = (sel === id) ? null : id;
+    renderAll();
+    if (sel) {
+      if (openDetail) showDetail(model.byId[sel]);
+      if (layoutCfg().split && model.byId[sel] && model.byId[sel].file) loadPreview(model.byId[sel]);
+    } else {
+      hideDetail();
+    }
+  }
+
+  function renderAll() {
+    if (!model) return;
+    placeMissing();
+    renderBoundaries();
+    var hot = sel ? neighborsOf(sel).edges : null;
+    renderEdges(hot, !!sel);
+    renderNodes();
+  }
+
+  /* ── 详情抽屉 ── */
+  function hideDetail() { detailEl.hidden = true; detailEl.innerHTML = ''; }
+  function showDetail(c) {
+    if (!c) { hideDetail(); return; }
+    detailEl.innerHTML = '';
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'g-btn g-d-close'; btn.textContent = '✕';
+    btn.addEventListener('click', function() { hideDetail(); });
+    detailEl.appendChild(btn);
+    var h3 = document.createElement('h3'); h3.textContent = esc(c.label || c.id);
+    detailEl.appendChild(h3);
+    if (c.sublabel || c.type) {
+      var sub = document.createElement('div'); sub.className = 'g-d-sub';
+      sub.textContent = [c.sublabel || '', TYPE_META[c.type] ? TYPE_META[c.type][0] : (c.type || '')].filter(Boolean).join(' · ');
+      detailEl.appendChild(sub);
+    }
+    if (c.detailHtml) {
+      var body = document.createElement('div'); body.className = 'g-d-body';
+      body.innerHTML = c.detailHtml;          /* 构建期 md_to_html 渲染结果（已转义） */
+      detailEl.appendChild(body);
+    } else if (c.explanation) {
+      var p = document.createElement('div'); p.className = 'g-d-body';
+      var pp = document.createElement('p'); pp.textContent = esc(c.explanation);
+      p.appendChild(pp); detailEl.appendChild(p);
+    }
+    var links = [];
+    if (c.href) links.push({ label: '打开 ' + c.href, href: c.href });
+    (c.drilldowns || []).forEach(function(d) {
+      if (!d) return;
+      if (typeof d === 'string') links.push({ label: '查看 ' + d, href: d });
+      else if (d.href || d.url || d.target) links.push({ label: d.label || ('查看 ' + (d.href || d.url || d.target)), href: d.href || d.url || d.target });
+    });
+    if (c.file) links.push({ label: '打开 ' + c.file, href: c.file });
+    if (links.length) {
+      var box = document.createElement('div'); box.className = 'g-d-links';
+      links.forEach(function(l) {
+        var a = document.createElement('a');
+        a.href = l.href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '↗ ' + l.label;
+        box.appendChild(a);
+      });
+      detailEl.appendChild(box);
+    }
+    if (c.sources && c.sources.length) {
+      var s = document.createElement('div'); s.className = 'g-d-src';
+      s.textContent = '来源: ' + c.sources.map(function(x) { return typeof x === 'string' ? x : (x.label || x.href || ''); }).join(' · ');
+      detailEl.appendChild(s);
+    }
+    detailEl.hidden = false;
+  }
+
+  /* ── 预览（split 布局）── */
+  var PV_TIMEOUT = 8000;
+  function probeFile(path) {
+    /* http(s) 下用 HEAD 判存在性（404/网络错 → 错误卡）；file:// 无法判定 → 返回 null 交给看门狗 */
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') return null;
+    if (typeof fetch !== 'function') return null;
+    return fetch(path, { method: 'HEAD' }).then(function(r) { return !!r.ok; }).catch(function() { return false; });
+  }
+  function pvShowErr(msg) {
+    clearTimeout(pvTimer);
+    pvErrMsg.textContent = msg || '未能加载该页面';
+    pvErr.classList.add('on');
+  }
+  function pvClearErr() { pvErr.classList.remove('on'); }
+  function loadPreview(c) {
+    if (!c || !c.file) return;
+    pvCurrent = c;
+    pvClearErr(); pvEmpty.classList.remove('on');
+    pvPath.textContent = c.file;
+    try { localStorage.setItem('html-gen:graph:sel', c.id); } catch (e) {}
+    clearTimeout(pvTimer);
+    var loaded = false;
+    var onLoad = function() {
+      if (loaded) return; loaded = true;
+      clearTimeout(pvTimer);
+      pvFrame.removeEventListener('load', onLoad);
+      var pr = probeFile(c.file);
+      if (pr) pr.then(function(ok) { if (!ok) pvShowErr('页面无法加载（HTTP 非 2xx 或网络错误）'); });
+    };
+    pvFrame.addEventListener('load', onLoad);
+    pvFrame.src = c.file;
+    pvTimer = setTimeout(function() {
+      if (!loaded) pvShowErr('加载超时（' + (PV_TIMEOUT / 1000) + 's）');
+    }, PV_TIMEOUT);
+  }
+  function pvRetry() { if (pvCurrent) { pvFrame.src = 'about:blank'; loadPreview(pvCurrent); } }
+  function pvOpen() { if (pvCurrent && pvCurrent.file) window.open(pvCurrent.file, '_blank', 'noopener'); }
+
+  /* ── 缩放 / 平移 ── */
+  function fitView() {
+    if (!model || !model.comps.length) { view.scale = 1; view.tx = 0; view.ty = 0; applyView(); return; }
+    var w = nodeW(), h = nodeH();
+    var x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+    model.comps.forEach(function(c) {
+      if (!c.pos) return;
+      x1 = Math.min(x1, c.pos[0]); y1 = Math.min(y1, c.pos[1]);
+      x2 = Math.max(x2, c.pos[0] + w); y2 = Math.max(y2, c.pos[1] + h);
+    });
+    if (!isFinite(x1)) return;
+    var sw = stage.clientWidth || 800, sh = stage.clientHeight || 500;
+    var pad = 40;
+    var sc = Math.min(1, Math.min((sw - pad * 2) / Math.max(1, x2 - x1), (sh - pad * 2) / Math.max(1, y2 - y1)));
+    sc = Math.max(0.35, Math.min(2.2, sc));
+    view.scale = sc;
+    view.tx = (sw - (x2 - x1) * sc) / 2 - x1 * sc;
+    view.ty = (sh - (y2 - y1) * sc) / 2 - y1 * sc;
+    applyView();
+  }
+
+  (function() {
+    var dragging = false, sx = 0, sy = 0, moved = false;
+    stage.addEventListener('mousedown', function(e) {
+      if (e.target.closest && e.target.closest('.g-node,.g-detail,.g-preview,.g-btn')) return;
+      dragging = true; moved = false; sx = e.clientX; sy = e.clientY;
+      stage.style.cursor = 'grabbing';
+    });
+    document.addEventListener('mousemove', function(e) {
+      if (!dragging) return;
+      var dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+      view.tx += dx; view.ty += dy;
+      sx = e.clientX; sy = e.clientY;
+      applyView();
+    });
+    document.addEventListener('mouseup', function() {
+      if (!dragging) return;
+      dragging = false;
+      stage.style.cursor = '';
+      if (moved) { /* 拖拽结束不改选中 */ }
+    });
+    stage.addEventListener('wheel', function(e) {
+      if (e.ctrlKey === false && e.shiftKey === false && !e.altKey && Math.abs(e.deltaY) < 1) return;
+      e.preventDefault();
+      var rect = stage.getBoundingClientRect();
+      var mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      var factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+      var ns = Math.max(0.35, Math.min(2.2, view.scale * factor));
+      var k = ns / view.scale;
+      view.tx = mx - (mx - view.tx) * k;
+      view.ty = my - (my - view.ty) * k;
+      view.scale = ns;
+      applyView();
+    }, { passive: false });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { sel = null; hideDetail(); renderAll(); }
+      else if (e.key === '0') fitView();
+    });
+  })();
+
+  /* ── 头部 / 图例 / 计数 ── */
+  function renderLegend() {
+    var lg = document.getElementById('gLegend');
+    lg.innerHTML = '';
+    var legend = (IR.meta && IR.meta.legend);
+    if (!legend || !legend.length) {
+      var seen = {};
+      model.comps.forEach(function(c) { if (c.type) seen[c.type] = true; });
+      legend = Object.keys(seen).map(function(t) { return { type: t, label: TYPE_META[t] ? TYPE_META[t][0] : t }; });
+    }
+    legend.forEach(function(it) {
+      var sp = document.createElement('span'); sp.className = 'g-chip';
+      var i = document.createElement('i'); i.style.setProperty('--c', TYPE_COLOR[it.type] || '#94a3b8');
+      sp.appendChild(i);
+      sp.appendChild(document.createTextNode(it.label || it.type));
+      lg.appendChild(sp);
+    });
+  }
+
+  function renderFooter() {
+    document.getElementById('gFootCount').textContent =
+      '节点 ' + model.comps.length + ' · 连接 ' + model.edges.length +
+      ((IR.boundaries && IR.boundaries.length) ? (' · 分组 ' + IR.boundaries.length) : '');
+  }
+
+  /* ── 跨图返回 ── */
+  function renderParent() {
+    var ph = IR.meta && IR.meta.parentHref;
+    if (!ph) return;
+    var a = document.createElement('a');
+    a.href = ph; a.textContent = '← 返回'; a.className = 'g-btn';
+    a.style.textDecoration = 'none';
+    var tb = document.querySelector('.g-tools');
+    tb.insertBefore(a, tb.firstChild);
+  }
+
+  /* ── 初始化 ── */
+  if (layoutCfg().split) mainEl.classList.add('split');
+  model = buildModel(IR);
+  if (!model.comps.length) document.getElementById('gEmpty').hidden = false;
+  renderLegend();
+  renderFooter();
+  renderParent();
+  renderAll();
+  fitView();
+
+  document.getElementById('gFitBtn').addEventListener('click', function() { fitView(); });
+  document.getElementById('gPvRetryBtn').addEventListener('click', pvRetry);
+  document.getElementById('gPvOpenBtn').addEventListener('click', pvOpen);
+  document.getElementById('gPvErrRetry').addEventListener('click', pvRetry);
+  document.getElementById('gPvErrOpen').addEventListener('click', pvOpen);
+  document.getElementById('gPvErrIgnore').addEventListener('click', function() { pvClearErr(); pvEmpty.classList.add('on'); });
+  window.addEventListener('resize', function() { /* 保持当前视图，不自动 fit */ });
+
+  /* ── split 分栏拖拽记忆 ── */
+  (function() {
+    if (!layoutCfg().split) return;
+    var handle = document.getElementById('gPvResize');
+    var dragging = false;
+    try {
+      var saved = localStorage.getItem('html-gen:graph:split');
+      if (saved) previewEl.style.width = saved;
+    } catch (e) {}
+    handle.addEventListener('mousedown', function(e) { e.preventDefault(); dragging = true; });
+    document.addEventListener('mousemove', function(e) {
+      if (!dragging) return;
+      var r = mainEl.getBoundingClientRect();
+      var w = Math.max(220, Math.min(r.width - 260, r.right - e.clientX));
+      previewEl.style.width = w + 'px';
+    });
+    document.addEventListener('mouseup', function() {
+      if (dragging) {
+        dragging = false;
+        try { localStorage.setItem('html-gen:graph:split', previewEl.style.width); } catch (e) {}
+      }
+    });
+  })();
+
+  /* ── 运行时数据对接（live 引擎由 CL078 条件注入；此处只暴露钩子）── */
+  window.__graphRuntime = {
+    applyIr: function(newIr) {
+      var live = (newIr && newIr.live) || IR.live || {};
+      var mode = live.mode || 'merge';
+      var key = live.rowKey || 'id';
+      if (mode === 'merge') {
+        var old = {};
+        model.comps.forEach(function(c) { old[c[key] || c.id] = c; });
+        var out = [], seen = {};
+        (newIr.components || []).forEach(function(c) {
+          var k = c[key] || c.id;
+          seen[k] = true;
+          var prev = old[k];
+          if (prev && Array.isArray(prev.pos)) {
+            c.pos = prev.pos;
+            if (c.col == null) c.col = prev.col;
+          }
+          out.push(c);
+        });
+        Object.keys(old).forEach(function(k) {
+          if (!seen[k]) {
+            var g = JSON.parse(JSON.stringify(old[k]));
+            g.change = 'removed';
+            out.push(g);
+          }
+        });
+        newIr.components = out;
+        if (!newIr.connections) newIr.connections = IR.connections || [];
+      }
+      newIr.layout = newIr.layout || IR.layout;
+      newIr.meta = newIr.meta || IR.meta;
+      newIr.boundaries = newIr.boundaries || IR.boundaries;
+      newIr.live = live;
+      IR = newIr;
+      model = buildModel(IR);
+      if (sel && !model.byId[sel]) { sel = null; hideDetail(); }
+      renderLegend(); renderFooter(); renderAll(); applyView();
+    },
+    getIr: function() { return IR; },
+    status: function(text, isErr) {
+      statusEl.textContent = text || '';
+      statusEl.className = 'g-status' + (isErr ? ' err' : '');
+    }
+  };
+})();
+</script>
+<!--GRAPH_LIVE_JS-->
+</body>
+</html>

@@ -8,11 +8,12 @@ Layer 3: 将 JSON/Markdown 注入模板，输出单文件 HTML
   html-gen slide --input report.md --output report.html [--title "xxx"]
   html-gen table --data data.json [-o out.html]  # 输出: CLI -o 或 JSON 顶层 output 必填其一
   html-gen knowledge --data data.json [--groups groups.json] --title "xxx" [-o out.html]
+  html-gen graph --data data.json [-o out.html] [--data-url URL] [--interval 60]
 """
 import html, json, re, sys, os, time, argparse, types, unicodedata, hashlib
 from pathlib import Path
 
-__version__ = "3.17"             # CL016: 版本号 (格式 \d+\.\d+) —— 唯一来源(勿在 docstring 写死)
+__version__ = "3.18"             # CL016: 版本号 (格式 \d+\.\d+) —— 唯一来源(勿在 docstring 写死)
 __release_date__ = "2026-11-30"  # CL016: 发版日期 (格式 YYYY-MM-DD, 与版本同步)
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -21,6 +22,7 @@ TEMPLATE_DOC   = TEMPLATES_DIR / 'layout-doc.html'
 TEMPLATE_SLIDE = TEMPLATES_DIR / 'layout-slide.html'
 TEMPLATE_TABLE = TEMPLATES_DIR / 'layout-table.html'
 TEMPLATE_KNOWLEDGE = TEMPLATES_DIR / 'layout-knowledge.html'
+TEMPLATE_GRAPH = TEMPLATES_DIR / 'layout-graph.html'
 STYLE_GUIDE    = TEMPLATES_DIR / 'style-guide.css'
 
 # CL003: table/knowledge 无输出目标时的中断文案 (两处共用, stderr + exit 1)
@@ -35,7 +37,7 @@ def read_template(path):
 
 
 # Keys injected into <script> context — need </ → <\/ escaping
-_SCRIPT_KEYS = {'columns', 'data', 'tabs', 'options', 'groups', 'items'}
+_SCRIPT_KEYS = {'columns', 'data', 'tabs', 'options', 'groups', 'items', 'graph_ir'}
 
 
 def inject(template, **kwargs):
@@ -890,6 +892,345 @@ def cmd_knowledge(args):
     else:
         print(f"✅ 已生成: {out}")
 
+# ═══ E 型 · 拓扑图（graph，HTML-GEN-CL075/076/078）═══
+GRAPH_COMPONENT_TYPES = {
+    'frontend': ('前端', '#60a5fa'), 'backend': ('后端', '#34d399'),
+    'database': ('数据', '#fbbf24'), 'cloud': ('云', '#a78bfa'),
+    'security': ('安全', '#f472b6'), 'messagebus': ('消息', '#fb923c'),
+    'external': ('外部', '#94a3b8'),
+}
+GRAPH_COMPONENT_KEYS = ('id', 'type', 'label', 'sublabel', 'tag', 'detail', 'explanation', 'href',
+                        'drilldowns', 'sources', 'change', 'emphasis', 'row', 'col', 'pos', 'file')
+GRAPH_CONNECTION_KEYS = ('from', 'to', 'label', 'variant')
+GRAPH_BOUNDARY_KEYS = ('label', 'wraps', 'pad')
+GRAPH_TOP_KEYS = ('schema_version', 'diagram_type', 'meta', 'layout', 'components', 'connections',
+                  'boundaries', 'live', 'output')
+GRAPH_META_KEYS = ('title', 'subtitle', 'legend', 'views', 'parentHref')
+GRAPH_LAYOUT_KEYS = ('mode', 'cols', 'gapX', 'gapY', 'nodeW', 'nodeH', 'split')
+GRAPH_LIVE_KEYS = ('url', 'intervalMs', 'etag', 'rowKey', 'mode')
+GRAPH_CHANGES = ('added', 'modified', 'removed', 'unchanged')
+GRAPH_VARIANTS = ('default', 'dashed')
+
+
+def _graph_unknown(obj, known, where):
+    """未知键列表（warn 口径，--strict 时转错）。"""
+    if not isinstance(obj, dict):
+        return []
+    return [f'{where}.{k} 未知键' for k in obj if k not in known]
+
+
+def graph_validate(ir):
+    """IR 校验 → (errors, warns)。errors ⇒ exit 2；warns ⇒ stderr（--strict 转错）。"""
+    errors, warns = [], []
+    if not isinstance(ir, dict):
+        return ['顶层必须是 JSON 对象'], warns
+    warns += _graph_unknown(ir, GRAPH_TOP_KEYS, '顶层')
+    for key in ('components',):
+        if not isinstance(ir.get(key), list) or not ir.get(key):
+            errors.append('components 必须是非空数组（每项至少带 id/type/label）')
+    if errors:
+        return errors, warns
+    comps = ir['components']
+    ids, seen = set(), set()
+    for i, c in enumerate(comps):
+        where = f'components[{i}]'
+        if not isinstance(c, dict):
+            errors.append(f'{where} 必须是对象')
+            continue
+        for req in ('id', 'label'):
+            if not isinstance(c.get(req), str) or not c.get(req).strip():
+                errors.append(f'{where} 缺必填 {req}（非空字符串）')
+        cid = c.get('id')
+        if isinstance(cid, str):
+            if cid in seen:
+                errors.append(f'{where} id 重复: {cid}')
+            seen.add(cid); ids.add(cid)
+        if not isinstance(c.get('type'), str) or not c.get('type'):
+            errors.append(f'{where} 缺必填 type')
+        elif c['type'] not in GRAPH_COMPONENT_TYPES:
+            warns.append(f'{where}.type={c["type"]!r} 未知类型（缺省按 external 灰色渲染）')
+        if 'change' in c and c['change'] not in GRAPH_CHANGES:
+            warns.append(f'{where}.change={c["change"]!r} 未知取值（{"/".join(GRAPH_CHANGES)}）')
+        if 'emphasis' in c and not isinstance(c['emphasis'], bool):
+            warns.append(f'{where}.emphasis 应为布尔值')
+        if 'col' in c and not isinstance(c['col'], int):
+            errors.append(f'{where}.col 必须是整数')
+        if 'row' in c and not isinstance(c['row'], int):
+            errors.append(f'{where}.row 必须是整数')
+        if 'pos' in c:
+            pos = c['pos']
+            if (not isinstance(pos, (list, tuple)) or len(pos) != 2
+                    or not all(isinstance(v, (int, float)) for v in pos)):
+                errors.append(f'{where}.pos 必须是 [x, y] 两个数字')
+        warns += _graph_unknown(c, GRAPH_COMPONENT_KEYS, where)
+    conns = ir.get('connections') or []
+    if not isinstance(conns, list):
+        errors.append('connections 必须是数组')
+        conns = []
+    for i, e in enumerate(conns):
+        where = f'connections[{i}]'
+        if not isinstance(e, dict):
+            errors.append(f'{where} 必须是对象')
+            continue
+        for req in ('from', 'to'):
+            if e.get(req) not in ids:
+                errors.append(f'{where}.{req}={e.get(req)!r} 引用了不存在的节点')
+        if 'variant' in e and e['variant'] not in GRAPH_VARIANTS:
+            warns.append(f'{where}.variant={e["variant"]!r} 未知取值（{".".join(GRAPH_VARIANTS)}）')
+        warns += _graph_unknown(e, GRAPH_CONNECTION_KEYS, where)
+    bounds = ir.get('boundaries') or []
+    if not isinstance(bounds, list):
+        errors.append('boundaries 必须是数组')
+        bounds = []
+    for i, b in enumerate(bounds):
+        where = f'boundaries[{i}]'
+        if not isinstance(b, dict):
+            errors.append(f'{where} 必须是对象')
+            continue
+        if not isinstance(b.get('label'), str):
+            errors.append(f'{where} 缺 label')
+        wraps = b.get('wraps')
+        if not isinstance(wraps, list) or not wraps:
+            errors.append(f'{where}.wraps 必须是非空节点 id 数组')
+        else:
+            miss = [w for w in wraps if w not in ids]
+            if miss:
+                errors.append(f'{where}.wraps 引用不存在的节点: {", ".join(map(str, miss))}')
+        warns += _graph_unknown(b, GRAPH_BOUNDARY_KEYS, where)
+    meta = ir.get('meta') or {}
+    if not isinstance(meta, dict):
+        errors.append('meta 必须是对象')
+    else:
+        warns += _graph_unknown(meta, GRAPH_META_KEYS, 'meta')
+    lay = ir.get('layout') or {}
+    if not isinstance(lay, dict):
+        errors.append('layout 必须是对象')
+    else:
+        warns += _graph_unknown(lay, GRAPH_LAYOUT_KEYS, 'layout')
+    live = ir.get('live')
+    if live is not None:
+        if not isinstance(live, dict):
+            errors.append('live 必须是对象')
+        else:
+            warns += _graph_unknown(live, GRAPH_LIVE_KEYS, 'live')
+            if not isinstance(live.get('url'), str) or not live.get('url'):
+                errors.append('live.url 必填（非空字符串）')
+            if 'mode' in live and live['mode'] not in ('replace', 'merge'):
+                warns.append('live.mode 只认 replace / merge（缺省 merge）')
+    if errors:
+        return errors, warns
+    # 回环检查（只对需要自动分层的节点；环上全部显式 col 时允许）
+    cols = {c['id']: c['col'] for c in comps if isinstance(c.get('col'), int)}
+    pending = [c for c in comps if c['id'] not in cols]
+    by_to = {}
+    for e in conns:
+        by_to.setdefault(e['to'], []).append(e['from'])
+    while pending:
+        progressed, rest = False, []
+        for c in pending:
+            preds = by_to.get(c['id'], [])
+            if all(p in cols for p in preds):
+                cols[c['id']] = (max(cols[p] for p in preds) + 1) if preds else 0
+                progressed = True
+            else:
+                rest.append(c)
+        if not progressed:
+            left = [c['id'] for c in rest]
+            errors.append('连接存在回环（无法自动分层）: ' + ' / '.join(left) +
+                          ' —— 给环上节点显式 col 即可（显式 col 不参与自动分层）')
+            break
+        pending = rest
+    return errors, warns
+
+
+def graph_layout(ir):
+    """构建期分层布局：显式 pos 优先；显式 col 次之；其余 Kahn 分层。坐标写回 IR。"""
+    lay = ir.get('layout') or {}
+    nodeW = int(lay.get('nodeW') or 176)
+    nodeH = int(lay.get('nodeH') or 56)
+    gapX = int(lay.get('gapX') or 74)
+    gapY = int(lay.get('gapY') or 27)
+    comps = ir['components']
+    conns = ir.get('connections') or []
+    ids = {c['id'] for c in comps}
+    cols = {c['id']: c['col'] for c in comps if isinstance(c.get('col'), int)}
+    pending = [c for c in comps if c['id'] not in cols]
+    by_to = {}
+    for e in conns:
+        by_to.setdefault(e['to'], []).append(e['from'])
+    while pending:
+        progressed, rest = False, []
+        for c in pending:
+            preds = by_to.get(c['id'], [])
+            if all(p in cols for p in preds):
+                cols[c['id']] = (max(cols[p] for p in preds) + 1) if preds else 0
+                progressed = True
+            else:
+                rest.append(c)
+        if not progressed:          # 校验已拦；防御性兜底
+            for c in rest:
+                cols[c['id']] = 0
+            break
+        pending = rest
+    bycol = {}
+    for c in comps:
+        if isinstance(c.get('pos'), (list, tuple)) and len(c['pos']) == 2:
+            continue                     # 显式 pos 原样保留
+        col = cols[c['id']]
+        bycol.setdefault(col, []).append(c)
+    for col, nodes in bycol.items():
+        row = 0
+        for c in nodes:
+            if isinstance(c.get('row'), int):
+                row = c['row']
+            c['col'] = col
+            c['pos'] = [col * (nodeW + gapX), row * (nodeH + gapY)]
+            row += 1
+    for c in comps:
+        if c.get('col') is None:
+            c['col'] = cols.get(c['id'], 0)
+    return ir
+
+
+GRAPH_LIVE_JS = r"""
+(function() {
+  'use strict';
+  var rt = window.__graphRuntime;
+  if (!rt) return;
+  var IR = rt.getIr();
+  var live = IR.live || {};
+  if (!live.url) return;
+  var intervalMs = Number(live.intervalMs || 0);
+  var foot = document.getElementById('gFootLive');
+  var btn = document.getElementById('gRefreshBtn');
+  var fails = 0, timer = null, inflight = null, lastAt = null, etag = null, stopped = false;
+
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function clock(d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()); }
+  function ago(d) {
+    var m = Math.max(0, Math.round((Date.now() - d.getTime()) / 60000));
+    return m === 0 ? '刚刚' : (m + ' 分钟前');
+  }
+  function renderTime() {
+    if (!lastAt) { foot.textContent = '运行时数据 · 尚未取数'; return; }
+    foot.textContent = '最近一次 fetch: ' + clock(lastAt) + '（' + ago(lastAt) + '）';
+  }
+  function schedule(ms) {
+    clearTimeout(timer);
+    if (stopped || !ms) return;
+    timer = setTimeout(fetchOnce, ms);
+  }
+  function fetchOnce() {
+    if (stopped) return;
+    if (inflight) { try { inflight.abort(); } catch (e) {} }
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    inflight = ctrl;
+    var headers = {};
+    if (live.etag && etag) headers['If-None-Match'] = etag;
+    var opts = { headers: headers, cache: 'no-store' };
+    if (ctrl) opts.signal = ctrl.signal;
+    rt.status('取数中…', false);
+    fetch(live.url, opts).then(function(res) {
+      if (res.status === 304) return { notModified: true };
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var tag = res.headers && res.headers.get ? res.headers.get('ETag') : null;
+      if (tag) etag = tag;
+      return res.json();
+    }).then(function(data) {
+      fails = 0;
+      lastAt = new Date();
+      if (data && !data.notModified && typeof data === 'object') rt.applyIr(data);
+      rt.status('', false);
+      renderTime();
+      schedule(intervalMs);
+    }).catch(function(err) {
+      if (err && err.name === 'AbortError') return;
+      fails += 1;
+      rt.status('数据源失败（' + fails + ' 次）· 重试 ｜ 显示快照', true);
+      renderTime();
+      var base = intervalMs || 5000;
+      schedule(Math.min(300000, base * Math.pow(2, Math.max(0, fails - 1))));
+    });
+  }
+  if (btn) {
+    btn.hidden = false;
+    btn.addEventListener('click', function() { fetchOnce(); });
+  }
+  document.addEventListener('visibilitychange', function() {
+    if (document.hidden) { stopped = true; clearTimeout(timer); }
+    else { stopped = false; fetchOnce(); }
+  });
+  setInterval(renderTime, 30000);
+  fetchOnce();
+})();
+"""
+
+
+def cmd_graph(args):
+    """从 JSON 数据生成 E 型拓扑图 HTML（构建期校验 + 分层布局 + 可选 live 注入）"""
+    t0 = time.perf_counter()
+    data_path = Path(args.data)
+    if not data_path.exists():
+        print(f"❌ 数据文件不存在: {args.data}", file=sys.stderr)
+        sys.exit(1)
+    try:
+        ir = json.loads(data_path.read_text(encoding='utf-8'))
+    except json.JSONDecodeError as e:
+        print(f"❌ JSON 解析失败: {e}", file=sys.stderr)
+        sys.exit(2)
+    if not isinstance(ir, dict):
+        print("❌ graph 数据顶层必须是 JSON 对象（含 components / connections）", file=sys.stderr)
+        sys.exit(2)
+    meta = ir.setdefault('meta', {})
+    if getattr(args, 'title', None):
+        meta['title'] = args.title
+    if getattr(args, 'subtitle', None) is not None and getattr(args, 'subtitle', '') != '':
+        meta['subtitle'] = args.subtitle
+    if getattr(args, 'data_url', None):
+        ir.setdefault('live', {})['url'] = args.data_url
+    if getattr(args, 'interval', None):
+        live = ir.setdefault('live', {})
+        live.setdefault('url', '')
+        live['intervalMs'] = int(args.interval) * 1000
+    errors, warns = graph_validate(ir)
+    if warns:
+        for w in warns:
+            print(f"⚠️ graph: {w}", file=sys.stderr)
+        if getattr(args, 'strict', False):
+            print(f"❌ --strict: {len(warns)} 条告警视为错误（详见 html-gen help graph）", file=sys.stderr)
+            sys.exit(2)
+    if errors:
+        for e_ in errors:
+            print(f"❌ graph: {e_}", file=sys.stderr)
+        sys.exit(2)
+    graph_layout(ir)
+    for c in ir['components']:
+        if isinstance(c.get('detail'), str) and c['detail'].strip():
+            c['detailHtml'] = md_to_html(c['detail'])
+    live = ir.get('live') or {}
+    live_js = ('<script>' + GRAPH_LIVE_JS + '</script>') if live.get('url') else ''
+    tmpl = inline_style(read_template(TEMPLATE_GRAPH))
+    gc, hl = corner_args(args)
+    title = meta.get('title') or '拓扑图'
+    subtitle = meta.get('subtitle') or ''
+    result = inject(tmpl, title=html.escape(str(title)), subtitle=html.escape(str(subtitle)),
+                    graph_ir=json.dumps(ir, ensure_ascii=False), graph_live_js=live_js,
+                    github_corner=gc, home_link=hl, favicon=favicon_args(args))
+    out = args.output or ir.get('output')
+    if not out:
+        print(NO_OUTPUT_MSG, file=sys.stderr)
+        sys.exit(1)
+    result = stamp_generator(result, TEMPLATE_GRAPH)
+    Path(out).write_text(result, encoding='utf-8')
+    if not getattr(args, 'quiet', False):
+        stats = [f"🧩 节点 {len(ir['components'])} · 连接 {len(ir.get('connections') or [])}"
+                 + (f" · 分组 {len(ir['boundaries'])}" if ir.get('boundaries') else '')
+                 + (f" · live {live.get('url')}" if live.get('url') else '')]
+        print_summary(out, args.data, data_path.stat().st_size, Path(out).stat().st_size,
+                      time.perf_counter() - t0, stats)
+    else:
+        print(f"✅ 已生成: {out}")
+
 
 # ═══ 模板契约 (CL012) ═══
 # help 契约的单一事实源: help 渲染 / 守卫测试 (tests/test_help_contract.py) / 文档引用
@@ -1151,6 +1492,117 @@ TEMPLATE_CONTRACT = {
         ],
         'section_order': ['behaviors', 'item', 'groups', 'data_source', 'cli'],
     },
+    'graph': {
+        'label': 'E 型 · 拓扑图 JSON 格式',
+        'tagline': '',
+        'overview': 'JSON 数据格式 (E 型)',
+        'rule': 22,
+        'examples': 'HELP_GRAPH_EXAMPLES',
+        'behaviors_title': '交互行为',
+        'cli': [
+            ('--data', 'JSON 数据文件 (必填; 短形 -d)', ''),
+            ('--output', '输出 HTML 路径 (短形 -o; 三态 CLI > JSON 顶层 output > 均无则中断 exit 1)', ''),
+            ('--title', '页面标题 (优先级 CLI > meta.title > 拓扑图)', '拓扑图'),
+            ('--subtitle', '页面副标题 (CLI > meta.subtitle)', ''),
+            ('--strict', '未知配置键视为错误 exit 2 (缺省仅 stderr 告警)', ''),
+            ('--data-url', '运行时取数地址 (写入 live.url; 缺省纯静态页, 零 fetch)', ''),
+            ('--interval', '运行时刷新间隔秒 (写入 live.intervalMs 毫秒; 0 或省略 = 不自动刷新)', '0'),
+            _CLI_GITHUB_URL,
+            _CLI_HOME_URL,
+            _CLI_FAVICON,
+            _CLI_QUIET,
+        ],
+        'data': {
+            'top_level': [
+                ('schema_version', 'IR 版本号 (当前 1)', '1'),
+                ('diagram_type', '图类型标识 (当前 architecture, 与 archify 同口径)', 'architecture'),
+                ('meta', '页面元信息 (子键见 meta 段)', ''),
+                ('layout', '布局参数 (子键见 layout 段)', ''),
+                ('components', '节点数组 (必填; 每项必填 id/type/label)', ''),
+                ('connections', '连接数组 (from/to 必填)', ''),
+                ('boundaries', '分组框数组 (wraps 为节点 id 列表)', ''),
+                ('live', '运行时取数块 (可选; 缺省纯静态页)', ''),
+                ('output', '渲染目标 (CLI -o 缺省时兜底)', ''),
+            ],
+            'meta': [
+                ('title', '页面标题 (h1 与 title)', '拓扑图'),
+                ('subtitle', '标题右侧副标题 (纯文本)', ''),
+                ('legend', '图例数组 [{type,label}] (缺省按分量类型自动合成)', ''),
+                ('views', '预留: 预设视图 (当前不渲染)', ''),
+                ('parentHref', '父图地址 (存在时头部出「← 返回」)', ''),
+            ],
+            'layout': [
+                ('mode', '布局模式 auto (Kahn 分层) / 缺省 auto', 'auto'),
+                ('cols', '预留列数 (自动分层时按实际层数)', ''),
+                ('gapX', '列间距 px', '74'),
+                ('gapY', '行间距 px', '27'),
+                ('nodeW', '节点宽 px', '176'),
+                ('nodeH', '节点高 px', '56'),
+                ('split', '布尔: true 时分栏布局 (左拓扑 + 右 iframe 预览 node.file)', 'false'),
+            ],
+            'components': [
+                ('id', '节点唯一 id (必填)', ''),
+                ('type', '节点类型 (必填; 取值见节点类型段)', ''),
+                ('label', '节点主标题 (必填)', ''),
+                ('sublabel', '节点副标题 (单行省略)', ''),
+                ('tag', '节点右上角短标签 (2-4 字符)', ''),
+                ('detail', '点击展开的详情 (markdown; 构建期渲染)', ''),
+                ('explanation', '纯文本长说明 (1-1200 字; detail 缺失时展示)', ''),
+                ('href', '点击「↗」或双击打开的新链接', ''),
+                ('drilldowns', '跨图目标数组 (字符串或 {label,href}; 与 href 并存时列多目标)', ''),
+                ('sources', '来源引用数组 (字符串或 {label,href})', ''),
+                ('change', '变更标记 (取值见变更标记段)', ''),
+                ('emphasis', '布尔: 重描边加粗 (不只靠颜色)', 'false'),
+                ('row', '显式行号 (整数; 缺省按声明序)', ''),
+                ('col', '显式列号 (整数; 缺省 Kahn 分层; 环上须显式 col)', ''),
+                ('pos', '显式坐标 [x,y] px (优先于 col/row)', ''),
+                ('file', '同目录页面路径 (split 布局下点击在右栏 iframe 预览)', ''),
+            ],
+            'connections': [
+                ('from', '起点节点 id (必填)', ''),
+                ('to', '终点节点 id (必填)', ''),
+                ('label', '连线标签 (渲染在中点上方)', ''),
+                ('variant', '线型 default 实线 / dashed 虚线', 'default'),
+            ],
+            'boundaries': [
+                ('label', '分组框标题 (必填)', ''),
+                ('wraps', '框住的节点 id 数组 (必填; 不存在的 id 报错)', ''),
+                ('pad', '框外扩 px', '16'),
+            ],
+            'live': [
+                ('url', '取数地址 (同源相对路径; 定时 fetch)', ''),
+                ('intervalMs', '自动刷新间隔毫秒 (0 = 仅手动刷新)', '0'),
+                ('etag', '布尔: 发 If-None-Match 走 304', 'false'),
+                ('rowKey', '对账主键字段名 (缺省 id)', 'id'),
+                ('mode', '合并模式 replace 全量替换 / merge 按 rowKey 合并 (新节点列尾补位, 消失标 removed)', 'merge'),
+            ],
+            'component_types': [
+                ('frontend', '前端 (蓝)', ''),
+                ('backend', '后端 (绿)', ''),
+                ('database', '数据 (黄)', ''),
+                ('cloud', '云 (紫)', ''),
+                ('security', '安全 (粉)', ''),
+                ('messagebus', '消息 (橙)', ''),
+                ('external', '外部 (灰)', ''),
+            ],
+            'changes': [
+                ('added', '新增 (绿描边)', ''),
+                ('modified', '变更 (黄描边)', ''),
+                ('removed', '已删 (虚线 + 删除线)', ''),
+                ('unchanged', '未变 (默认)', ''),
+            ],
+        },
+        'behaviors': [
+            ('选中', '点节点高亮入出链并把其余节点置灰; 再点取消; Esc 取消'),
+            ('详情', '节点带 detail 时点击展开详情抽屉 (构建期渲染); href 经「↗」或双击打开新页签'),
+            ('缩放平移', '滚轮缩放 0.35~2.2; 空白处拖拽平移; 0 键或「重置视图」复位 fit'),
+            ('分栏预览', 'layout.split 为 true 时右栏 iframe 加载 file 节点; 8s 看门狗 + 错误卡 + 重试/新页签/忽略'),
+            ('跨图返回', 'meta.parentHref 存在时头部出现「← 返回」'),
+            ('运行时取数', 'live.url 存在时条件注入 live 引擎: 手动刷新 + 定时 + 页隐藏暂停 + 退避 + 最后 fetch 时刻'),
+        ],
+        'section_order': ['top_level', 'meta', 'layout', 'components', 'connections', 'boundaries',
+                          'live', 'component_types', 'changes', 'behaviors', 'cli'],
+    },
 }
 
 # CL013 口径调和: 任务书 R1 要求 doc/slide 的 url_state 置于 `data` 分区, 而设计 §A 的契约结构与
@@ -1177,6 +1629,14 @@ _SPEC_TITLES = {
     'item': 'item 条目键 (数据源)',
     'groups': 'groups 类目键',
     'data_source': '数据源与输出目标',
+    'meta': 'meta 页面元信息键',
+    'layout': 'layout 布局键',
+    'components': 'components 节点键',
+    'connections': 'connections 连接键',
+    'boundaries': 'boundaries 分组框键',
+    'live': 'live 运行时取数键 (可选)',
+    'component_types': '节点类型 (component type)',
+    'changes': '变更标记',
 }
 # 嵌套维度: 父维度 → 紧随其后的子维度 (缩进渲染)
 _SPEC_NESTED = {'columns': ['actions', 'videos'], 'options': ['feedback']}
@@ -1184,7 +1644,7 @@ _SPEC_NESTED = {'columns': ['actions', 'videos'], 'options': ['feedback']}
 # ═══ Help System ═══
 
 # 主题清单顺序 (契约键 + 手写主题合并生成, 防新增模板漏列); 未列出者按契约顺序兜底追加
-_HELP_TOPIC_ORDER = ['doc', 'table', 'knowledge', 'slide']
+_HELP_TOPIC_ORDER = ['doc', 'table', 'knowledge', 'slide', 'graph']
 _HELP_MANUAL_TOPICS = [('prompt', 'prompt 指令说明'), ('demo', 'demo 指令与 demo 规范')]
 
 
@@ -1210,6 +1670,9 @@ html-gen — HTML 模板 CLI 生成器 v{__version__}({__release_date__})
   table     JSON     → A 型数据表格 (搜索/排序/分页)
   knowledge JSON     → C 型知识库 (标签栏 + 章节)
 
+E 型模板:
+  graph     JSON     → E 型拓扑图 (列分层拓扑 + 节点点击)
+
 工具指令:
   prompt    skills/ 项目 skill 摘要与全文 (html-gen prompt <skill>)
   demo      demo 清单与详情 (html-gen demo list|<name>)
@@ -1219,6 +1682,7 @@ html-gen — HTML 模板 CLI 生成器 v{__version__}({__release_date__})
   html-gen slide -i slides.md  -o slides.html
   html-gen table -d data.json  -o index.html
   html-gen knowledge -d data.json -o kb.html
+  html-gen graph  -d data.json -o graph.html
 
 详细帮助:
 {_help_detail_lines()}
@@ -1334,6 +1798,41 @@ HELP_KNOWLEDGE_EXAMPLES = """\
 HELP_SLIDE_USAGE = """\
 用法:
   html-gen slide -i slides.md -o slides.html --title "标题\""""
+
+
+# ② 示例段 (手写; 键名以键规范段为准) —— E 型拓扑图
+HELP_GRAPH_EXAMPLES = """\
+以下为示例, 键名以键规范段 (顶层键/meta/layout/components/connections/boundaries/live) 为准。
+
+最少可用 (默认自动分层, 3 列):
+{
+  "components": [
+    {"id": "sc", "type": "frontend", "label": "Shortcut 实例", "sublabel": "健康报告入口"},
+    {"id": "tpl", "type": "backend", "label": "报告模板"},
+    {"id": "out", "type": "database", "label": "身体健康报告", "file": "render/daily-report.html"}
+  ],
+  "connections": [
+    {"from": "sc", "to": "tpl", "label": "加载"},
+    {"from": "tpl", "to": "out", "label": "生成", "variant": "dashed"}
+  ]
+}
+
+带分组框 / 详情 / 运行时取数:
+{
+  "meta": {"title": "服务依赖图", "parentHref": "index.html"},
+  "layout": {"split": true},
+  "components": [
+    {"id": "api", "type": "backend", "label": "API", "tag": "SVC",
+     "detail": "**职责**\n- 对外 REST\n- 依赖 db", "href": "api-detail.html"},
+    {"id": "db", "type": "database", "label": "库存", "col": 1}
+  ],
+  "boundaries": [{"label": "服务层", "wraps": ["api"]}],
+  "live": {"url": "/api/topology", "intervalMs": 60000, "etag": true, "mode": "merge"}
+}
+
+输出目标 (CLI -o 优先, 缺省读 JSON 顶层 output):
+  CLI -o/--output  >  JSON 顶层 "output"  >  均无 → 提示中断 (exit 1)"""
+
 
 HELP_PROMPT = """\
 prompt — 输出项目 skills 内容
@@ -1503,7 +2002,8 @@ def cmd_help(args):
             'topics': sorted(TEMPLATE_CONTRACT),
             'template_stamps': {t: _template_stamp({
                 'doc': TEMPLATE_DOC, 'slide': TEMPLATE_SLIDE,
-                'table': TEMPLATE_TABLE, 'knowledge': TEMPLATE_KNOWLEDGE}[t])
+                'table': TEMPLATE_TABLE, 'knowledge': TEMPLATE_KNOWLEDGE,
+                'graph': TEMPLATE_GRAPH}[t])
                 for t in TEMPLATE_CONTRACT},
             'contract': (TEMPLATE_CONTRACT[topic] if topic else TEMPLATE_CONTRACT),
         }
@@ -1531,8 +2031,8 @@ def main():
     sub = p.add_subparsers(dest='command', required=True)
 
     h = sub.add_parser('help', help='显示帮助')
-    h.add_argument('topic', nargs='?', choices=['doc', 'slide', 'table', 'knowledge', 'prompt', 'demo'],
-                   help='帮助主题 (doc/slide/table/knowledge/prompt/demo)')
+    h.add_argument('topic', nargs='?', choices=['doc', 'slide', 'table', 'knowledge', 'graph', 'prompt', 'demo'],
+                   help='帮助主题 (doc/slide/table/knowledge/graph/prompt/demo)')
     h.add_argument('--json', action='store_true',
                    help='输出机器可读契约 (checkpoint 信封 {status,data,error}; 供跨仓生成器比对)')
 
@@ -1584,6 +2084,19 @@ def main():
     k.add_argument('--home-url', help='demo 首页入口链接 (默认不带, 隐私; 显式空串禁用; env: HTML_GEN_HOME_URL)')
     k.add_argument('--favicon', help='favicon URL (默认注入默认图标; 显式空串禁用; env: HTML_GEN_FAVICON)')
 
+    g = sub.add_parser('graph', help='JSON → E 型拓扑图')
+    g.add_argument('--quiet', action='store_true', default=argparse.SUPPRESS, help='仅打印生成路径，抑制统计信息')
+    g.add_argument('--strict', action='store_true', help='未知配置键视为错误 (exit 2)')
+    g.add_argument('-d', '--data', required=True)
+    g.add_argument('-o', '--output', help='输出 HTML 路径 (CLI -o 或 JSON 顶层 output 二选一)')
+    g.add_argument('--title')
+    g.add_argument('--subtitle')
+    g.add_argument('--data-url', help='运行时取数地址 (写入 live.url; 缺省纯静态)')
+    g.add_argument('--interval', type=int, default=0, help='运行时刷新间隔秒 (写入 live.intervalMs)')
+    g.add_argument('--github-url', help='右上角 GitHub corner 链接 (默认不带, 隐私; 显式空串禁用; env: HTML_GEN_GITHUB_URL)')
+    g.add_argument('--home-url', help='demo 首页入口链接 (默认不带, 隐私; 显式空串禁用; env: HTML_GEN_HOME_URL)')
+    g.add_argument('--favicon', help='favicon URL (默认注入默认图标; 显式空串禁用; env: HTML_GEN_FAVICON)')
+
     pr = sub.add_parser('prompt', help='输出项目 skills (html-gen prompt <skill>; --site 生成在线阅读站点)')
     pr.add_argument('skill', nargs='?', help='skill 名称 (可选)')
     pr.add_argument('--brief', action='store_true', help='仅输出摘要')
@@ -1601,7 +2114,7 @@ def main():
 
     args = p.parse_args()
     {'help': cmd_help, 'version': cmd_version, 'doc': cmd_doc, 'slide': cmd_slide,
-     'table': cmd_table, 'knowledge': cmd_knowledge, 'prompt': cmd_prompt,
+     'table': cmd_table, 'knowledge': cmd_knowledge, 'graph': cmd_graph, 'prompt': cmd_prompt,
      'demo': cmd_demo}[args.command](args)
 
 
@@ -1720,6 +2233,7 @@ SITE_GROUPS = [
     {'key': 'doc',       'label': '文档（模板B）',   'icon': '📄'},
     {'key': 'knowledge', 'label': '知识库（模板C）', 'icon': '📚'},
     {'key': 'slide',     'label': '幻灯片（模板D）', 'icon': '🖼'},
+    {'key': 'graph',     'label': '拓扑图（模板E）', 'icon': '🧩'},
     {'key': 'cli',       'label': '通用 CLI',        'icon': '🛠️'},
 ]
 
@@ -1728,6 +2242,7 @@ SKILL_TO_GROUP = {
     'html-gen-doc':            ('doc',       '指令 CLI'),
     'html-gen-knowledge':      ('knowledge', '指令 CLI'),
     'html-gen-slide':          ('slide',     '指令 CLI'),
+    'html-gen-graph':          ('graph',     '指令 CLI'),
     'html-gen':                ('cli',       '指令 CLI'),
     'html-gen-cli-spec':       ('cli',       '指令 CLI'),
     'github-issue-feedback':   ('table',     '指令 CLI'),
@@ -1745,6 +2260,8 @@ GUIDE_MAP = [
      'title': '知识库（模板C）',    'desc': 'knowledge 模板方案指南 (条目/分组)'},
     {'file': 'slide-guide.html',      'group': 'slide',     'section': '模板语法',
      'title': '幻灯片（模板D）',    'desc': 'slide 模板方案指南 (分页/演示)'},
+    {'file': 'graph-guide.html',      'group': 'graph',     'section': '模板语法',
+     'title': '拓扑图（模板E）',    'desc': 'graph 模板方案指南 (数据格式/布局/交互/live)'},
     {'file': 'cli-guide.html',      'group': 'cli',       'section': '指令 CLI',
      'title': 'CLI 使用说明',         'desc': 'html-gen CLI 命令总览'},
     {'file': 'doc-features-demo.html',    'group': 'doc',       'section': '模板语法',
@@ -1781,6 +2298,9 @@ CASE_MAP = [
     # slide
     {'file': 'slide-features-demo.html',               'group': 'slide',     'section': '使用案例',
      'title': '幻灯片演示',                   'desc': 'D 型幻灯片演示'},
+    # graph
+    {'file': 'graph-demo.html',               'group': 'graph',     'section': '使用案例',
+     'title': '拓扑图演示',                   'desc': 'E 型拓扑图演示 (分组框/详情/live)'},
 ]
 
 
@@ -1803,6 +2323,7 @@ CASE_SCENE = {
     'table-guide.html': '说明文档', 'doc-guide.html': '说明文档',
     'knowledge-guide.html': '说明文档', 'slide-guide.html': '说明文档',
     'cli-guide.html': '说明文档', 'doc-features-demo.html': '演示性',
+    'graph-guide.html': '说明文档', 'graph-demo.html': '演示性',
 }
 
 # CL048: 案例索引的「模板」列 —— 说明性文档是 B 型页面「讲」别的模板，
@@ -1812,6 +2333,7 @@ CASE_TEMPLATE = {
     'doc-guide.html': '文档（模板B）', 'doc-features-demo.html': '文档（模板B）',
     'knowledge-guide.html': '知识库（模板C）', 'knowledge-demo.html': '知识库（模板C）',
     'slide-guide.html': '幻灯片（模板D）', 'slide-features-demo.html': '幻灯片（模板D）',
+    'graph-guide.html': '拓扑图（模板E）', 'graph-demo.html': '拓扑图（模板E）',
     'cli-guide.html': '文档（模板B）',
     'split-grid-demo.html': '表格（模板A）',
     'split-grid-gap-demo.html': '表格（模板A）',
@@ -1828,6 +2350,8 @@ CASE_TITLE = {
     'knowledge-demo.html': 'C 模板 · 知识库 · 功能演示',
     'slide-guide.html': 'D 模板 · 幻灯片',
     'slide-features-demo.html': 'D 模板 · 幻灯片 · 功能演示',
+    'graph-guide.html': 'E 模板 · 拓扑图',
+    'graph-demo.html': 'E 模板 · 拓扑图 · 功能演示',
     'cli-guide.html': 'CLI · 使用说明',
     'split-grid-demo.html': 'A 模板 · 分栏行布局 · 功能演示',
     'split-grid-gap-demo.html': 'A 模板 · 分栏行布局 · maxCols 空轨对照',
@@ -2050,6 +2574,8 @@ def cmd_demo(args):
             pass
 
         def detect_type(h):
+            if 'id="graph-ir"' in h:
+                return 'graph'
             if 'doc-header' in h:
                 return 'doc'
             if 'kw-tab' in h or 'kwSidebar' in h:
@@ -2079,7 +2605,7 @@ def cmd_demo(args):
 
         # 顺带重建独立案例索引 (data/_demos-data.json + demos-index.html)
         type_icons = {'knowledge': '知识库（模板C）', 'table': '表格（模板A）',
-                      'doc': '文档（模板B）', 'html': '独立页'}
+                      'doc': '文档（模板B）', 'graph': '拓扑图（模板E）', 'html': '独立页'}
         indep = [d for d in demos
                  if not d.get('referenced') and d['entry'] not in CASE_INDEX_SKIP]
         indep.sort(key=lambda d: (not d.get('featured'), d['entry']))

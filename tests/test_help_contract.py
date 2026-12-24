@@ -204,7 +204,7 @@ TOPIC_DIMENSIONS = {
 }
 
 # table CLI / doc CLI / slide CLI / knowledge CLI 维度 (契约 cli 段, CL013 填实)
-CLI_TOPICS = ('table', 'doc', 'slide', 'knowledge')
+CLI_TOPICS = ('table', 'doc', 'slide', 'knowledge', 'graph')
 
 # slide 行为项 (正则不可提取 ⇒ 显式清单 + 模板特征串存在性断言; O-5)
 # (契约键, 说明须含的子串, 模板特征串)
@@ -226,8 +226,8 @@ class TestHelpContract(unittest.TestCase):
     # ── 结构 ──────────────────────────────────────────────────────────────
     def test_01_contract_shape(self):
         """契约四模板节点齐备; table 节点含 label/tagline/cli/data/section_order/url_state/behaviors。"""
-        self.assertEqual(sorted(HG.TEMPLATE_CONTRACT), ['doc', 'knowledge', 'slide', 'table'],
-                         '契约应含四模板节点')
+        self.assertEqual(sorted(HG.TEMPLATE_CONTRACT), ['doc', 'graph', 'knowledge', 'slide', 'table'],
+                         '契约应含五模板节点 (A/B/C/D + E 型 graph)')
         for field in ('label', 'tagline', 'cli', 'data', 'section_order', 'url_state', 'behaviors'):
             self.assertIn(field, NODE, f'契约 table 节点缺字段: {field}')
         for dim, entries in NODE['data'].items():
@@ -432,7 +432,7 @@ class TestHelpContract(unittest.TestCase):
         同样有 `--output` 字面量, 全文匹配会掩盖「键规范段漏渲染」)。
         behaviors 段渲染形态不同 (`key … — 说明`), 单独断言。
         """
-        for topic in ('doc', 'slide', 'knowledge'):
+        for topic in ('doc', 'slide', 'knowledge', 'graph'):
             node = HG.TEMPLATE_CONTRACT[topic]
             keys = [k for dim in (node.get('data') or {}).values() for k, _d, _v in dim]
             keys += [k for k, *_ in node.get('url_state') or []]
@@ -517,7 +517,7 @@ class TestHelpContract(unittest.TestCase):
         故词元集可为空 —— 该情形由 test_16 的字面量口径覆盖, 此处不要求非空。
         说明文本若误用「词元:」片段会被此处抓出 (契约注释已列此约束)。
         """
-        for topic in ('doc', 'slide', 'knowledge'):
+        for topic in ('doc', 'slide', 'knowledge', 'graph'):
             with self.subTest(topic=topic):
                 tokens = spec_key_tokens(topic)
                 extra = tokens - all_contract_keys(topic)

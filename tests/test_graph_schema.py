@@ -1,0 +1,241 @@
+"""CL075/CL078: graph 模板 — IR 校验 / 构建期分层布局 / CLI 错误路径 / live 条件注入."""
+import json
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from importlib.util import module_from_spec, spec_from_file_location
+from pathlib import Path
+
+PROJECT = Path(__file__).resolve().parent.parent
+GEN = PROJECT / 'html-gen.py'
+
+
+def _load():
+    spec = spec_from_file_location('html_gen_graph_schema', GEN)
+    mod = module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+HG = _load()
+
+
+def _run(payload, extra=(), drop_output=False):
+    """跑 html-gen graph，返回 (CompletedProcess, html 文本, 输出标题)。"""
+    with tempfile.TemporaryDirectory() as td:
+        src = Path(td) / 'ir.json'
+        src.write_text(json.dumps(payload, ensure_ascii=False), encoding='utf-8')
+        out = Path(td) / 'out.html'
+        argv = [sys.executable, str(GEN), 'graph', '-d', str(src)]
+        if not drop_output:
+            argv += ['-o', str(out)]
+        r = subprocess.run(argv + list(extra), capture_output=True, text=True, timeout=60)
+        html = out.read_text(encoding='utf-8') if out.is_file() else ''
+        return r, html
+
+
+def _ir_of(html):
+    m = re.search(r'<script type="application/json" id="graph-ir">(.*?)</script>', html, re.S)
+    assert m, '产物缺 graph-ir JSON 块'
+    return json.loads(m.group(1))
+
+
+def _node(ir, nid):
+    return next(c for c in ir['components'] if c['id'] == nid)
+
+
+def _min():
+    return {
+        'components': [
+            {'id': 'a', 'type': 'frontend', 'label': 'A'},
+            {'id': 'b', 'type': 'backend', 'label': 'B'},
+        ],
+        'connections': [{'from': 'a', 'to': 'b'}],
+    }
+
+
+class TestGraphSchema(unittest.TestCase):
+
+    # ── 基本出口 ────────────────────────────────────────────────
+    def test_01_minimal_renders_with_ir_and_stamp(self):
+        r, html = _run(_min())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('id="graph-ir"', html)
+        self.assertIn('<meta name="generator" content="html-gen v', html)
+        self.assertRegex(html, r'html-gen v\d+\.\d+\+tpl[0-9a-f]{8}')
+        ir = _ir_of(html)
+        self.assertEqual(len(ir['components']), 2)
+        self.assertEqual(ir['components'][0]['col'], 0)
+        self.assertEqual(ir['components'][1]['col'], 1)
+
+    def test_02_auto_layer_kahn(self):
+        # a→b→c 链 + a→d 分支: 层 0/1/2
+        payload = {
+            'components': [{'id': 'a', 'type': 'frontend', 'label': 'A'},
+                           {'id': 'b', 'type': 'backend', 'label': 'B'},
+                           {'id': 'd', 'type': 'backend', 'label': 'D'},
+                           {'id': 'c', 'type': 'database', 'label': 'C'}],
+            'connections': [{'from': 'a', 'to': 'b'}, {'from': 'b', 'to': 'c'}, {'from': 'a', 'to': 'd'}],
+        }
+        r, html = _run(payload)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        ir = _ir_of(html)
+        cols = {c['id']: c['col'] for c in ir['components']}
+        self.assertEqual(cols, {'a': 0, 'b': 1, 'd': 1, 'c': 2})
+        # 同列节点 y 递增（不重叠）
+        ys = sorted(_node(ir, n)['pos'][1] for n in ('b', 'd'))
+        self.assertLess(ys[0], ys[1])
+
+    def test_03_explicit_col_and_pos_respected(self):
+        payload = {
+            'components': [
+                {'id': 'a', 'type': 'frontend', 'label': 'A', 'col': 2},
+                {'id': 'b', 'type': 'backend', 'label': 'B', 'pos': [300, 40]},
+            ],
+            'connections': [{'from': 'a', 'to': 'b'}],
+        }
+        r, html = _run(payload)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        ir = _ir_of(html)
+        self.assertEqual(_node(ir, 'a')['col'], 2)
+        self.assertEqual(_node(ir, 'b')['pos'], [300, 40])
+
+    def test_04_layout_is_deterministic(self):
+        payload = _min()
+        _, h1 = _run(payload)
+        _, h2 = _run(payload)
+        self.assertEqual(h1, h2, '同一输入两次产物必须逐字节一致')
+
+    # ── 校验错误 (exit 2) ──────────────────────────────────────
+    def test_05_cycle_without_col_errors(self):
+        payload = {'components': [{'id': 'a', 'type': 'frontend', 'label': 'A'},
+                                  {'id': 'b', 'type': 'backend', 'label': 'B'}],
+                   'connections': [{'from': 'a', 'to': 'b'}, {'from': 'b', 'to': 'a'}]}
+        r, _ = _run(payload)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn('回环', r.stderr)
+
+    def test_06_cycle_with_explicit_col_allowed(self):
+        payload = {'components': [{'id': 'a', 'type': 'frontend', 'label': 'A', 'col': 0},
+                                  {'id': 'b', 'type': 'backend', 'label': 'B', 'col': 1}],
+                   'connections': [{'from': 'a', 'to': 'b'}, {'from': 'b', 'to': 'a'}]}
+        r, html = _run(payload)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('graph-ir', html)
+
+    def test_07_bad_connection_ref_errors(self):
+        payload = _min()
+        payload['connections'].append({'from': 'a', 'to': 'ghost'})
+        r, _ = _run(payload)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn('ghost', r.stderr)
+        self.assertIn('不存在的节点', r.stderr)
+
+    def test_08_boundary_bad_wraps_errors(self):
+        payload = _min()
+        payload['boundaries'] = [{'label': 'L', 'wraps': ['a', 'nope']}]
+        r, _ = _run(payload)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn('nope', r.stderr)
+
+    def test_09_duplicate_id_and_missing_label_error(self):
+        payload = {'components': [{'id': 'a', 'type': 'frontend', 'label': 'A'},
+                                  {'id': 'a', 'type': 'backend', 'label': 'A2'},
+                                  {'id': 'c', 'type': 'database'}]}
+        r, _ = _run(payload)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn('id 重复', r.stderr)
+        self.assertIn('缺必填 label', r.stderr)
+
+    def test_10_bad_pos_errors(self):
+        payload = {'components': [{'id': 'a', 'type': 'frontend', 'label': 'A', 'pos': [1, 'x']}]}
+        r, _ = _run(payload)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn('pos', r.stderr)
+
+    def test_11_components_missing_errors(self):
+        r, _ = _run({'connections': []})
+        self.assertEqual(r.returncode, 2)
+        self.assertIn('components', r.stderr)
+
+    # ── 告警 / --strict ────────────────────────────────────────
+    def test_12_unknown_key_warns_and_strict_fails(self):
+        payload = _min()
+        payload['components'][0]['bogusKey'] = 1
+        r, _ = _run(payload)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('bogusKey', r.stderr)
+        self.assertIn('未知键', r.stderr)
+        r2, _ = _run(payload, ['--strict'])
+        self.assertEqual(r2.returncode, 2)
+        self.assertIn('--strict', r2.stderr)
+
+    def test_13_unknown_type_warns(self):
+        payload = _min()
+        payload['components'][0]['type'] = 'weird'
+        r, html = _run(payload)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('未知类型', r.stderr)
+        self.assertIn('graph-ir', html)
+
+    # ── detail 渲染 / 输出目标 ─────────────────────────────────
+    def test_14_detail_markdown_rendered_at_build(self):
+        payload = _min()
+        payload['components'][0]['detail'] = '**要点** 与 `code` 与 <b>x</b>'
+        r, html = _run(payload)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        ir = _ir_of(html)
+        dhtml = _node(ir, 'a')['detailHtml']
+        self.assertIn('<strong>要点</strong>', dhtml)
+        self.assertIn('<code>code</code>', dhtml)
+        self.assertIn('&lt;b&gt;x&lt;/b&gt;', dhtml)
+
+    def test_15_output_fallback_and_missing_output(self):
+        payload = _min()
+        payload['output'] = 'OUT_PATH_PLACEHOLDER'
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / 'ir.json'
+            out = Path(td) / 'x.html'
+            payload['output'] = str(out)
+            src.write_text(json.dumps(payload), encoding='utf-8')
+            r = subprocess.run([sys.executable, str(GEN), 'graph', '-d', str(src)],
+                               capture_output=True, text=True, timeout=60)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertTrue(out.is_file())
+        r3, _ = _run(_min(), drop_output=True)
+        self.assertEqual(r3.returncode, 1)
+        self.assertIn('未指定输出文件', r3.stderr)
+
+    # ── live 条件注入 ──────────────────────────────────────────
+    def test_16_static_page_has_no_live_engine(self):
+        _, html = _run(_min())
+        self.assertNotIn('If-None-Match', html, '静态页不得内联 live 引擎')
+        self.assertNotIn('__graphRuntime.applyIr', html.replace(' ', ''))
+
+    def test_17_live_url_injects_engine_and_interval(self):
+        r, html = _run(_min(), ['--data-url', '/api/topo', '--interval', '60'])
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('If-None-Match', html)
+        ir = _ir_of(html)
+        self.assertEqual(ir['live']['url'], '/api/topo')
+        self.assertEqual(ir['live']['intervalMs'], 60000)
+
+    def test_18_live_block_in_json_alone_injects_engine(self):
+        payload = _min()
+        payload['live'] = {'url': '/api/x', 'mode': 'merge'}
+        r, html = _run(payload)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('If-None-Match', html)
+
+    def test_19_live_missing_url_errors(self):
+        payload = _min()
+        payload['live'] = {'intervalMs': 1000}
+        r, _ = _run(payload)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn('live.url', r.stderr)
+
+
+if __name__ == '__main__':
+    unittest.main()

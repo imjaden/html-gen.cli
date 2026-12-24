@@ -1,0 +1,24 @@
+{
+  "schema_version": "1",
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "E 型拓扑图 · 分栏预览演示",
+    "subtitle": "layout.split=true ｜ 点带 file 的节点 → 右栏 iframe 加载同目录页面（8s 看门狗 + 错误卡）"
+  },
+  "layout": {"mode": "auto", "split": true},
+  "components": [
+    {"id": "sc-daily-report", "type": "frontend", "label": "Daily Report", "sublabel": "file → graph-detail.html", "tag": "SC", "col": 0,
+     "file": "graph-detail.html"},
+    {"id": "sc-gather", "type": "frontend", "label": "Gather View", "sublabel": "file → graph-guide.html", "tag": "SC", "col": 0,
+     "file": "graph-guide.html"},
+    {"id": "tpl-multi", "type": "backend", "label": "多视图报告模板", "sublabel": "file → doc-features-demo.html", "tag": "TPL", "col": 1,
+     "file": "doc-features-demo.html",
+     "detail": "带 `file` 的节点在 split 布局下点击即加载到右栏。"},
+    {"id": "out-daily", "type": "database", "label": "身体健康报告", "tag": "OUT", "col": 2, "file": "graph-demo.html"}
+  ],
+  "connections": [
+    {"from": "sc-daily-report", "to": "out-daily", "label": "加载"},
+    {"from": "sc-gather", "to": "tpl-multi", "label": "加载"},
+    {"from": "tpl-multi", "to": "out-daily", "label": "生成", "variant": "dashed"}
+  ]
+}

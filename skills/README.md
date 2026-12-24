@@ -1,12 +1,12 @@
 # skills/
 
-> html-gen 产品线的主题 skill 库：9 个 skill 目录（`SKILL.md` + 可选 `scripts/`、`templates/`、`examples/`）。
+> html-gen 产品线的主题 skill 库：10 个 skill 目录（`SKILL.md` + 可选 `scripts/`、`templates/`、`examples/`）。
 > 事实源定位：这些 skill 是 `html-gen prompt --site` 的输入，生成的 prompts 站点即「CLI 用法即 skill」的对外供给面。
 
 ## 定位
 
 - 面向「生成什么页面」：`html-gen`（总入口）、`html-gen-table`（A 型表格）、`html-gen-doc`（B 型文档）、
-  `html-gen-slide`（D 型幻灯片）、`html-gen-knowledge`（C 型知识库）
+  `html-gen-slide`（D 型幻灯片）、`html-gen-knowledge`（C 型知识库）、`html-gen-graph`（E 型拓扑图）
 - 面向「怎么治理」：`html-gen-cli-spec`（CLI 参数惯例与 `--json` 信封）、`github-issue-feedback`（数据页反馈闭环）、
   `pages-index`（落地页/索引页）、`test-speed-optimization`（Selenium 套件提速）
 - 改动任一 `SKILL.md` ⇒ 必须重跑 `python3 html-gen.py prompt --site`，否则 prompts 站点与源漂移

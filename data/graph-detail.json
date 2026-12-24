@@ -1,0 +1,25 @@
+{
+  "schema_version": "1",
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "产出详情图 · 身体健康报告",
+    "subtitle": "跨图 drilldown 子页 ｜ 自动分层（未写 col，Kahn 拓扑分层）｜ ← 返回 指向主图",
+    "parentHref": "graph-demo.html"
+  },
+  "components": [
+    {"id": "sc-daily-report", "type": "frontend", "label": "Daily Report", "sublabel": "健康报告入口", "tag": "SC"},
+    {"id": "sc-daily-tracker", "type": "frontend", "label": "Daily Tracker", "sublabel": "依赖 体脂秤 · iWatch", "tag": "SC"},
+    {"id": "tpl-daily-tracker", "type": "backend", "label": "日常追踪模板", "tag": "TPL",
+     "detail": "模板文件的 HTML 产出\n\n- 输入: 体脂秤 / iWatch 采样\n- 输出: `render/daily-report.html`"},
+    {"id": "out-daily", "type": "database", "label": "身体健康报告", "tag": "OUT", "sublabel": "render/daily-report.html",
+     "href": "graph-demo.html", "sources": ["render/daily-report.html"]}
+  ],
+  "connections": [
+    {"from": "sc-daily-tracker", "to": "tpl-daily-tracker", "label": "加载"},
+    {"from": "tpl-daily-tracker", "to": "out-daily", "label": "生成", "variant": "dashed"},
+    {"from": "sc-daily-report", "to": "out-daily", "label": "加载"}
+  ],
+  "boundaries": [
+    {"label": "日常追踪链路", "wraps": ["sc-daily-tracker", "tpl-daily-tracker", "out-daily"]}
+  ]
+}

@@ -26,6 +26,7 @@ html-gen.cli/
 │   ├── layout-doc.html         # Layer 2 B 型文档模板
 │   ├── layout-table.html       # Layer 2 A 型表格模板
 │   ├── layout-knowledge.html   # Layer 2 C 型知识库模板
+│   ├── layout-graph.html       # Layer 2 E 型拓扑图模板
 │   └── layout-slide.html       # Layer 2 D 型幻灯片模板
 
 ├── data/                       # 数据文件（*_data.json, *_groups.json, _cloudwise-news.json 公众号文章库,

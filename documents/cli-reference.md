@@ -34,6 +34,10 @@ html-gen table -d data.json [--title "标题"] [--subtitle "段落描述"] [-o i
 html-gen knowledge -d data.json [-g groups.json] [--title "标题"] [--welcome "欢迎语"] [-o kb.html]
 #   -o 必填二选一: CLI -o <out.html> 或 JSON 顶层 "output" (仅 data 文件识别; groups 文件不带)
 
+# graph — JSON 转 E 型拓扑图
+html-gen graph -d data.json [-o graph.html] [--title "标题"] [--subtitle "副标题"] [--strict]
+#   --data-url <url> / --interval <秒> 写入 IR live 块（缺省纯静态页）
+
 # demo — 案例清单与详情（按模板分组 / --json / --all / --open / --rebuild）
 html-gen demo list
 html-gen demo drama
@@ -41,9 +45,9 @@ html-gen demo --rebuild
 
 # prompt — 项目 skills 输出
 html-gen prompt <skill> [--brief] [--json]
-html-gen prompt --site [--dir <path>]   # 生成 prompts/ 在线阅读站点 (31 文件; --site 与 skill/--brief/--json 互斥; 产物勿手改)
+html-gen prompt --site [--dir <path>]   # 生成 prompts/ 在线阅读站点 (34 文件 / 6 tab; --site 与 skill/--brief/--json 互斥; 产物勿手改)
 
-# help — 6 主题（doc/slide/table/knowledge/prompt/demo）
+# help — 7 主题（doc/slide/table/knowledge/graph/prompt/demo）
 html-gen help demo
 html-gen help table --json   # CL036: 机器可读契约 (checkpoint 信封 {status,data,error}; 含 template_stamps)
 
@@ -130,15 +134,15 @@ python3 scripts/build-dist.py             # 删旧 → python -m build --no-isol
 
 ```
 Layer 1: templates/style-guide.css   CSS 变量 + 基础组件（按钮/表格/弹窗/分页）
-Layer 2: templates/layout-*.html     模板骨架（A 型表格 / B 型文档 / C 型知识库 / D 型幻灯片）
-Layer 3: html-gen.py            CLI 生成器（doc / table / knowledge）
+Layer 2: templates/layout-*.html     模板骨架（A 型表格 / B 型文档 / C 型知识库 / D 型幻灯片 / E 型拓扑图）
+Layer 3: html-gen.py            CLI 生成器（doc / slide / table / knowledge / graph）
 ```
 
 ## 核心文件（逐项用途）
 
 | 文件 | 用途 |
 |:---|:---|
-| `html-gen.py` | 主 CLI，8 个子命令，2079 行 |
+| `html-gen.py` | 主 CLI，9 个子命令，2737 行 |
 | `scripts/company-report.py` | 公司调研报告生成器，从 schema JSON 生成完整 C 型知识库（groups/data/html + content/metrics 内容页自动生成 + 📰新闻动态组自动附加，数据源 data/_cloudwise-news.json） |
 | `scripts/cloudwise-news-sync.py` | 云智慧公众号周报同步器：读 web2md 索引 → 增量更新 data/_cloudwise-news.json → 重建知识库 → commit（每周六 10:00 cron 驱动；--dry-run/--rebuild/--no-rebuild/--no-commit） |
 | `scripts/cloudwise-fetch.py` | 云智慧公众号新文章处理入口：web2md <URL> 自动 step1 全文+step2 智读，--sync 可选立即入库 |
@@ -147,6 +151,7 @@ Layer 3: html-gen.py            CLI 生成器（doc / table / knowledge）
 | `templates/layout-table.html` | A 型表格模板：搜索 + 排序 + 分页 |
 | `templates/layout-knowledge.html` | C 型知识库模板：顶部标签栏 + 左侧章节 + iframe/内联内容 |
 | `templates/layout-slide.html` | D 型幻灯片模板：h2 分页 + 键盘翻页 |
+| `templates/layout-graph.html` | E 型拓扑图模板：列分层拓扑 + 节点交互 + split 预览 + live 钩子 |
 | `scripts/company-research-schema.json` | 公司调研 schema 定义（company/groups/items/output） |
 | `scripts/baseline.py` | 渲染基线门禁（CL029）：`--check` / `--verify` / `--update`；钉子 = 模板源码 + 代表产物 sha256 + `corner`/`home` 参数存在性（详见 `documents/testing.md`「渲染基线门禁」） |
 | `scripts/backfill-table-json.py` | 产物 → 数据源回填（CL038/CL040）：回收 `const COLUMNS/DATA` 写回 JSON，字段级差异；行数/行键校验失败 rc=2；孤儿字段存 `legacy` |

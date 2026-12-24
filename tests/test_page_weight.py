@@ -1,7 +1,7 @@
 """B3 体积门禁 + B1/B2 首屏骨架守卫（首屏加载体验，2026-12-22）。
 
 三件事：
-1. gzip 预算：模板（5 件）与抽样产物（3 件）各一条上限，阈值 = 落地当时实测 +30%
+1. gzip 预算：模板（6 件）与抽样产物（4 件）各一条上限，阈值 = 落地当时实测 +30%
    —— 防「悄悄长胖」；超限时先问「这 30% 是被谁吃掉的」，再决定提预算还是瘦身。
 2. 骨架静态存在：table 模板 3 行 `<tr class="skel-row">` + `aria-busy` + `statTotal` 初值「…」，
    knowledge 模板侧栏/页签骨架 + 「加载中」文案；断言用 class token（正则按词匹配），
@@ -25,6 +25,7 @@ TEMPLATE_BUDGET = {
     'layout-doc.html': 12_300,        # 实测 9,407
     'layout-slide.html': 11_600,      # 实测 8,905
     'style-guide.css': 4_100,         # 实测 3,086
+    'layout-graph.html': 12_200,      # 实测 9,381（CL075 落地）
 }
 
 # 抽样产物 gzip 预算（同上口径；覆盖 A 型表 / C 型知识库 / 大表）
@@ -32,6 +33,7 @@ PRODUCT_BUDGET = {
     'demos/countries.html': 88_000,                 # 实测 66,906（195 行 × 18 列）
     'demos/hermes-profile-skills-list.html': 59_000,  # 实测 45,238
     'demos/knowledge-demo.html': 36_000,            # 实测 26,928
+    'demos/graph-demo.html': 17_300,                # 实测 13,262（CL075 落地）
 }
 
 
@@ -117,7 +119,7 @@ class TestFirstPaintSkeleton(unittest.TestCase):
     def test_06_no_blocking_external_assets(self):
         """自包含单文件红线：模板 head 内零同步 <script src>，CSS 只有可内联的 style-guide.css。"""
         for name in ('layout-table.html', 'layout-knowledge.html',
-                     'layout-doc.html', 'layout-slide.html'):
+                     'layout-doc.html', 'layout-slide.html', 'layout-graph.html'):
             html = (TPL / name).read_text(encoding='utf-8')
             head = html.split('</head>', 1)[0]
             self.assertNotIn('<script src', head, f'{name} head 内新增了同步外链脚本')

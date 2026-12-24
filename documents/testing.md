@@ -40,7 +40,7 @@ source: AGENTS.md 外移（HTML-GEN-CL023）
 
 > 用例计数与全量命令以 `AGENTS.md` 的「测试计数」子节为唯一权威（本节只写细则，不重复计数）。
 
-- 组成：58 文件，共 107 subtests（下表为旧快照，缺 `test_page_weight 6`（B3 体积门禁 + 首屏骨架，2026-12-22）/ `test_table_default_state 10` / `test_split_span_empty 10` / `test_media_columns 14` / `test_link_safety 5` / `test_split_grid 13` / `test_baseline_gate 10` / `test_backfill_tool 4` / `test_selenium_infra 4`（3 例为 CL029 返工新增）；总计以 AGENTS.md「测试计数」为准）；test_issue_feedback 37 / test_help_contract 22 / test_sync_videos 21 / test_templates 23 / test_index_landing 18 / test_aliases 17 / test_drama_knowledge 16 / test_hermes_skills 15 / test_table_features 14 / test_json_output 14 / test_provinces_table 13 / test_prompt_site 13 / test_countries_table 13 / test_clipboard_fallback 12 / test_table_default_state 10 / test_demo_cmd 10 / test_the_price_you_choose_demo 8 / test_videos 8 / test_knowledge_sidebar 15 / test_doc_width 8 / test_word_count 7 / test_render_summary 7 / test_rebuild_refs 7 / test_history_tables 7 / test_doc_sidebar 7 / test_xss_escape 6 / test_url_state 6 / test_sticky_width 6 / test_prompt_cmd 6 / test_md_highlight 6 / test_heading_levels 6 / test_doc_bare 6 / test_demos_index 6 / test_corner_privacy 6 / test_initial_hidden_split 5 / test_knowledge_width 5 / test_split_detail 5 / test_slimdown_plan 17 / test_slimdown_frozen 2 / test_cli_version 5 / test_slide_h3_toggle 4 / test_datetime_clickmode 3）
+- 组成：61 文件，共 187 subtests（下表为旧快照，缺 `test_page_weight 6`（B3 体积门禁 + 首屏骨架，2026-12-22）/ `test_table_default_state 10` / `test_split_span_empty 10` / `test_media_columns 14` / `test_link_safety 5` / `test_split_grid 13` / `test_baseline_gate 10` / `test_backfill_tool 4` / `test_selenium_infra 4`（3 例为 CL029 返工新增）；总计以 AGENTS.md「测试计数」为准）；test_issue_feedback 37 / test_help_contract 22 / test_sync_videos 21 / test_templates 23 / test_index_landing 18 / test_aliases 17 / test_drama_knowledge 16 / test_hermes_skills 15 / test_table_features 14 / test_json_output 14 / test_provinces_table 13 / test_prompt_site 13 / test_countries_table 13 / test_clipboard_fallback 12 / test_table_default_state 10 / test_demo_cmd 10 / test_the_price_you_choose_demo 8 / test_videos 8 / test_knowledge_sidebar 15 / test_doc_width 8 / test_word_count 7 / test_render_summary 7 / test_rebuild_refs 7 / test_history_tables 7 / test_doc_sidebar 7 / test_xss_escape 6 / test_url_state 6 / test_sticky_width 6 / test_prompt_cmd 6 / test_md_highlight 6 / test_heading_levels 6 / test_doc_bare 6 / test_demos_index 6 / test_corner_privacy 6 / test_initial_hidden_split 5 / test_knowledge_width 5 / test_split_detail 5 / test_slimdown_plan 17 / test_slimdown_frozen 2 / test_cli_version 5 / test_slide_h3_toggle 4 / test_datetime_clickmode 3）
 - **全量命令**（pytest-xdist 并行，见 pytest.ini `addopts = -n 4`）：
   ```bash
   python3 -m pytest tests/ -q -n 4     # 并行全量 (~55s)
@@ -54,7 +54,7 @@ source: AGENTS.md 外移（HTML-GEN-CL023）
 
 ## 渲染基线门禁（CL029 → v1.2 CL032 → v1.3 CL032 尾项）
 
-`scripts/baseline.py`：对**可判定子集**（5 个模板/样式源含 `layout-slide.html` + 2 个手写落地页 + `demos-index` 就地重建 + **43 个可 verify 产物** = **51 项**）钉 sha256+字节数，
+`scripts/baseline.py`：对**可判定子集**（6 个模板/样式源含 `layout-slide.html`、`layout-graph.html` + 2 个手写落地页 + `demos-index` 就地重建 + **47 个可 verify 产物** = **56 项**）钉 sha256+字节数，
 基线文件 `data/_render-baseline.json` 随仓入库（`version: 2`，带 `verified` 标记）。
 
 ```bash

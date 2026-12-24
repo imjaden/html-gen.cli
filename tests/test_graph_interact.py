@@ -1,0 +1,202 @@
+"""CL075/CL076: graph 模板 Selenium — 节点/边/详情/高亮/缩放/drilldown/split 预览."""
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+from selenium import webdriver
+from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.common.by import By
+
+from conftest import chromedriver_service
+
+PROJECT = Path(__file__).resolve().parent.parent
+GEN = PROJECT / 'html-gen.py'
+
+
+def _build(tmpdir, name):
+    out = Path(tmpdir) / name
+    data_rel = 'data/' + Path(name).with_suffix('.json').name
+    r = subprocess.run([sys.executable, str(GEN), 'graph', '-d', data_rel, '-o', str(out)],
+                       cwd=str(PROJECT), capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stderr
+    return out
+
+
+class TestGraphInteract(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        cls.driver = webdriver.Chrome(service=chromedriver_service(), options=cls._opts())
+        cls.tmp = tempfile.mkdtemp(prefix='graph-interact-')
+        cls.demo = _build(cls.tmp, 'graph-demo.html')
+        cls.detail = _build(cls.tmp, 'graph-detail.html')
+        cls.split = _build(cls.tmp, 'graph-split-demo.html')
+
+    @staticmethod
+    def _opts():
+        o = Options()
+        for a in ('--headless', '--no-sandbox', '--disable-dev-shm-usage'):
+            o.add_argument(a)
+        return o
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.driver.quit()
+
+    def setUp(self):
+        self.driver.set_window_size(1440, 900)
+
+    def _open(self, path, wait_sel='.g-node'):
+        self.driver.get('file://' + str(path))
+        deadline = time.time() + 5
+        while time.time() < deadline:
+            if self.driver.find_elements(By.CSS_SELECTOR, wait_sel):
+                break
+            time.sleep(0.1)
+        time.sleep(0.25)
+
+    # ── 基础渲染 ────────────────────────────────────────────────
+    def test_01_render_counts(self):
+        self._open(self.demo)
+        self.assertEqual(len(self.driver.find_elements(By.CSS_SELECTOR, '.g-node')), 18)
+        self.assertEqual(len(self.driver.find_elements(By.CSS_SELECTOR, '.g-edge')), 14)
+        self.assertEqual(len(self.driver.find_elements(By.CSS_SELECTOR, '.g-boundary')), 3)
+        self.assertIn('节点 18', self.driver.find_element(By.ID, 'gFootCount').text)
+        # 图例按 meta.legend 三项
+        self.assertEqual(len(self.driver.find_elements(By.CSS_SELECTOR, '#gLegend .g-chip')), 3)
+
+    def test_02_dashed_edges_and_change_class(self):
+        self._open(self.demo)
+        dashed = self.driver.find_elements(By.CSS_SELECTOR, '.g-edge.dashed')
+        self.assertGreaterEqual(len(dashed), 5, 'variant=dashed 的边应带 dashed 类')
+        self.assertTrue(self.driver.find_elements(By.CSS_SELECTOR, '.g-node.ch-modified'))
+        self.assertTrue(self.driver.find_elements(By.CSS_SELECTOR, '.g-node.emphasis'))
+
+    def test_03_no_console_severe(self):
+        self._open(self.demo)
+        logs = [l for l in self.driver.get_log('browser') if l['level'] == 'SEVERE']
+        # favicon 外链失败不算（过滤 net::ERR_ 外网）
+        logs = [l for l in logs if 'favicon' not in l['message']]
+        self.assertEqual(logs, [], f'页面 console 有 SEVERE: {logs[:2]}')
+
+    # ── 交互 ───────────────────────────────────────────────────
+    def test_04_click_opens_detail_and_highlights(self):
+        self._open(self.demo)
+        self.assertTrue(self.driver.find_element(By.ID, 'gDetail').get_attribute('hidden'))
+        self.driver.find_element(By.CSS_SELECTOR, '.g-node[data-id="sc-daily-report"]').click()
+        time.sleep(0.25)
+        det = self.driver.find_element(By.ID, 'gDetail')
+        self.assertFalse(det.get_attribute('hidden'))
+        txt = det.text
+        self.assertIn('Daily Report', txt)
+        self.assertIn('日常健康报告入口', txt)         # detail markdown 构建期渲染
+        self.assertGreater(len(self.driver.find_elements(By.CSS_SELECTOR, '.g-node.dim')), 0)
+        self.assertGreaterEqual(len(self.driver.find_elements(By.CSS_SELECTOR, '.g-edge.hot')), 1)
+        self.assertTrue(self.driver.find_elements(By.CSS_SELECTOR, '.g-node.sel'))
+
+    def test_05_esc_clears_selection(self):
+        self._open(self.demo)
+        self.driver.find_element(By.CSS_SELECTOR, '.g-node[data-id="sc-daily-report"]').click()
+        time.sleep(0.2)
+        self.driver.find_element(By.TAG_NAME, 'body').send_keys('\ue00c')  # 无关键
+        self.driver.execute_script(
+            "document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'}))")
+        time.sleep(0.2)
+        self.assertTrue(self.driver.find_element(By.ID, 'gDetail').get_attribute('hidden'))
+        self.assertFalse(self.driver.find_elements(By.CSS_SELECTOR, '.g-node.sel'))
+
+    def test_06_wheel_zoom_changes_transform(self):
+        self._open(self.demo)
+        before = self.driver.find_element(By.ID, 'gCanvas').value_of_css_property('transform')
+        self.driver.execute_script("""
+            var st = document.getElementById('gStage'), r = st.getBoundingClientRect();
+            st.dispatchEvent(new WheelEvent('wheel', {deltaY: -120, clientX: r.left + 300,
+                clientY: r.top + 200, bubbles: true, cancelable: true}));
+        """)
+        time.sleep(0.2)
+        after = self.driver.find_element(By.ID, 'gCanvas').value_of_css_property('transform')
+        self.assertNotEqual(before, after, '滚轮应改变视图 transform')
+
+    def test_07_detail_has_drilldown_link(self):
+        self._open(self.demo)
+        self.driver.find_element(By.CSS_SELECTOR, '.g-node[data-id="sc-gather"]').click()
+        time.sleep(0.2)
+        hrefs = [a.get_attribute('href') for a in
+                 self.driver.find_elements(By.CSS_SELECTOR, '#gDetail a')]
+        self.assertTrue(any(h and h.endswith('graph-detail.html') for h in hrefs), hrefs)
+
+    def test_08_parent_href_back_link(self):
+        self._open(self.detail)
+        links = [a for a in self.driver.find_elements(By.CSS_SELECTOR, '.g-header a')
+                 if '返回' in a.text]
+        self.assertEqual(len(links), 1)
+        self.assertTrue(links[0].get_attribute('href').endswith('graph-demo.html'))
+        # 自动分层: 4 节点全带 pos
+        cols = self.driver.execute_script(
+            "return JSON.parse(document.getElementById('graph-ir').textContent).components.map(c=>c.col);")
+        self.assertEqual(sorted(cols), [0, 0, 1, 2])
+
+    # ── split 分栏预览 ─────────────────────────────────────────
+    def test_09_split_preview_loads_file(self):
+        self._open(self.split)
+        self.assertIn('split', self.driver.find_element(By.ID, 'gMain').get_attribute('class'))
+        # 造一个同目录目标页，验 iframe 加载
+        target = Path(self.tmp) / 'graph-guide.html'
+        target.write_text('<!doctype html><meta charset="utf-8"><h1>stub</h1>', encoding='utf-8')
+        self.driver.find_element(By.CSS_SELECTOR, '.g-node[data-id="sc-gather"]').click()
+        time.sleep(0.6)
+        self.assertEqual(self.driver.find_element(By.ID, 'gPvPath').text, 'graph-guide.html')
+        src = self.driver.find_element(By.ID, 'gPvFrame').get_attribute('src')
+        self.assertTrue(src.endswith('graph-guide.html'), src)
+        self.assertNotIn('on', (self.driver.find_element(By.ID, 'gPvErr').get_attribute('class') or ''))
+
+    def test_10_split_preview_error_card(self):
+        # http 下 HEAD 探针判 404 → 错误卡（file:// 下浏览器自身错误页, 探针返回 null 不误报）
+        import functools
+        import json
+        import threading
+        from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+        data = {'components': [{'id': 'n1', 'type': 'frontend', 'label': 'N1', 'file': 'no-such-page.html'}],
+                'layout': {'split': True}}
+        src = Path(self.tmp) / 'split-missing.json'
+        src.write_text(json.dumps(data, ensure_ascii=False), encoding='utf-8')
+        out = Path(self.tmp) / 'split-missing.html'
+        r = subprocess.run([sys.executable, str(GEN), 'graph', '-d', str(src), '-o', str(out)],
+                           cwd=str(PROJECT), capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+        class Quiet(SimpleHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+        srv = ThreadingHTTPServer(('127.0.0.1', 0),
+                                  functools.partial(Quiet, directory=str(self.tmp)))
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            port = srv.server_address[1]
+            self.driver.get(f'http://127.0.0.1:{port}/split-missing.html')
+            deadline = time.time() + 5
+            while time.time() < deadline and not self.driver.find_elements(By.CSS_SELECTOR, '.g-node'):
+                time.sleep(0.1)
+            time.sleep(0.2)
+            self.driver.find_element(By.CSS_SELECTOR, '.g-node[data-id="n1"]').click()
+            deadline = time.time() + 8
+            seen = False
+            while time.time() < deadline:
+                cls = self.driver.find_element(By.ID, 'gPvErr').get_attribute('class') or ''
+                if 'on' in cls:
+                    seen = True
+                    break
+                time.sleep(0.3)
+            self.assertTrue(seen, '404 目标应显示错误卡')
+            self.driver.find_element(By.ID, 'gPvErrRetry').click()
+            time.sleep(0.3)
+        finally:
+            srv.shutdown()
+
+
+if __name__ == '__main__':
+    unittest.main()

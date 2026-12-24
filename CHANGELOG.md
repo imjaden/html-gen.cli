@@ -11,6 +11,13 @@
 > 以下 3.4 – 3.13 已进源码与产物，但**从未打包**（`dist/` 曾长期停在 3.3）。3.14 已于 2026-12-13 打包，见下方已发版节。打包与守卫见 `tests/test_dist_version_sync.py`。
 
 
+### 3.18 — 新模板 E 型 · 拓扑图（graph）+ live 数据架构
+
+- **依赖关系视图缺模板** —— 新增 E 型 `layout-graph.html` + `html-gen graph`：JSON 关系数据（对齐 archify `architecture` schema 兼容子集：`components`/`connections`/`boundaries`/`meta`/`layout`）→ 自包含单文件拓扑页（列分层 + SVG 贝塞尔边 + 分组框）；构建期校验（必填/引用/回环/pos）+ Kahn 拓扑分层布局（显式 `pos`/`col`/`row` 优先）写回 IR（CL075）。
+- **节点交互** —— 选中高亮入出链、`detail`（markdown 构建期渲染）详情抽屉、`href`/`drilldowns` 新页签、`parentHref` 头部「← 返回」、滚轮缩放/拖拽平移/`0` 复位；`layout.split` 右栏 iframe 预览 `file` 节点（8s 看门狗 + HEAD 探针 + 错误卡 + 重试/新页签/忽略 + 分栏拖拽 + localStorage）（CL076）。
+- **运行时取数（live）** —— IR 带 `live.url` 才条件注入刷新引擎（静态页零负担）：手动/定时刷新 + `document.hidden` 暂停 + 指数退避 + `AbortController` + ETag 304；`merge` 模式按 `rowKey` 对账（保留选中/视口，消失节点 ghost）；页脚「最近一次 fetch 时刻（N 分钟前）」（CL078）。
+- **配套面** —— `TEMPLATE_CONTRACT['graph']` + `html-gen help graph`、`documents/data-formats.md` graph 段、`templates.md` 类型详解 + 成套面现状 E 行、`skills/html-gen-graph`、`demos/graph-guide.md`、`demos/graph-demo` / `graph-detail` / `graph-split-demo`、`tests/test_graph_{schema,interact,live}.py`、`scripts/baseline.py` `GRAPH_PRODUCTS`。
+
 ### 3.17 — 表格转义切格 + markdown 软换行拼接
 
 - **表格单元格里的 `\|` 转义被当成分隔符，3 列变 4 格** —— 之前：`parse_table()` 按裸 `|` 切格，不认 markdown 表格的 `\|` 转义、也不理反引号代码 span 内的 `|`，12 仓 262 个知识库页里 38 页整表错位（如 hermes-cli-usage 的三要素表）；现在：切格走小状态机（未转义 `|` 且不在反引号内才切、切完 `\|` 还原成 `|`），并把残行补齐 / 多列截断到表头宽度（CL073）。

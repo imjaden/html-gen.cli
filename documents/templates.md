@@ -102,6 +102,18 @@ source: AGENTS.md 外移（HTML-GEN-CL023）
 - 根页（未选条目时的落点）：欢迎语 + 菜单地图表（列 = 页签 / 每列纵向平铺该组条目 / 长列折叠 / 点条目直达）
 - 上次选择状态 localStorage 恢复（group + item）；`?view=root` 强制回根页
 
+### layout-graph.html（E 型拓扑图）
+
+- **键规范**（顶层键 9 / meta 5 / layout 7 / components 16 / connections 4 / boundaries 3 / live 5 / 节点类型 7 / 变更标记 4 / 交互行为 6 / CLI 参数 11）见 `html-gen help graph` 的键规范段（单一事实源：`TEMPLATE_CONTRACT['graph']`）
+- 数据规范对齐 archify `architecture` schema 的兼容子集（`components` / `connections` / `boundaries` / `meta` / `layout`）+ 扩展块 `live`
+- 构建期（Python）完成校验 + **Kahn 分层布局**并把 `col`/`pos` 写回 IR ⇒ 产物确定、可被 baseline 钉住；`detail` 的 markdown 构建期渲染成 `detailHtml`
+- 交互：选中高亮入出链 + 其余置灰；`detail` 详情抽屉；`href` / `drilldowns`（「↗」或双击，新页签）；滚轮缩放 0.35–2.2 + 拖拽平移 + `0` 重置视图；`Esc` 取消选中
+- `layout.split: true`：左拓扑 + 右栏 iframe 预览 `file` 节点（8s 看门狗 + http HEAD 探针 + 错误卡 + 重试/新页签/忽略 + 分栏拖拽 + localStorage 记忆 + 移动端上下布局）
+- `meta.parentHref` → 头部「← 返回」（跨图 drilldown 子页）
+- **live**（CL078）：IR 有 `live.url` 才条件注入刷新引擎（手动刷新 + 定时 + `document.hidden` 暂停 + 指数退避 + `AbortController` + ETag 304）；`merge` 模式按 `rowKey` 对账（保留选中/视口，消失节点标 `removed` ghost）；页脚写「最近一次 fetch 时刻（N 分钟前）」（口径对齐 `single-table-page-structure-spec` §3.6 S1）
+- 安全：文本一律 `textContent` / `escapeHtml`；`href` 允许 http(s) 或同目录 `filename.html`（可带 `?`/`#`）
+- 设计方案见 `documents/graph-template-design-v1.0-20261224.md`
+
 ## 加载体验（首屏骨架 / 体积门禁）
 
 > 规范真源：`~/CodeSpace/hermes-manager/skills-governance/first-paint-and-loading-spec.md`（v1；2026-12-22 落地时该文件尚未产出，本节按转交件 AC 先行登记，规范落地后对齐）。落地批次：B1–B5（2026-12-22）。
@@ -125,6 +137,7 @@ source: AGENTS.md 外移（HTML-GEN-CL023）
 | `templates/layout-table.html` | **L3** | tbody 3 行静态骨架 + `aria-busy` + `#statTotal` 初值「…」，`render()` 首帧替换 | `test_page_weight` 03/05/06 |
 | `templates/layout-knowledge.html` | **L3** | 侧栏骨架 + 「加载中…」、页签 `.skel-pill`，`renderSidebar()`/`renderTabs()` 首帧替换并清类 | `test_page_weight` 04/05/06 |
 | `templates/layout-doc.html` | L1 | 正文由 CLI 直写 HTML（无 JS 填充 ⇒ 首帧即有内容，无需骨架） | `test_page_weight` 06 |
+| `templates/layout-graph.html` | L1 | 同 doc：CLI 直写 IR + JS 首帧渲染（无骨架需求） | `test_page_weight` 01/02/06 |
 | `templates/layout-slide.html` | L1 | 同上（CLI 直写） | `test_page_weight` 06 |
 | `templates/style-guide.css` | — | 提供 `.skel` / `.is-loading` 骨架类（四模板共用） | `test_page_weight` 01/06 |
 
@@ -168,7 +181,7 @@ source: AGENTS.md 外移（HTML-GEN-CL023）
 | B 型 doc | ✅ help doc | ✅ §Markdown 规则（输入是 md） | ✅ doc-guide + doc-slide-template-handbook | ✅ skills/html-gen-doc | ✅ doc-features-demo | ✅ test_doc_*.py / test_md_*.py | ✅ DOC_PRODUCTS | ✅ |
 | C 型 knowledge | ✅ help knowledge | ✅ data-formats §knowledge | ✅ knowledge-guide + knowledge-template-handbook-v1.0-20261224 | ✅ skills/html-gen-knowledge | ✅ knowledge-demo + drama/chaitin/cloudwise | ✅ test_knowledge_*.py / test_drama_knowledge | ✅ KB_PRODUCTS | ✅ |
 | D 型 slide | ✅ help slide | ⚠️ 无独立段（同 doc，md 输入） | ✅ slide-guide + doc-slide-template-handbook | ✅ skills/html-gen-slide | ⚠️ slide-features-demo 手写页、无 .md 源（baseline SKIP 已注理由） | ✅ test_slide_h3_toggle / test_templates::TestSlide | ✅ SLIDE_PRODUCTS | ✅ |
-| E 型 graph（待建） | ⏳ CL075a | ⏳ CL075a（契约 data + data-formats 段） | ⏳ graph-guide + graph-template-design-v1.0 | ⏳ skills/html-gen-graph | ⏳ graph-demo | ⏳ test_graph_*.py | ⏳ GRAPH_PRODUCTS + 预算行 | ⏳ |
+| E 型 graph | ✅ help graph | ✅ data-formats §graph | ✅ graph-guide + graph-template-design-v1.0 | ✅ skills/html-gen-graph | ✅ graph-demo + graph-detail + graph-split-demo | ✅ test_graph_schema / _interact / _live | ✅ GRAPH_PRODUCTS + 预算行 | ✅ |
 
 **缺口登记（2026-12-24）**：
 

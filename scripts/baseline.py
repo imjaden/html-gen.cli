@@ -41,6 +41,7 @@ SUBSET = [
     'templates/layout-doc.html',
     'templates/layout-knowledge.html',
     'templates/layout-slide.html',
+    'templates/layout-graph.html',
     'templates/style-guide.css',
     'index.html',
     'demos/index.html',
@@ -54,6 +55,10 @@ SUBSET = [
     'demos/doc-guide.html',
     'demos/table-guide.html',
     'demos/knowledge-guide.html',
+    'demos/graph-guide.html',
+    'demos/graph-demo.html',
+    'demos/graph-detail.html',
+    'demos/graph-split-demo.html',
     'demos/doc-features-demo.html',
     'demos/knowledge-demo.html',
     'demos/drama.html',
@@ -76,8 +81,15 @@ DOC_PRODUCTS = [
     'demos/doc-guide.html',
     'demos/table-guide.html',
     'demos/knowledge-guide.html',
+    'demos/graph-guide.html',
     'demos/doc-features-demo.html',
 ]
+# graph 产物 → JSON 数据源（CL075）：标题/副标题都在 JSON meta 里，无需从产物回收
+GRAPH_PRODUCTS = {
+    'demos/graph-demo.html': 'data/graph-demo.json',
+    'demos/graph-detail.html': 'data/graph-detail.json',
+    'demos/graph-split-demo.html': 'data/graph-split-demo.json',
+}
 # knowledge 产物 → (kb-data, groups)。groups 缺失的页（the-price-you-choose）走 SKIP：
 # 它是生成后注入层产物（rx-patch + canonical + w-note），CLI 直渲 != 产物。
 KB_PRODUCTS = {
@@ -250,6 +262,12 @@ def build_jobs(root):
             argv.append('--subtitle=' + _unesc(d.group(1)))
         argv += _recovered_common(t)
         jobs.append((rel, argv))
+    for rel, data in GRAPH_PRODUCTS.items():
+        target = root / rel
+        if not target.is_file() or not (root / data).is_file():
+            continue
+        t = target.read_text(encoding='utf-8')
+        jobs.append((rel, ['graph', '-d', data] + _recovered_common(t)))
     for rel in SLIDE_PRODUCTS:
         md = root / Path(rel).with_suffix('.md')
         if (root / rel).is_file() and md.is_file():

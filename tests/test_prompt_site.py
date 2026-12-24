@@ -15,8 +15,8 @@ SKILLS = PROJECT / 'skills'
 
 EXPECTED_SKILLS = [
     'github-issue-feedback', 'html-gen', 'html-gen-cli-spec', 'html-gen-doc',
-    'html-gen-knowledge', 'html-gen-slide', 'html-gen-table', 'pages-index',
-    'test-speed-optimization',
+    'html-gen-graph', 'html-gen-knowledge', 'html-gen-slide', 'html-gen-table',
+    'pages-index', 'test-speed-optimization',
 ]
 
 # CL008 v2: 顶层 22 = index + all.md + _kb-groups/_kb-data json + 18 md/json
@@ -26,7 +26,8 @@ EXPECTED_TOP = (['index.html', 'all.md', '_kb-groups.json', '_kb-data.json']
 EXPECTED_KB = [f'{s}.html' for s in EXPECTED_SKILLS]
 
 # 门户 5 tab (label 断言; groups 定义见设计 §4.1)
-EXPECTED_TAB_LABELS = ['表格（模板A）', '文档（模板B）', '知识库（模板C）', '幻灯片（模板D）', '通用 CLI']
+EXPECTED_TAB_LABELS = ['表格（模板A）', '文档（模板B）', '知识库（模板C）', '幻灯片（模板D）',
+                       '拓扑图（模板E）', '通用 CLI']
 
 # html-gen-slide / html-gen-table 的 references (HG-SEC-089: 共 3 个)
 REFS_BY_SKILL = {
@@ -107,7 +108,7 @@ class TestPromptSite:
         d = make_dir()
         try:
             r = self._run_ok(d)
-            assert '31 文件' in r.stdout, f'统计行缺失: {r.stdout}'
+            assert '34 文件' in r.stdout, f'统计行缺失: {r.stdout}'
             top_files = sorted(p.name for p in d.iterdir() if p.is_file())
             assert top_files == sorted(EXPECTED_TOP), f'顶层文件清单不符: {top_files}'
             kb = d / 'kb'
@@ -237,7 +238,7 @@ class TestPromptSite:
             # (knowledge 门户无 doc meta 分钟粒度 → index.html 参与字节 diff;
             #  kb/*.html 为 doc 渲染含 doc meta → 排除, HG-SEC-086 同类)
             deterministic = sorted(EXPECTED_TOP)
-            assert len(deterministic) == 22, f'确定性集应 22: {len(deterministic)}'
+            assert len(deterministic) == 24, f'确定性集应 24: {len(deterministic)}'
             snap1 = {f: (d / f).read_bytes() for f in deterministic}
             self._run_ok(d)
             for f in deterministic:
@@ -250,7 +251,7 @@ class TestPromptSite:
             kb_keep.write_text('kb unrelated', encoding='utf-8')
             self._run_ok(d)
             assert kb_keep.read_text(encoding='utf-8') == 'kb unrelated'
-            assert len(list((d / 'kb').glob('*.html'))) == 9
+            assert len(list((d / 'kb').glob('*.html'))) == 10
         finally:
             shutil.rmtree(d, ignore_errors=True)
 
@@ -340,10 +341,10 @@ class TestPromptSite:
         try:
             self._run_ok(d)
             items = json.loads((d / '_kb-data.json').read_text(encoding='utf-8'))
-            assert isinstance(items, list) and len(items) == 27
+            assert isinstance(items, list) and len(items) == 30
             groups = json.loads((d / '_kb-groups.json').read_text(encoding='utf-8'))
             group_keys = {g['key'] for g in groups}
-            assert len(groups) == 5 and group_keys == {'table', 'doc', 'knowledge',
+            assert len(groups) == 6 and group_keys == {'table', 'doc', 'knowledge', 'graph',
                                                        'slide', 'cli'}
             skills_seen = []
             for it in items:
@@ -376,6 +377,7 @@ class TestPromptSite:
                 'doc': ['指令 CLI', '模板语法', '使用案例'],
                 'knowledge': ['指令 CLI', '模板语法', '使用案例'],
                 'slide': ['指令 CLI', '模板语法', '使用案例'],
+                'graph': ['指令 CLI', '模板语法', '使用案例'],
                 'cli': ['指令 CLI', '页面规范', '测试规范'],
             }
             for g in group_keys:

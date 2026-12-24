@@ -80,3 +80,27 @@ source: AGENTS.md 外移（HTML-GEN-CL023）
 ```json
 [{"key": "类目key", "label": "显示名", "icon": "🏢"}]
 ```
+
+### graph 输入（JSON 对象）
+
+> 顶层键 / meta / layout / components / connections / boundaries / live 的键名与默认值见 `html-gen help graph` 的键规范段。
+
+```json
+{
+  "meta": {"title": "依赖拓扑", "subtitle": "…", "parentHref": "index.html"},
+  "layout": {"mode": "auto", "gapX": 74, "gapY": 27, "nodeW": 176, "nodeH": 56, "split": false},
+  "components": [
+    {"id": "sc", "type": "frontend", "label": "Shortcut 实例", "sublabel": "入口", "tag": "SC",
+     "detail": "**markdown**", "href": "detail.html", "col": 0},
+    {"id": "out", "type": "database", "label": "身体健康报告", "file": "render/daily-report.html"}
+  ],
+  "connections": [{"from": "sc", "to": "out", "label": "加载", "variant": "dashed"}],
+  "boundaries": [{"label": "Shortcut 层", "wraps": ["sc"]}],
+  "live": {"url": "/api/topology", "intervalMs": 60000, "etag": true, "rowKey": "id", "mode": "merge"}
+}
+```
+
+- 位置优先级：`pos`（`[x, y]` px）> `col`/`row`（整数）> 自动 **Kahn 分层**（入度 0 = 第 0 列）；环上节点须显式 `col`
+- 校验（exit 2）：`from`/`to` 或 `boundaries.wraps` 指向不存在的 id、缺 `id`/`type`/`label`、id 重复、回环、`pos` 非两数字；未知键 → stderr 告警（`--strict` 转 exit 2）
+- `live`（可选）：`url` 缺省 = 纯静态页（不注入刷新引擎）；`mode` = `merge`（按 `rowKey` 对账）| `replace`
+- 输出目标三态：CLI `-o` > JSON 顶层 `output` > 中断 exit 1

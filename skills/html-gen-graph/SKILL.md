@@ -1,0 +1,142 @@
+---
+name: html-gen-graph
+description: html-gen E 型拓扑图模板规范。用 html-gen graph 生成依赖关系/拓扑图页面（节点点击、详情、drilldown、split 预览、可选 live）时参考。
+version: 1.0.0
+author: dev
+license: MIT
+metadata:
+  related_skills: [html-gen, html-gen-doc, html-gen-table]
+---
+
+# html-gen E 型拓扑图规范（graph）
+
+## 概述
+
+E 型拓扑图把依赖关系数据（JSON）渲染为自包含单文件页：**列分层拓扑**（HTML 节点 + SVG 贝塞尔边 + 分组框）+ 节点交互（选中高亮 / 详情抽屉 / 打开链接 / 跨图 drilldown）+ 可再生布局 + 可选**运行时取数（live）**。
+数据规范对齐 archify `architecture` schema 的兼容子集（`components` / `connections` / `boundaries` / `meta` / `layout`，外加 `live`）。
+
+## 何时使用
+
+- 依赖/流程/链路需要「看得见关系」：Shortcut → 模板 → 产出、服务 → 库 → 表、模块 → 文件
+- 需要点节点看详情 / 跳详情页 / 下钻子图（`drilldowns` + `parentHref`）
+- 需要「左拓扑右预览」导航页（`layout.split` + 节点 `file`）
+- 需要运行时刷新拓扑（`live.url`；见「live 数据」段）
+
+不适合：序列图/ER/时间线/瀑布（只做拓扑一类）；需要导出图片/动画/编辑器（不做）。
+
+## CLI 用法
+
+```shell
+html-gen graph -d data.json [-o out.html] [--title "标题"] [--subtitle "副标题"] [--strict]
+html-gen graph -d data.json --data-url /api/topology --interval 60 -o graph.html
+```
+
+- 逐 flag 清单与默认值见 **`html-gen help graph`** 的「CLI 参数」段
+- `--strict`：未知键视为错误（exit 2）；缺省仅 stderr 告警
+- 输出目标：`-o` > JSON 顶层 `output` > 中断（exit 1）
+- 退出码：0 成功 / 1 输入文件或输出目标缺失 / 2 校验失败（回环、引用不存在、缺必填）
+
+## 数据格式
+
+### 最小可用
+
+```json
+{
+  "components": [
+    {"id": "sc", "type": "frontend", "label": "Shortcut 实例", "sublabel": "健康报告入口"},
+    {"id": "tpl", "type": "backend", "label": "报告模板"},
+    {"id": "out", "type": "database", "label": "身体健康报告", "file": "render/daily-report.html"}
+  ],
+  "connections": [
+    {"from": "sc", "to": "tpl", "label": "加载"},
+    {"from": "tpl", "to": "out", "label": "生成", "variant": "dashed"}
+  ]
+}
+```
+
+### 顶层键
+
+`schema_version` / `diagram_type` / `meta` / `layout` / `components`（必填）/ `connections` / `boundaries` / `live` / `output`
+
+### 节点键（components[]）
+
+| 键 | 说明 |
+|:--|:--|
+| `id` `type` `label` | **必填**；`type` 见下表 |
+| `sublabel` `tag` | 副标题（单行省略）/ 右上角短标签 |
+| `detail` | 点击展开的详情（**markdown**，构建期渲染） |
+| `explanation` | 纯文本长说明（`detail` 缺失时展示） |
+| `href` | 链接（「↗」角标或双击打开新页签） |
+| `drilldowns` | 跨图目标数组（字符串或 `{label, href}`） |
+| `sources` | 来源引用数组 |
+| `change` | `added` / `modified` / `removed`（ghost）/ `unchanged` |
+| `emphasis` | 布尔：重描边加粗（不只靠颜色） |
+| `col` `row` `pos` | 显式位置（`pos` = `[x, y]` px，优先于 col/row） |
+| `file` | 同目录页面路径（`layout.split` 下点击加载到右栏） |
+
+### 节点类型（缺省配色）
+
+`frontend` 蓝 · `backend` 绿 · `database` 黄 · `cloud` 紫 · `security` 粉 · `messagebus` 橙 · `external` 灰（未知值降级灰 + 告警）
+
+### 连线键（connections[]）
+
+`from` `to`（必填，必须指向存在的节点）｜ `label` ｜ `variant`（`default` 实线 / `dashed` 虚线）
+
+### 分组框（boundaries[]）
+
+`label`（必填）｜ `wraps`（节点 id 数组，必须都存在）｜ `pad`（外扩 px，默认 16）
+
+### 布局
+
+- 位置优先级：`pos` > `col`+`row` > 自动（**Kahn 拓扑分层**：入度 0 = 第 0 列）
+- **回环**（未显式 `col`）：exit 2 —— 给环上节点显式 `col` 即可
+- `layout` 参数：`gapX`(74) `gapY`(27) `nodeW`(176) `nodeH`(56) `split`(false)
+
+### meta
+
+`title` / `subtitle` / `legend`（`[{type,label}]`，缺省按实际类型合成） / `parentHref`（头部「← 返回」）
+
+### live 数据（运行时取数）
+
+```json
+"live": {"url": "/api/topology", "intervalMs": 60000, "etag": true, "rowKey": "id", "mode": "merge"}
+```
+
+- 无 `live.url` ⇒ 纯静态页（不注入刷新脚本）
+- `mode`: `merge`（按 `rowKey` 合并：老节点保位、新节点列尾补位、消失标 `removed` ghost）｜ `replace`（全量替换）
+- 行为：首帧用内嵌种子 IR 直接画 → 定时/手动刷新（`document.hidden` 暂停 + 指数退避 + `AbortController` + ETag 304）→ 页脚「最近一次 fetch 时刻（N 分钟前）」
+- 失败：头部状态「数据源失败（N 次）· 重试 ｜ 显示快照」+ 快照继续展示
+- 运行期只更新数据字段（label/sublabel/tag/change/emphasis/连接增删）；`detail`/`explanation` 属构建期
+
+## 交互速查
+
+| 动作 | 效果 |
+|:--|:--|
+| 点节点 | 选中 + 高亮入出链 + 其余置灰；有 `detail` 时开详情抽屉 |
+| 再点 / `Esc` | 取消选中 / 关抽屉 |
+| 滚轮 | 缩放 0.35–2.2（以光标为中心） |
+| 空白拖拽 | 平移 |
+| `0` 或「重置视图」 | fit 到视口 |
+| 「↗」角标 / 双击 | 打开 `href` / `drilldowns[0]` / `file`（新页签） |
+
+## 常见坑
+
+- 有向环不给 `col` → exit 2（报错会点名回环节点）
+- `wraps` / `from` / `to` 指向不存在的 id → exit 2
+- `detail` 是 markdown 不是 HTML；要原样 HTML 请写 `explanation`
+- split 预览只在 `layout.split: true` 时生效；`file` 是相对**页面**的路径（同目录）
+- `--interval` 单位是**秒**（写入 IR 时转毫秒）
+
+## 验证
+
+```shell
+python3 html-gen.py graph -d data/graph-demo.json -o /tmp/g.html && grep -c 'id="graph-ir"' /tmp/g.html
+python3 -m pytest tests/test_graph_schema.py tests/test_graph_interact.py tests/test_graph_live.py -q -n 0
+```
+
+## 相关
+
+- `html-gen help graph` — 键规范单一事实源
+- `demos/graph-guide.md` — 模板方案指南（场景/数据格式/影响面）
+- `documents/graph-template-design-v1.0-20261224.md` — 设计方案（含 live 架构）
+- `documents/templates.md` — 影响面矩阵 / 模板成套面现状
