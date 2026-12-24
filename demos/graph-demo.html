@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.19+tpla693272d">
+<meta name="generator" content="html-gen v3.19+tplacfe9973">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>E 型拓扑图演示 · Shortcut 依赖关系</title>
@@ -287,8 +287,11 @@ body { overflow: hidden; display: flex; flex-direction: column; }
 .g-chip i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; background: var(--c, #94a3b8); }
 .g-btn {
   font: inherit; font-size: 0.72rem; color: var(--text-body); background: var(--surface-850);
-  border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 3px 8px; cursor: pointer;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 3px 6px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; line-height: 1;
 }
+.g-btn svg { width: 14px; height: 14px; display: block; flex: 0 0 auto; }
+.g-btn .g-btn-txt { font-size: 0.72rem; }
 .g-btn:hover { border-color: var(--cobalt-500); color: var(--text-primary); }
 .g-btn[disabled] { opacity: .45; cursor: default; }
 .g-main { flex: 1 1 auto; display: flex; min-height: 0; position: relative; }
@@ -410,10 +413,10 @@ body { overflow: hidden; display: flex; flex-direction: column; }
   <div class="g-tools">
     <span id="gLegend" class="g-tools" style="margin-left:0"></span>
     <span id="gStatus" class="g-status"></span>
-    <button type="button" class="g-btn" id="gHdrBtn" title="收起 / 展开标题栏" aria-pressed="false">收起标题栏</button>
-    <button type="button" class="g-btn" id="gStageBtn" title="收起 / 展开图谱（只看预览）" aria-pressed="false" hidden>收起图谱</button>
-    <button type="button" class="g-btn" id="gRefreshBtn" title="重新取数（运行时数据）" hidden>刷新</button>
-    <button type="button" class="g-btn" id="gFitBtn" title="重置视图 (0)">重置视图</button>
+    <button type="button" class="g-btn" id="gHdrBtn" data-icon="chevUp" title="收起标题栏" aria-label="收起标题栏" aria-pressed="false"></button>
+    <button type="button" class="g-btn" id="gStageBtn" data-icon="panelClose" title="收起图谱（只看预览）" aria-label="收起图谱" aria-pressed="false" hidden></button>
+    <button type="button" class="g-btn" id="gRefreshBtn" data-icon="refresh" title="刷新（重新取数）" aria-label="刷新" hidden></button>
+    <button type="button" class="g-btn" id="gFitBtn" data-icon="fit" title="重置视图 (0)" aria-label="重置视图"></button>
   </div>
 </header>
 <div class="g-main" id="gMain">
@@ -429,11 +432,11 @@ body { overflow: hidden; display: flex; flex-direction: column; }
       <div id="gNodes"></div>
     </div>
     <div class="g-zoom" id="gZoom">
-      <button type="button" class="g-btn" id="gSelfTabBtn" title="在新页签打开本页" hidden>新页签</button>
-      <button type="button" class="g-btn" id="gZoomLockBtn" title="解锁缩放（滚轮缩放已启用，点击锁定）" aria-label="锁定缩放" aria-pressed="false">🔒</button>
-      <button type="button" class="g-btn" id="gZoomOutBtn" title="缩小" aria-label="缩小">−</button>
+      <button type="button" class="g-btn" id="gSelfTabBtn" data-icon="extLink" title="在新页签打开本页" aria-label="在新页签打开本页" hidden></button>
+      <button type="button" class="g-btn" id="gZoomLockBtn" data-icon="lock" title="解锁缩放（滚轮缩放已启用，点击锁定）" aria-label="锁定缩放" aria-pressed="false"></button>
+      <button type="button" class="g-btn" id="gZoomOutBtn" data-icon="minus" title="缩小" aria-label="缩小"></button>
       <span class="g-zv" id="gZoomVal">100%</span>
-      <button type="button" class="g-btn" id="gZoomInBtn" title="放大" aria-label="放大">+</button>
+      <button type="button" class="g-btn" id="gZoomInBtn" data-icon="plus" title="放大" aria-label="放大"></button>
     </div>
     <div class="g-hint">拖拽平移 · 滚轮缩放 · 点击节点高亮整条链路</div>
     <div class="g-empty" id="gEmpty" hidden>没有可显示的节点</div>
@@ -443,9 +446,9 @@ body { overflow: hidden; display: flex; flex-direction: column; }
     <div class="g-pv-resize" id="gPvResize"></div>
     <div class="g-pv-bar">
       <span class="g-pv-path" id="gPvPath">—</span>
-      <button type="button" class="g-btn" id="gPvCopyBtn" title="复制预览路径">复制路径</button>
-      <button type="button" class="g-btn" id="gPvOpenBtn" title="新页签打开">新页签</button>
-      <button type="button" class="g-btn" id="gPvRetryBtn" title="重新加载">重试</button>
+      <button type="button" class="g-btn" id="gPvCopyBtn" data-icon="copy" title="复制预览路径" aria-label="复制预览路径"></button>
+      <button type="button" class="g-btn" id="gPvOpenBtn" data-icon="extLink" title="新页签打开" aria-label="新页签打开"></button>
+      <button type="button" class="g-btn" id="gPvRetryBtn" data-icon="refresh" title="重新加载" aria-label="重新加载"></button>
     </div>
     <div class="g-pv-body">
       <iframe id="gPvFrame" src="about:blank" title="预览"></iframe>
@@ -454,10 +457,10 @@ body { overflow: hidden; display: flex; flex-direction: column; }
       <div class="g-pv-err" id="gPvErr">
         <div id="gPvErrMsg">未能加载该页面</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
-          <button type="button" class="g-btn" id="gPvErrRetry">重试</button>
-          <button type="button" class="g-btn" id="gPvErrOpen">新页签打开</button>
-          <button type="button" class="g-btn" id="gPvErrCopy">复制路径</button>
-          <button type="button" class="g-btn" id="gPvErrIgnore">忽略并继续</button>
+          <button type="button" class="g-btn" id="gPvErrRetry" data-icon="refresh" title="重试" aria-label="重试"></button>
+          <button type="button" class="g-btn" id="gPvErrOpen" data-icon="extLink" title="新页签打开" aria-label="新页签打开"></button>
+          <button type="button" class="g-btn" id="gPvErrCopy" data-icon="copy" title="复制路径" aria-label="复制路径"></button>
+          <button type="button" class="g-btn" id="gPvErrIgnore" data-icon="eyeOff" title="忽略并继续" aria-label="忽略并继续"></button>
         </div>
         <div class="g-pv-path" id="gPvErrPath"></div>
         <div style="font-size:.68rem;color:var(--text-muted)">请确认该 html 与本页在同一目录，或节点 file 路径正确。</div>
@@ -541,6 +544,38 @@ body { overflow: hidden; display: flex; flex-direction: column; }
   }
 
   function esc(s) { return String(s == null ? '' : s); }
+
+  /* 图标按钮：内联 SVG（无第三方库），title / aria-label 写原文字标题，悬浮显示 */
+  var ICO = (function() {
+    var o = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+          + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">';
+    var dot = '</svg>';
+    return {
+      chevUp: o + '<path d="M6 15l6-6 6 6"/>' + dot,
+      chevDown: o + '<path d="M6 9l6 6 6-6"/>' + dot,
+      panelClose: o + '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="M16 9.5L13.5 12 16 14.5"/>' + dot,
+      panelOpen: o + '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="M13.5 9.5L16 12l-2.5 2.5"/>' + dot,
+      extLink: o + '<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>' + dot,
+      refresh: o + '<path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/>' + dot,
+      fit: o + '<path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/>' + dot,
+      lock: o + '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>' + dot,
+      unlock: o + '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>' + dot,
+      plus: o + '<path d="M12 5v14M5 12h14"/>' + dot,
+      minus: o + '<path d="M5 12h14"/>' + dot,
+      copy: o + '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>' + dot,
+      check: o + '<path d="M4 12l5 5L20 6"/>' + dot,
+      eyeOff: o + '<path d="M3 3l18 18"/><path d="M10.6 6.2A9 9 0 0 1 21 12a9 9 0 0 1-1.6 2.3"/><path d="M6.3 6.7A9 9 0 0 0 3 12a9 9 0 0 0 12.7 4.6"/>' + dot,
+      close: o + '<path d="M6 6l12 12M18 6L6 18"/>' + dot
+    };
+  })();
+  function setIcon(btn, key, label) {
+    if (!btn) return;
+    btn.innerHTML = ICO[key] || '';
+    if (label) { btn.title = label; btn.setAttribute('aria-label', label); }
+  }
+  document.querySelectorAll('[data-icon]').forEach(function(b) {
+    setIcon(b, b.getAttribute('data-icon'));
+  });
 
   /* ═══════ html-gen:clipboard-copy v1 BEGIN —— canonical, 四模板逐字节一致, 守卫测试锁定 ═══════ */
   function copyText(text, okMsg, failMsg, onOk) {
@@ -809,7 +844,8 @@ body { overflow: hidden; display: flex; flex-direction: column; }
     if (!c) { hideDetail(); return; }
     detailEl.innerHTML = '';
     var btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'g-btn g-d-close'; btn.textContent = '✕';
+    btn.type = 'button'; btn.className = 'g-btn g-d-close';
+    btn.innerHTML = ICO.close; btn.title = '关闭'; btn.setAttribute('aria-label', '关闭');
     btn.addEventListener('click', function() { hideDetail(); });
     detailEl.appendChild(btn);
     var h3 = document.createElement('h3'); h3.textContent = esc(c.label || c.id);
@@ -919,7 +955,8 @@ body { overflow: hidden; display: flex; flex-direction: column; }
     if (!b) return;
     b.classList.toggle('on', zoomLocked);
     b.setAttribute('aria-pressed', zoomLocked ? 'true' : 'false');
-    b.title = zoomLocked ? '锁定缩放（滚轮缩放已禁用，点击解锁）' : '解锁缩放（滚轮缩放已启用，点击锁定）';
+    setIcon(b, zoomLocked ? 'lock' : 'unlock',
+      zoomLocked ? '锁定缩放（滚轮缩放已禁用，点击解锁）' : '解锁缩放（滚轮缩放已启用，点击锁定）');
   }
   function fitView() {
     userView = false; S.view = null;
@@ -1038,12 +1075,12 @@ body { overflow: hidden; display: flex; flex-direction: column; }
   renderParent();
   if (S.hdrHidden) {
     var hdr0 = document.querySelector('.g-header'), hb0 = document.getElementById('gHdrBtn');
-    if (hdr0 && hb0) { hdr0.classList.add('min'); hb0.textContent = '展开标题栏'; hb0.setAttribute('aria-pressed', 'true'); }
+    if (hdr0 && hb0) { hdr0.classList.add('min'); setIcon(hb0, 'chevDown', '展开标题栏'); hb0.setAttribute('aria-pressed', 'true'); }
   }
   if (S.stageHidden && layoutCfg().split) {
     mainEl.classList.add('stage-hidden');
     var sb0 = document.getElementById('gStageBtn');
-    if (sb0) { sb0.textContent = '展开图谱'; sb0.setAttribute('aria-pressed', 'true'); }
+    if (sb0) { setIcon(sb0, 'panelOpen', '展开图谱'); sb0.setAttribute('aria-pressed', 'true'); }
   }
   sel = (S.sel && model.byId[S.sel]) ? S.sel : null;
   renderAll();
@@ -1073,7 +1110,7 @@ body { overflow: hidden; display: flex; flex-direction: column; }
     if (!btn || !hdr) return;
     btn.addEventListener('click', function() {
       var on = hdr.classList.toggle('min');
-      btn.textContent = on ? '展开标题栏' : '收起标题栏';
+      setIcon(btn, on ? 'chevDown' : 'chevUp', on ? '展开标题栏' : '收起标题栏');
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
       S.hdrHidden = on; saveState();
       if (!userView) setTimeout(fitView, 0);
@@ -1087,7 +1124,7 @@ body { overflow: hidden; display: flex; flex-direction: column; }
     btn.hidden = false;
     btn.addEventListener('click', function() {
       var on = mainEl.classList.toggle('stage-hidden');
-      btn.textContent = on ? '展开图谱' : '收起图谱';
+      setIcon(btn, on ? 'panelOpen' : 'panelClose', on ? '展开图谱' : '收起图谱');
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
       S.stageHidden = on; saveState();
     });
@@ -1112,8 +1149,8 @@ body { overflow: hidden; display: flex; flex-direction: column; }
       var txt = pvPath.textContent || '';
       if (!txt || txt === '—') return;
       copyText(txt, '路径已复制', '复制失败，请手动选中路径复制', function() {
-        btn.textContent = '已复制';
-        setTimeout(function() { btn.textContent = '复制路径'; }, 1200);
+        setIcon(btn, 'check', '已复制');
+        setTimeout(function() { setIcon(btn, 'copy', '复制预览路径'); }, 1200);
       });
     });
   })();
