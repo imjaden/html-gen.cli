@@ -350,6 +350,12 @@ class TestGraphInteract(unittest.TestCase):
         self.assertIn('on', cls, '移动端不自动拉预览，显示空态提示')
         src = self.driver.find_element(By.ID, 'gPvFrame').get_attribute('src') or ''
         self.assertFalse(src.endswith('graph-guide.html'), '移动端首屏不应自动加载预览')
+        # 还原态下点「已选节点」应加载预览（不是取消选中）——一次点击到位
+        self.driver.find_element(By.CSS_SELECTOR, '.g-node[data-id="sc-gather"]').click()
+        time.sleep(0.6)
+        self.assertTrue(self.driver.find_elements(By.CSS_SELECTOR, '.g-node.sel[data-id="sc-gather"]'),
+                        '首次点击不应取消选中')
+        self.assertTrue(self.driver.find_element(By.ID, 'gPvFrame').get_attribute('src').endswith('graph-guide.html'))
 
     def test_19_preview_loading_overlay_and_ready_fade(self):
         self._open(self.split)
@@ -390,6 +396,19 @@ class TestGraphInteract(unittest.TestCase):
         self.driver.find_element(By.CSS_SELECTOR, '.g-node[data-id="a"]').click()
         time.sleep(0.25)
         self.assertIn('没有可预览', self.driver.find_element(By.ID, 'gPvEmpty').text)
+
+
+    def test_22_deselect_clears_persisted_state(self):
+        self._open(self.split)
+        self.driver.find_element(By.CSS_SELECTOR, '.g-node[data-id="sc-gather"]').click()
+        time.sleep(0.4)
+        # 再点一次 = 去选 → 状态应清掉，刷新后不再恢复选中
+        self.driver.find_element(By.CSS_SELECTOR, '.g-node[data-id="sc-gather"]').click()
+        time.sleep(0.35)
+        self.assertFalse(self.driver.find_elements(By.CSS_SELECTOR, '.g-node.sel'))
+        self._open(self.split, fresh=False)
+        time.sleep(0.3)
+        self.assertFalse(self.driver.find_elements(By.CSS_SELECTOR, '.g-node.sel'), '去选后刷新不应再恢复选中')
 
 
 if __name__ == '__main__':
