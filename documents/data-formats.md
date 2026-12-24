@@ -1,5 +1,5 @@
 ---
-title: html-gen 数据格式（table / knowledge / groups 输入）
+title: html-gen 数据格式（table / knowledge / groups / graph / doc / slide 输入）
 topic: html-gen
 type: reference
 version: 1.0
@@ -8,7 +8,7 @@ author: ops
 source: AGENTS.md 外移（HTML-GEN-CL023）
 ---
 
-# html-gen 数据格式（table / knowledge / groups 输入）
+# html-gen 数据格式（各模板输入）
 
 > 由 `AGENTS.md` 外移（HTML-GEN-CL023）：细则只在本文件维护，`AGENTS.md` 只留指针，两处不重复同一段文本。
 
@@ -104,3 +104,14 @@ source: AGENTS.md 外移（HTML-GEN-CL023）
 - 校验（exit 2）：`from`/`to` 或 `boundaries.wraps` 指向不存在的 id、缺 `id`/`type`/`label`、id 重复、回环、`pos` 非两数字；未知键 → stderr 告警（`--strict` 转 exit 2）
 - `live`（可选）：`url` 缺省 = 纯静态页（不注入刷新引擎）；`mode` = `merge`（按 `rowKey` 对账）| `replace`
 - 输出目标三态：CLI `-o` > JSON 顶层 `output` > 中断 exit 1
+
+
+### doc / slide 输入（Markdown 文本）
+
+> 参数与行为见 `html-gen help doc` / `html-gen help slide`；Markdown → HTML 转换规则见 `documents/templates.md` §Markdown → HTML 转换规则。
+
+- 输入是 `.md` 文件（`-i`），无 JSON 结构；顶部 YAML frontmatter 自动剥离（`title` 参与标题优先级）
+- 标题优先级：`--title` > frontmatter `title` > 正文首个 `# h1` > 文件名
+- **B 型 doc**：`##` 进侧栏 TOC、`###` 为子节（`####` 降级段落）；支持标题、段落/行内格式、围栏代码块、表格（`\|` 转义）、列表、引用块（callout）、`---` 分隔线
+- **D 型 slide**：`# h1` = 封面页，每个 `## h2` = 一页（`###` 为页内小节，默认折叠）；`← →` / Space 翻页，`F` 全屏；无 URL 状态（阅读位置只由 localStorage 记忆）
+- 输出目标：`-o`（缺省与输入同名的 `.html`）；`--github-url` / `--home-url` / `--favicon` 显式空串禁用

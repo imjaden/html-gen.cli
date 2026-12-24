@@ -1,5 +1,6 @@
 """CL078: graph live — 运行时取数（假 API）: 首帧种子 + 刷新 + merge 对账 + 错误态 + 时间戳."""
 import functools
+import hashlib
 import json
 import subprocess
 import sys
@@ -51,10 +52,12 @@ class _Handler(BaseHTTPRequestHandler):
             STATE['hits'] += 1
             if STATE['fail']:
                 return self._send(500, b'{"error":"boom"}')
-            if self.headers.get('If-None-Match') == '"v1"':
-                return self._send(304, b'', extra={'ETag': '"v1"'})
+            # ETag 按 body 内容算：数据没变才 304（写死 "v1" 会让恢复用例假红 —— 变了也回 304）
             body = json.dumps(_ir(STATE['nodes'], STATE['edges']), ensure_ascii=False).encode('utf-8')
-            return self._send(200, body, extra={'ETag': '"v1"'})
+            etag = '"' + hashlib.sha1(body).hexdigest()[:10] + '"'
+            if self.headers.get('If-None-Match') == etag:
+                return self._send(304, b'', extra={'ETag': etag})
+            return self._send(200, body, extra={'ETag': etag})
         if self.path.startswith('/page.html'):
             html = (Path(STATE['dir']) / 'page.html').read_bytes()
             return self._send(200, html, 'text/html; charset=utf-8')
@@ -116,7 +119,10 @@ class TestGraphLive(unittest.TestCase):
         return None
 
     def _ids(self):
-        return [el.get_attribute('data-id') for el in self.driver.find_elements(By.CSS_SELECTOR, '.g-node')]
+        # 用 JS 一次取回：逐元素 get_attribute 会在重绘瞬间撞 StaleElementReference
+        return self.driver.execute_script(
+            "return Array.prototype.map.call(document.querySelectorAll('.g-node'), "
+            "function (n) { return n.getAttribute('data-id'); });")
 
     # ── 用例 ───────────────────────────────────────────────────
     def test_01_first_paint_seed_then_fetch_replaces(self):

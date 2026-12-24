@@ -269,7 +269,7 @@ class TestClipboardBehavior(unittest.TestCase):
         self.driver.find_element(By.ID, 'slideTitle').click()
         time.sleep(0.3)
         self.assertEqual(self._exec_called(), 1, 'slide 标题点击须走回退（修前 fallbackCopy 不查返回值）')
-        self.assertEqual(self._toast('slideToast'), '已复制: doc-features-demo.md')
+        self.assertEqual(self._toast('slideToast'), '已复制: slide-features-demo.md')
 
         self._load(SLIDE_PAGE)
         self._fix()

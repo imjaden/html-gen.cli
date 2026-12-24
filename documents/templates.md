@@ -178,15 +178,15 @@ source: AGENTS.md 外移（HTML-GEN-CL023）
 | 模板 | 指令契约 | 数据规范 | 文档面 | 技能面 | 案例面 | 测试面 | 基线/门禁面 | 打包/发布面 |
 |:--|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
 | A 型 table | ✅ help table | ✅ data-formats §table | ✅ table-guide + table-template-handbook | ✅ skills/html-gen-table | ✅ table-features-demo + countries/provinces | ✅ test_table*.py / test_countries_table 等 | ✅ TABLE_PRODUCTS + 预算行 | ✅ |
-| B 型 doc | ✅ help doc | ✅ §Markdown 规则（输入是 md） | ✅ doc-guide + doc-slide-template-handbook | ✅ skills/html-gen-doc | ✅ doc-features-demo | ✅ test_doc_*.py / test_md_*.py | ✅ DOC_PRODUCTS | ✅ |
+| B 型 doc | ✅ help doc | ✅ data-formats §doc/slide | ✅ doc-guide + doc-slide-template-handbook | ✅ skills/html-gen-doc | ✅ doc-features-demo | ✅ test_doc_*.py / test_md_*.py | ✅ DOC_PRODUCTS | ✅ |
 | C 型 knowledge | ✅ help knowledge | ✅ data-formats §knowledge | ✅ knowledge-guide + knowledge-template-handbook-v1.0-20261224 | ✅ skills/html-gen-knowledge | ✅ knowledge-demo + drama/chaitin/cloudwise | ✅ test_knowledge_*.py / test_drama_knowledge | ✅ KB_PRODUCTS | ✅ |
-| D 型 slide | ✅ help slide | ⚠️ 无独立段（同 doc，md 输入） | ✅ slide-guide + doc-slide-template-handbook | ✅ skills/html-gen-slide | ⚠️ slide-features-demo 手写页、无 .md 源（baseline SKIP 已注理由） | ✅ test_slide_h3_toggle / test_templates::TestSlide | ✅ SLIDE_PRODUCTS | ✅ |
+| D 型 slide | ✅ help slide | ✅ data-formats §doc/slide | ✅ slide-guide + doc-slide-template-handbook | ✅ skills/html-gen-slide | ✅ slide-features-demo（← slide-features-demo.md） | ✅ test_slide_h3_toggle / test_templates::TestSlide | ✅ SLIDE_PRODUCTS | ✅ |
 | E 型 graph | ✅ help graph | ✅ data-formats §graph | ✅ graph-guide + graph-template-design-v1.0 | ✅ skills/html-gen-graph | ✅ graph-demo + graph-detail + graph-split-demo | ✅ test_graph_schema / _interact / _live | ✅ GRAPH_PRODUCTS + 预算行 | ✅ |
 
-**缺口登记（2026-12-24）**：
+**缺口登记（2026-12-24，CL079 后已清零）**：
 
-- D 型 slide：`demos/slide-features-demo.html` 是 1,458 行手写页、无 `.md` 源（`scripts/baseline.py` SKIP_PRODUCTS 带理由）；补源需重写 md + 重建，已进台账。
-- D 型 slide / B 型 doc：`documents/data-formats.md` 只覆盖 table / knowledge / groups 三段；doc 与 slide 的输入是 Markdown（规则在本文 §Markdown → HTML 转换规则），不再另设段。
+- D 型 slide：`demos/slide-features-demo.md` 已补源并进 `SLIDE_PRODUCTS`（原 1,458 行手写页 → 生成式，md 33 个 h2/h3 与旧页逐一对应）；SKIP 条已删。
+- D 型 slide / B 型 doc：`documents/data-formats.md` 新增 `§doc / slide 输入`。
 - C 型 knowledge：主题手册 2026-12-24 已补齐（`knowledge-template-handbook-v1.0-20261224.md`）。
 
 ## Markdown → HTML 转换规则

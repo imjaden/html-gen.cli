@@ -51,6 +51,7 @@ SUBSET = [
     'demos/table-features-demo.html',
     'demos/hermes-profile-skills-list.html',
     'demos/slide-guide.html',
+    'demos/slide-features-demo.html',
     'demos/cli-guide.html',
     'demos/doc-guide.html',
     'demos/table-guide.html',
@@ -74,7 +75,7 @@ TABLE_PRODUCTS = {
     'demos/table-features-demo.html': 'data/_table-features-demo.json',
     'demos/hermes-profile-skills-list.html': 'data/_skills-table-config.json',
 }
-SLIDE_PRODUCTS = ['demos/slide-guide.html']
+SLIDE_PRODUCTS = ['demos/slide-guide.html', 'demos/slide-features-demo.html']
 # doc 产物没有 md 路径痕迹可回收（产物里只有 basename），走**同目录同名约定**: demos/<name>.html ← demos/<name>.md
 DOC_PRODUCTS = [
     'demos/cli-guide.html',
@@ -103,7 +104,6 @@ SKIP_PRODUCTS = {
     'demos/demos-index.html': '就地重建型（demo --rebuild），verify 不判定',
     'demos/index.html': '半手写落地页（demo featured 源），无单源数据可回收',
     'index.html': '手写落地页（仓根），无生成器',
-    'demos/slide-features-demo.html': '手写页（无 .md 源），style/JS 手工同步',
     'demos/the-price-you-choose.html': '生成后注入层产物（rx-patch），CLI 直渲 != 产物',
 }
 

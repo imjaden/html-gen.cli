@@ -139,7 +139,7 @@ html-gen slide -h
 | **指令面** | `html-gen help slide`（`TEMPLATE_CONTRACT['slide']`） |
 | **Skills 面** | `skills/html-gen-slide/SKILL.md`、`skills/html-gen/SKILL.md`（D 型段） |
 | **文档面** | 本文件（→ `slide-guide.html`）、`documents/templates.md`、`features.md` |
-| **案例面** | `demos/slide-guide.html`（← `slide-guide.md`，`demo --rebuild`）、`demos/slide-features-demo.html`（手写页，无 md 源） |
+| **案例面** | `demos/slide-guide.html`（← `slide-guide.md`，`demo --rebuild`）、`demos/slide-features-demo.html`（← `slide-features-demo.md`） |
 | **测试面** | `tests/test_help_contract.py`、`tests/test_templates.py`（slide 段）、`tests/test_slide_h3_toggle.py` |
 | **基线/门禁面** | `scripts/baseline.py`（`SLIDE_PRODUCTS`）、`data/_render-baseline.json`、`documents/docs-index.md` |
 | **打包面** | `src/html_gen/layout-slide.html` → `scripts/build-package.py` |
