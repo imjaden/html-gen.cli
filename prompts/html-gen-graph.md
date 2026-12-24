@@ -81,7 +81,8 @@ html-gen graph -d data.json --data-url /api/topology --interval 60 -o graph.html
 
 - 位置优先级：`pos` > `col`+`row` > 自动（**Kahn 拓扑分层**：入度 0 = 第 0 列）
 - **回环**（未显式 `col`）：exit 2 —— 给环上节点显式 `col` 即可
-- `layout` 参数：`gapX`(74) `gapY`(27) `nodeW`(176) `nodeH`(56) `split`(false)
+- `layout` 参数：`gapX`(74) `gapY`(27) `nodeW`(176) `nodeH`(56) `split`(false) `detail`(true) `zoomLock`(false)
+  - `detail: false` → 点击节点不弹详情浮层（只选中 + 高亮链路 + 预览）；`zoomLock: true` → 默认锁滚轮缩放（−/%/+ 仍可用）
 
 ### meta
 
@@ -103,9 +104,12 @@ html-gen graph -d data.json --data-url /api/topology --interval 60 -o graph.html
 
 | 动作 | 效果 |
 |:--|:--|
-| 点节点 | 选中 + 高亮入出链 + 其余置灰；有 `detail` 时开详情抽屉 |
+| 点节点 | 选中 + **高亮整条链路**（上游∪下游节点与全部连线）+ 其余置灰；有 `detail` 且 `layout.detail≠false` 时开详情浮层 |
 | 再点 / `Esc` | 取消选中 / 关抽屉 |
-| 滚轮 | 缩放 0.35–2.2（以光标为中心） |
+| 滚轮 | 缩放 0.35–2.2（以光标为中心；`zoomLock` 时禁用） |
+| 缩放控件（左下） | 🔒 锁定滚轮 / − / 百分比 / + |
+| 头部按钮 | 收起标题栏 · 收起图谱（split 时，预览铺满）· 新页签（被 iframe 嵌入时，开本页）· 重置视图 |
+| 预览栏 | 复制路径 · 新页签 · 重试 |
 | 空白拖拽 | 平移 |
 | `0` 或「重置视图」 | fit 到视口 |
 | 「↗」角标 / 双击 | 打开 `href` / `drilldowns[0]` / `file`（新页签） |

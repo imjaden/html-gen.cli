@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.18+tplc5937009">
+<meta name="generator" content="html-gen v3.19+tpl4f981b54">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>E 型拓扑图演示 · Shortcut 依赖关系</title>
@@ -365,6 +365,15 @@ body { overflow: hidden; display: flex; flex-direction: column; }
   border-top: 1px solid var(--border-soft); font-size: 0.68rem; color: var(--text-muted); background: var(--surface-900); }
 .g-footer .g-sp { flex: 1 1 auto; }
 .g-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 0.85rem; }
+/* ── 缩放控件 / 标题栏与图谱收起 ── */
+.g-zoom { position: absolute; left: 12px; bottom: 30px; display: flex; align-items: center; gap: 4px; z-index: 4;
+  padding: 3px 5px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface-900); }
+.g-zoom .g-btn { min-width: 24px; padding: 2px 6px; text-align: center; }
+.g-zoom .g-btn.on { border-color: var(--accent-400); color: var(--accent-400); }
+.g-zoom .g-zv { min-width: 44px; text-align: center; font-size: 0.7rem; color: var(--text-secondary); }
+.g-header.min h1, .g-header.min .g-sub, .g-header.min #gLegend { display: none; }
+.g-main.stage-hidden .g-stage { display: none; }
+.g-main.stage-hidden .g-preview { width: 100% !important; }
 @media (max-width: 900px) {
   .g-main.split { flex-direction: column; }
   .g-main.split .g-preview { width: 100%; height: 46%; border-left: 0; border-top: 1px solid var(--border-strong); }
@@ -382,6 +391,9 @@ body { overflow: hidden; display: flex; flex-direction: column; }
   <div class="g-tools">
     <span id="gLegend" class="g-tools" style="margin-left:0"></span>
     <span id="gStatus" class="g-status"></span>
+    <button type="button" class="g-btn" id="gHdrBtn" title="收起 / 展开标题栏" aria-pressed="false">收起标题栏</button>
+    <button type="button" class="g-btn" id="gStageBtn" title="收起 / 展开图谱（只看预览）" aria-pressed="false" hidden>收起图谱</button>
+    <button type="button" class="g-btn" id="gSelfTabBtn" title="在新页签打开本页" hidden>新页签</button>
     <button type="button" class="g-btn" id="gRefreshBtn" title="重新取数（运行时数据）" hidden>刷新</button>
     <button type="button" class="g-btn" id="gFitBtn" title="重置视图 (0)">重置视图</button>
   </div>
@@ -398,7 +410,13 @@ body { overflow: hidden; display: flex; flex-direction: column; }
       </svg>
       <div id="gNodes"></div>
     </div>
-    <div class="g-hint">拖拽平移 · 滚轮缩放 · 点击节点看详情</div>
+    <div class="g-zoom" id="gZoom">
+      <button type="button" class="g-btn" id="gZoomLockBtn" title="解锁缩放（滚轮缩放已启用，点击锁定）" aria-label="锁定缩放" aria-pressed="false">🔒</button>
+      <button type="button" class="g-btn" id="gZoomOutBtn" title="缩小" aria-label="缩小">−</button>
+      <span class="g-zv" id="gZoomVal">100%</span>
+      <button type="button" class="g-btn" id="gZoomInBtn" title="放大" aria-label="放大">+</button>
+    </div>
+    <div class="g-hint">拖拽平移 · 滚轮缩放 · 点击节点高亮整条链路</div>
     <div class="g-empty" id="gEmpty" hidden>没有可显示的节点</div>
     <aside class="g-detail" id="gDetail" hidden></aside>
   </div>
@@ -406,6 +424,7 @@ body { overflow: hidden; display: flex; flex-direction: column; }
     <div class="g-pv-resize" id="gPvResize"></div>
     <div class="g-pv-bar">
       <span class="g-pv-path" id="gPvPath">—</span>
+      <button type="button" class="g-btn" id="gPvCopyBtn" title="复制预览路径">复制路径</button>
       <button type="button" class="g-btn" id="gPvOpenBtn" title="新页签打开">新页签</button>
       <button type="button" class="g-btn" id="gPvRetryBtn" title="重新加载">重试</button>
     </div>
@@ -461,10 +480,39 @@ body { overflow: hidden; display: flex; flex-direction: column; }
   var pvTimer = null, pvCurrent = null;
 
   var view = { scale: 1, tx: 0, ty: 0 };
+  var zoomLocked = false;
   var sel = null;
   var model = null;
 
   function esc(s) { return String(s == null ? '' : s); }
+
+  /* ═══════ html-gen:clipboard-copy v1 BEGIN —— canonical, 四模板逐字节一致, 守卫测试锁定 ═══════ */
+  function copyText(text, okMsg, failMsg, onOk) {
+    var _toast = (typeof showToast === 'function') ? showToast
+      : (typeof showKwToast === 'function') ? showKwToast
+      : function (m) { try { console.log('[html-gen] ' + m); } catch (e) {} };
+    var done = function () { if (onOk) onOk(); if (okMsg) _toast(okMsg); };
+    var fail = function () { _toast(failMsg || '复制失败，请手动选中文本复制'); };
+    var fallback = function () {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:-1000px;left:-1000px;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) { done(); } else { fail(); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else {
+      fallback();                       /* 非安全上下文 ⇒ 直接回退, 不得依赖 catch */
+    }
+  }
+  /* ═══════ html-gen:clipboard-copy v1 END ═══════ */
   function layoutCfg() { return IR.layout || {}; }
   function nodeW() { return layoutCfg().nodeW || 176; }
   function nodeH() { return layoutCfg().nodeH || 56; }
@@ -505,6 +553,8 @@ body { overflow: hidden; display: flex; flex-direction: column; }
   /* ── 渲染 ── */
   function applyView() {
     canvas.style.transform = 'translate(' + view.tx + 'px,' + view.ty + 'px) scale(' + view.scale + ')';
+    var zv = document.getElementById('gZoomVal');
+    if (zv) zv.textContent = Math.round(view.scale * 100) + '%';
   }
 
   function renderEdges(hot, dim) {
@@ -571,19 +621,37 @@ body { overflow: hidden; display: flex; flex-direction: column; }
     });
   }
 
-  function neighborsOf(id) {
+  /* 链路：选中节点 + 全部下游（可达） + 全部上游（可回溯）的节点与连线 */
+  function chainOf(id) {
     var ns = {}; ns[id] = true; var es = {};
+    var fwd = {}, back = {};
     model.edges.forEach(function(e, i) {
-      if (e.from === id) { ns[e.to] = true; es[i] = true; }
-      if (e.to === id) { ns[e.from] = true; es[i] = true; }
+      (fwd[e.from] = fwd[e.from] || []).push({ n: e.to, i: i });
+      (back[e.to] = back[e.to] || []).push({ n: e.from, i: i });
     });
+    var q = [id], k;
+    while (q.length) {
+      k = q.shift();
+      (fwd[k] || []).forEach(function(o) {
+        es[o.i] = true;
+        if (!ns[o.n]) { ns[o.n] = true; q.push(o.n); }
+      });
+    }
+    q = [id];
+    while (q.length) {
+      k = q.shift();
+      (back[k] || []).forEach(function(o) {
+        es[o.i] = true;
+        if (!ns[o.n]) { ns[o.n] = true; q.push(o.n); }
+      });
+    }
     return { nodes: ns, edges: es };
   }
 
   function renderNodes() {
     nodesEl.querySelectorAll('.g-node').forEach(function(el) { el.parentNode.removeChild(el); });
     var w = nodeW(), h = nodeH();
-    var nb = sel ? neighborsOf(sel) : null;
+    var nb = sel ? chainOf(sel) : null;
     model.comps.forEach(function(c) {
       if (!c.pos) return;
       var el = document.createElement('div');
@@ -645,7 +713,8 @@ body { overflow: hidden; display: flex; flex-direction: column; }
     sel = (sel === id) ? null : id;
     renderAll();
     if (sel) {
-      if (openDetail) showDetail(model.byId[sel]);
+      if (openDetail && layoutCfg().detail !== false) showDetail(model.byId[sel]);
+      else hideDetail();
       if (layoutCfg().split && model.byId[sel] && model.byId[sel].file) loadPreview(model.byId[sel]);
     } else {
       hideDetail();
@@ -656,7 +725,7 @@ body { overflow: hidden; display: flex; flex-direction: column; }
     if (!model) return;
     placeMissing();
     renderBoundaries();
-    var hot = sel ? neighborsOf(sel).edges : null;
+    var hot = sel ? chainOf(sel).edges : null;
     renderEdges(hot, !!sel);
     renderNodes();
   }
@@ -750,6 +819,23 @@ body { overflow: hidden; display: flex; flex-direction: column; }
   function pvOpen() { if (pvCurrent && pvCurrent.file) window.open(pvCurrent.file, '_blank', 'noopener'); }
 
   /* ── 缩放 / 平移 ── */
+  function zoomBy(f) {
+    var sw = stage.clientWidth || 800, sh = stage.clientHeight || 500;
+    var mx = sw / 2, my = sh / 2;
+    var ns = Math.max(0.35, Math.min(2.2, view.scale * f));
+    var k = ns / view.scale;
+    view.tx = mx - (mx - view.tx) * k;
+    view.ty = my - (my - view.ty) * k;
+    view.scale = ns;
+    applyView();
+  }
+  function applyZoomLock() {
+    var b = document.getElementById('gZoomLockBtn');
+    if (!b) return;
+    b.classList.toggle('on', zoomLocked);
+    b.setAttribute('aria-pressed', zoomLocked ? 'true' : 'false');
+    b.title = zoomLocked ? '锁定缩放（滚轮缩放已禁用，点击解锁）' : '解锁缩放（滚轮缩放已启用，点击锁定）';
+  }
   function fitView() {
     if (!model || !model.comps.length) { view.scale = 1; view.tx = 0; view.ty = 0; applyView(); return; }
     var w = nodeW(), h = nodeH();
@@ -792,6 +878,7 @@ body { overflow: hidden; display: flex; flex-direction: column; }
       if (moved) { /* 拖拽结束不改选中 */ }
     });
     stage.addEventListener('wheel', function(e) {
+      if (zoomLocked) return;
       if (e.ctrlKey === false && e.shiftKey === false && !e.altKey && Math.abs(e.deltaY) < 1) return;
       e.preventDefault();
       var rect = stage.getBoundingClientRect();
@@ -848,6 +935,13 @@ body { overflow: hidden; display: flex; flex-direction: column; }
 
   /* ── 初始化 ── */
   if (layoutCfg().split) mainEl.classList.add('split');
+  zoomLocked = !!layoutCfg().zoomLock;
+  applyZoomLock();
+  if (layoutCfg().detail === false) {
+    detailEl.hidden = true;
+    var hintEl = document.querySelector('.g-hint');
+    if (hintEl) hintEl.textContent = '拖拽平移 · 滚轮缩放 · 点击节点高亮整条链路';
+  }
   model = buildModel(IR);
   if (!model.comps.length) document.getElementById('gEmpty').hidden = false;
   renderLegend();
@@ -857,6 +951,59 @@ body { overflow: hidden; display: flex; flex-direction: column; }
   fitView();
 
   document.getElementById('gFitBtn').addEventListener('click', function() { fitView(); });
+  document.getElementById('gZoomInBtn').addEventListener('click', function() { zoomBy(1.2); });
+  document.getElementById('gZoomOutBtn').addEventListener('click', function() { zoomBy(1 / 1.2); });
+  document.getElementById('gZoomLockBtn').addEventListener('click', function() {
+    zoomLocked = !zoomLocked; applyZoomLock();
+  });
+  /* 标题栏收起 / 展开 */
+  (function() {
+    var btn = document.getElementById('gHdrBtn');
+    var hdr = document.querySelector('.g-header');
+    if (!btn || !hdr) return;
+    btn.addEventListener('click', function() {
+      var on = hdr.classList.toggle('min');
+      btn.textContent = on ? '展开标题栏' : '收起标题栏';
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  })();
+  /* split 时：收起图谱（预览铺满） */
+  (function() {
+    var btn = document.getElementById('gStageBtn');
+    if (!btn) return;
+    if (!layoutCfg().split) { btn.hidden = true; return; }
+    btn.hidden = false;
+    btn.addEventListener('click', function() {
+      var on = mainEl.classList.toggle('stage-hidden');
+      btn.textContent = on ? '展开图谱' : '收起图谱';
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  })();
+  /* 被 iframe 嵌入时：新页签打开本页 */
+  (function() {
+    var btn = document.getElementById('gSelfTabBtn');
+    if (!btn) return;
+    var embedded = false;
+    try { embedded = (window.self !== window.top); } catch (e) { embedded = true; }
+    if (!embedded) { btn.hidden = true; return; }
+    btn.hidden = false;
+    btn.addEventListener('click', function() {
+      window.open(location.href.split('#')[0], '_blank', 'noopener');
+    });
+  })();
+  /* 预览栏「复制路径」 */
+  (function() {
+    var btn = document.getElementById('gPvCopyBtn');
+    if (!btn) return;
+    btn.addEventListener('click', function() {
+      var txt = pvPath.textContent || '';
+      if (!txt || txt === '—') return;
+      copyText(txt, '路径已复制', '复制失败，请手动选中路径复制', function() {
+        btn.textContent = '已复制';
+        setTimeout(function() { btn.textContent = '复制路径'; }, 1200);
+      });
+    });
+  })();
   document.getElementById('gPvRetryBtn').addEventListener('click', pvRetry);
   document.getElementById('gPvOpenBtn').addEventListener('click', pvOpen);
   document.getElementById('gPvErrRetry').addEventListener('click', pvRetry);

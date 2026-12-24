@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.18+tpl149e036c">
+<meta name="generator" content="html-gen v3.19+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>html-gen-graph</title>
@@ -535,7 +535,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>html-gen-graph</h1>
-      <div class="meta">字数: 1,127 · 阅读约 4 分钟<span class="meta-path"> · 路径: <code>html-gen-graph.md</code></span></div>
+      <div class="meta">字数: 1,243 · 阅读约 4 分钟<span class="meta-path"> · 路径: <code>html-gen-graph.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><h2 id="概述">概述</h2>
 <p>E 型拓扑图把依赖关系数据（JSON）渲染为自包含单文件页：<strong>列分层拓扑</strong>（HTML 节点 + SVG 贝塞尔边 + 分组框）+ 节点交互（选中高亮 / 详情抽屉 / 打开链接 / 跨图 drilldown）+ 可再生布局 + 可选<strong>运行时取数（live）</strong>。数据规范对齐 archify <code>architecture</code> schema 的兼容子集（<code>components</code> / <code>connections</code> / <code>boundaries</code> / <code>meta</code> / <code>layout</code>，外加 <code>live</code>）。</p>
@@ -631,8 +631,9 @@ html-gen graph -d data.json --data-url /api/topology --interval 60 -o graph.html
 <ul>
 <li>位置优先级：<code>pos</code> &gt; <code>col</code>+<code>row</code> &gt; 自动（<strong>Kahn 拓扑分层</strong>：入度 0 = 第 0 列）</li>
 <li><strong>回环</strong>（未显式 <code>col</code>）：exit 2 —— 给环上节点显式 <code>col</code> 即可</li>
-<li><code>layout</code> 参数：<code>gapX</code>(74) <code>gapY</code>(27) <code>nodeW</code>(176) <code>nodeH</code>(56) <code>split</code>(false)</li>
+<li><code>layout</code> 参数：<code>gapX</code>(74) <code>gapY</code>(27) <code>nodeW</code>(176) <code>nodeH</code>(56) <code>split</code>(false) <code>detail</code>(true) <code>zoomLock</code>(false)</li>
 </ul>
+<p>- <code>detail: false</code> → 点击节点不弹详情浮层（只选中 + 高亮链路 + 预览）；<code>zoomLock: true</code> → 默认锁滚轮缩放（−/%/+ 仍可用）</p>
 <h3 id="meta">meta</h3>
 <p><code>title</code> / <code>subtitle</code> / <code>legend</code>（<code>[{type,label}]</code>，缺省按实际类型合成） / <code>parentHref</code>（头部「← 返回」）</p>
 <h3 id="live-数据-运行时取数">live 数据（运行时取数）</h3>
@@ -651,7 +652,7 @@ html-gen graph -d data.json --data-url /api/topology --interval 60 -o graph.html
 </tr></thead><tbody>
 <tr>
 <td>点节点</td>
-<td>选中 + 高亮入出链 + 其余置灰；有 <code>detail</code> 时开详情抽屉</td>
+<td>选中 + <strong>高亮整条链路</strong>（上游∪下游节点与全部连线）+ 其余置灰；有 <code>detail</code> 且 <code>layout.detail≠false</code> 时开详情浮层</td>
 </tr>
 <tr>
 <td>再点 / <code>Esc</code></td>
@@ -659,7 +660,19 @@ html-gen graph -d data.json --data-url /api/topology --interval 60 -o graph.html
 </tr>
 <tr>
 <td>滚轮</td>
-<td>缩放 0.35–2.2（以光标为中心）</td>
+<td>缩放 0.35–2.2（以光标为中心；<code>zoomLock</code> 时禁用）</td>
+</tr>
+<tr>
+<td>缩放控件（左下）</td>
+<td>🔒 锁定滚轮 / − / 百分比 / +</td>
+</tr>
+<tr>
+<td>头部按钮</td>
+<td>收起标题栏 · 收起图谱（split 时，预览铺满）· 新页签（被 iframe 嵌入时，开本页）· 重置视图</td>
+</tr>
+<tr>
+<td>预览栏</td>
+<td>复制路径 · 新页签 · 重试</td>
 </tr>
 <tr>
 <td>空白拖拽</td>

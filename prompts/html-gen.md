@@ -279,7 +279,7 @@ html-gen knowledge -d data.json -g groups.json --title "知识库" --welcome "�
 
 - 节点必填 `id`/`type`/`label`；`type` ∈ frontend/backend/database/cloud/security/messagebus/external
 - 位置：`pos` `[x,y]` > `col`/`row` > 自动 **Kahn 分层**；有向环须显式 `col`（否则 exit 2）
-- 交互：点节点高亮入出链 + 开详情抽屉（`detail` markdown 构建期渲染）；`href`/`drilldowns` 跨图；滚轮缩放 + 拖拽平移；`0` 重置视图
+- 交互：点节点**高亮整条链路**（上游∪下游）+ 详情抽屉（`detail` markdown 构建期渲染，`layout.detail: false` 可关）；`href`/`drilldowns` 跨图；滚轮缩放（`layout.zoomLock` 可默认锁）+ 缩放控件 + 拖拽平移；`0` 重置视图
 - `layout.split: true`：右栏 iframe 预览 `file` 节点（8s 看门狗 + 错误卡 + 重试/新页签/忽略）
 - `live`: `{"url","intervalMs","etag","rowKey","mode"}`（`merge` 对账保选中/视口；页脚写最近一次 fetch 时刻）；无 `live.url` 为纯静态页
 

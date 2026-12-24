@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.18+tpl149e036c">
+<meta name="generator" content="html-gen v3.19+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>html-gen</title>
@@ -535,7 +535,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>html-gen</h1>
-      <div class="meta">字数: 2,950 · 阅读约 10 分钟<span class="meta-path"> · 路径: <code>html-gen.md</code></span></div>
+      <div class="meta">字数: 2,969 · 阅读约 10 分钟<span class="meta-path"> · 路径: <code>html-gen.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><h2 id="概述">概述</h2>
 <p><code>html-gen</code> 是一个零依赖 Python CLI 工具，将 Markdown/JSON 数据注入 HTML 模板，输出自包含单文件 HTML。深色主题，5 种模板类型（A/B/C/D + E 型拓扑图）。</p>
@@ -844,7 +844,7 @@ html-gen knowledge -d data.json -g groups.json --title "知识库" --welcome "�
 <ul>
 <li>节点必填 <code>id</code>/<code>type</code>/<code>label</code>；<code>type</code> ∈ frontend/backend/database/cloud/security/messagebus/external</li>
 <li>位置：<code>pos</code> <code>[x,y]</code> &gt; <code>col</code>/<code>row</code> &gt; 自动 <strong>Kahn 分层</strong>；有向环须显式 <code>col</code>（否则 exit 2）</li>
-<li>交互：点节点高亮入出链 + 开详情抽屉（<code>detail</code> markdown 构建期渲染）；<code>href</code>/<code>drilldowns</code> 跨图；滚轮缩放 + 拖拽平移；<code>0</code> 重置视图</li>
+<li>交互：点节点<strong>高亮整条链路</strong>（上游∪下游）+ 详情抽屉（<code>detail</code> markdown 构建期渲染，<code>layout.detail: false</code> 可关）；<code>href</code>/<code>drilldowns</code> 跨图；滚轮缩放（<code>layout.zoomLock</code> 可默认锁）+ 缩放控件 + 拖拽平移；<code>0</code> 重置视图</li>
 <li><code>layout.split: true</code>：右栏 iframe 预览 <code>file</code> 节点（8s 看门狗 + 错误卡 + 重试/新页签/忽略）</li>
 <li><code>live</code>: <code>{"url","intervalMs","etag","rowKey","mode"}</code>（<code>merge</code> 对账保选中/视口；页脚写最近一次 fetch 时刻）；无 <code>live.url</code> 为纯静态页</li>
 </ul>

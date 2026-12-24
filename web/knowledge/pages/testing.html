@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<!-- hm-docs-src-sha256: 0d10b76cb3ed543d2def2a32271d019b7da0eba1f1d7828f0fdfe28672f3ce05 -->
+<!-- hm-docs-src-sha256: d155e9da154b0315555d2222f8a7a1c7714b7c30ea9603eeac233d20e3c8727c -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.18+tpl149e036c">
+<meta name="generator" content="html-gen v3.19+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>测试细则</title>
@@ -551,7 +551,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 </ul>
 <blockquote><div class="bq-line">用例计数与全量命令以 <code>AGENTS.md</code> 的「测试计数」子节为唯一权威（本节只写细则，不重复计数）。</div></blockquote>
 <ul>
-<li>组成：61 文件，共 187 subtests（下表为旧快照，缺 <code>test_page_weight 6</code>（B3 体积门禁 + 首屏骨架，2026-12-22）/ <code>test_table_default_state 10</code> / <code>test_split_span_empty 10</code> / <code>test_media_columns 14</code> / <code>test_link_safety 5</code> / <code>test_split_grid 13</code> / <code>test_baseline_gate 10</code> / <code>test_backfill_tool 4</code> / <code>test_selenium_infra 4</code>（3 例为 CL029 返工新增）；总计以 AGENTS.md「测试计数」为准）；test_issue_feedback 37 / test_help_contract 22 / test_sync_videos 21 / test_templates 23 / test_index_landing 18 / test_aliases 17 / test_drama_knowledge 16 / test_hermes_skills 15 / test_table_features 14 / test_json_output 14 / test_provinces_table 13 / test_prompt_site 13 / test_countries_table 13 / test_clipboard_fallback 12 / test_table_default_state 10 / test_demo_cmd 10 / test_the_price_you_choose_demo 8 / test_videos 8 / test_knowledge_sidebar 15 / test_doc_width 8 / test_word_count 7 / test_render_summary 7 / test_rebuild_refs 7 / test_history_tables 7 / test_doc_sidebar 7 / test_xss_escape 6 / test_url_state 6 / test_sticky_width 6 / test_prompt_cmd 6 / test_md_highlight 6 / test_heading_levels 6 / test_doc_bare 6 / test_demos_index 6 / test_corner_privacy 6 / test_initial_hidden_split 5 / test_knowledge_width 5 / test_split_detail 5 / test_slimdown_plan 17 / test_slimdown_frozen 2 / test_cli_version 5 / test_slide_h3_toggle 4 / test_datetime_clickmode 3）</li>
+<li>组成：61 文件，共 189 subtests（下表为旧快照，缺 <code>test_page_weight 6</code>（B3 体积门禁 + 首屏骨架，2026-12-22）/ <code>test_table_default_state 10</code> / <code>test_split_span_empty 10</code> / <code>test_media_columns 14</code> / <code>test_link_safety 5</code> / <code>test_split_grid 13</code> / <code>test_baseline_gate 10</code> / <code>test_backfill_tool 4</code> / <code>test_selenium_infra 4</code>（3 例为 CL029 返工新增）；总计以 AGENTS.md「测试计数」为准）；test_issue_feedback 37 / test_help_contract 22 / test_sync_videos 21 / test_templates 23 / test_index_landing 18 / test_aliases 17 / test_drama_knowledge 16 / test_hermes_skills 15 / test_table_features 14 / test_json_output 14 / test_provinces_table 13 / test_prompt_site 13 / test_countries_table 13 / test_clipboard_fallback 12 / test_table_default_state 10 / test_demo_cmd 10 / test_the_price_you_choose_demo 8 / test_videos 8 / test_knowledge_sidebar 15 / test_doc_width 8 / test_word_count 7 / test_render_summary 7 / test_rebuild_refs 7 / test_history_tables 7 / test_doc_sidebar 7 / test_xss_escape 6 / test_url_state 6 / test_sticky_width 6 / test_prompt_cmd 6 / test_md_highlight 6 / test_heading_levels 6 / test_doc_bare 6 / test_demos_index 6 / test_corner_privacy 6 / test_initial_hidden_split 5 / test_knowledge_width 5 / test_split_detail 5 / test_slimdown_plan 17 / test_slimdown_frozen 2 / test_cli_version 5 / test_slide_h3_toggle 4 / test_datetime_clickmode 3）</li>
 <li><strong>全量命令</strong>（pytest-xdist 并行，见 pytest.ini <code>addopts = -n 4</code>）：</li>
 </ul>
 <p><code>`</code>bash python3 -m pytest tests/ -q -n 4     # 并行全量 (~55s) python3 -m pytest tests/ -q -n 0     # 单线程调试</p>
