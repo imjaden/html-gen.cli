@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- hm-docs-src-sha256: 71ed79fef52ef51d1956c8d0ad6477d27a2ea960781aa14118c0206e12db1016 -->
+<!-- hm-docs-src-sha256: d5861f75519d57cc0fcae7bbfccabb4a5c7c010115bf2ca4e12896e2f4958870 -->
 <html lang="zh-CN">
 <head>
 <meta name="generator" content="html-gen v3.19+tpl149e036c">
@@ -537,7 +537,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>模板体系</h1>
-      <div class="meta">字数: 5,491 · 阅读约 17 分钟<span class="meta-path"> · 路径: <code>templates.md</code></span></div>
+      <div class="meta">字数: 5,603 · 阅读约 17 分钟<span class="meta-path"> · 路径: <code>templates.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><blockquote><div class="bq-line">由 <code>AGENTS.md</code> 外移（HTML-GEN-CL023）：细则只在本文件维护，<code>AGENTS.md</code> 只留指针，两处不重复同一段文本。</div></blockquote>
 <h2 id="模板注入机制">模板注入机制</h2>
@@ -641,6 +641,8 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <li><strong>键规范</strong>（顶层键 9 / meta 5 / layout 9 / components 16 / connections 4 / boundaries 3 / live 5 / 节点类型 7 / 变更标记 4 / 交互行为 6 / CLI 参数 11）见 <code>html-gen help graph</code> 的键规范段（单一事实源：<code>TEMPLATE_CONTRACT['graph']</code>）</li>
 <li>数据规范对齐 archify <code>architecture</code> schema 的兼容子集（<code>components</code> / <code>connections</code> / <code>boundaries</code> / <code>meta</code> / <code>layout</code>）+ 扩展块 <code>live</code></li>
 <li>构建期（Python）完成校验 + <strong>Kahn 分层布局</strong>并把 <code>col</code>/<code>pos</code> 写回 IR ⇒ 产物确定、可被 baseline 钉住；<code>detail</code> 的 markdown 构建期渲染成 <code>detailHtml</code></li>
+<li>状态持久化：选中项 / 缩放平移 / 标题栏收起 / 收起图谱 / 分栏比例 / 缩放锁 写 <code>localStorage</code>（键 <code>html-gen:graph:state</code>），刷新还原；PC 还原即回填预览，移动端（≤900px）只还原选中态不自动拉预览；≤480px 图例只留色点</li>
+<li>预览：加载过渡层 spinner + iframe <code>load</code> 后 <code>ready</code> 淡入；无 <code>file</code> 节点给空态提示；错误卡含「重试 / 新页签打开 / 复制路径 / 忽略并继续」</li>
 <li>交互：选中<strong>高亮整条链路</strong>（上游 ∪ 下游的节点与全部连线）+ 其余置灰；<code>detail</code> 详情浮层（<code>layout.detail: false</code> 关闭）；<code>href</code> / <code>drilldowns</code>（「↗」或双击，新页签）；滚轮缩放 0.35–2.2（<code>layout.zoomLock: true</code> 默认锁）+ 缩放控件（锁定 / − / % / +）+ 拖拽平移 + <code>0</code> 重置视图；<code>Esc</code> 取消选中；头部「收起标题栏」/「收起图谱」(split) / 「新页签」(被 iframe 嵌入时)；预览栏「复制路径」</li>
 <li><code>layout.split: true</code>：左拓扑 + 右栏 iframe 预览 <code>file</code> 节点（8s 看门狗 + http HEAD 探针 + 错误卡 + 重试/新页签/忽略 + 分栏拖拽 + localStorage 记忆 + 移动端上下布局）</li>
 <li><code>meta.parentHref</code> → 头部「← 返回」（跨图 drilldown 子页）</li>

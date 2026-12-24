@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.19+tpl4f981b54">
+<meta name="generator" content="html-gen v3.19+tpl9745ed16">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>E 型拓扑图 · 分栏预览演示</title>
@@ -361,6 +361,17 @@ body { overflow: hidden; display: flex; flex-direction: column; }
 .g-pv-resize { position: absolute; left: -3px; top: 0; bottom: 0; width: 6px; cursor: col-resize; }
 .g-pv-ok { display: none; padding: 12px; font-size: 0.78rem; color: var(--text-muted); }
 .g-pv-empty.on { display: block; }
+/* 预览加载过渡层 + iframe 淡入（对齐旧 shortcut 页 v1.4 约定） */
+.g-pv-body iframe { opacity: 0; transition: opacity .18s; }
+.g-pv-body iframe.ready { opacity: 1; }
+.g-pv-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: var(--surface-950); z-index: 3; opacity: 0; pointer-events: none; transition: opacity .15s; }
+.g-pv-loading.on { opacity: 1; pointer-events: auto; }
+.g-pv-loading .g-spin { width: 26px; height: 26px; border: 2px solid var(--border-strong);
+  border-top-color: var(--accent-400); border-radius: 50%; animation: gspin .8s linear infinite; }
+@keyframes gspin { to { transform: rotate(360deg); } }
+.g-hint.dim { opacity: 0; transition: opacity .4s; }
+.g-pv-err .g-pv-path { max-width: 100%; }
 .g-footer { flex: 0 0 auto; display: flex; gap: 14px; align-items: center; padding: 4px 16px;
   border-top: 1px solid var(--border-soft); font-size: 0.68rem; color: var(--text-muted); background: var(--surface-900); }
 .g-footer .g-sp { flex: 1 1 auto; }
@@ -379,6 +390,14 @@ body { overflow: hidden; display: flex; flex-direction: column; }
   .g-main.split .g-preview { width: 100%; height: 46%; border-left: 0; border-top: 1px solid var(--border-strong); }
   .g-pv-resize { display: none; }
   .g-detail { width: calc(100% - 24px); max-height: 50%; }
+  .g-tools { gap: 4px; }
+  .g-header { padding: 8px 10px 6px; }
+}
+@media (max-width: 480px) {
+  .g-chip { font-size: 0; gap: 0; }
+  .g-chip i { width: 10px; height: 10px; }
+  .g-btn { padding: 2px 6px; }
+  .g-header h1 { font-size: 0.95rem; }
 }
 </style>
 </head>
@@ -393,7 +412,6 @@ body { overflow: hidden; display: flex; flex-direction: column; }
     <span id="gStatus" class="g-status"></span>
     <button type="button" class="g-btn" id="gHdrBtn" title="收起 / 展开标题栏" aria-pressed="false">收起标题栏</button>
     <button type="button" class="g-btn" id="gStageBtn" title="收起 / 展开图谱（只看预览）" aria-pressed="false" hidden>收起图谱</button>
-    <button type="button" class="g-btn" id="gSelfTabBtn" title="在新页签打开本页" hidden>新页签</button>
     <button type="button" class="g-btn" id="gRefreshBtn" title="重新取数（运行时数据）" hidden>刷新</button>
     <button type="button" class="g-btn" id="gFitBtn" title="重置视图 (0)">重置视图</button>
   </div>
@@ -411,6 +429,7 @@ body { overflow: hidden; display: flex; flex-direction: column; }
       <div id="gNodes"></div>
     </div>
     <div class="g-zoom" id="gZoom">
+      <button type="button" class="g-btn" id="gSelfTabBtn" title="在新页签打开本页" hidden>新页签</button>
       <button type="button" class="g-btn" id="gZoomLockBtn" title="解锁缩放（滚轮缩放已启用，点击锁定）" aria-label="锁定缩放" aria-pressed="false">🔒</button>
       <button type="button" class="g-btn" id="gZoomOutBtn" title="缩小" aria-label="缩小">−</button>
       <span class="g-zv" id="gZoomVal">100%</span>
@@ -430,14 +449,17 @@ body { overflow: hidden; display: flex; flex-direction: column; }
     </div>
     <div class="g-pv-body">
       <iframe id="gPvFrame" src="about:blank" title="预览"></iframe>
+      <div class="g-pv-loading" id="gPvLoading" aria-hidden="true"><span class="g-spin"></span></div>
       <div class="g-pv-empty on" id="gPvEmpty">点击带 file 的节点，在右侧加载对应页面</div>
       <div class="g-pv-err" id="gPvErr">
         <div id="gPvErrMsg">未能加载该页面</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
           <button type="button" class="g-btn" id="gPvErrRetry">重试</button>
           <button type="button" class="g-btn" id="gPvErrOpen">新页签打开</button>
+          <button type="button" class="g-btn" id="gPvErrCopy">复制路径</button>
           <button type="button" class="g-btn" id="gPvErrIgnore">忽略并继续</button>
         </div>
+        <div class="g-pv-path" id="gPvErrPath"></div>
         <div style="font-size:.68rem;color:var(--text-muted)">请确认该 html 与本页在同一目录，或节点 file 路径正确。</div>
       </div>
     </div>
@@ -483,6 +505,40 @@ body { overflow: hidden; display: flex; flex-direction: column; }
   var zoomLocked = false;
   var sel = null;
   var model = null;
+  var userView = false;          /* 用户手动改过缩放/平移：resize 时不再自动 fit */
+  var pvLoading = document.getElementById('gPvLoading');
+  var EMPTY_TIP = pvEmpty.textContent;
+  var STATE_KEY = 'html-gen:graph:state';
+  var S = { sel: null, split: '', hdrHidden: false, stageHidden: false, zoomLocked: null, view: null };
+  var saveTimer = 0;
+  function saveState() { try { localStorage.setItem(STATE_KEY, JSON.stringify(S)); } catch (e) {} }
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STATE_KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && typeof o === 'object') {
+          if (typeof o.sel === 'string') S.sel = o.sel;
+          if (typeof o.split === 'string') S.split = o.split;
+          S.hdrHidden = !!o.hdrHidden; S.stageHidden = !!o.stageHidden;
+          if (typeof o.zoomLocked === 'boolean') S.zoomLocked = o.zoomLocked;
+          if (o.view && typeof o.view.scale === 'number') S.view = o.view;
+        }
+      } else {
+        var s1 = localStorage.getItem('html-gen:graph:sel'); if (s1) S.sel = s1;
+        var s2 = localStorage.getItem('html-gen:graph:split'); if (s2) S.split = s2;
+      }
+    } catch (e) { /* 隐私模式 / file:// 受限：静默降级 */ }
+  }
+  function touchView() {
+    userView = true;
+    S.view = { scale: view.scale, tx: view.tx, ty: view.ty };
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveState, 250);
+  }
+  function isMobile() {
+    try { return window.matchMedia('(max-width: 900px)').matches; } catch (e) { return false; }
+  }
 
   function esc(s) { return String(s == null ? '' : s); }
 
@@ -715,9 +771,14 @@ body { overflow: hidden; display: flex; flex-direction: column; }
     if (sel) {
       if (openDetail && layoutCfg().detail !== false) showDetail(model.byId[sel]);
       else hideDetail();
-      if (layoutCfg().split && model.byId[sel] && model.byId[sel].file) loadPreview(model.byId[sel]);
+      if (layoutCfg().split && model.byId[sel]) {
+        var cn = model.byId[sel];
+        if (cn.file) loadPreview(cn);
+        else { pvClearErr(); pvEmpty.textContent = '「' + (cn.label || cn.id) + '」没有可预览的 file'; pvEmpty.classList.add('on'); }
+      }
     } else {
       hideDetail();
+      if (layoutCfg().split) pvEmpty.textContent = EMPTY_TIP;
     }
   }
 
@@ -788,9 +849,14 @@ body { overflow: hidden; display: flex; flex-direction: column; }
     if (typeof fetch !== 'function') return null;
     return fetch(path, { method: 'HEAD' }).then(function(r) { return !!r.ok; }).catch(function() { return false; });
   }
+  function setPvLoading(on) { if (pvLoading) pvLoading.classList.toggle('on', !!on); }
   function pvShowErr(msg) {
     clearTimeout(pvTimer);
+    setPvLoading(false);
+    pvFrame.classList.remove('ready');
     pvErrMsg.textContent = msg || '未能加载该页面';
+    var ep = document.getElementById('gPvErrPath');
+    if (ep) ep.textContent = (pvCurrent && pvCurrent.file) ? pvCurrent.file : '';
     pvErr.classList.add('on');
   }
   function pvClearErr() { pvErr.classList.remove('on'); }
@@ -799,15 +865,21 @@ body { overflow: hidden; display: flex; flex-direction: column; }
     pvCurrent = c;
     pvClearErr(); pvEmpty.classList.remove('on');
     pvPath.textContent = c.file;
-    try { localStorage.setItem('html-gen:graph:sel', c.id); } catch (e) {}
+    S.sel = c.id; saveState();
     clearTimeout(pvTimer);
+    pvFrame.classList.remove('ready');
+    setPvLoading(true);
     var loaded = false;
+    var done = function() {
+      pvFrame.classList.add('ready'); setPvLoading(false);
+    };
     var onLoad = function() {
       if (loaded) return; loaded = true;
       clearTimeout(pvTimer);
       pvFrame.removeEventListener('load', onLoad);
       var pr = probeFile(c.file);
-      if (pr) pr.then(function(ok) { if (!ok) pvShowErr('页面无法加载（HTTP 非 2xx 或网络错误）'); });
+      if (pr) pr.then(function(ok) { if (!ok) pvShowErr('页面无法加载（HTTP 非 2xx 或网络错误）'); else done(); });
+      else done();
     };
     pvFrame.addEventListener('load', onLoad);
     pvFrame.src = c.file;
@@ -828,6 +900,7 @@ body { overflow: hidden; display: flex; flex-direction: column; }
     view.ty = my - (my - view.ty) * k;
     view.scale = ns;
     applyView();
+    touchView();
   }
   function applyZoomLock() {
     var b = document.getElementById('gZoomLockBtn');
@@ -837,6 +910,7 @@ body { overflow: hidden; display: flex; flex-direction: column; }
     b.title = zoomLocked ? '锁定缩放（滚轮缩放已禁用，点击解锁）' : '解锁缩放（滚轮缩放已启用，点击锁定）';
   }
   function fitView() {
+    userView = false; S.view = null;
     if (!model || !model.comps.length) { view.scale = 1; view.tx = 0; view.ty = 0; applyView(); return; }
     var w = nodeW(), h = nodeH();
     var x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
@@ -850,6 +924,7 @@ body { overflow: hidden; display: flex; flex-direction: column; }
     var pad = 40;
     var sc = Math.min(1, Math.min((sw - pad * 2) / Math.max(1, x2 - x1), (sh - pad * 2) / Math.max(1, y2 - y1)));
     sc = Math.max(0.35, Math.min(2.2, sc));
+    if (isMobile()) sc = Math.min(1, Math.max(0.72, sc));   /* 移动端不让节点小到不可读 */
     view.scale = sc;
     view.tx = (sw - (x2 - x1) * sc) / 2 - x1 * sc;
     view.ty = (sh - (y2 - y1) * sc) / 2 - y1 * sc;
@@ -875,7 +950,7 @@ body { overflow: hidden; display: flex; flex-direction: column; }
       if (!dragging) return;
       dragging = false;
       stage.style.cursor = '';
-      if (moved) { /* 拖拽结束不改选中 */ }
+      if (moved) { touchView(); }   /* 拖拽结束才写 state，避免每帧落盘 */
     });
     stage.addEventListener('wheel', function(e) {
       if (zoomLocked) return;
@@ -890,6 +965,7 @@ body { overflow: hidden; display: flex; flex-direction: column; }
       view.ty = my - (my - view.ty) * k;
       view.scale = ns;
       applyView();
+      touchView();
     }, { passive: false });
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') { sel = null; hideDetail(); renderAll(); }
@@ -934,8 +1010,9 @@ body { overflow: hidden; display: flex; flex-direction: column; }
   }
 
   /* ── 初始化 ── */
+  loadState();
   if (layoutCfg().split) mainEl.classList.add('split');
-  zoomLocked = !!layoutCfg().zoomLock;
+  zoomLocked = (S.zoomLocked !== null) ? !!S.zoomLocked : !!layoutCfg().zoomLock;
   applyZoomLock();
   if (layoutCfg().detail === false) {
     detailEl.hidden = true;
@@ -947,14 +1024,35 @@ body { overflow: hidden; display: flex; flex-direction: column; }
   renderLegend();
   renderFooter();
   renderParent();
+  if (S.hdrHidden) {
+    var hdr0 = document.querySelector('.g-header'), hb0 = document.getElementById('gHdrBtn');
+    if (hdr0 && hb0) { hdr0.classList.add('min'); hb0.textContent = '展开标题栏'; hb0.setAttribute('aria-pressed', 'true'); }
+  }
+  if (S.stageHidden && layoutCfg().split) {
+    mainEl.classList.add('stage-hidden');
+    var sb0 = document.getElementById('gStageBtn');
+    if (sb0) { sb0.textContent = '展开图谱'; sb0.setAttribute('aria-pressed', 'true'); }
+  }
+  sel = (S.sel && model.byId[S.sel]) ? S.sel : null;
   renderAll();
-  fitView();
+  if (S.view && !isMobile()) { view = S.view; userView = true; applyView(); }
+  else fitView();
+  /* 恢复上次选中项：PC 回填预览；移动端只恢复选中态、不自动拉取预览（省首屏流量） */
+  if (sel) {
+    if (layoutCfg().split) {
+      if (isMobile()) {
+        pvEmpty.textContent = '点击拓扑节点加载对应 HTML 预览。'; pvEmpty.classList.add('on');
+      } else if (model.byId[sel].file) {
+        loadPreview(model.byId[sel]);
+      }
+    }
+  }
 
-  document.getElementById('gFitBtn').addEventListener('click', function() { fitView(); });
+  document.getElementById('gFitBtn').addEventListener('click', function() { fitView(); saveState(); });
   document.getElementById('gZoomInBtn').addEventListener('click', function() { zoomBy(1.2); });
   document.getElementById('gZoomOutBtn').addEventListener('click', function() { zoomBy(1 / 1.2); });
   document.getElementById('gZoomLockBtn').addEventListener('click', function() {
-    zoomLocked = !zoomLocked; applyZoomLock();
+    zoomLocked = !zoomLocked; applyZoomLock(); S.zoomLocked = zoomLocked; saveState();
   });
   /* 标题栏收起 / 展开 */
   (function() {
@@ -965,6 +1063,8 @@ body { overflow: hidden; display: flex; flex-direction: column; }
       var on = hdr.classList.toggle('min');
       btn.textContent = on ? '展开标题栏' : '收起标题栏';
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      S.hdrHidden = on; saveState();
+      if (!userView) setTimeout(fitView, 0);
     });
   })();
   /* split 时：收起图谱（预览铺满） */
@@ -977,6 +1077,7 @@ body { overflow: hidden; display: flex; flex-direction: column; }
       var on = mainEl.classList.toggle('stage-hidden');
       btn.textContent = on ? '展开图谱' : '收起图谱';
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      S.stageHidden = on; saveState();
     });
   })();
   /* 被 iframe 嵌入时：新页签打开本页 */
@@ -1009,17 +1110,27 @@ body { overflow: hidden; display: flex; flex-direction: column; }
   document.getElementById('gPvErrRetry').addEventListener('click', pvRetry);
   document.getElementById('gPvErrOpen').addEventListener('click', pvOpen);
   document.getElementById('gPvErrIgnore').addEventListener('click', function() { pvClearErr(); pvEmpty.classList.add('on'); });
-  window.addEventListener('resize', function() { /* 保持当前视图，不自动 fit */ });
+  document.getElementById('gPvErrCopy').addEventListener('click', function() {
+    var txt = (pvCurrent && pvCurrent.file) || '';
+    if (txt) copyText(txt, '路径已复制', '复制失败，请手动选中路径复制');
+  });
+  var rsTimer = 0;
+  window.addEventListener('resize', function() {
+    clearTimeout(rsTimer);
+    rsTimer = setTimeout(function() { if (!userView) fitView(); }, 160);
+  });
+  /* 操作提示：3.5s 后自动淡出，避免长期遮挡 */
+  setTimeout(function() {
+    var h = document.querySelector('.g-hint');
+    if (h && !userView) h.classList.add('dim');
+  }, 3500);
 
   /* ── split 分栏拖拽记忆 ── */
   (function() {
     if (!layoutCfg().split) return;
     var handle = document.getElementById('gPvResize');
     var dragging = false;
-    try {
-      var saved = localStorage.getItem('html-gen:graph:split');
-      if (saved) previewEl.style.width = saved;
-    } catch (e) {}
+    if (S.split) previewEl.style.width = S.split;
     handle.addEventListener('mousedown', function(e) { e.preventDefault(); dragging = true; });
     document.addEventListener('mousemove', function(e) {
       if (!dragging) return;
@@ -1030,7 +1141,7 @@ body { overflow: hidden; display: flex; flex-direction: column; }
     document.addEventListener('mouseup', function() {
       if (dragging) {
         dragging = false;
-        try { localStorage.setItem('html-gen:graph:split', previewEl.style.width); } catch (e) {}
+        S.split = previewEl.style.width; saveState();
       }
     });
   })();

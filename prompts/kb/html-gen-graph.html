@@ -535,7 +535,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>html-gen-graph</h1>
-      <div class="meta">字数: 1,243 · 阅读约 4 分钟<span class="meta-path"> · 路径: <code>html-gen-graph.md</code></span></div>
+      <div class="meta">字数: 1,322 · 阅读约 4 分钟<span class="meta-path"> · 路径: <code>html-gen-graph.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><h2 id="概述">概述</h2>
 <p>E 型拓扑图把依赖关系数据（JSON）渲染为自包含单文件页：<strong>列分层拓扑</strong>（HTML 节点 + SVG 贝塞尔边 + 分组框）+ 节点交互（选中高亮 / 详情抽屉 / 打开链接 / 跨图 drilldown）+ 可再生布局 + 可选<strong>运行时取数（live）</strong>。数据规范对齐 archify <code>architecture</code> schema 的兼容子集（<code>components</code> / <code>connections</code> / <code>boundaries</code> / <code>meta</code> / <code>layout</code>，外加 <code>live</code>）。</p>
@@ -672,7 +672,15 @@ html-gen graph -d data.json --data-url /api/topology --interval 60 -o graph.html
 </tr>
 <tr>
 <td>预览栏</td>
-<td>复制路径 · 新页签 · 重试</td>
+<td>复制路径 · 新页签 · 重试（错误卡另有 复制路径 / 忽略并继续）</td>
+</tr>
+<tr>
+<td>状态</td>
+<td>选中/缩放平移/标题栏收起/收起图谱/分栏/缩放锁 写 <code>localStorage</code>（<code>html-gen:graph:state</code>），刷新还原；PC 还原回填预览</td>
+</tr>
+<tr>
+<td>移动端</td>
+<td>≤900px 上下布局、不自动拉预览（只还原选中态）；≤480px 图例只留色点</td>
 </tr>
 <tr>
 <td>空白拖拽</td>
