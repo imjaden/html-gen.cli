@@ -49,8 +49,12 @@ class TestGraphInteract(unittest.TestCase):
     def setUp(self):
         self.driver.set_window_size(1440, 900)
 
-    def _open(self, path, wait_sel='.g-node'):
+    def _open(self, path, wait_sel='.g-node', fresh=True):
         self.driver.get('file://' + str(path))
+        if fresh:
+            # 同一 file:// 源共享 localStorage ⇒ 每个用例先清 state，避免上个用例的选中/缩放残留
+            self.driver.execute_script("try { localStorage.clear(); } catch (e) {}")
+            self.driver.get('file://' + str(path))
         deadline = time.time() + 5
         while time.time() < deadline:
             if self.driver.find_elements(By.CSS_SELECTOR, wait_sel):
@@ -310,6 +314,82 @@ class TestGraphInteract(unittest.TestCase):
         self.assertTrue(self.driver.find_elements(By.ID, 'gPvCopyBtn'), '预览栏应有「复制路径」')
         # 非 iframe 场景「新页签(本页)」按钮应隐藏
         self.assertEqual(self.driver.find_element(By.ID, 'gSelfTabBtn').get_attribute('hidden'), 'true')
+
+
+    # ── CL082: 对齐旧 shortcut 页 UX 约定 ───────────────────────
+    def test_17_state_persisted_and_restored(self):
+        self._open(self.split)
+        target = Path(self.tmp) / 'graph-guide.html'
+        target.write_text('<!doctype html><meta charset="utf-8"><h1>stub</h1>', encoding='utf-8')
+        self.driver.find_element(By.CSS_SELECTOR, '.g-node[data-id="sc-gather"]').click()
+        time.sleep(0.5)
+        self.driver.find_element(By.ID, 'gZoomInBtn').click()
+        time.sleep(0.45)   # touchView 去抖 250ms
+        lab = self.driver.find_element(By.ID, 'gZoomVal').text
+        self.driver.find_element(By.ID, 'gHdrBtn').click()
+        time.sleep(0.25)
+        # 重新打开（不清 state）：缩放/标题栏/选中/预览都应还原
+        self._open(self.split, fresh=False)
+        time.sleep(0.5)
+        self.assertEqual(self.driver.find_element(By.ID, 'gZoomVal').text, lab)
+        self.assertIn('min', self.driver.find_element(By.CSS_SELECTOR, '.g-header').get_attribute('class') or '')
+        self.assertTrue(self.driver.find_elements(By.CSS_SELECTOR, '.g-node.sel[data-id="sc-gather"]'))
+        self.assertTrue(self.driver.find_element(By.ID, 'gPvFrame').get_attribute('src').endswith('graph-guide.html'))
+
+    def test_18_mobile_restores_selection_without_autoload(self):
+        self.driver.set_window_size(430, 800)
+        self._open(self.split)
+        target = Path(self.tmp) / 'graph-guide.html'
+        target.write_text('<!doctype html><meta charset="utf-8"><h1>stub</h1>', encoding='utf-8')
+        self.driver.find_element(By.CSS_SELECTOR, '.g-node[data-id="sc-gather"]').click()
+        time.sleep(0.5)
+        self._open(self.split, fresh=False)
+        time.sleep(0.4)
+        self.assertTrue(self.driver.find_elements(By.CSS_SELECTOR, '.g-node.sel'), '移动端应恢复选中态')
+        cls = self.driver.find_element(By.ID, 'gPvEmpty').get_attribute('class') or ''
+        self.assertIn('on', cls, '移动端不自动拉预览，显示空态提示')
+        src = self.driver.find_element(By.ID, 'gPvFrame').get_attribute('src') or ''
+        self.assertFalse(src.endswith('graph-guide.html'), '移动端首屏不应自动加载预览')
+
+    def test_19_preview_loading_overlay_and_ready_fade(self):
+        self._open(self.split)
+        target = Path(self.tmp) / 'graph-guide.html'
+        target.write_text('<!doctype html><meta charset="utf-8"><h1>stub</h1>', encoding='utf-8')
+        self.driver.find_element(By.CSS_SELECTOR, '.g-node[data-id="sc-gather"]').click()
+        time.sleep(0.7)
+        cls = self.driver.find_element(By.ID, 'gPvFrame').get_attribute('class') or ''
+        self.assertIn('ready', cls, 'iframe load 后应加 ready 淡入')
+        self.assertNotIn('on', self.driver.find_element(By.ID, 'gPvLoading').get_attribute('class') or '')
+        self.assertTrue(self.driver.find_elements(By.CSS_SELECTOR, '#gPvLoading .g-spin'), '应有 spinner 过渡层')
+
+    def test_20_narrow_screen_legend_dots_only_and_mobile_fit(self):
+        # headless Chrome 最小窗宽 500 ⇒ 用 CDP 设备度量模拟 420 宽
+        self.driver.execute_cdp_cmd('Emulation.setDeviceMetricsOverride',
+                                    {'width': 420, 'height': 780, 'deviceScaleFactor': 1, 'mobile': True})
+        try:
+            self._open(self.demo)
+            fs = self.driver.execute_script(
+                "return getComputedStyle(document.querySelector('#gLegend .g-chip')).fontSize;")
+            self.assertEqual(fs, '0px', '≤480px 图例只留色点')
+            pct = int(self.driver.find_element(By.ID, 'gZoomVal').text.rstrip('%'))
+            self.assertGreaterEqual(pct, 72, '移动端 fit 不应把节点缩到不可读')
+        finally:
+            self.driver.execute_cdp_cmd('Emulation.clearDeviceMetricsOverride', {})
+
+    def test_21_fileless_node_empty_tip(self):
+        import json
+        data = {'components': [{'id': 'a', 'type': 'frontend', 'label': 'A 无产出'}],
+                'layout': {'split': True}}
+        src = Path(self.tmp) / 'split-nofile.json'
+        src.write_text(json.dumps(data, ensure_ascii=False), encoding='utf-8')
+        out = Path(self.tmp) / 'split-nofile.html'
+        r = subprocess.run([sys.executable, str(GEN), 'graph', '-d', str(src), '-o', str(out)],
+                           cwd=str(PROJECT), capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self._open(out)
+        self.driver.find_element(By.CSS_SELECTOR, '.g-node[data-id="a"]').click()
+        time.sleep(0.25)
+        self.assertIn('没有可预览', self.driver.find_element(By.ID, 'gPvEmpty').text)
 
 
 if __name__ == '__main__':

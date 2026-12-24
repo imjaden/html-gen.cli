@@ -157,6 +157,7 @@ Badge 彩色标记 (知道/理解/能讲/能输出, 4 色方案) ✅ — templat
 节点选中高亮整条链路 (上游∪下游节点与连线) + 其余置灰 + Esc 取消 ✅ — templates/layout-graph.html
 交互开关: layout.detail (详情浮层可关) / layout.zoomLock (默认锁滚轮) ✅ — templates/layout-graph.html
 缩放控件 (锁定/−/%/+) + 头部「收起标题栏」「收起图谱」(split)「新页签」(iframe 嵌入时) + 预览栏「复制路径」 ✅ — templates/layout-graph.html
+状态持久化 (选中/缩放/标题栏/收起图谱/分栏/缩放锁 → localStorage 刷新还原) + 预览 spinner 淡入 + 移动端不自动拉预览 + ≤480px 图例只留色点 ✅ — templates/layout-graph.html
 详情抽屉 (detail markdown 构建期渲染; explanation 纯文本兜底) + sources ✅ — templates/layout-graph.html
 跨图 drilldown (href / drilldowns 新页签; parentHref 头部「← 返回」) ✅ — templates/layout-graph.html
 缩放 0.35-2.2 / 拖拽平移 / 重置视图 (0 键) ✅ — templates/layout-graph.html
