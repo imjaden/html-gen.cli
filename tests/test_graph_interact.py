@@ -406,6 +406,9 @@ class TestGraphInteract(unittest.TestCase):
         self.driver.find_element(By.CSS_SELECTOR, '.g-node[data-id="sc-gather"]').click()
         time.sleep(0.35)
         self.assertFalse(self.driver.find_elements(By.CSS_SELECTOR, '.g-node.sel'))
+        # 去选当刻右栏也应回到空态（不留旧预览）
+        self.assertIn('on', self.driver.find_element(By.ID, 'gPvEmpty').get_attribute('class') or '')
+        self.assertEqual(self.driver.find_element(By.ID, 'gPvFrame').get_attribute('src'), 'about:blank')
         self._open(self.split, fresh=False)
         time.sleep(0.3)
         self.assertFalse(self.driver.find_elements(By.CSS_SELECTOR, '.g-node.sel'), '去选后刷新不应再恢复选中')

@@ -519,7 +519,12 @@ body { overflow: hidden; display: flex; flex-direction: column; }
     } else {
       hideDetail();
       S.sel = null; saveState();
-      if (layoutCfg().split) pvEmpty.textContent = EMPTY_TIP;
+      if (layoutCfg().split) {
+        pvClearErr(); setPvLoading(false);
+        pvCurrent = null; pvPath.textContent = '—';
+        pvFrame.classList.remove('ready'); pvFrame.src = 'about:blank';
+        pvEmpty.textContent = EMPTY_TIP; pvEmpty.classList.add('on');
+      }
     }
   }
 
