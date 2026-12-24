@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.19+tpl9745ed16">
+<meta name="generator" content="html-gen v3.19+tpl5a47584a">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>E 型拓扑图 · 分栏预览演示</title>
@@ -766,7 +766,13 @@ body { overflow: hidden; display: flex; flex-direction: column; }
   }
 
   function selectNode(id, openDetail) {
-    sel = (sel === id) ? null : id;
+    var same = (sel === id);
+    /* 已选但预览还没加载（移动端还原选中态 / 刷新后）：首点按「加载预览」处理，不当作去选 */
+    if (same && layoutCfg().split && model.byId[id] && model.byId[id].file && pvCurrent !== model.byId[id]) {
+      loadPreview(model.byId[id]);
+      return;
+    }
+    sel = same ? null : id;
     renderAll();
     if (sel) {
       if (openDetail && layoutCfg().detail !== false) showDetail(model.byId[sel]);
@@ -778,6 +784,7 @@ body { overflow: hidden; display: flex; flex-direction: column; }
       }
     } else {
       hideDetail();
+      S.sel = null; saveState();
       if (layoutCfg().split) pvEmpty.textContent = EMPTY_TIP;
     }
   }
@@ -1122,7 +1129,7 @@ body { overflow: hidden; display: flex; flex-direction: column; }
   /* 操作提示：3.5s 后自动淡出，避免长期遮挡 */
   setTimeout(function() {
     var h = document.querySelector('.g-hint');
-    if (h && !userView) h.classList.add('dim');
+    if (h) h.classList.add('dim');
   }, 3500);
 
   /* ── split 分栏拖拽记忆 ── */
