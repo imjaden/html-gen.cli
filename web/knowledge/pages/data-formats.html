@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<!-- hm-docs-src-sha256: cd41e0c8200910fb9865187be23799cc5633b7e0fcc0df2a52bdff85f56d6960 -->
+<!-- hm-docs-src-sha256: 748544ef6ea36b7914060c1d9f1cda395e199ff56c491f84cd8c295014a30622 -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.17+tpl149e036c">
+<meta name="generator" content="html-gen v3.18+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>数据格式</title>
@@ -537,7 +537,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>数据格式</h1>
-      <div class="meta">字数: 637 · 阅读约 2 分钟<span class="meta-path"> · 路径: <code>data-formats.md</code></span></div>
+      <div class="meta">字数: 868 · 阅读约 3 分钟<span class="meta-path"> · 路径: <code>data-formats.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><blockquote><div class="bq-line">由 <code>AGENTS.md</code> 外移（HTML-GEN-CL023）：细则只在本文件维护，<code>AGENTS.md</code> 只留指针，两处不重复同一段文本。</div></blockquote>
 <h2 id="数据格式">数据格式</h2>
@@ -583,7 +583,27 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <p>输出目标：结构化 dict 顶层可带 <code>"output"</code>（渲染目标；仅 data 文件识别，groups 文件忽略；CLI <code>-o</code> 覆盖；均无 → 中断 exit 1）</p>
 <h3 id="groups-输入-json-数组">groups 输入（JSON 数组）</h3>
 <blockquote><div class="bq-line">类目键见 <code>html-gen help knowledge</code> 的「groups 类目键」段。</div></blockquote>
-<pre><code class="language-json">[{"key": "类目key", "label": "显示名", "icon": "🏢"}]</code></pre></div>
+<pre><code class="language-json">[{"key": "类目key", "label": "显示名", "icon": "🏢"}]</code></pre>
+<h3 id="graph-输入-json-对象">graph 输入（JSON 对象）</h3>
+<blockquote><div class="bq-line">顶层键 / meta / layout / components / connections / boundaries / live 的键名与默认值见 <code>html-gen help graph</code> 的键规范段。</div></blockquote>
+<pre><code class="language-json">{
+  "meta": {"title": "依赖拓扑", "subtitle": "…", "parentHref": "index.html"},
+  "layout": {"mode": "auto", "gapX": 74, "gapY": 27, "nodeW": 176, "nodeH": 56, "split": false},
+  "components": [
+    {"id": "sc", "type": "frontend", "label": "Shortcut 实例", "sublabel": "入口", "tag": "SC",
+     "detail": "**markdown**", "href": "detail.html", "col": 0},
+    {"id": "out", "type": "database", "label": "身体健康报告", "file": "render/daily-report.html"}
+  ],
+  "connections": [{"from": "sc", "to": "out", "label": "加载", "variant": "dashed"}],
+  "boundaries": [{"label": "Shortcut 层", "wraps": ["sc"]}],
+  "live": {"url": "/api/topology", "intervalMs": 60000, "etag": true, "rowKey": "id", "mode": "merge"}
+}</code></pre>
+<ul>
+<li>位置优先级：<code>pos</code>（<code>[x, y]</code> px）&gt; <code>col</code>/<code>row</code>（整数）&gt; 自动 <strong>Kahn 分层</strong>（入度 0 = 第 0 列）；环上节点须显式 <code>col</code></li>
+<li>校验（exit 2）：<code>from</code>/<code>to</code> 或 <code>boundaries.wraps</code> 指向不存在的 id、缺 <code>id</code>/<code>type</code>/<code>label</code>、id 重复、回环、<code>pos</code> 非两数字；未知键 → stderr 告警（<code>--strict</code> 转 exit 2）</li>
+<li><code>live</code>（可选）：<code>url</code> 缺省 = 纯静态页（不注入刷新引擎）；<code>mode</code> = <code>merge</code>（按 <code>rowKey</code> 对账）| <code>replace</code></li>
+<li>输出目标三态：CLI <code>-o</code> &gt; JSON 顶层 <code>output</code> &gt; 中断 exit 1</li>
+</ul></div>
   </div>
 </div>
 <script>

@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "count": 78,
+  "count": 82,
   "demos": [
     {
       "name": "chaitin-business-model",
@@ -337,7 +337,7 @@
     },
     {
       "name": "demos-index",
-      "title": "HG 案例索引 · v3.17",
+      "title": "HG 案例索引 · v3.18",
       "type": "table",
       "entry": "demos-index.html",
       "featured": true,
@@ -500,6 +500,42 @@
       "type": "knowledge",
       "entry": "drama.html",
       "featured": true,
+      "referenced": false,
+      "referenced_by": []
+    },
+    {
+      "name": "graph-demo",
+      "title": "E 型拓扑图演示 · Shortcut 依赖关系",
+      "type": "graph",
+      "entry": "graph-demo.html",
+      "featured": false,
+      "referenced": false,
+      "referenced_by": []
+    },
+    {
+      "name": "graph-detail",
+      "title": "产出详情图 · 身体健康报告",
+      "type": "graph",
+      "entry": "graph-detail.html",
+      "featured": false,
+      "referenced": false,
+      "referenced_by": []
+    },
+    {
+      "name": "graph-guide",
+      "title": "🧩 拓扑图（模板E）",
+      "type": "doc",
+      "entry": "graph-guide.html",
+      "featured": false,
+      "referenced": false,
+      "referenced_by": []
+    },
+    {
+      "name": "graph-split-demo",
+      "title": "E 型拓扑图 · 分栏预览演示",
+      "type": "graph",
+      "entry": "graph-split-demo.html",
+      "featured": false,
       "referenced": false,
       "referenced_by": []
     },

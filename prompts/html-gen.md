@@ -3,7 +3,7 @@
 
 ## 概述
 
-`html-gen` 是一个零依赖 Python CLI 工具，将 Markdown/JSON 数据注入 HTML 模板，输出自包含单文件 HTML。深色主题，4 种模板类型。
+`html-gen` 是一个零依赖 Python CLI 工具，将 Markdown/JSON 数据注入 HTML 模板，输出自包含单文件 HTML。深色主题，5 种模板类型（A/B/C/D + E 型拓扑图）。
 
 ## 四型总览
 
@@ -13,8 +13,10 @@
 | B 型 · 文档阅读 | `layout-doc.html` | `doc` | Markdown | 分析报告、技术文档、长文阅读 |
 | C 型 · 知识库 | `layout-knowledge.html` | `knowledge` | JSON 条目+类目 | 知识库、面试准备、项目 Wiki |
 | D 型 · 幻灯片 | `layout-slide.html` | `slide` | Markdown | 课件演示、会议分享、分段阅读 |
+| E 型 · 拓扑图 | `layout-graph.html` | `graph` | JSON 关系数据 | 依赖关系、拓扑导航、跨图下钻、live 拓扑 |
 
 > A 型表格的详细列配置、操作按钮、Tab 过滤等高级功能参见 `html-gen-table` skill。
+> E 型拓扑图的字段表 / 交互 / live 约定参见 `html-gen-graph` skill 与 `html-gen help graph`。
 
 ## CLI 命令
 
@@ -32,6 +34,10 @@ html-gen table -d data.json [--title "标题"] [-o index.html]
 
 # C 型 — JSON → 知识库
 html-gen knowledge -d data.json [-g groups.json] [--title "标题"] [--welcome "欢迎语"] [-o kb.html]
+
+# E 型 — JSON → 拓扑图（可选运行时取数）
+html-gen graph -d data.json [-o graph.html] [--strict]
+html-gen graph -d data.json --data-url /api/topology --interval 60 -o graph.html
 ```
 
 输出均为自包含单文件 HTML（CSS 内联，零外部依赖）。
@@ -253,6 +259,32 @@ html-gen knowledge -d data.json -g groups.json --title "知识库" --welcome "�
 - **`⌘F` 归浏览器 / `Ctrl+F` 开面板**：模板不拦截原生查找；Ctrl+F 幂等打开并聚焦输入框；两条搜索互不冲突
 - **复制路径**：标题右侧 ⧉（中文参数解码为原文）；切页签回根页；`?view=root` 强制根页
 
+## E 型 · 拓扑图 (graph)
+
+**输入**: JSON 关系数据（`components` / `connections` / `boundaries`，字段对齐 archify `architecture` schema 的兼容子集）  
+**输出**: 列分层拓扑（HTML 节点 + SVG 贝塞尔边 + 分组框）+ 节点交互 + 可选 live 刷新
+
+### 最小数据
+
+```json
+{
+  "components": [
+    {"id": "sc", "type": "frontend", "label": "Shortcut 实例", "sublabel": "入口", "detail": "**说明**"},
+    {"id": "out", "type": "database", "label": "报告产出", "file": "render/daily-report.html"}
+  ],
+  "connections": [{"from": "sc", "to": "out", "label": "加载", "variant": "dashed"}],
+  "boundaries": [{"label": "Shortcut 层", "wraps": ["sc"]}]
+}
+```
+
+- 节点必填 `id`/`type`/`label`；`type` ∈ frontend/backend/database/cloud/security/messagebus/external
+- 位置：`pos` `[x,y]` > `col`/`row` > 自动 **Kahn 分层**；有向环须显式 `col`（否则 exit 2）
+- 交互：点节点高亮入出链 + 开详情抽屉（`detail` markdown 构建期渲染）；`href`/`drilldowns` 跨图；滚轮缩放 + 拖拽平移；`0` 重置视图
+- `layout.split: true`：右栏 iframe 预览 `file` 节点（8s 看门狗 + 错误卡 + 重试/新页签/忽略）
+- `live`: `{"url","intervalMs","etag","rowKey","mode"}`（`merge` 对账保选中/视口；页脚写最近一次 fetch 时刻）；无 `live.url` 为纯静态页
+
+完整键表见 `html-gen help graph`；详见 `html-gen-graph` skill。
+
 ## AI 工作流程
 
 当用户要求生成 HTML 页面时：
@@ -306,6 +338,7 @@ Markdown 图片语法 `![alt](url)` 不解析。用 `<img src="...">` 代替。
 
 
 ## 变更记录
+- v3.4.0 (2026-12-24): 新增 **E 型 · 拓扑图（graph）**：`layout-graph.html` + `html-gen graph`（校验/分层布局/详情/drilldown/split 预览/live 取数）
 - v2.7.0 (2026-09-12): prompt --site 28→31 文件（新增 github-issue-feedback skill 挂载: 跨项目 Issue 数据反馈闭环规范）
 - v2.6.0 (2026-09-10): table 专属 `--feedback-repo`（GitHub Issue 反馈通道 + scripts/countries-issue-sync.py 数据反馈闭环）
 - v3.2.0 (2026-11-28): 门户定名 **HG Prompt**（`all.md` → `# HG Prompt 合集`）+ knowledge 规范补「内部分发（不同 Agent 接入）」

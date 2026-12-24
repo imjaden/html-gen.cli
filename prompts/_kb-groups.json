@@ -20,6 +20,11 @@
     "icon": "🖼"
   },
   {
+    "key": "graph",
+    "label": "拓扑图（模板E）",
+    "icon": "🧩"
+  },
+  {
     "key": "cli",
     "label": "通用 CLI",
     "icon": "🛠️"

@@ -124,6 +124,30 @@
       "文档链接": "<a href=\"table-guide.html\" target=\"_blank\" rel=\"noopener\">table-guide.html ↗</a>"
     },
     {
+      "标题": "<a href=\"graph-demo.html\" target=\"_blank\" rel=\"noopener\" onclick=\"event.stopPropagation()\">E 模板 · 拓扑图 · 功能演示</a>",
+      "模板": "拓扑图（模板E）",
+      "场景": "演示性",
+      "文档链接": "<a href=\"graph-demo.html\" target=\"_blank\" rel=\"noopener\">graph-demo.html ↗</a>"
+    },
+    {
+      "标题": "<a href=\"graph-detail.html\" target=\"_blank\" rel=\"noopener\" onclick=\"event.stopPropagation()\">产出详情图 · 身体健康报告</a>",
+      "模板": "拓扑图（模板E）",
+      "场景": "案例型",
+      "文档链接": "<a href=\"graph-detail.html\" target=\"_blank\" rel=\"noopener\">graph-detail.html ↗</a>"
+    },
+    {
+      "标题": "<a href=\"graph-guide.html\" target=\"_blank\" rel=\"noopener\" onclick=\"event.stopPropagation()\">E 模板 · 拓扑图</a>",
+      "模板": "拓扑图（模板E）",
+      "场景": "说明文档",
+      "文档链接": "<a href=\"graph-guide.html\" target=\"_blank\" rel=\"noopener\">graph-guide.html ↗</a>"
+    },
+    {
+      "标题": "<a href=\"graph-split-demo.html\" target=\"_blank\" rel=\"noopener\" onclick=\"event.stopPropagation()\">E 型拓扑图 · 分栏预览演示</a>",
+      "模板": "拓扑图（模板E）",
+      "场景": "案例型",
+      "文档链接": "<a href=\"graph-split-demo.html\" target=\"_blank\" rel=\"noopener\">graph-split-demo.html ↗</a>"
+    },
+    {
       "标题": "<a href=\"hermes-profile-skills-list.html\" target=\"_blank\" rel=\"noopener\" onclick=\"event.stopPropagation()\">Hermes Skills 列表</a>",
       "模板": "表格（模板A）",
       "场景": "功能性",

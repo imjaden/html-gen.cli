@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<!-- hm-docs-src-sha256: 4052c1dd1254dc0f2d98ea6669b2dc18b0d142b2faba62159369238999ff33c2 -->
+<!-- hm-docs-src-sha256: f21526be8a5cdd71a7cba3d032bedaabd23c04b1d23d8a56b183a50389b1d042 -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.17+tpl149e036c">
+<meta name="generator" content="html-gen v3.18+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>功能清单</title>
@@ -537,12 +537,12 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>功能清单</h1>
-      <div class="meta">字数: 5,072 · 阅读约 17 分钟<span class="meta-path"> · 路径: <code>features.md</code></span></div>
+      <div class="meta">字数: 5,423 · 阅读约 18 分钟<span class="meta-path"> · 路径: <code>features.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><blockquote><div class="bq-line">IRIS v1.0 格式。每行 <code>{功能描述} {状态标记} — {关联文档/产出}</code></div><div class="bq-line"><strong>键规范单一事实源</strong>: 数据契约键（列属性 / 列类型 / options / Tab / actions / videos / item / groups / 数据源 / URL 状态 / CLI 参数）<strong>只在</strong> <code>html-gen help ＜type＞</code>（实现: <code>html-gen.py</code> 的 <code>TEMPLATE_CONTRACT</code>）中枚举。本文档记录<strong>能力与输入形态</strong>，不再复制键表 —— 复制即漂移（CL013 起因）。</div></blockquote>
 <h2 id="cli-命令">CLI 命令</h2>
 <h3 id="主命令组-html-gen-cli">主命令组 (html-gen CLI)</h3>
-<p>html-gen doc — Markdown 转 B 型文档 (frontmatter 自动剥离) ✅ — templates/layout-doc.html html-gen doc --metadata / --title / --subtitle — 页面标题与元信息 ✅ — html-gen help doc html-gen slide — Markdown 转 D 型幻灯片 (h2 分页) ✅ — templates/layout-slide.html html-gen table — JSON 转 A 型数据表格 ✅ — templates/layout-table.html html-gen table --feedback-repo — GitHub Issue 反馈通道开关 (table 专属, 默认不注入) ✅ — html-gen help table html-gen prompt github-issue-feedback — GitHub Issue 反馈通道接入规范 skill (跨项目复用: 表单/配置/脚本/安全红线) ✅ — skills/github-issue-feedback/SKILL.md html-gen knowledge — JSON 转 C 型知识库 (类目自动推导 / --groups 覆盖) ✅ — templates/layout-knowledge.html html-gen help — 显示帮助 ✅ — html-gen.py html-gen help &lt;topic&gt; — 按主题显示帮助 (doc/slide/table/knowledge/prompt/demo) ✅ — html-gen.py <strong>CLI 参数 (四渲染子命令)</strong> — 长形 flag 清单 / 默认值 / env 兜底 / 「显式空串禁用」约定 ✅ — <code>html-gen help ＜type＞</code> 的「CLI 参数」段</p>
+<p>html-gen doc — Markdown 转 B 型文档 (frontmatter 自动剥离) ✅ — templates/layout-doc.html html-gen doc --metadata / --title / --subtitle — 页面标题与元信息 ✅ — html-gen help doc html-gen slide — Markdown 转 D 型幻灯片 (h2 分页) ✅ — templates/layout-slide.html html-gen table — JSON 转 A 型数据表格 ✅ — templates/layout-table.html html-gen table --feedback-repo — GitHub Issue 反馈通道开关 (table 专属, 默认不注入) ✅ — html-gen help table html-gen prompt github-issue-feedback — GitHub Issue 反馈通道接入规范 skill (跨项目复用: 表单/配置/脚本/安全红线) ✅ — skills/github-issue-feedback/SKILL.md html-gen knowledge — JSON 转 C 型知识库 (类目自动推导 / --groups 覆盖) ✅ — templates/layout-knowledge.html html-gen graph — JSON 转 E 型拓扑图 (构建期校验 + 分层布局 + 交互 + 可选 live) ✅ — templates/layout-graph.html html-gen help — 显示帮助 ✅ — html-gen.py html-gen help &lt;topic&gt; — 按主题显示帮助 (doc/slide/table/knowledge/graph/prompt/demo) ✅ — html-gen.py <strong>CLI 参数 (五渲染子命令)</strong> — 长形 flag 清单 / 默认值 / env 兜底 / 「显式空串禁用」约定 ✅ — <code>html-gen help ＜type＞</code> 的「CLI 参数」段</p>
 <h3 id="脚本工具">脚本工具</h3>
 <p>scripts/company-report.py — 公司调研报告生成器 (schema → C 型知识库) ✅ — scripts/company-research-schema.json scripts/baseline.py — 渲染基线门禁 (模板源码 + 产物 sha256 + 参数存在性钉子) ✅ scripts/backfill-table-json.py — 产物 → 数据源回填 (columns/data + 字段级差异 + legacy 保全) ✅</p>
 <hr>
@@ -556,17 +556,16 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <h3 id="templates-layout-knowledge-html-c-型知识库-593-行">templates/layout-knowledge.html (C 型知识库) — 593 行</h3>
 <p>条目 / 类目键规范 (item 7 / groups 3) ✅ — html-gen help knowledge 顶部横向标签栏 (按 group 分组, 彩色圆点, 与侧边栏标题行对齐) ✅ — templates/layout-knowledge.html 左侧章节列表 (按 section 分组, badge 标记) ✅ — templates/layout-knowledge.html 搜索面板 (⌘/Ctrl+K、Ctrl+F 与 🔍, 与 tool-nav-manager Spotlight 同构: 输入即匹配 / ↑↓←→ / Enter 打开 / Esc 关 / <code>＜mark＞</code> 高亮 / 无匹配空态) ✅ — templates/layout-knowledge.html 搜索匹配面 (条目标题 title + 副标题 section + 描述 desc + 全名 page_title + 分组; 不含 url/正文) ✅ — templates/layout-knowledge.html ⌘F 归还浏览器原生查找 / Ctrl+F 打开搜索面板 (v3.6 ⌘F 不再拦截; v3.15 Ctrl+F 开面板并聚焦输入框) ✅ — templates/layout-knowledge.html 根页菜单地图 (列 = 横向页签 / 组内一条一行纵向平铺（v3.10 前为「行 = section」）/ 格内条目 + badge / 点击直达) ✅ — templates/layout-knowledge.html 根页返回 (点 sidebar-title 回根页, 清 URL <code>item=</code> 与 localStorage) ✅ — templates/layout-knowledge.html 侧边栏折叠/展开 (48px 收起态, <code>[</code> 快捷键, 图标点击展开) ✅ — templates/layout-knowledge.html 侧边栏宽度拖拽 (200-400px, localStorage 持久化) ✅ — templates/layout-knowledge.html 侧边栏标题点击回根页 (v3.6; 复制路径迁 ⧉ 按钮: URL 解码 + Toast) ✅ — templates/layout-knowledge.html 中英双语 (🇨🇳/🇺🇸, 条目数 i18n) ✅ — templates/layout-knowledge.html 🌙/☀️ 深色/浅色主题切换 (18+ 组件覆盖) ✅ — templates/layout-knowledge.html 右上角工具栏 (语言/主题, glass-morphism) ✅ — templates/layout-knowledge.html iframe 内容加载 (条目 url 字段 → sandbox iframe) ✅ — templates/layout-knowledge.html 内联内容渲染 (条目 desc 字段 → textContent) ✅ — templates/layout-knowledge.html 欢迎面板 (首次加载 / 无选中, 类目图例) ✅ — templates/layout-knowledge.html 选中状态 localStorage 恢复 (group + item) ✅ — templates/layout-knowledge.html Badge 彩色标记 (知道/理解/能讲/能输出, 4 色方案) ✅ — templates/layout-knowledge.html</p>
 <hr>
-<h3 id="templates-layout-graph-html-e-型拓扑图-待建-cl075a-c">templates/layout-graph.html (E 型拓扑图) — 待建（CL075a–c）</h3>
-<ul>
-<li>设计方案见 <code>documents/graph-template-design-v1.0-20261224.md</code>；数据规范 = archify architecture 兼容子集 + <code>live</code> 扩展块。</li>
-<li>现状：未实现（契约/文档 075a → 模板/CLI 075b → 门禁/发布 075c）。</li>
-</ul>
+<h3 id="templates-layout-graph-html-e-型拓扑图">templates/layout-graph.html (E 型拓扑图)</h3>
+<p>键规范 (顶层键 9 / meta 5 / layout 7 / components 16 / connections 4 / boundaries 3 / live 5 / 节点类型 7 / 变更标记 4 / 交互行为 6 / CLI 参数 11) ✅ — html-gen help graph 构建期校验 (必填/引用/重复 id/回环/pos) + Kahn 拓扑分层布局 (显式 pos &gt; col/row &gt; 自动) ✅ — html-gen.py (graph_validate / graph_layout) 列分层渲染 (HTML 节点 + SVG 贝塞尔边 + 箭头 + 分组框; variant 实线/虚线) ✅ — templates/layout-graph.html 节点选中高亮入出链 + 其余置灰 + Esc 取消 ✅ — templates/layout-graph.html 详情抽屉 (detail markdown 构建期渲染; explanation 纯文本兜底) + sources ✅ — templates/layout-graph.html 跨图 drilldown (href / drilldowns 新页签; parentHref 头部「← 返回」) ✅ — templates/layout-graph.html 缩放 0.35-2.2 / 拖拽平移 / 重置视图 (0 键) ✅ — templates/layout-graph.html 分栏预览 (layout.split + 节点 file → 右栏 iframe; 8s 看门狗 + HEAD 探针 + 错误卡 + 重试/新页签/忽略 + 拖拽 + localStorage + 移动端上下) ✅ — templates/layout-graph.html 变更标记 (change added/modified/removed ghost 与 emphasis 重描边) ✅ — templates/layout-graph.html live 运行时取数 (IR live.url → 条件注入刷新引擎: 手动/定时/隐藏暂停/退避/AbortController/ETag; merge 对账保选中与视口; 页脚最近 fetch 时刻) ✅ — templates/layout-graph.html + html-gen.py (GRAPH_LIVE_JS)</p>
 <h2 id="数据格式">数据格式</h2>
 <blockquote><div class="bq-line">键规范<strong>只在</strong> <code>html-gen help ＜type＞</code>（实现: <code>html-gen.py</code> 的 <code>TEMPLATE_CONTRACT</code>）；</div><div class="bq-line">本节只记输入形态 —— 键表复制即漂移（CL013 起因）。</div></blockquote>
 <h3 id="table-输入">table 输入</h3>
 <p>键规范段 (顶层键 / 列类型 / 列属性 / Tab 属性 / 选项 / options.feedback / actions[] / videos / URL 状态 / CLI 参数) ✅ — html-gen help table 简单 JSON 数组 (向后兼容, 列名自首条推导) ✅ — html-gen.py (cmd_table) 结构化 JSON 对象 (columns/data/tabs/options + 顶层 title/subtitle/output) ✅ — html-gen.py (cmd_table) 输出目标三态 (CLI -o &gt; JSON 顶层 output &gt; 中断 exit 1) ✅ — html-gen.py (cmd_table, CL003)</p>
 <h3 id="knowledge-输入">knowledge 输入</h3>
 <p>键规范段 (item / groups / 数据源与输出目标 / CLI 参数) ✅ — html-gen help knowledge 数组 或 <code>{items|data}</code> 结构化对象 (条目键见 help) ✅ — templates/layout-knowledge.html groups JSON (类目定义, 键见 help) ✅ — templates/layout-knowledge.html 输出目标三态 (CLI -o &gt; JSON 顶层 output &gt; 中断 exit 1; 仅 data 文件识别) ✅ — html-gen.py (cmd_knowledge, CL003)</p>
+<h3 id="graph-输入">graph 输入</h3>
+<p>键规范段 (顶层键 / meta / layout / components / connections / boundaries / live / 节点类型 / 变更标记 / CLI 参数) ✅ — html-gen help graph JSON 关系数据 (components/connections/boundaries/meta/layout/live; 校验 exit 2) ✅ — html-gen.py (cmd_graph) 输出目标三态 (CLI -o &gt; JSON 顶层 output &gt; 中断 exit 1) ✅ — html-gen.py (cmd_graph) live 块 (url/intervalMs/etag/rowKey/mode; 无 url 纯静态) ✅ — templates/layout-graph.html</p>
 <h3 id="doc-slide-输入">doc/slide 输入</h3>
 <p>键规范段 (doc: URL 状态 + CLI 参数; slide: 交互行为 + CLI 参数) ✅ — html-gen help doc / html-gen help slide Markdown 文件 (.md) ✅ — html-gen.py (cmd_doc/cmd_slide) Markdown 语法子集 (块级/行内/Callout/不支持项) ✅ — html-gen help doc Markdown 预处理 (h3 标记、页码移除, 生成预处理器副本) ✅ — html-gen.py</p>
 <hr>

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<!-- hm-docs-src-sha256: 6f9aacc4608687a275f12a4a5f8c76c4de11a62ad42136ccb77ceb84c922137c -->
+<!-- hm-docs-src-sha256: 0810beb87a6d3df3db5f3c1bf715aabb96257c390f45f63b3e6ccec205b2511f -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.17+tpl149e036c">
+<meta name="generator" content="html-gen v3.18+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>协作边界</title>
@@ -537,12 +537,12 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>协作边界</h1>
-      <div class="meta">字数: 711 · 阅读约 2 分钟<span class="meta-path"> · 路径: <code>agents.md</code></span></div>
+      <div class="meta">字数: 710 · 阅读约 2 分钟<span class="meta-path"> · 路径: <code>agents.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><h2 id="always-do">Always Do</h2>
 <ul>
 <li>提交一律 path-scoped：<code>git add ＜path＞</code> + <code>git commit -q -m "type@scope: subject" --only -- ＜path＞</code>；绝不 <code>git add -A</code>。</li>
-<li>改完跑全量回归：<code>python3 -m pytest tests/ -q -n 4</code>（期望 574 passed）；调试用 <code>-n 0</code>。</li>
+<li>改完跑全量回归：<code>python3 -m pytest tests/ -q -n 4</code>（期望 607 passed）；调试用 <code>-n 0</code>。</li>
 <li>改 CLI 参数或模板键时同步三面：<code>html-gen help ＜theme＞</code> 键规范段、<code>TEMPLATE_CONTRACT</code>、<code>tests/test_help_contract.py</code>。</li>
 <li>数据/模板改动后重建产物：<code>python3 html-gen.py demo --rebuild</code>；同步脚本先 <code>--dry-run</code> 再 <code>--apply</code>；产物变更确认后跑 <code>python3 scripts/baseline.py --update</code>（CL029 门禁，<code>--check</code> 红即「改了没说」）。</li>
 <li>改本文件前先量 <code>wc -c AGENTS.md</code> ≤ 4,000B，改完跑三条自查（见 <code>### 引用与维护</code>）。</li>
@@ -569,7 +569,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <li>细则索引：<code>documents/cli-reference.md</code>（子命令 + 三层 + 核心文件表 + 跨项目依赖）/ <code>documents/templates.md</code>（模板 + Markdown 规则）/ <code>documents/data-formats.md</code>（输入格式）/ <code>documents/testing.md</code>（测试细则）/ <code>documents/directory-layout.md</code>（目录与双源漂移）。</li>
 </ul>
 <h2 id="项目概述">项目概述</h2>
-<p>零依赖 Python CLI（仅标准库）：Markdown/JSON → 自包含单文件 HTML（深色主题、中文优先）。Layer 1 <code>style-guide.css</code> → Layer 2 <code>layout-*.html</code>（<code>＜!--KEY--＞</code> 由 <code>inject()</code> 替换，CSS 内联）→ Layer 3 <code>html-gen.py</code>（doc / slide / table / knowledge / demo / prompt / help / version）。核心文件与三层细节见 <code>documents/cli-reference.md</code>。</p>
+<p>零依赖 Python CLI（仅标准库）：Markdown/JSON → 自包含单文件 HTML（深色主题、中文优先）。Layer 1 <code>style-guide.css</code> → Layer 2 <code>layout-*.html</code>（<code>＜!--KEY--＞</code> 由 <code>inject()</code> 替换，CSS 内联）→ Layer 3 <code>html-gen.py</code>（doc / slide / table / knowledge / graph / demo / prompt / help / version）。核心文件与三层细节见 <code>documents/cli-reference.md</code>。</p>
 <h2 id="代码规范">代码规范</h2>
 <ul>
 <li>只用 Python 标准库，零外部依赖；中文注释与界面消息</li>
@@ -578,8 +578,8 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 </ul>
 <h3 id="测试计数">测试计数</h3>
 <ul>
-<li>574 tests（58 文件，含 107 subtests）；本节为仓内唯一计数权威，<code>README.md</code> / <code>README.zh.md</code> / <code>features.md</code> / <code>skills/pages-index/SKILL.md</code> 均指向此处。</li>
-<li><code>python3 -m pytest tests/ -q -n 4</code>（约 55s，py3.12）；调试 <code>-n 0</code>；细则见 <code>documents/testing.md</code>。</li>
+<li>607 tests（61 文件，含 187 subtests）；本节为仓内唯一计数权威，<code>README.md</code> / <code>README.zh.md</code> / <code>features.md</code> / <code>skills/pages-index/SKILL.md</code> 均指向此处。</li>
+<li><code>python3 -m pytest tests/ -q -n 4</code>（约 80s）；调试 <code>-n 0</code>；细则见 <code>documents/testing.md</code>。</li>
 </ul>
 <h2 id="项目独立性">项目独立性</h2>
 <p>所有 import 仅标准库；模板与 CSS 经 <code>Path(__file__).resolve().parent</code> 自定位；产物自包含单文件、无外部资源。唯一跨项目只读依赖 = script-miner 的 web2md 索引（见 <code>documents/cli-reference.md</code> §项目独立性与跨项目只读依赖）。</p></div>

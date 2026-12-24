@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.17+tpl149e036c">
+<meta name="generator" content="html-gen v3.18+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>html-gen</title>
@@ -535,10 +535,10 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>html-gen</h1>
-      <div class="meta">字数: 2,575 · 阅读约 8 分钟<span class="meta-path"> · 路径: <code>html-gen.md</code></span></div>
+      <div class="meta">字数: 2,950 · 阅读约 10 分钟<span class="meta-path"> · 路径: <code>html-gen.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><h2 id="概述">概述</h2>
-<p><code>html-gen</code> 是一个零依赖 Python CLI 工具，将 Markdown/JSON 数据注入 HTML 模板，输出自包含单文件 HTML。深色主题，4 种模板类型。</p>
+<p><code>html-gen</code> 是一个零依赖 Python CLI 工具，将 Markdown/JSON 数据注入 HTML 模板，输出自包含单文件 HTML。深色主题，5 种模板类型（A/B/C/D + E 型拓扑图）。</p>
 <h2 id="四型总览">四型总览</h2>
 <table><thead><tr>
 <th>类型</th>
@@ -575,8 +575,15 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <td>Markdown</td>
 <td>课件演示、会议分享、分段阅读</td>
 </tr>
+<tr>
+<td>E 型 · 拓扑图</td>
+<td><code>layout-graph.html</code></td>
+<td><code>graph</code></td>
+<td>JSON 关系数据</td>
+<td>依赖关系、拓扑导航、跨图下钻、live 拓扑</td>
+</tr>
 </tbody></table>
-<blockquote><div class="bq-line">A 型表格的详细列配置、操作按钮、Tab 过滤等高级功能参见 <code>html-gen-table</code> skill。</div></blockquote>
+<blockquote><div class="bq-line">A 型表格的详细列配置、操作按钮、Tab 过滤等高级功能参见 <code>html-gen-table</code> skill。</div><div class="bq-line">E 型拓扑图的字段表 / 交互 / live 约定参见 <code>html-gen-graph</code> skill 与 <code>html-gen help graph</code>。</div></blockquote>
 <h2 id="cli-命令">CLI 命令</h2>
 <pre><code class="language-shell"># B 型 — Markdown → 文档
 html-gen doc -i report.md -o report.html
@@ -590,7 +597,11 @@ html-gen slide -i slides.md -o slides.html [--title "标题"] [--subtitle "副�
 html-gen table -d data.json [--title "标题"] [-o index.html]
 
 # C 型 — JSON → 知识库
-html-gen knowledge -d data.json [-g groups.json] [--title "标题"] [--welcome "欢迎语"] [-o kb.html]</code></pre>
+html-gen knowledge -d data.json [-g groups.json] [--title "标题"] [--welcome "欢迎语"] [-o kb.html]
+
+# E 型 — JSON → 拓扑图（可选运行时取数）
+html-gen graph -d data.json [-o graph.html] [--strict]
+html-gen graph -d data.json --data-url /api/topology --interval 60 -o graph.html</code></pre>
 <p>输出均为自包含单文件 HTML（CSS 内联，零外部依赖）。</p>
 <p>四渲染子命令通用参数：<code>--github-url &lt;url&gt;</code>（右上角 GitHub corner，默认不带）、<code>--home-url &lt;url&gt;</code>（demo 首页入口）、<code>--favicon &lt;url&gt;</code>（favicon 图标，默认注入 <code>DEFAULT_FAVICON</code>，显式空串禁用）、<code>--quiet</code>（仅打印路径）；环境变量兜底 <code>HTML_GEN_GITHUB_URL</code> / <code>HTML_GEN_HOME_URL</code> / <code>HTML_GEN_FAVICON</code>（CLI 参数优先）。</p>
 <p><strong>table 专属</strong>：<code>--feedback-repo &lt;owner/repo&gt;</code>（GitHub Issue 反馈通道开关；默认不注入，显式空串禁用，env <code>HTML_GEN_FEEDBACK_REPO</code>，CLI &gt; env &gt; JSON <code>options.feedback.repo</code>）。启用后分栏预览 header 出 ✏️ 按钮 → 跳转 GitHub Issue Form（v1.3 起字段为<strong>下拉选择</strong>，主键/匹配键/视频列不可选）；表单模板名由 <code>options.feedback.template</code> 指定。脚本 <code>python3 scripts/countries-issue-sync.py</code>（<code>scripts/feedback-targets.yaml</code>）校验写回：<code>--list</code>（每条附 <code>--issue N --dry-run</code> 引导）/ <code>--dry-run</code> / <code>--apply</code>（默认自动 <code>git commit</code>，显式 pathspec 仅数据+产物，<code>--no-commit</code> 关闭，只提交不推送；回评带本地短 sha）；<code>--issue N --field KEY --value TEXT|--value-file PATH</code>（人工裁决）；<code>--check-template</code>（模板 ↔ config 一致性校验）。设计: documents/solutions/countries-issue-feedback-design-v1.4-20260911.md。</p>
@@ -819,6 +830,25 @@ html-gen knowledge -d data.json -g groups.json --title "知识库" --welcome "�
 <li><strong><code>⌘F</code> 归浏览器 / <code>Ctrl+F</code> 开面板</strong>：模板不拦截原生查找；Ctrl+F 幂等打开并聚焦输入框；两条搜索互不冲突</li>
 <li><strong>复制路径</strong>：标题右侧 ⧉（中文参数解码为原文）；切页签回根页；<code>?view=root</code> 强制根页</li>
 </ul>
+<h2 id="e-型-拓扑图-graph">E 型 · 拓扑图 (graph)</h2>
+<p><strong>输入</strong>: JSON 关系数据（<code>components</code> / <code>connections</code> / <code>boundaries</code>，字段对齐 archify <code>architecture</code> schema 的兼容子集） <strong>输出</strong>: 列分层拓扑（HTML 节点 + SVG 贝塞尔边 + 分组框）+ 节点交互 + 可选 live 刷新</p>
+<h3 id="最小数据">最小数据</h3>
+<pre><code class="language-json">{
+  "components": [
+    {"id": "sc", "type": "frontend", "label": "Shortcut 实例", "sublabel": "入口", "detail": "**说明**"},
+    {"id": "out", "type": "database", "label": "报告产出", "file": "render/daily-report.html"}
+  ],
+  "connections": [{"from": "sc", "to": "out", "label": "加载", "variant": "dashed"}],
+  "boundaries": [{"label": "Shortcut 层", "wraps": ["sc"]}]
+}</code></pre>
+<ul>
+<li>节点必填 <code>id</code>/<code>type</code>/<code>label</code>；<code>type</code> ∈ frontend/backend/database/cloud/security/messagebus/external</li>
+<li>位置：<code>pos</code> <code>[x,y]</code> &gt; <code>col</code>/<code>row</code> &gt; 自动 <strong>Kahn 分层</strong>；有向环须显式 <code>col</code>（否则 exit 2）</li>
+<li>交互：点节点高亮入出链 + 开详情抽屉（<code>detail</code> markdown 构建期渲染）；<code>href</code>/<code>drilldowns</code> 跨图；滚轮缩放 + 拖拽平移；<code>0</code> 重置视图</li>
+<li><code>layout.split: true</code>：右栏 iframe 预览 <code>file</code> 节点（8s 看门狗 + 错误卡 + 重试/新页签/忽略）</li>
+<li><code>live</code>: <code>{"url","intervalMs","etag","rowKey","mode"}</code>（<code>merge</code> 对账保选中/视口；页脚写最近一次 fetch 时刻）；无 <code>live.url</code> 为纯静态页</li>
+</ul>
+<p>完整键表见 <code>html-gen help graph</code>；详见 <code>html-gen-graph</code> skill。</p>
 <h2 id="ai-工作流程">AI 工作流程</h2>
 <p>当用户要求生成 HTML 页面时：</p>
 <ul>
@@ -857,6 +887,7 @@ html-gen knowledge -d data.json -g groups.json --title "知识库" --welcome "�
 </ul>
 <h2 id="变更记录">变更记录</h2>
 <ul>
+<li>v3.4.0 (2026-12-24): 新增 <strong>E 型 · 拓扑图（graph）</strong>：<code>layout-graph.html</code> + <code>html-gen graph</code>（校验/分层布局/详情/drilldown/split 预览/live 取数）</li>
 <li>v2.7.0 (2026-09-12): prompt --site 28→31 文件（新增 github-issue-feedback skill 挂载: 跨项目 Issue 数据反馈闭环规范）</li>
 <li>v2.6.0 (2026-09-10): table 专属 <code>--feedback-repo</code>（GitHub Issue 反馈通道 + scripts/countries-issue-sync.py 数据反馈闭环）</li>
 <li>v3.2.0 (2026-11-28): 门户定名 <strong>HG Prompt</strong>（<code>all.md</code> → <code># HG Prompt 合集</code>）+ knowledge 规范补「内部分发（不同 Agent 接入）」</li>
