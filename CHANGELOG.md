@@ -11,6 +11,13 @@
 > 以下 3.4 – 3.13 已进源码与产物，但**从未打包**（`dist/` 曾长期停在 3.3）。3.14 已于 2026-12-13 打包，见下方已发版节。打包与守卫见 `tests/test_dist_version_sync.py`。
 
 
+### 3.19 — graph 交互打磨（CL081）
+
+- **详情浮层可配置**：`layout.detail`（缺省 `true`，`false` 时点击节点只选中 + 高亮链路 + 预览，不弹浮层）。
+- **缩放控件**：阶段区左下 `🔒 锁定 / − / % / +`；`layout.zoomLock: true` 默认锁滚轮缩放；百分比随视图实时更新。
+- **按钮恢复**：头部「收起标题栏」「收起图谱」（split 时把预览铺满）「新页签」（被 iframe 嵌入时打开本页）；预览栏「复制路径」。
+- **链路高亮**：点节点改为高亮整条链路（上游 ∪ 下游的全部节点与连线），其余节点置灰。
+
 ### 3.18 — 新模板 E 型 · 拓扑图（graph）+ live 数据架构
 
 - **依赖关系视图缺模板** —— 新增 E 型 `layout-graph.html` + `html-gen graph`：JSON 关系数据（对齐 archify `architecture` schema 兼容子集：`components`/`connections`/`boundaries`/`meta`/`layout`）→ 自包含单文件拓扑页（列分层 + SVG 贝塞尔边 + 分组框）；构建期校验（必填/引用/回环/pos）+ Kahn 拓扑分层布局（显式 `pos`/`col`/`row` 优先）写回 IR（CL075）。

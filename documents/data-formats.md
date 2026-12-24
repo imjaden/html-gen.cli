@@ -102,6 +102,7 @@ source: AGENTS.md 外移（HTML-GEN-CL023）
 
 - 位置优先级：`pos`（`[x, y]` px）> `col`/`row`（整数）> 自动 **Kahn 分层**（入度 0 = 第 0 列）；环上节点须显式 `col`
 - 校验（exit 2）：`from`/`to` 或 `boundaries.wraps` 指向不存在的 id、缺 `id`/`type`/`label`、id 重复、回环、`pos` 非两数字；未知键 → stderr 告警（`--strict` 转 exit 2）
+- `layout` 交互开关：`split`（右栏 iframe 预览 `file`）/ `detail`（点击节点是否弹详情浮层，缺省 `true`；`false` 只选中/高亮/预览）/ `zoomLock`（默认锁滚轮缩放，缺省 `false`）
 - `live`（可选）：`url` 缺省 = 纯静态页（不注入刷新引擎）；`mode` = `merge`（按 `rowKey` 对账）| `replace`
 - 输出目标三态：CLI `-o` > JSON 顶层 `output` > 中断 exit 1
 

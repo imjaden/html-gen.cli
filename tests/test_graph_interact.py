@@ -198,5 +198,119 @@ class TestGraphInteract(unittest.TestCase):
             srv.shutdown()
 
 
+    # ── CL081: 链路高亮 / 详情可关 / 缩放控件 / 标题栏与图谱收起 ──
+    def _chain(self, data_rel, nid):
+        import json
+        data = json.loads((PROJECT / data_rel).read_text(encoding='utf-8'))
+        fwd, back = {}, {}
+        for e in data.get('connections', []):
+            fwd.setdefault(e['from'], []).append(e['to'])
+            back.setdefault(e['to'], []).append(e['from'])
+        seen = {nid}
+        for graph in (fwd, back):
+            q = [nid]
+            while q:
+                k = q.pop()
+                for o in graph.get(k, []):
+                    if o not in seen:
+                        seen.add(o); q.append(o)
+        edges = [i for i, e in enumerate(data.get('connections', []))
+                 if e['from'] in seen and e['to'] in seen]
+        return seen, edges
+
+    def test_11_chain_highlight_from_root(self):
+        self._open(self.demo)
+        self.driver.find_element(By.CSS_SELECTOR, '.g-node[data-id="sc-daily-report"]').click()
+        time.sleep(0.25)
+        chain, edges = self._chain('data/graph-demo.json', 'sc-daily-report')
+        lit = [el.get_attribute('data-id') for el in
+               self.driver.find_elements(By.CSS_SELECTOR, '.g-node:not(.dim)')]
+        self.assertEqual(set(lit), chain, '非置灰节点应恰为整条链路（上游∪下游）')
+        self.assertGreater(len(chain), 1, '链路应含下游节点')
+        self.assertEqual(len(self.driver.find_elements(By.CSS_SELECTOR, '.g-edge.hot')), len(edges))
+
+    def test_12_detail_switch_off(self):
+        import json
+        data = {'components': [{'id': 'a', 'type': 'frontend', 'label': 'A',
+                                'detail': '**详情** 正文'},
+                               {'id': 'b', 'type': 'backend', 'label': 'B'}],
+                'connections': [{'from': 'a', 'to': 'b'}],
+                'layout': {'detail': False}}
+        src = Path(self.tmp) / 'detail-off.json'
+        src.write_text(json.dumps(data, ensure_ascii=False), encoding='utf-8')
+        out = Path(self.tmp) / 'detail-off.html'
+        r = subprocess.run([sys.executable, str(GEN), 'graph', '-d', str(src), '-o', str(out)],
+                           cwd=str(PROJECT), capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self._open(out)
+        self.driver.find_element(By.CSS_SELECTOR, '.g-node[data-id="a"]').click()
+        time.sleep(0.25)
+        self.assertTrue(self.driver.find_element(By.ID, 'gDetail').get_attribute('hidden'),
+                        'layout.detail=false 时不应弹详情浮层')
+        self.assertTrue(self.driver.find_elements(By.CSS_SELECTOR, '.g-node.sel'),
+                        '仍应选中/高亮')
+
+    def test_13_zoom_buttons_change_view_and_label(self):
+        self._open(self.demo)
+        before = self.driver.find_element(By.ID, 'gCanvas').value_of_css_property('transform')
+        lab0 = self.driver.find_element(By.ID, 'gZoomVal').text
+        self.driver.find_element(By.ID, 'gZoomInBtn').click()
+        time.sleep(0.2)
+        mid = self.driver.find_element(By.ID, 'gCanvas').value_of_css_property('transform')
+        lab1 = self.driver.find_element(By.ID, 'gZoomVal').text
+        self.assertNotEqual(before, mid, '「+」应改变视图')
+        self.assertNotEqual(lab0, lab1, '百分比标签应更新')
+        self.driver.find_element(By.ID, 'gZoomOutBtn').click()
+        time.sleep(0.2)
+        self.assertEqual(self.driver.find_element(By.ID, 'gZoomVal').text, lab0)
+
+    def test_14_zoom_lock_blocks_wheel(self):
+        self._open(self.demo)
+        self.driver.find_element(By.ID, 'gZoomLockBtn').click()
+        time.sleep(0.15)
+        t0 = self.driver.find_element(By.ID, 'gCanvas').value_of_css_property('transform')
+        self.driver.execute_script("""
+            var st = document.getElementById('gStage'), r = st.getBoundingClientRect();
+            st.dispatchEvent(new WheelEvent('wheel', {deltaY: -120, clientX: r.left + 300,
+                clientY: r.top + 200, bubbles: true, cancelable: true}));
+        """)
+        time.sleep(0.2)
+        t1 = self.driver.find_element(By.ID, 'gCanvas').value_of_css_property('transform')
+        self.assertEqual(t0, t1, '锁定缩放时滚轮不应改变视图')
+        self.driver.find_element(By.ID, 'gZoomLockBtn').click()
+        time.sleep(0.15)
+        self.driver.execute_script("""
+            var st = document.getElementById('gStage'), r = st.getBoundingClientRect();
+            st.dispatchEvent(new WheelEvent('wheel', {deltaY: -120, clientX: r.left + 300,
+                clientY: r.top + 200, bubbles: true, cancelable: true}));
+        """)
+        time.sleep(0.2)
+        self.assertNotEqual(t0, self.driver.find_element(By.ID, 'gCanvas').value_of_css_property('transform'))
+
+    def test_15_header_and_stage_collapse(self):
+        self._open(self.split)
+        self.driver.find_element(By.ID, 'gHdrBtn').click()
+        time.sleep(0.15)
+        self.assertIn('min', self.driver.find_element(By.CSS_SELECTOR, '.g-header').get_attribute('class') or '')
+        self.assertEqual(self.driver.find_element(By.ID, 'gHdrBtn').text, '展开标题栏')
+        self.driver.find_element(By.ID, 'gHdrBtn').click()
+        time.sleep(0.15)
+        self.assertNotIn('min', self.driver.find_element(By.CSS_SELECTOR, '.g-header').get_attribute('class') or '')
+        # 收起图谱（仅 split 布局可见）
+        btn = self.driver.find_element(By.ID, 'gStageBtn')
+        self.assertFalse(btn.get_attribute('hidden') is not None and btn.get_attribute('hidden') != 'false',
+                         'split 布局下「收起图谱」应可见')
+        btn.click()
+        time.sleep(0.15)
+        self.assertIn('stage-hidden', self.driver.find_element(By.ID, 'gMain').get_attribute('class') or '')
+        self.assertEqual(btn.text, '展开图谱')
+
+    def test_16_preview_copy_button_and_self_tab_hidden(self):
+        self._open(self.split)
+        self.assertTrue(self.driver.find_elements(By.ID, 'gPvCopyBtn'), '预览栏应有「复制路径」')
+        # 非 iframe 场景「新页签(本页)」按钮应隐藏
+        self.assertEqual(self.driver.find_element(By.ID, 'gSelfTabBtn').get_attribute('hidden'), 'true')
+
+
 if __name__ == '__main__':
     unittest.main()

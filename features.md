@@ -151,10 +151,12 @@ Badge 彩色标记 (知道/理解/能讲/能输出, 4 色方案) ✅ — templat
 
 ### templates/layout-graph.html (E 型拓扑图)
 
-键规范 (顶层键 9 / meta 5 / layout 7 / components 16 / connections 4 / boundaries 3 / live 5 / 节点类型 7 / 变更标记 4 / 交互行为 6 / CLI 参数 11) ✅ — html-gen help graph
+键规范 (顶层键 9 / meta 5 / layout 9 / components 16 / connections 4 / boundaries 3 / live 5 / 节点类型 7 / 变更标记 4 / 交互行为 6 / CLI 参数 11) ✅ — html-gen help graph
 构建期校验 (必填/引用/重复 id/回环/pos) + Kahn 拓扑分层布局 (显式 pos > col/row > 自动) ✅ — html-gen.py (graph_validate / graph_layout)
 列分层渲染 (HTML 节点 + SVG 贝塞尔边 + 箭头 + 分组框; variant 实线/虚线) ✅ — templates/layout-graph.html
-节点选中高亮入出链 + 其余置灰 + Esc 取消 ✅ — templates/layout-graph.html
+节点选中高亮整条链路 (上游∪下游节点与连线) + 其余置灰 + Esc 取消 ✅ — templates/layout-graph.html
+交互开关: layout.detail (详情浮层可关) / layout.zoomLock (默认锁滚轮) ✅ — templates/layout-graph.html
+缩放控件 (锁定/−/%/+) + 头部「收起标题栏」「收起图谱」(split)「新页签」(iframe 嵌入时) + 预览栏「复制路径」 ✅ — templates/layout-graph.html
 详情抽屉 (detail markdown 构建期渲染; explanation 纯文本兜底) + sources ✅ — templates/layout-graph.html
 跨图 drilldown (href / drilldowns 新页签; parentHref 头部「← 返回」) ✅ — templates/layout-graph.html
 缩放 0.35-2.2 / 拖拽平移 / 重置视图 (0 键) ✅ — templates/layout-graph.html

@@ -13,7 +13,7 @@ Layer 3: 将 JSON/Markdown 注入模板，输出单文件 HTML
 import html, json, re, sys, os, time, argparse, types, unicodedata, hashlib
 from pathlib import Path
 
-__version__ = "3.18"             # CL016: 版本号 (格式 \d+\.\d+) —— 唯一来源(勿在 docstring 写死)
+__version__ = "3.19"             # CL016: 版本号 (格式 \d+\.\d+) —— 唯一来源(勿在 docstring 写死)
 __release_date__ = "2026-11-30"  # CL016: 发版日期 (格式 YYYY-MM-DD, 与版本同步)
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -906,7 +906,7 @@ GRAPH_BOUNDARY_KEYS = ('label', 'wraps', 'pad')
 GRAPH_TOP_KEYS = ('schema_version', 'diagram_type', 'meta', 'layout', 'components', 'connections',
                   'boundaries', 'live', 'output')
 GRAPH_META_KEYS = ('title', 'subtitle', 'legend', 'views', 'parentHref')
-GRAPH_LAYOUT_KEYS = ('mode', 'cols', 'gapX', 'gapY', 'nodeW', 'nodeH', 'split')
+GRAPH_LAYOUT_KEYS = ('mode', 'cols', 'gapX', 'gapY', 'nodeW', 'nodeH', 'split', 'detail', 'zoomLock')
 GRAPH_LIVE_KEYS = ('url', 'intervalMs', 'etag', 'rowKey', 'mode')
 GRAPH_CHANGES = ('added', 'modified', 'removed', 'unchanged')
 GRAPH_VARIANTS = ('default', 'dashed')
@@ -1007,6 +1007,9 @@ def graph_validate(ir):
         errors.append('layout 必须是对象')
     else:
         warns += _graph_unknown(lay, GRAPH_LAYOUT_KEYS, 'layout')
+        for _bk in ('split', 'detail', 'zoomLock'):
+            if _bk in lay and not isinstance(lay[_bk], bool):
+                warns.append(f'layout.{_bk} 应为布尔值')
     live = ir.get('live')
     if live is not None:
         if not isinstance(live, dict):
@@ -1539,6 +1542,8 @@ TEMPLATE_CONTRACT = {
                 ('nodeW', '节点宽 px', '176'),
                 ('nodeH', '节点高 px', '56'),
                 ('split', '布尔: true 时分栏布局 (左拓扑 + 右 iframe 预览 node.file)', 'false'),
+                ('detail', '布尔: 点击节点是否弹详情浮层 (false = 只选中/高亮/预览, 不弹浮层)', 'true'),
+                ('zoomLock', '布尔: true 时默认锁定滚轮缩放 (仍可用 −/%/+ 按钮与重置视图)', 'false'),
             ],
             'components': [
                 ('id', '节点唯一 id (必填)', ''),
@@ -1593,10 +1598,10 @@ TEMPLATE_CONTRACT = {
             ],
         },
         'behaviors': [
-            ('选中', '点节点高亮入出链并把其余节点置灰; 再点取消; Esc 取消'),
-            ('详情', '节点带 detail 时点击展开详情抽屉 (构建期渲染); href 经「↗」或双击打开新页签'),
-            ('缩放平移', '滚轮缩放 0.35~2.2; 空白处拖拽平移; 0 键或「重置视图」复位 fit'),
-            ('分栏预览', 'layout.split 为 true 时右栏 iframe 加载 file 节点; 8s 看门狗 + 错误卡 + 重试/新页签/忽略'),
+            ('选中', '点节点高亮整条链路 (上游+下游的节点与全部连线) 并把其余节点置灰; 再点取消; Esc 取消'),
+            ('详情', '节点带 detail 时点击展开详情浮层 (构建期渲染); layout.detail=false 不弹浮层; href 经「↗」或双击打开新页签'),
+            ('缩放平移', '滚轮缩放 0.35~2.2 (layout.zoomLock=true 默认锁); 缩放控件 (锁定/−/%/+); 空白处拖拽平移; 0 键或「重置视图」复位 fit'),
+            ('分栏预览', 'layout.split 为 true 时右栏 iframe 加载 file 节点; 8s 看门狗 + 错误卡 + 重试/新页签/忽略; 预览栏「复制路径」; 头部「收起标题栏」/「收起图谱」(split) 与「新页签」(被 iframe 嵌入时)'),
             ('跨图返回', 'meta.parentHref 存在时头部出现「← 返回」'),
             ('运行时取数', 'live.url 存在时条件注入 live 引擎: 手动刷新 + 定时 + 页隐藏暂停 + 退避 + 最后 fetch 时刻'),
         ],

@@ -237,5 +237,25 @@ class TestGraphSchema(unittest.TestCase):
         self.assertIn('live.url', r.stderr)
 
 
+
+    # ── CL081: layout.detail / layout.zoomLock ─────────────────
+    def test_20_layout_detail_and_zoomlock_accepted(self):
+        payload = _min()
+        payload['layout'] = {'detail': False, 'zoomLock': True}
+        r, html = _run(payload, ['--strict'])
+        self.assertEqual(r.returncode, 0, r.stderr)
+        ir = json.loads(html.split('id="graph-ir">', 1)[1].split('</script>', 1)[0])
+        self.assertIs(ir['layout']['detail'], False)
+        self.assertIs(ir['layout']['zoomLock'], True)
+
+    def test_21_layout_bool_keys_warn_when_not_bool(self):
+        payload = _min()
+        payload['layout'] = {'detail': 'no', 'zoomLock': 1}
+        r, _ = _run(payload)
+        self.assertEqual(r.returncode, 0)
+        self.assertIn('layout.detail 应为布尔值', r.stderr)
+        self.assertIn('layout.zoomLock 应为布尔值', r.stderr)
+
+
 if __name__ == '__main__':
     unittest.main()
