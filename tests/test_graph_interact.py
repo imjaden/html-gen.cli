@@ -296,7 +296,7 @@ class TestGraphInteract(unittest.TestCase):
         self.driver.find_element(By.ID, 'gHdrBtn').click()
         time.sleep(0.15)
         self.assertIn('min', self.driver.find_element(By.CSS_SELECTOR, '.g-header').get_attribute('class') or '')
-        self.assertEqual(self.driver.find_element(By.ID, 'gHdrBtn').text, '展开标题栏')
+        self.assertEqual(self.driver.find_element(By.ID, 'gHdrBtn').get_attribute('title'), '展开标题栏')
         self.driver.find_element(By.ID, 'gHdrBtn').click()
         time.sleep(0.15)
         self.assertNotIn('min', self.driver.find_element(By.CSS_SELECTOR, '.g-header').get_attribute('class') or '')
@@ -307,7 +307,7 @@ class TestGraphInteract(unittest.TestCase):
         btn.click()
         time.sleep(0.15)
         self.assertIn('stage-hidden', self.driver.find_element(By.ID, 'gMain').get_attribute('class') or '')
-        self.assertEqual(btn.text, '展开图谱')
+        self.assertEqual(btn.get_attribute('title'), '展开图谱')
 
     def test_16_preview_copy_button_and_self_tab_hidden(self):
         self._open(self.split)
@@ -412,6 +412,30 @@ class TestGraphInteract(unittest.TestCase):
         self._open(self.split, fresh=False)
         time.sleep(0.3)
         self.assertFalse(self.driver.find_elements(By.CSS_SELECTOR, '.g-node.sel'), '去选后刷新不应再恢复选中')
+
+
+    # ── CL083: 所有按钮图标化 ──────────────────────────────────
+    def test_23_all_buttons_are_icon_buttons(self):
+        self._open(self.split)
+        # 触发一次错误卡，让 err 卡片也在 DOM 里可查
+        sel = ('.g-tools .g-btn, .g-zoom .g-btn, .g-pv-bar .g-btn, #gPvErr .g-btn')
+        btns = self.driver.find_elements(By.CSS_SELECTOR, sel)
+        self.assertGreaterEqual(len(btns), 12, '应至少 12 个工具/预览/错误卡按钮')
+        for b in btns:
+            bid = b.get_attribute('id')
+            if bid == 'gSelfTabBtn' and b.get_attribute('hidden'):
+                continue
+            self.assertTrue(b.find_elements(By.CSS_SELECTOR, 'svg'), f'{bid} 应为内联 SVG 图标')
+            self.assertEqual((b.text or '').strip(), '', f'{bid} 不应有可见文字（图标按钮）')
+            self.assertTrue((b.get_attribute('aria-label') or '').strip(), f'{bid} 应有 aria-label')
+            self.assertTrue((b.get_attribute('title') or '').strip(), f'{bid} 应有 title')
+        # 缩放锁图标随状态切换（lock ↔ unlock）
+        before = self.driver.find_element(By.ID, 'gZoomLockBtn').get_attribute('innerHTML')
+        self.driver.find_element(By.ID, 'gZoomLockBtn').click()
+        time.sleep(0.15)
+        after = self.driver.find_element(By.ID, 'gZoomLockBtn').get_attribute('innerHTML')
+        self.assertNotEqual(before, after, '缩放锁图标应随状态切换')
+        self.assertTrue('7.5-2' in before or '7.5-2' in after, '应由 lock/unlock 两态图标构成')
 
 
 if __name__ == '__main__':

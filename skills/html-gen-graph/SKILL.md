@@ -119,6 +119,7 @@ html-gen graph -d data.json --data-url /api/topology --interval 60 -o graph.html
 | 缩放控件（左下） | 🔒 锁定滚轮 / − / 百分比 / + |
 | 头部按钮 | 收起标题栏 · 收起图谱（split 时，预览铺满）· 新页签（被 iframe 嵌入时，开本页）· 重置视图 |
 | 预览栏 | 复制路径 · 新页签 · 重试（错误卡另有 复制路径 / 忽略并继续） |
+| 按钮形态 | 全部图标按钮（内联 SVG，无可见文字；`title` / `aria-label` 写原文字标题）|
 | 状态 | 选中/缩放平移/标题栏收起/收起图谱/分栏/缩放锁 写 `localStorage`（`html-gen:graph:state`），刷新还原；PC 还原回填预览 |
 | 移动端 | ≤900px 上下布局、不自动拉预览（只还原选中态）；≤480px 图例只留色点 |
 | 空白拖拽 | 平移 |
