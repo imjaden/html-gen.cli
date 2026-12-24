@@ -135,7 +135,7 @@ class TestGraphInteract(unittest.TestCase):
     def test_08_parent_href_back_link(self):
         self._open(self.detail)
         links = [a for a in self.driver.find_elements(By.CSS_SELECTOR, '.g-header a')
-                 if '返回' in a.text]
+                 if '返回' in (a.get_attribute('aria-label') or '')]
         self.assertEqual(len(links), 1)
         self.assertTrue(links[0].get_attribute('href').endswith('graph-demo.html'))
         # 自动分层: 4 节点全带 pos
@@ -312,6 +312,7 @@ class TestGraphInteract(unittest.TestCase):
     def test_16_preview_copy_button_and_self_tab_hidden(self):
         self._open(self.split)
         self.assertTrue(self.driver.find_elements(By.ID, 'gPvCopyBtn'), '预览栏应有「复制路径」')
+        self.assertEqual(self.driver.find_element(By.ID, 'gPvCopyBtn').get_attribute('aria-label'), '复制预览路径')
         # 非 iframe 场景「新页签(本页)」按钮应隐藏
         self.assertEqual(self.driver.find_element(By.ID, 'gSelfTabBtn').get_attribute('hidden'), 'true')
 
@@ -396,6 +397,8 @@ class TestGraphInteract(unittest.TestCase):
         self.driver.find_element(By.CSS_SELECTOR, '.g-node[data-id="a"]').click()
         time.sleep(0.25)
         self.assertIn('没有可预览', self.driver.find_element(By.ID, 'gPvEmpty').text)
+        self.assertEqual(self.driver.find_element(By.ID, 'gPvFrame').get_attribute('src'), 'about:blank',
+                         '无 file 节点也应清掉上一张预览')
 
 
     def test_22_deselect_clears_persisted_state(self):

@@ -107,7 +107,7 @@ source: AGENTS.md 外移（HTML-GEN-CL023）
 - **键规范**（顶层键 9 / meta 5 / layout 9 / components 16 / connections 4 / boundaries 3 / live 5 / 节点类型 7 / 变更标记 4 / 交互行为 6 / CLI 参数 11）见 `html-gen help graph` 的键规范段（单一事实源：`TEMPLATE_CONTRACT['graph']`）
 - 数据规范对齐 archify `architecture` schema 的兼容子集（`components` / `connections` / `boundaries` / `meta` / `layout`）+ 扩展块 `live`
 - 构建期（Python）完成校验 + **Kahn 分层布局**并把 `col`/`pos` 写回 IR ⇒ 产物确定、可被 baseline 钉住；`detail` 的 markdown 构建期渲染成 `detailHtml`
-- 按钮全图标化：工具栏 / 缩放控件 / 预览栏 / 错误卡 / 详情关闭 全部为内联 SVG 图标按钮（无可见文字，`title` + `aria-label` 写原文字标题，悬浮显示；缩放锁 lock↔unlock、收起标题栏 chevron 上下、复制成功换 ✓）
+- 按钮全图标化：工具栏 / 缩放控件 / 预览栏 / 错误卡 / 详情关闭 /「← 返回」链接 全部为内联 SVG 图标按钮（无可见文字，`title` + `aria-label` 写原文字标题，悬浮显示；缩放锁 lock↔unlock、收起标题栏 chevron 上下、复制成功换 ✓）
 - 状态持久化：选中项 / 缩放平移 / 标题栏收起 / 收起图谱 / 分栏比例 / 缩放锁 写 `localStorage`（键 `html-gen:graph:state`），刷新还原；PC 还原即回填预览，移动端（≤900px）只还原选中态不自动拉预览；≤480px 图例只留色点
 - 预览：加载过渡层 spinner + iframe `load` 后 `ready` 淡入；无 `file` 节点给空态提示；错误卡含「重试 / 新页签打开 / 复制路径 / 忽略并继续」
 - 交互：选中**高亮整条链路**（上游 ∪ 下游的节点与全部连线）+ 其余置灰；`detail` 详情浮层（`layout.detail: false` 关闭）；`href` / `drilldowns`（「↗」或双击，新页签）；滚轮缩放 0.35–2.2（`layout.zoomLock: true` 默认锁）+ 缩放控件（锁定 / − / % / +）+ 拖拽平移 + `0` 重置视图；`Esc` 取消选中；头部「收起标题栏」/「收起图谱」(split) / 「新页签」(被 iframe 嵌入时)；预览栏「复制路径」
