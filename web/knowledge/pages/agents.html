@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- hm-docs-src-sha256: 874e54b72c7f6ddd81ea4e94a3cddd61fa388f483b9238d1ba1168af9f41c80e -->
+<!-- hm-docs-src-sha256: 6f9aacc4608687a275f12a4a5f8c76c4de11a62ad42136ccb77ceb84c922137c -->
 <html lang="zh-CN">
 <head>
 <meta name="generator" content="html-gen v3.17+tpl149e036c">
@@ -542,7 +542,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
     <div class="doc-body" id="docBody"><h2 id="always-do">Always Do</h2>
 <ul>
 <li>提交一律 path-scoped：<code>git add ＜path＞</code> + <code>git commit -q -m "type@scope: subject" --only -- ＜path＞</code>；绝不 <code>git add -A</code>。</li>
-<li>改完跑全量回归：<code>python3 -m pytest tests/ -q -n 4</code>（期望 568 passed）；调试用 <code>-n 0</code>。</li>
+<li>改完跑全量回归：<code>python3 -m pytest tests/ -q -n 4</code>（期望 574 passed）；调试用 <code>-n 0</code>。</li>
 <li>改 CLI 参数或模板键时同步三面：<code>html-gen help ＜theme＞</code> 键规范段、<code>TEMPLATE_CONTRACT</code>、<code>tests/test_help_contract.py</code>。</li>
 <li>数据/模板改动后重建产物：<code>python3 html-gen.py demo --rebuild</code>；同步脚本先 <code>--dry-run</code> 再 <code>--apply</code>；产物变更确认后跑 <code>python3 scripts/baseline.py --update</code>（CL029 门禁，<code>--check</code> 红即「改了没说」）。</li>
 <li>改本文件前先量 <code>wc -c AGENTS.md</code> ≤ 4,000B，改完跑三条自查（见 <code>### 引用与维护</code>）。</li>
@@ -578,7 +578,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 </ul>
 <h3 id="测试计数">测试计数</h3>
 <ul>
-<li>568 tests（57 文件，含 107 subtests）；本节为仓内唯一计数权威，<code>README.md</code> / <code>README.zh.md</code> / <code>features.md</code> / <code>skills/pages-index/SKILL.md</code> 均指向此处。</li>
+<li>574 tests（58 文件，含 107 subtests）；本节为仓内唯一计数权威，<code>README.md</code> / <code>README.zh.md</code> / <code>features.md</code> / <code>skills/pages-index/SKILL.md</code> 均指向此处。</li>
 <li><code>python3 -m pytest tests/ -q -n 4</code>（约 55s，py3.12）；调试 <code>-n 0</code>；细则见 <code>documents/testing.md</code>。</li>
 </ul>
 <h2 id="项目独立性">项目独立性</h2>

@@ -2,9 +2,9 @@
   "documents/docs-index.md": {
     "slug": "docs-index",
     "kind": "doc",
-    "md_sha256": "88804530dceb6ddd3a2918171c4bc82d743bef5da4c093e5c3d1fa3759bc4db3",
+    "md_sha256": "80ed8a5429fc6556bcf8893419b7b93042a7f5b413cd0ffbcb2c497cc7cdee8c",
     "page": "pages/docs-index.html",
-    "page_sha256": "6b20c9dd7af6491088087d843586837b58b3c1c09e1ffc8fb968ff5585d5aee9"
+    "page_sha256": "d19a8d7a1f44aad422827ec2d42dd32529cc316b32e4c6acf66f351b87fdcbda"
   },
   "documents/cli-reference.md": {
     "slug": "cli-reference",
@@ -16,9 +16,9 @@
   "documents/templates.md": {
     "slug": "templates",
     "kind": "doc",
-    "md_sha256": "3abe1af22dd18783000c88190ad6e7665d638589976eb8f48a519046e8112d68",
+    "md_sha256": "2247ec3a6789d2f92559225e38ef92386f15de2fd107265b9fa7310aa11b83a5",
     "page": "pages/templates.html",
-    "page_sha256": "0a3901b6e2127a8553e9b742db3cb6433cc8aaba86756db11b8f0be52f784a28"
+    "page_sha256": "c1f4626a3d2cb383531a2881b4a3da5aa329064636d30efdfb3702e087b7274d"
   },
   "documents/data-formats.md": {
     "slug": "data-formats",
@@ -76,6 +76,20 @@
     "page": "pages/engineering-testing-handbook.html",
     "page_sha256": "61db61c82c28d4ad77948c92f93f6095ddbc26b872d46b4232b248a657dff929"
   },
+  "documents/knowledge-template-handbook-v1.0-20261224.md": {
+    "slug": "knowledge-template-handbook",
+    "kind": "doc",
+    "md_sha256": "2c28bfb0d0446589189a0b45e621f8092dc87ebc4d5e9c00d1817dd2e6808570",
+    "page": "pages/knowledge-template-handbook.html",
+    "page_sha256": "df1ecb288c1d9d15467fb8e61e9a4f6872b69259825e676323bad6d28f1c3186"
+  },
+  "documents/graph-template-design-v1.0-20261224.md": {
+    "slug": "graph-template-design",
+    "kind": "doc",
+    "md_sha256": "a65ef461cd7e8dfe64df1100af62efa2e707a6863ee0345ecc8a8082110b9d73",
+    "page": "pages/graph-template-design.html",
+    "page_sha256": "c35e9de6a0f16b3fb14cbda8a9a7ec2eca439e819a264c5f55309ee98af3599b"
+  },
   "README.md": {
     "slug": "readme",
     "kind": "doc",
@@ -86,15 +100,15 @@
   "AGENTS.md": {
     "slug": "agents",
     "kind": "doc",
-    "md_sha256": "874e54b72c7f6ddd81ea4e94a3cddd61fa388f483b9238d1ba1168af9f41c80e",
+    "md_sha256": "6f9aacc4608687a275f12a4a5f8c76c4de11a62ad42136ccb77ceb84c922137c",
     "page": "pages/agents.html",
-    "page_sha256": "3deeb24609b1d20ac427c7f96e903e3d05d965238c0c1b278cd9696beaff6981"
+    "page_sha256": "043f075e7ab164ad4e51feb3c31554f08527ac62bddb71f5174a274a72eee3d7"
   },
   "features.md": {
     "slug": "features",
     "kind": "doc",
-    "md_sha256": "0dc1222d00ce678b5efcfb3256d4b495240d7cce3f0bcba5e2406455b5b13dda",
+    "md_sha256": "4052c1dd1254dc0f2d98ea6669b2dc18b0d142b2faba62159369238999ff33c2",
     "page": "pages/features.html",
-    "page_sha256": "e1797b3aadaed2092116493b47fa91577d72a623ab1a7b7403eb88db2cea07bf"
+    "page_sha256": "151857dc867a28b690871043ebc963a358243a426eee51546bd101ecd9cab424"
   }
 }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- hm-docs-src-sha256: 3abe1af22dd18783000c88190ad6e7665d638589976eb8f48a519046e8112d68 -->
+<!-- hm-docs-src-sha256: 2247ec3a6789d2f92559225e38ef92386f15de2fd107265b9fa7310aa11b83a5 -->
 <html lang="zh-CN">
 <head>
 <meta name="generator" content="html-gen v3.17+tpl149e036c">
@@ -537,7 +537,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>模板体系</h1>
-      <div class="meta">字数: 4,725 · 阅读约 15 分钟<span class="meta-path"> · 路径: <code>templates.md</code></span></div>
+      <div class="meta">字数: 5,114 · 阅读约 16 分钟<span class="meta-path"> · 路径: <code>templates.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><blockquote><div class="bq-line">由 <code>AGENTS.md</code> 外移（HTML-GEN-CL023）：细则只在本文件维护，<code>AGENTS.md</code> 只留指针，两处不重复同一段文本。</div></blockquote>
 <h2 id="模板注入机制">模板注入机制</h2>
@@ -691,7 +691,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 </tr>
 </tbody></table>
 <h2 id="影响面矩阵-改模板能力必查">影响面矩阵（改模板能力必查）</h2>
-<blockquote><div class="bq-line"><strong>单源权威</strong>：本节是全仓唯一的「改了模板要连带改哪里」清单；<code>demos/*-guide.md</code> 只放本模板的 8 行摘要并指回本节。</div><div class="bq-line">触发条件：新增/改名模板键、改交互行为（快捷键、根页、搜索、状态恢复）、改公共 CSS 变量或结构、升版本号。</div></blockquote>
+<blockquote><div class="bq-line"><strong>单源权威</strong>：本节是全仓唯一的「改了模板要连带改哪里」清单；<code>demos/*-guide.md</code> 只放本模板的 8 行摘要并指回本节。</div><div class="bq-line">触发条件：新增/改名模板键、改交互行为（快捷键、根页、搜索、状态恢复）、改公共 CSS 变量或结构、升版本号。</div><div class="bq-line">按模板维度的成套现状（五型 × 8 面 + 缺口登记）见下节「模板成套面现状」。</div></blockquote>
 <table><thead><tr>
 <th>面</th>
 <th>落点（本仓路径）</th>
@@ -750,6 +750,81 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <li><code>build-package.py</code>（打包源）→ 跨仓 vendored/页面 → 版本三件与测试计数</li>
 </ul>
 <blockquote><div class="bq-line">反例（CL047，2026-11-23）：模板改完只走了 1/2/6/7，<strong>漏了 3、5、8</strong>（<code>skills/*</code> 未更新、<code>prompts/index.html</code> 仍 v3.4、<code>src/html_gen</code> 打包源仍 v3.5），靠事后全量扫描才发现。本节即为堵这个洞而设。</div></blockquote>
+<h2 id="模板成套面现状-按模板-8-面">模板成套面现状（按模板 × 8 面）</h2>
+<blockquote><div class="bq-line">面维度（改一个模板要连带改哪里）见上节「影响面矩阵」—— 那里是单源；本节是<strong>模板维度台账</strong>：逐模板标成套面是否已立，缺口进 <code>cache/draft</code> 台账。新增模板（如 E 型 graph）先填本表一行，再按影响面矩阵 1→8 步落地。</div></blockquote>
+<table><thead><tr>
+<th>模板</th>
+<th>指令契约</th>
+<th>数据规范</th>
+<th>文档面</th>
+<th>技能面</th>
+<th>案例面</th>
+<th>测试面</th>
+<th>基线/门禁面</th>
+<th>打包/发布面</th>
+</tr></thead><tbody>
+<tr>
+<td>A 型 table</td>
+<td>✅ help table</td>
+<td>✅ data-formats §table</td>
+<td>✅ table-guide + table-template-handbook</td>
+<td>✅ skills/html-gen-table</td>
+<td>✅ table-features-demo + countries/provinces</td>
+<td>✅ test_table*.py / test_countries_table 等</td>
+<td>✅ TABLE_PRODUCTS + 预算行</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>B 型 doc</td>
+<td>✅ help doc</td>
+<td>✅ §Markdown 规则（输入是 md）</td>
+<td>✅ doc-guide + doc-slide-template-handbook</td>
+<td>✅ skills/html-gen-doc</td>
+<td>✅ doc-features-demo</td>
+<td>✅ test_doc_<em>.py / test_md_</em>.py</td>
+<td>✅ DOC_PRODUCTS</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>C 型 knowledge</td>
+<td>✅ help knowledge</td>
+<td>✅ data-formats §knowledge</td>
+<td>✅ knowledge-guide + knowledge-template-handbook-v1.0-20261224</td>
+<td>✅ skills/html-gen-knowledge</td>
+<td>✅ knowledge-demo + drama/chaitin/cloudwise</td>
+<td>✅ test_knowledge_*.py / test_drama_knowledge</td>
+<td>✅ KB_PRODUCTS</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>D 型 slide</td>
+<td>✅ help slide</td>
+<td>⚠️ 无独立段（同 doc，md 输入）</td>
+<td>✅ slide-guide + doc-slide-template-handbook</td>
+<td>✅ skills/html-gen-slide</td>
+<td>⚠️ slide-features-demo 手写页、无 .md 源（baseline SKIP 已注理由）</td>
+<td>✅ test_slide_h3_toggle / test_templates::TestSlide</td>
+<td>✅ SLIDE_PRODUCTS</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>E 型 graph（待建）</td>
+<td>⏳ CL075a</td>
+<td>⏳ CL075a（契约 data + data-formats 段）</td>
+<td>⏳ graph-guide + graph-template-design-v1.0</td>
+<td>⏳ skills/html-gen-graph</td>
+<td>⏳ graph-demo</td>
+<td>⏳ test_graph_*.py</td>
+<td>⏳ GRAPH_PRODUCTS + 预算行</td>
+<td>⏳</td>
+</tr>
+</tbody></table>
+<p><strong>缺口登记（2026-12-24）</strong>：</p>
+<ul>
+<li>D 型 slide：<code>demos/slide-features-demo.html</code> 是 1,458 行手写页、无 <code>.md</code> 源（<code>scripts/baseline.py</code> SKIP_PRODUCTS 带理由）；补源需重写 md + 重建，已进台账。</li>
+<li>D 型 slide / B 型 doc：<code>documents/data-formats.md</code> 只覆盖 table / knowledge / groups 三段；doc 与 slide 的输入是 Markdown（规则在本文 §Markdown → HTML 转换规则），不再另设段。</li>
+<li>C 型 knowledge：主题手册 2026-12-24 已补齐（<code>knowledge-template-handbook-v1.0-20261224.md</code>）。</li>
+</ul>
 <h2 id="markdown-html-转换规则">Markdown → HTML 转换规则</h2>
 <p><code>md_to_html()</code> 在 <code>html-gen.py</code> 中实现，零依赖纯 Python：</p>
 <ul>

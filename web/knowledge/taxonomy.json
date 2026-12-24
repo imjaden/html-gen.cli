@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-14",
+  "updated": "2026-12-24",
   "groups": [
     {
       "key": "overview",
@@ -130,6 +130,22 @@
       "section_icon": "📖",
       "order": 140,
       "title": "工程测试"
+    },
+    {
+      "source": "documents/knowledge-template-handbook-v1.0-20261224.md",
+      "group": "handbook",
+      "section": "手册",
+      "section_icon": "📖",
+      "order": 150,
+      "title": "knowledge 模板"
+    },
+    {
+      "source": "documents/graph-template-design-v1.0-20261224.md",
+      "group": "handbook",
+      "section": "手册",
+      "section_icon": "📖",
+      "order": 160,
+      "title": "graph 模板设计"
     }
   ]
 }

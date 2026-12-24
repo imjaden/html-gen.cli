@@ -148,6 +148,11 @@ Badge 彩色标记 (知道/理解/能讲/能输出, 4 色方案) ✅ — templat
 
 ---
 
+### templates/layout-graph.html (E 型拓扑图) — 待建（CL075a–c）
+
+- 设计方案见 `documents/graph-template-design-v1.0-20261224.md`；数据规范 = archify architecture 兼容子集 + `live` 扩展块。
+- 现状：未实现（契约/文档 075a → 模板/CLI 075b → 门禁/发布 075c）。
+
 ## 数据格式
 
 > 键规范**只在** `html-gen help <type>`（实现: `html-gen.py` 的 `TEMPLATE_CONTRACT`）；

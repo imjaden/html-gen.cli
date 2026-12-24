@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- hm-docs-src-sha256: 0dc1222d00ce678b5efcfb3256d4b495240d7cce3f0bcba5e2406455b5b13dda -->
+<!-- hm-docs-src-sha256: 4052c1dd1254dc0f2d98ea6669b2dc18b0d142b2faba62159369238999ff33c2 -->
 <html lang="zh-CN">
 <head>
 <meta name="generator" content="html-gen v3.17+tpl149e036c">
@@ -537,7 +537,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>功能清单</h1>
-      <div class="meta">字数: 5,018 · 阅读约 17 分钟<span class="meta-path"> · 路径: <code>features.md</code></span></div>
+      <div class="meta">字数: 5,072 · 阅读约 17 分钟<span class="meta-path"> · 路径: <code>features.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><blockquote><div class="bq-line">IRIS v1.0 格式。每行 <code>{功能描述} {状态标记} — {关联文档/产出}</code></div><div class="bq-line"><strong>键规范单一事实源</strong>: 数据契约键（列属性 / 列类型 / options / Tab / actions / videos / item / groups / 数据源 / URL 状态 / CLI 参数）<strong>只在</strong> <code>html-gen help ＜type＞</code>（实现: <code>html-gen.py</code> 的 <code>TEMPLATE_CONTRACT</code>）中枚举。本文档记录<strong>能力与输入形态</strong>，不再复制键表 —— 复制即漂移（CL013 起因）。</div></blockquote>
 <h2 id="cli-命令">CLI 命令</h2>
@@ -556,6 +556,11 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <h3 id="templates-layout-knowledge-html-c-型知识库-593-行">templates/layout-knowledge.html (C 型知识库) — 593 行</h3>
 <p>条目 / 类目键规范 (item 7 / groups 3) ✅ — html-gen help knowledge 顶部横向标签栏 (按 group 分组, 彩色圆点, 与侧边栏标题行对齐) ✅ — templates/layout-knowledge.html 左侧章节列表 (按 section 分组, badge 标记) ✅ — templates/layout-knowledge.html 搜索面板 (⌘/Ctrl+K、Ctrl+F 与 🔍, 与 tool-nav-manager Spotlight 同构: 输入即匹配 / ↑↓←→ / Enter 打开 / Esc 关 / <code>＜mark＞</code> 高亮 / 无匹配空态) ✅ — templates/layout-knowledge.html 搜索匹配面 (条目标题 title + 副标题 section + 描述 desc + 全名 page_title + 分组; 不含 url/正文) ✅ — templates/layout-knowledge.html ⌘F 归还浏览器原生查找 / Ctrl+F 打开搜索面板 (v3.6 ⌘F 不再拦截; v3.15 Ctrl+F 开面板并聚焦输入框) ✅ — templates/layout-knowledge.html 根页菜单地图 (列 = 横向页签 / 组内一条一行纵向平铺（v3.10 前为「行 = section」）/ 格内条目 + badge / 点击直达) ✅ — templates/layout-knowledge.html 根页返回 (点 sidebar-title 回根页, 清 URL <code>item=</code> 与 localStorage) ✅ — templates/layout-knowledge.html 侧边栏折叠/展开 (48px 收起态, <code>[</code> 快捷键, 图标点击展开) ✅ — templates/layout-knowledge.html 侧边栏宽度拖拽 (200-400px, localStorage 持久化) ✅ — templates/layout-knowledge.html 侧边栏标题点击回根页 (v3.6; 复制路径迁 ⧉ 按钮: URL 解码 + Toast) ✅ — templates/layout-knowledge.html 中英双语 (🇨🇳/🇺🇸, 条目数 i18n) ✅ — templates/layout-knowledge.html 🌙/☀️ 深色/浅色主题切换 (18+ 组件覆盖) ✅ — templates/layout-knowledge.html 右上角工具栏 (语言/主题, glass-morphism) ✅ — templates/layout-knowledge.html iframe 内容加载 (条目 url 字段 → sandbox iframe) ✅ — templates/layout-knowledge.html 内联内容渲染 (条目 desc 字段 → textContent) ✅ — templates/layout-knowledge.html 欢迎面板 (首次加载 / 无选中, 类目图例) ✅ — templates/layout-knowledge.html 选中状态 localStorage 恢复 (group + item) ✅ — templates/layout-knowledge.html Badge 彩色标记 (知道/理解/能讲/能输出, 4 色方案) ✅ — templates/layout-knowledge.html</p>
 <hr>
+<h3 id="templates-layout-graph-html-e-型拓扑图-待建-cl075a-c">templates/layout-graph.html (E 型拓扑图) — 待建（CL075a–c）</h3>
+<ul>
+<li>设计方案见 <code>documents/graph-template-design-v1.0-20261224.md</code>；数据规范 = archify architecture 兼容子集 + <code>live</code> 扩展块。</li>
+<li>现状：未实现（契约/文档 075a → 模板/CLI 075b → 门禁/发布 075c）。</li>
+</ul>
 <h2 id="数据格式">数据格式</h2>
 <blockquote><div class="bq-line">键规范<strong>只在</strong> <code>html-gen help ＜type＞</code>（实现: <code>html-gen.py</code> 的 <code>TEMPLATE_CONTRACT</code>）；</div><div class="bq-line">本节只记输入形态 —— 键表复制即漂移（CL013 起因）。</div></blockquote>
 <h3 id="table-输入">table 输入</h3>

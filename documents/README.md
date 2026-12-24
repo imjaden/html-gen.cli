@@ -24,6 +24,7 @@ tags: [html-gen, documents, handbook, archive, index]
 | doc-slide-template-handbook-v1.0-20260908.md | B/D 模板 UI 与 Markdown 渲染（bare 模式、宽度三级、meta show-md、h4-h6、排版、sidebar+table、slide 工具栏） | 17 份 | solutions / root / review | 2026-09-08 |
 | pages-content-handbook-v1.0-20260908.md | 落地页双源与索引 + 内容案例（drama 知识库/表格、provinces/countries 双表数据工程） | 18 份 | solutions / root / review | 2026-09-08 |
 | engineering-testing-handbook-v1.0-20260908.md | 测试执行效率（pytest-xdist、sleep 调低、WebDriverWait、防 flaky） | 4 份 | root / review | 2026-09-08 |
+| knowledge-template-handbook-v1.0-20261224.md | C 型知识库模板（数据格式/交互/嵌入宽度/校验与坑） | — | cache/draft | 2026-12-24 |
 
 ## 二、文档清单（机器台账，勿手改）
 
@@ -43,7 +44,9 @@ tags: [html-gen, documents, handbook, archive, index]
 | `docs-index.md` | index | 文档清单机器索引（生成式，勿手改） | 27 |
 | `doc-slide-template-handbook-v1.0-20260908.md` | summary | doc/slide 模板手册 | 227 |
 | `engineering-testing-handbook-v1.0-20260908.md` | summary | html-gen 工程测试手册 | 121 |
+| `graph-template-design-v1.0-20261224.md` | design | graph（E 型拓扑图）设计方案 + live 数据架构 | 166 |
 | `html-gen-cli-handbook-v1.0-20260908.md` | summary | html-gen CLI 手册 | 285 |
+| `knowledge-template-handbook-v1.0-20261224.md` | summary | knowledge 模板手册 | 107 |
 | `pages-content-handbook-v1.0-20260908.md` | summary | html-gen 落地页与内容案例手册 | 224 |
 | `table-template-handbook-v1.0-20260908.md` | summary | table 模板手册 | 303 |
 | `templates.md` | reference | html-gen 模板三层与 Markdown 规则 | 142 |

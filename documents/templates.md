@@ -132,6 +132,7 @@ source: AGENTS.md 外移（HTML-GEN-CL023）
 
 > **单源权威**：本节是全仓唯一的「改了模板要连带改哪里」清单；`demos/*-guide.md` 只放本模板的 8 行摘要并指回本节。
 > 触发条件：新增/改名模板键、改交互行为（快捷键、根页、搜索、状态恢复）、改公共 CSS 变量或结构、升版本号。
+> 按模板维度的成套现状（五型 × 8 面 + 缺口登记）见下节「模板成套面现状」。
 
 | 面 | 落点（本仓路径） | 判据命令 |
 |:---|:---|:---|
@@ -156,6 +157,24 @@ source: AGENTS.md 外移（HTML-GEN-CL023）
 8. `build-package.py`（打包源）→ 跨仓 vendored/页面 → 版本三件与测试计数
 
 > 反例（CL047，2026-11-23）：模板改完只走了 1/2/6/7，**漏了 3、5、8**（`skills/*` 未更新、`prompts/index.html` 仍 v3.4、`src/html_gen` 打包源仍 v3.5），靠事后全量扫描才发现。本节即为堵这个洞而设。
+
+## 模板成套面现状（按模板 × 8 面）
+
+> 面维度（改一个模板要连带改哪里）见上节「影响面矩阵」—— 那里是单源；本节是**模板维度台账**：逐模板标成套面是否已立，缺口进 `cache/draft` 台账。新增模板（如 E 型 graph）先填本表一行，再按影响面矩阵 1→8 步落地。
+
+| 模板 | 指令契约 | 数据规范 | 文档面 | 技能面 | 案例面 | 测试面 | 基线/门禁面 | 打包/发布面 |
+|:--|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
+| A 型 table | ✅ help table | ✅ data-formats §table | ✅ table-guide + table-template-handbook | ✅ skills/html-gen-table | ✅ table-features-demo + countries/provinces | ✅ test_table*.py / test_countries_table 等 | ✅ TABLE_PRODUCTS + 预算行 | ✅ |
+| B 型 doc | ✅ help doc | ✅ §Markdown 规则（输入是 md） | ✅ doc-guide + doc-slide-template-handbook | ✅ skills/html-gen-doc | ✅ doc-features-demo | ✅ test_doc_*.py / test_md_*.py | ✅ DOC_PRODUCTS | ✅ |
+| C 型 knowledge | ✅ help knowledge | ✅ data-formats §knowledge | ✅ knowledge-guide + knowledge-template-handbook-v1.0-20261224 | ✅ skills/html-gen-knowledge | ✅ knowledge-demo + drama/chaitin/cloudwise | ✅ test_knowledge_*.py / test_drama_knowledge | ✅ KB_PRODUCTS | ✅ |
+| D 型 slide | ✅ help slide | ⚠️ 无独立段（同 doc，md 输入） | ✅ slide-guide + doc-slide-template-handbook | ✅ skills/html-gen-slide | ⚠️ slide-features-demo 手写页、无 .md 源（baseline SKIP 已注理由） | ✅ test_slide_h3_toggle / test_templates::TestSlide | ✅ SLIDE_PRODUCTS | ✅ |
+| E 型 graph（待建） | ⏳ CL075a | ⏳ CL075a（契约 data + data-formats 段） | ⏳ graph-guide + graph-template-design-v1.0 | ⏳ skills/html-gen-graph | ⏳ graph-demo | ⏳ test_graph_*.py | ⏳ GRAPH_PRODUCTS + 预算行 | ⏳ |
+
+**缺口登记（2026-12-24）**：
+
+- D 型 slide：`demos/slide-features-demo.html` 是 1,458 行手写页、无 `.md` 源（`scripts/baseline.py` SKIP_PRODUCTS 带理由）；补源需重写 md + 重建，已进台账。
+- D 型 slide / B 型 doc：`documents/data-formats.md` 只覆盖 table / knowledge / groups 三段；doc 与 slide 的输入是 Markdown（规则在本文 §Markdown → HTML 转换规则），不再另设段。
+- C 型 knowledge：主题手册 2026-12-24 已补齐（`knowledge-template-handbook-v1.0-20261224.md`）。
 
 ## Markdown → HTML 转换规则
 
