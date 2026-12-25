@@ -290,11 +290,11 @@ html-gen knowledge -d data.json -g groups.json --title "知识库" --welcome "�
 
 - 节点必填 `id`/`type`/`label`；`type` ∈ frontend/backend/database/cloud/security/messagebus/external
 - 位置：`pos` `[x,y]` > `col`/`row` > 自动 **Kahn 分层**；有向环须显式 `col`（否则 exit 2）
-- 交互：点节点**高亮整条链路**（上游∪下游；`layout.highlight: hop2` 切无向 2 跳）+ 详情抽屉（`detail` markdown 构建期渲染，`layout.detail: false` 可关）；再点取消（`layout.toggleSelect: false` 保持选中并重载预览）；`href`/`drilldowns` 跨图；滚轮缩放（`layout.zoomLock` 可默认锁）+ 缩放控件 + 拖拽平移；`0` 重置视图；Esc 取消选中（Esc/0 均落盘状态）
+- 交互：点节点**高亮整条链路**（上游∪下游；`layout.highlight: hop2` 切无向 2 跳）+ 详情浮层（`layout.detail` 缺省 `true`；`detail` markdown 构建期渲染，无正文也显示标题/副标题/链接，`false` 可关）；再点取消（`layout.toggleSelect: false` 保持选中：split 时重载预览、无分栏时重开详情浮层）；`href`/`drilldowns` 跨图；滚轮缩放（`layout.zoomLock` 可默认锁）+ 缩放控件 + 拖拽平移；`0` 重置视图；Esc 取消选中（Esc/0 均落盘状态）
 - 渲染旋钮（缺省保持基础渲染）：`meta.columns` 列头 `[{label,count}]`、`layout.edgePorts`（`center`/`fan`）、`edgeStyle`（`mono`/`sourceType`）、`edgeLabels`（`always`/`selected`/`none`）、`edgeDim`（非热边淡出）；状态键默认按页面路径隔离，`meta.stateKey` 可覆盖
 - 节点呈现（A4）：`meta.colors` 类型色覆盖 / `components[].color` 节点色；`layout.nodeVariant`（`flat`/`soft` 渐变卡）、`nodeTooltip`（`label · sublabel/file`）、`openBadge`（false 隐藏 ↗ 并禁用双击/Alt 打开）
-- classic 外壳（`layout.shell: 'classic'` + `splitRatio` 缺省 0.46）：`meta.versionTag`/`home`/`chips`/`empty`，图例与缩放条入左栏工具条、预览栏 chip+标题+路径、toast、标题栏整栏收起、移动端上下分栏+看预览/看拓扑+触控平移/双指缩放、状态 schema 兼容旧页（`meta.stateKey`）
-- `layout.split: true`：右栏 iframe 预览 `file` 节点（8s 看门狗 + 错误卡 + 重试/新页签/忽略）
+- classic 外壳（`layout.shell: 'classic'` + `splitRatio` 缺省 0.46）：`meta.versionTag`/`home`/`chips`/`empty`，图例与缩放条入左栏工具条、预览栏 chip+标题+路径、toast、标题栏整栏收起、状态 schema 兼容旧页（`meta.stateKey`）；`split:true` 时移动端上下分栏+看预览/看拓扑+触控平移/双指缩放，`split:false` 时左栏全宽/移动端单栏满屏并隐藏滚动按钮
+- `layout.split`（缺省 `false`）：`true` 时右栏 iframe 预览 `file` 节点（8s 看门狗 + 错误卡 + 重试/新页签/忽略）；`false` 时点击节点只走详情浮层（案例见 `demos/graph-shortcut.html`）
 - `live`: `{"url","intervalMs","etag","rowKey","mode"}`（`merge` 对账保选中/视口；页脚写最近一次 fetch 时刻）；无 `live.url` 为纯静态页
 
 完整键表见 `html-gen help graph`；详见 `html-gen-graph` skill。

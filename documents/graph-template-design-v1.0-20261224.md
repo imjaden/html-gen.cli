@@ -212,4 +212,14 @@ classic 语义对齐：
 - 预览目标：`SC` 类型节点映射到同文件（或同名 basename）`OUT` 类型节点加载；chip/title 仍取点击节点，路径取目标 `file`（`./` 前缀）；无 `file` 显示 `meta.empty.noFile`；打开/刷新按钮仅在有目标时启用；classic iframe 追加 `?_t=` 缓存戳；初始空态卡与错误卡文案对齐原页。
 - 状态：localStorage schema `{sel, split, collapsed, hdrHidden, zoomLocked, view:{x,y,k}}`（配合 `meta.stateKey` 可继承旧页键）；fit 视野对齐原页公式（画布 bbox 左右各加 22px 留白、fit 边距 26px、移动端 `MOBILE_MIN_ZOOM 0.72` 与 16px 边距）。
 - 移动端（≤900px）：`body` 纵向滚动、上下分栏、看预览/看拓扑按钮、单指触摸平移与双指捏合缩放。
-案例验证：/tmp/verify_shell.py 以 HTTP 对照原 shortcut 页 42/42 项全 PASS（header/version/home、图例与缩放位置和文案、初始与选中/无产出预览状态及按钮禁用态、toast、标题栏收起/展示、fit 缩放值、localStorage 键集合与字段、加载 URL 含 `_t`）；A1–A4 拓扑外观 15/15 保持 PASS。剩余有意差异：首页按钮为 `<a href>`（原页为 button+JS 跳转），header 高度差 2px。
+案例验证：/tmp/verify_shell.py 以 HTTP 对照原 shortcut 页 42/42 项全 PASS（header/version/home、图例与缩放位置和文案、初始与选中/无产出预览状态及按钮禁用态、toast、标题栏收起/展示、fit 缩放值、localStorage 键集合与字段、加载 URL 含 `_t`）；A1–A4 拓扑外观 15/15 保持 PASS。
+收尾对齐：移动端上下分栏均撑满视口高度（`100dvh − header`），看预览/看拓扑滚动落点对齐原页（预览顶对齐标题栏下沿、看拓扑回顶）；看预览/看拓扑按钮改用原页双路径箭头 SVG（`stroke-width=2`）；header 行高/按钮高度对齐原页（49→51 / 45→47）。剩余有意差异：首页按钮为 `<a href>`（原页为 button+JS 跳转）。
+
+## 13. 3.23 追加：classic 无分栏详情模式与 Prompt 案例切换
+
+| 变更点 | 语义 |
+|:--|:--|
+| `layout.split: false`（缺省） | 不渲染右栏预览；classic 左栏全宽（移动端单栏满屏 `100dvh − header`），隐藏「看预览 / 看拓扑」按钮 |
+| `layout.detail: true`（缺省；本批案例显式开启） | 点击节点弹详情浮层（标题/副标题/`detailHtml`/`explanation`/链接/来源；无正文也弹）；`toggleSelect:false` 再点已选节点重开详情浮层 |
+| 案例 `data/graph-shortcut.json` | `shell:'classic'` + `split:false` + `detail:true` + `nodeTooltip:true`；改回 `split:true` + `splitRatio:0.46` 即还原原页分栏 |
+| Prompt 门户「拓扑图演示」 | 菜单案例从 `demos/graph-demo.html` 切到 `demos/graph-shortcut.html`（原 graph-demo 保留在 demos 索引/guide 案例面） |

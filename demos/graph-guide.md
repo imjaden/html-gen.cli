@@ -101,20 +101,21 @@ data.json ──► graph_validate（必填/枚举/引用/环/未知键）
 - 位置优先级：`pos`（`[x,y]` px）> `col`/`row`（整数）> `auto`（Kahn 拓扑分层：入度 0 = 第 0 列）。
 - **回环**：未显式 `col` 的环 ⇒ `exit 2`（给环上节点显式 `col` 即可）。
 - 非法引用（`from`/`to` 不存在、`wraps` 里 id 不存在）⇒ `exit 2`；未知键 ⇒ stderr 告警（`--strict` 转错误）。
-- 可选渲染旋钮（缺省均保持基础渲染）：`layout.edgePorts`（`center`/`fan`）、`edgeStyle`（`mono`/`sourceType`）、`edgeLabels`（`always`/`selected`/`none`）、`edgeDim`（选中后非热边淡出）、`highlight`（`chain`/`hop2`）、`toggleSelect`（再点已选节点取消/保持重载）；`meta.columns`（列头 `[{label,count}]`）、`meta.stateKey`（localStorage 键覆盖，缺省按路径隔离）。
+- 交互开关：`layout.split`（缺省 `false`；`true` 才显示右栏 iframe 预览 `file`）、`layout.detail`（缺省 `true`；点击节点弹详情浮层，节点无正文也显示标题/副标题/链接，`false` 只选中/高亮/预览）、`layout.zoomLock`（默认锁滚轮缩放）；`split:false` 时拓扑占满宽度（classic 移动端单栏满屏、隐藏看预览/看拓扑）。
+- 可选渲染旋钮（缺省均保持基础渲染）：`layout.edgePorts`（`center`/`fan`）、`edgeStyle`（`mono`/`sourceType`）、`edgeLabels`（`always`/`selected`/`none`）、`edgeDim`（选中后非热边淡出）、`highlight`（`chain`/`hop2`）、`toggleSelect`（再点已选节点取消；`false` 保持选中：split 时重载预览，无分栏时重开详情浮层）；`meta.columns`（列头 `[{label,count}]`）、`meta.stateKey`（localStorage 键覆盖，缺省按路径隔离）。
 - 可选节点呈现（A4）：`meta.colors` 类型色覆盖 `{type: 颜色}`、`components[].color` 节点颜色、`layout.nodeVariant`（`flat`/`soft`）、`nodeTooltip`（`label · sublabel/file`）、`openBadge`（false 隐藏 ↗ 并禁用双击/Alt 打开）。
-- 可选 classic 外壳（对齐旧 shortcut 页）：`layout.shell: 'classic'` + `layout.splitRatio`（缺省 0.46）、`meta.versionTag`、`meta.home`（`{href,label,title}`）、`meta.chips`（`{type: tag}`）、`meta.empty`（`{icon,title,body,noFile}`）；图例/缩放条并入左栏工具条、预览栏 chip+标题+路径、toast、标题栏整栏收起、状态 schema 兼容旧页（`meta.stateKey`）。
+- 可选 classic 外壳（对齐旧 shortcut 页）：`layout.shell: 'classic'` + `layout.splitRatio`（缺省 0.46，仅 `split:true` 生效）、`meta.versionTag`、`meta.home`（`{href,label,title}`）、`meta.chips`（`{type: tag}`）、`meta.empty`（`{icon,title,body,noFile}`）；图例/缩放条并入左栏工具条、预览栏 chip+标题+路径、toast、标题栏整栏收起、状态 schema 兼容旧页（`meta.stateKey`）；`split:true` 时移动端上下分栏 + 看预览/看拓扑 + 触控平移/双指缩放，`split:false` 时无预览栏与滚动按钮。
 
 ## 四、功能清单
 
 ### 已实现 ✅
 
 - 自动分层（Kahn）+ 显式 `col`/`row`/`pos`；贝塞尔边 + 箭头（实线/虚线）；分组框。
-- 节点选中 → 高亮入出链 + 其余置灰（`layout.highlight=hop2` 可切无向 2 跳）；`detail`（markdown 构建期渲染）详情抽屉；`href` / `drilldowns` 打开（「↗」或双击）。
+- 节点选中 → 高亮入出链 + 其余置灰（`layout.highlight=hop2` 可切无向 2 跳）；`layout.detail`（缺省 `true`）点击节点弹详情浮层（`detail` markdown 构建期渲染 / `explanation` 兜底；无正文也有标题/副标题/链接）；`href` / `drilldowns` 打开（「↗」或双击）。
 - 渲染旋钮：列头（`meta.columns`）、连线接点/着色/标签/淡出（`edgePorts`/`edgeStyle`/`edgeLabels`/`edgeDim`）、无向 2 跳高亮 / 不 toggle 选中（`highlight`/`toggleSelect`）、节点渐变卡/提示/角标（`nodeVariant`/`nodeTooltip`/`openBadge` + `meta.colors`/节点 `color`）。
-- classic 外壳（`layout.shell: 'classic'`）：版本徽标/首页按钮/预览芯片与空态卡（`meta.versionTag`/`home`/`chips`/`empty`）、图例与缩放条移入左栏工具条、预览栏 chip+标题+路径（点击复制）、toast 提示、标题栏整栏收起/展示、分栏比例记忆（`splitRatio`）、移动端上下分栏 + 看预览/看拓扑按钮 + 触控平移/双指缩放；状态键可继承旧页（`meta.stateKey`）。
+- classic 外壳（`layout.shell: 'classic'`）：版本徽标/首页按钮/预览芯片与空态卡（`meta.versionTag`/`home`/`chips`/`empty`）、图例与缩放条移入左栏工具条、预览栏 chip+标题+路径（点击复制）、toast 提示、标题栏整栏收起/展示、分栏比例记忆（`splitRatio`）；`split:true` 时移动端上下分栏 + 看预览/看拓扑按钮 + 触控平移/双指缩放，`split:false` 时左栏全宽 / 移动端单栏满屏并隐藏滚动按钮；状态键可继承旧页（`meta.stateKey`）。
 - 缩放 0.35–2.2 / 拖拽平移 / 重置视图（`0` 键）；Esc 取消选中（Esc/0 均落盘状态）；状态键默认按页面路径隔离，`meta.stateKey` 可覆盖。
-- `layout.split`：右栏 iframe 预览 `file` 节点（8s 看门狗 + 错误卡 + 重试/新页签/忽略 + 拖拽分栏 + localStorage 记忆）；移动端上下布局。
+- `layout.split`（缺省 `false`）：`true` 时右栏 iframe 预览 `file` 节点（8s 看门狗 + 错误卡 + 重试/新页签/忽略 + 拖拽分栏 + localStorage 记忆）；`false` 时不渲染右栏预览，点击节点只走详情浮层（classic 移动端满屏）。
 - 跨图：`parentHref` → 头部「← 返回」。
 - **live**：`--data-url` / IR `live.url` ⇒ 条件注入刷新引擎（手动刷新 + 定时 + 页隐藏暂停 + 指数退避 + AbortController + ETag +「最近一次 fetch 时刻（N 分钟前）」）；`merge` 模式按 `rowKey` 对账（保留选中/视口，消失节点标 removed ghost）。
 
@@ -152,7 +153,7 @@ python3 html-gen.py graph -d data/graph-demo.json --strict -o graph.html
 - `demos/graph-demo.html` ← `data/graph-demo.json`：18 节点 / 14 连接 / 3 分组框（Shortcut 依赖拓扑），含详情、emphasis、change、drilldowns。
 - `demos/graph-detail.html` ← `data/graph-detail.json`：drilldown 子页（自动分层 + `parentHref` 返回）。
 - `demos/graph-split-demo.html` ← `data/graph-split-demo.json`：分栏预览（`layout.split`，`file` 节点在右栏加载）。
-- `demos/graph-shortcut.html` ← `data/graph-shortcut.json`：**Shortcut 视图导航 classic 案例**（20 节点 / 16 连线，开 A1–A4 旋钮 + `layout.shell:'classic'`；`split:false` 隐藏右侧渲染预览、`detail:true` 点击节点弹详情浮层、`zoomLock:true`；改回 `split:true` + `splitRatio:0.46` 即还原原页分栏）；
+- `demos/graph-shortcut.html` ← `data/graph-shortcut.json`：**Shortcut 视图导航 classic 案例**（20 节点 / 16 连线，开 A1–A4 旋钮 + `layout.shell:'classic'`；`split:false` 隐藏右侧渲染预览、`detail:true` 点击节点弹详情浮层、`zoomLock:true`；改回 `split:true` + `splitRatio:0.46` 即还原原页分栏）；**Prompt 门户「拓扑图演示」案例即此页**（`prompts/?group=graph&item=拓扑图演示`）；
   其 `file` 指向 www 仓的 `render/*.html`，本仓无对应文件 → 详情内文件链接 404 属预期，只用于看布局与交互形态。
 
 ## 七、影响面说明
@@ -164,7 +165,7 @@ python3 html-gen.py graph -d data/graph-demo.json --strict -o graph.html
 | **指令面** | `html-gen help graph`（`TEMPLATE_CONTRACT['graph']`：顶层键 / meta / layout / components / connections / boundaries / live / 节点类型 / 变更标记 / 交互行为 / CLI） |
 | **Skills 面** | `skills/html-gen-graph/SKILL.md`、`skills/html-gen/SKILL.md`（总览 E 型行 + E 型段） |
 | **文档面** | 本文件（→ `graph-guide.html`）、`documents/templates.md`、`documents/data-formats.md`（graph 输入段）、`documents/graph-template-design-v1.0-20261224.md`、`features.md` |
-| **案例面** | `demos/graph-demo.html` + `data/graph-demo.json`；`demos/graph-detail.html` + `data/graph-detail.json`；`demos/graph-split-demo.html` + `data/graph-split-demo.json`；`demos/graph-shortcut.html` + `data/graph-shortcut.json`（真实案例）；`data/_demos-data.json` 卡片话术 |
+| **案例面** | `demos/graph-demo.html` + `data/graph-demo.json`；`demos/graph-detail.html` + `data/graph-detail.json`；`demos/graph-split-demo.html` + `data/graph-split-demo.json`；`demos/graph-shortcut.html` + `data/graph-shortcut.json`（classic 无分栏+详情浮层，Prompt 门户「拓扑图演示」）；`data/_demos-data.json` 卡片话术 |
 | **测试面** | `tests/test_graph_schema.py`（校验/布局/环）、`tests/test_graph_interact.py`（Selenium 交互）、`tests/test_graph_live.py`（假 API 对账）、`tests/test_help_contract.py`、`tests/test_page_weight.py` |
 | **基线/门禁面** | `scripts/baseline.py`（`GRAPH_PRODUCTS` + `SUBSET`）、`data/_render-baseline.json`、`documents/docs-index.md` |
 | **打包面** | `src/html_gen/layout-graph.html` → `scripts/build-package.py`；`prompts/index.html` 由 `html-gen prompt --site` 出（+ 拓扑图页签） |
