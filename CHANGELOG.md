@@ -11,6 +11,11 @@
 > 以下 3.4 – 3.13 已进源码与产物，但**从未打包**（`dist/` 曾长期停在 3.3）。3.14 已于 2026-12-13 打包，见下方已发版节。打包与守卫见 `tests/test_dist_version_sync.py`。
 
 
+### 3.23 — 拓扑图演示案例切换 classic 无分栏模式
+
+- **案例配置**：`data/graph-shortcut.json` 改 `layout.split:false`（隐藏右栏渲染预览）+ `layout.detail:true`（点击节点弹详情浮层），classic 无分栏全宽/移动端满屏布局补齐，看预览/看拓扑按钮在无分栏时隐藏。
+- **Prompt 门户**：「拓扑图演示」案例改用 `demos/graph-shortcut.html`（原 `graph-demo.html` 继续保留在 demos 索引与 guide 案例面）。
+
 ### 3.22 — graph 模板 classic 外壳（模板页 100% 替代旧 shortcut 页）
 
 - **外壳模式**：`layout.shell: 'classic'`（缺省 `standard`，opt-in 不影响默认渲染）—— `body.shell-classic` 样式覆盖；图例与缩放条并入左栏工具条 `g-lbar`；默认分栏比例 0.46（`layout.splitRatio` 0.30–0.72 可调）。

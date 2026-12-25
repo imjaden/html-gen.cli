@@ -13,7 +13,7 @@ Layer 3: 将 JSON/Markdown 注入模板，输出单文件 HTML
 import html, json, re, sys, os, time, argparse, types, unicodedata, hashlib
 from pathlib import Path
 
-__version__ = "3.22"             # CL016: 版本号 (格式 \d+\.\d+) —— 唯一来源(勿在 docstring 写死)
+__version__ = "3.23"             # CL016: 版本号 (格式 \d+\.\d+) —— 唯一来源(勿在 docstring 写死)
 __release_date__ = "2026-12-25"  # CL016: 发版日期 (格式 YYYY-MM-DD, 与版本同步)
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -2419,8 +2419,8 @@ CASE_MAP = [
     {'file': 'slide-features-demo.html',               'group': 'slide',     'section': '使用案例',
      'title': '幻灯片演示',                   'desc': 'D 型幻灯片演示'},
     # graph
-    {'file': 'graph-demo.html',               'group': 'graph',     'section': '使用案例',
-     'title': '拓扑图演示',                   'desc': 'E 型拓扑图演示 (分组框/详情/live)'},
+    {'file': 'graph-shortcut.html',           'group': 'graph',     'section': '使用案例',
+     'title': '拓扑图演示',                   'desc': 'Shortcut 视图导航 · classic 外壳（隐藏右侧预览 / 点击节点详情浮层）'},
 ]
 
 

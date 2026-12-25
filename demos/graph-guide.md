@@ -152,8 +152,8 @@ python3 html-gen.py graph -d data/graph-demo.json --strict -o graph.html
 - `demos/graph-demo.html` ← `data/graph-demo.json`：18 节点 / 14 连接 / 3 分组框（Shortcut 依赖拓扑），含详情、emphasis、change、drilldowns。
 - `demos/graph-detail.html` ← `data/graph-detail.json`：drilldown 子页（自动分层 + `parentHref` 返回）。
 - `demos/graph-split-demo.html` ← `data/graph-split-demo.json`：分栏预览（`layout.split`，`file` 节点在右栏加载）。
-- `demos/graph-shortcut.html` ← `data/graph-shortcut.json`：**真实案例快照**（www.jaden.tech/web/shortcut 拓扑页 100% 还原版，20 节点 / 16 连线，开 A1–A4 旋钮 + `layout.shell:'classic'` + `splitRatio:0.46`，`split:true` / `detail:false` / `zoomLock:true`）；
-  其 `file` 指向 www 仓的 `render/*.html`，本仓无对应文件 → 点击预览 404 属预期，只用于看布局与交互形态。
+- `demos/graph-shortcut.html` ← `data/graph-shortcut.json`：**Shortcut 视图导航 classic 案例**（20 节点 / 16 连线，开 A1–A4 旋钮 + `layout.shell:'classic'`；`split:false` 隐藏右侧渲染预览、`detail:true` 点击节点弹详情浮层、`zoomLock:true`；改回 `split:true` + `splitRatio:0.46` 即还原原页分栏）；
+  其 `file` 指向 www 仓的 `render/*.html`，本仓无对应文件 → 详情内文件链接 404 属预期，只用于看布局与交互形态。
 
 ## 七、影响面说明
 
