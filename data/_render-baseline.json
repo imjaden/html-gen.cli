@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated": "2026-12-24",
+  "generated": "2026-12-25",
   "note": "CL029 渲染基线：改模板/产物后跑 scripts/baseline.py --update（默认先 --verify）",
   "verified": true,
   "files": {
@@ -51,8 +51,8 @@
       "home": false
     },
     "demos/demos-index.html": {
-      "sha256": "3ed93214c552d1f843f8b6e25da320c34e61d0a57323bce7d154813f3949335c",
-      "bytes": 134063,
+      "sha256": "ae47090a3e4444d7e02d631423505ec28fc740e55fe164f392fbf39270f7d0d0",
+      "bytes": 134382,
       "corner": false,
       "home": true
     },
@@ -117,8 +117,8 @@
       "home": false
     },
     "demos/graph-guide.html": {
-      "sha256": "a54d05ea2a92ba2f8dc606f7ed2191c41e1c45576801fc919a6de7bd9c4e9067",
-      "bytes": 55586,
+      "sha256": "4116cb26ceb5d6f6bbd0c1e050b1eadcc80bdce32cc201045633102d4c0eb021",
+      "bytes": 56137,
       "corner": false,
       "home": false
     },
@@ -137,6 +137,12 @@
     "demos/graph-split-demo.html": {
       "sha256": "4ee3982a0f7f2f198dcfe705ccfe6972ae7c99f5f8206e2f00135acbec969015",
       "bytes": 58384,
+      "corner": false,
+      "home": false
+    },
+    "demos/graph-shortcut.html": {
+      "sha256": "3ed577f62252473883c74f110188ee98e6c93b027d23e9eb7b6b651195faddc6",
+      "bytes": 62824,
       "corner": false,
       "home": false
     },

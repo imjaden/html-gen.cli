@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "count": 82,
+  "count": 83,
   "demos": [
     {
       "name": "chaitin-business-model",
@@ -526,6 +526,15 @@
       "title": "🧩 拓扑图（模板E）",
       "type": "doc",
       "entry": "graph-guide.html",
+      "featured": false,
+      "referenced": false,
+      "referenced_by": []
+    },
+    {
+      "name": "graph-shortcut",
+      "title": "Shortcut 视图导航",
+      "type": "graph",
+      "entry": "graph-shortcut.html",
       "featured": false,
       "referenced": false,
       "referenced_by": []

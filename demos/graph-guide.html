@@ -535,7 +535,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>🧩 拓扑图（模板E）</h1>
-      <div class="meta">字数: 1,688 · 阅读约 6 分钟<span class="meta-path"> · 路径: <code>graph-guide.md</code></span></div>
+      <div class="meta">字数: 1,768 · 阅读约 6 分钟<span class="meta-path"> · 路径: <code>graph-guide.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><blockquote><div class="bq-line">html-gen <strong>E 型 · 拓扑图（graph）</strong>：把依赖关系数据（JSON，字段对齐 archify <code>architecture</code> schema 的兼容子集）渲染为自包含单文件页 —— 列分层拓扑 + 节点点击（打开链接 / 展开详情 / 跨图 drilldown）+ 可选的运行时取数（live）。</div><div class="bq-line">设计方案见 <code>documents/graph-template-design-v1.0-20261224.md</code>；键名以 <code>html-gen help graph</code> 为准；成套面落点见本文 §七 与 <code>documents/templates.md</code>。</div></blockquote>
 <h2 id="一-使用场景">一、使用场景</h2>
@@ -688,6 +688,7 @@ python3 html-gen.py graph -d data/graph-demo.json --strict -o graph.html</code><
 <li><code>demos/graph-demo.html</code> ← <code>data/graph-demo.json</code>：18 节点 / 14 连接 / 3 分组框（Shortcut 依赖拓扑），含详情、emphasis、change、drilldowns。</li>
 <li><code>demos/graph-detail.html</code> ← <code>data/graph-detail.json</code>：drilldown 子页（自动分层 + <code>parentHref</code> 返回）。</li>
 <li><code>demos/graph-split-demo.html</code> ← <code>data/graph-split-demo.json</code>：分栏预览（<code>layout.split</code>，<code>file</code> 节点在右栏加载）。</li>
+<li><code>demos/graph-shortcut.html</code> ← <code>data/graph-shortcut.json</code>：<strong>真实案例快照</strong>（www.jaden.tech/web/shortcut 拓扑页，20 节点 / 16 连线 / 3 分组，<code>split:true</code> + <code>detail:false</code> + <code>zoomLock:true</code>）；其 <code>file</code> 指向 www 仓的 <code>render/*.html</code>，本仓无对应文件 → 点击预览 404 属预期，只用于看布局与交互形态。</li>
 </ul>
 <h2 id="七-影响面说明">七、影响面说明</h2>
 <blockquote><div class="bq-line">改本模板的能力/键/行为时按此表逐面清点；<strong>单源权威是 <code>documents/templates.md</code> §影响面矩阵</strong>（含判据命令与 1→8 标准流程），这里只列本模板落点。</div></blockquote>
@@ -709,7 +710,7 @@ python3 html-gen.py graph -d data/graph-demo.json --strict -o graph.html</code><
 </tr>
 <tr>
 <td><strong>案例面</strong></td>
-<td><code>demos/graph-demo.html</code> + <code>data/graph-demo.json</code>；<code>demos/graph-detail.html</code> + <code>data/graph-detail.json</code>；<code>demos/graph-split-demo.html</code> + <code>data/graph-split-demo.json</code>；<code>data/_demos-data.json</code> 卡片话术</td>
+<td><code>demos/graph-demo.html</code> + <code>data/graph-demo.json</code>；<code>demos/graph-detail.html</code> + <code>data/graph-detail.json</code>；<code>demos/graph-split-demo.html</code> + <code>data/graph-split-demo.json</code>；<code>demos/graph-shortcut.html</code> + <code>data/graph-shortcut.json</code>（真实案例）；<code>data/_demos-data.json</code> 卡片话术</td>
 </tr>
 <tr>
 <td><strong>测试面</strong></td>
