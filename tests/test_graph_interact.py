@@ -520,8 +520,9 @@ class TestGraphInteract(unittest.TestCase):
             return d.split('M', 1)[1].split(',', 1)[1].split(' ', 1)[0]
         self.assertNotEqual(start_y('.g-edge[data-e="0"]'), start_y('.g-edge[data-e="1"]'),
                             'fan 时同一源节点两条出边接点 y 应不同')
-        self.assertIn('gArrow-frontend', self.driver.find_element(
-            By.CSS_SELECTOR, '.g-edge[data-e="0"]').get_attribute('marker-end'))
+        self.assertEqual(self.driver.find_element(
+            By.CSS_SELECTOR, '.g-edge[data-e="0"]').get_attribute('marker-end'), 'url(#gArrow-dim)',
+            'sourceType 未选中时走弱化箭头')
         # hop2: b 的 2 跳 = {a,b,c}，d 置灰，热边 2（a→b / a→c）
         self.driver.find_element(By.CSS_SELECTOR, '.g-node[data-id="b"]').click()
         time.sleep(0.25)
@@ -529,6 +530,7 @@ class TestGraphInteract(unittest.TestCase):
         self.assertEqual(len(self.driver.find_elements(By.CSS_SELECTOR, '.g-edge.hot')), 2)
         hot0 = self.driver.find_element(By.CSS_SELECTOR, '.g-edge.hot')
         self.assertIn('--edge-hot:', hot0.get_attribute('style') or '')
+        self.assertIn('gArrow-frontend', hot0.get_attribute('marker-end'))
 
         self._open(center)
         self.assertEqual(start_y('.g-edge[data-e="0"]'), start_y('.g-edge[data-e="1"]'),
@@ -598,6 +600,86 @@ class TestGraphInteract(unittest.TestCase):
         time.sleep(0.3)
         self.assertFalse(self.driver.find_elements(By.CSS_SELECTOR, '.g-node.sel'),
                          '刷新后不应恢复已取消的选中')
+
+    # ── A4 节点呈现旋钮：类型色/节点卡变体/tooltip/↗ 角标 ─────────
+    @staticmethod
+    def _a4_payload(**layout):
+        lay = {'nodeVariant': 'soft', 'nodeTooltip': True, 'openBadge': False,
+               'edgeStyle': 'sourceType'}
+        lay.update(layout)
+        return {
+            'meta': {
+                'colors': {'frontend': '#93c5fd', 'backend': '#00e676'},
+                'legend': [{'type': 'frontend', 'label': '前端'},
+                           {'type': 'backend', 'label': '后端'},
+                           {'type': 'database', 'label': '数据'}],
+            },
+            'layout': lay,
+            'components': [
+                {'id': 'a', 'type': 'frontend', 'label': 'A', 'sublabel': '入口', 'col': 0, 'color': '#112233'},
+                {'id': 'b', 'type': 'backend', 'label': 'B', 'file': 'render/b.html', 'col': 1},
+                {'id': 'c', 'type': 'database', 'label': 'C', 'file': 'render/c.html', 'col': 2},
+            ],
+            'connections': [{'from': 'a', 'to': 'b', 'label': '加载'}],
+        }
+
+    def test_30_a4_soft_variant_palette_tooltip_badge(self):
+        page = self._build_payload('a4-soft', self._a4_payload())
+        self._open(page)
+        st = self.driver.execute_script('''
+          const a = document.querySelector('.g-node[data-id="a"]');
+          const b = document.querySelector('.g-node[data-id="b"]');
+          const c = document.querySelector('.g-node[data-id="c"]');
+          const cs = getComputedStyle(a);
+          return {
+            soft: document.getElementById('gNodes').classList.contains('g-soft'),
+            radius: cs.borderTopLeftRadius,
+            bg: cs.backgroundImage,
+            ncA: a.style.getPropertyValue('--nc'),
+            ncB: b.style.getPropertyValue('--nc'),
+            ncC: c.style.getPropertyValue('--nc'),
+            titleA: a.title, titleB: b.title, titleC: c.title,
+            badges: document.querySelectorAll('.g-node-open').length,
+            chips: [...document.querySelectorAll('.g-chip i')].map(x => x.style.getPropertyValue('--c')),
+          };
+        ''')
+        self.assertTrue(st['soft'])
+        self.assertEqual(st['radius'], '11px')
+        self.assertIn('linear-gradient', st['bg'])
+        self.assertEqual(st['ncA'], '#112233')
+        self.assertEqual(st['ncB'], '#00e676')
+        self.assertEqual(st['ncC'], '#fbbf24')
+        self.assertEqual(st['titleA'], 'A · 入口')
+        self.assertEqual(st['titleB'], 'B · render/b.html')
+        self.assertEqual(st['titleC'], 'C · render/c.html')
+        self.assertEqual(st['badges'], 0, 'openBadge=false 不渲染 ↗ 角标')
+        self.assertEqual(st['chips'], ['#93c5fd', '#00e676', '#fbbf24'])
+        # 节点级 color 覆盖也传导到 sourceType 热边与箭头
+        self.driver.find_element(By.CSS_SELECTOR, '.g-node[data-id="b"]').click()
+        time.sleep(0.25)
+        hot = self.driver.find_element(By.CSS_SELECTOR, '.g-edge.hot')
+        self.assertEqual(hot.get_attribute('marker-end'), 'url(#gArrow-c0)')
+        self.assertEqual(self.driver.execute_script('return getComputedStyle(arguments[0]).stroke', hot),
+                         'rgb(17, 34, 51)')
+
+    def test_31_a4_defaults_keep_flat_tooltip_off_badge_on(self):
+        page = self._build_payload('a4-flat', self._a4_payload(nodeVariant='flat', nodeTooltip=False, openBadge=True))
+        self._open(page)
+        st = self.driver.execute_script('''
+          const nodes = [...document.querySelectorAll('.g-node')];
+          return {
+            soft: document.getElementById('gNodes').classList.contains('g-soft'),
+            radius: getComputedStyle(nodes[0]).borderTopLeftRadius,
+            bg: getComputedStyle(nodes[0]).backgroundImage,
+            titles: nodes.filter(x => x.title).length,
+            badges: document.querySelectorAll('.g-node-open').length,
+          };
+        ''')
+        self.assertFalse(st['soft'])
+        self.assertNotEqual(st['radius'], '11px')
+        self.assertEqual(st['bg'], 'none')
+        self.assertEqual(st['titles'], 0)
+        self.assertEqual(st['badges'], 2)
 
 
 if __name__ == '__main__':

@@ -309,6 +309,42 @@ class TestGraphSchema(unittest.TestCase):
         self.assertIn('count 应为数字或布尔值', r3.stderr)
         self.assertIn('bogus', r3.stderr)
 
+    def test_25_a4_node_presentation_knobs_accepted_strict(self):
+        payload = _min()
+        payload['meta'] = {'colors': {'frontend': '#93c5fd', 'backend': '#00e676'}}
+        payload['layout'] = {'nodeVariant': 'soft', 'nodeTooltip': True, 'openBadge': False}
+        payload['components'][0]['color'] = '#112233'
+        r, html = _run(payload, ['--strict'])
+        self.assertEqual(r.returncode, 0, r.stderr)
+        ir = _ir_of(html)
+        self.assertEqual(ir['meta']['colors']['frontend'], '#93c5fd')
+        self.assertEqual(ir['components'][0]['color'], '#112233')
+        self.assertEqual(ir['layout']['nodeVariant'], 'soft')
+        self.assertIs(ir['layout']['nodeTooltip'], True)
+        self.assertIs(ir['layout']['openBadge'], False)
+        self.assertNotIn('未知键', r.stderr)
+
+    def test_26_a4_node_presentation_knobs_warn(self):
+        payload = _min()
+        payload['meta'] = {'colors': {'frontend': '', 'unknownType': '#fff', 'backend': 1}}
+        payload['layout'] = {'nodeVariant': 'glow', 'nodeTooltip': 'yes', 'openBadge': 0}
+        payload['components'][0]['color'] = 123
+        r, _ = _run(payload)
+        self.assertEqual(r.returncode, 0)
+        self.assertIn('meta.colors.frontend 应为非空颜色字符串', r.stderr)
+        self.assertIn('meta.colors.backend 应为非空颜色字符串', r.stderr)
+        self.assertIn('meta.colors.unknownType 未知类型', r.stderr)
+        self.assertIn('layout.nodeVariant', r.stderr)
+        self.assertIn('layout.nodeTooltip 应为布尔值', r.stderr)
+        self.assertIn('layout.openBadge 应为布尔值', r.stderr)
+        self.assertIn('components[0].color 应为非空颜色字符串', r.stderr)
+        payload['meta'] = {'colors': []}
+        r2, _ = _run(payload)
+        self.assertEqual(r2.returncode, 0)
+        self.assertIn('meta.colors 应为对象', r2.stderr)
+        r3, _ = _run(payload, ['--strict'])
+        self.assertEqual(r3.returncode, 2)
+
 
 if __name__ == '__main__':
     unittest.main()

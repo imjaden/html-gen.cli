@@ -11,6 +11,15 @@
 > 以下 3.4 – 3.13 已进源码与产物，但**从未打包**（`dist/` 曾长期停在 3.3）。3.14 已于 2026-12-13 打包，见下方已发版节。打包与守卫见 `tests/test_dist_version_sync.py`。
 
 
+### 3.21 — graph 模板 A4 节点呈现旋钮（对齐旧版 shortcut 视觉）
+
+- **类型色**：`meta.colors` `{type: 颜色}` 覆盖类型色（节点/图例/箭头/热边同源）；`components[].color` 支持节点级颜色覆盖。
+- **节点卡**：`layout.nodeVariant: 'soft'`（缺省 `flat`）—— 按类型色渐变底 + 左色条 + hover 上浮 + 选中光晕，圆角 11px。
+- **tooltip**：`layout.nodeTooltip: true`（缺省 `false`）→ `title = label · sublabel/file`（subgroup 优先，与原页 20/20 一致）。
+- **角标**：`layout.openBadge: false`（缺省 `true`）→ 隐藏 `↗` 并禁用双击/Alt 打开（只能选中/预览）。
+- **边基础样式**：`edgeStyle: 'sourceType'` 同步原页基础边（1.1px / 22% 灰、热边 1.8px、虚线 5 4、弱化箭头 `gArrow-dim`；热边按源节点颜色含节点级覆盖）。
+- **校验/测试/文档**：schema +2 例、Selenium +2 例；案例 IR 对照原页 15 项全 PASS（拓扑外观差异归零）。
+
 ### 3.20 — graph 模板渲染旋钮（对齐旧版 shortcut 拓扑语义）
 
 - **边渲染**：`layout.edgePorts`（`center` 缺省 / `fan` 按出入度扇形分接点）、`edgeStyle`（`mono` 缺省 / `sourceType` 按源节点类型着色箭头与热边）、`edgeLabels`（`always` 缺省 / `selected` 仅选中链路显 / `none`）。

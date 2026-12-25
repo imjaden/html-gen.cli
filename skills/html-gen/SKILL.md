@@ -292,6 +292,7 @@ html-gen knowledge -d data.json -g groups.json --title "知识库" --welcome "�
 - 位置：`pos` `[x,y]` > `col`/`row` > 自动 **Kahn 分层**；有向环须显式 `col`（否则 exit 2）
 - 交互：点节点**高亮整条链路**（上游∪下游；`layout.highlight: hop2` 切无向 2 跳）+ 详情抽屉（`detail` markdown 构建期渲染，`layout.detail: false` 可关）；再点取消（`layout.toggleSelect: false` 保持选中并重载预览）；`href`/`drilldowns` 跨图；滚轮缩放（`layout.zoomLock` 可默认锁）+ 缩放控件 + 拖拽平移；`0` 重置视图；Esc 取消选中（Esc/0 均落盘状态）
 - 渲染旋钮（缺省保持基础渲染）：`meta.columns` 列头 `[{label,count}]`、`layout.edgePorts`（`center`/`fan`）、`edgeStyle`（`mono`/`sourceType`）、`edgeLabels`（`always`/`selected`/`none`）、`edgeDim`（非热边淡出）；状态键默认按页面路径隔离，`meta.stateKey` 可覆盖
+- 节点呈现（A4）：`meta.colors` 类型色覆盖 / `components[].color` 节点色；`layout.nodeVariant`（`flat`/`soft` 渐变卡）、`nodeTooltip`（`label · sublabel/file`）、`openBadge`（false 隐藏 ↗ 并禁用双击/Alt 打开）
 - `layout.split: true`：右栏 iframe 预览 `file` 节点（8s 看门狗 + 错误卡 + 重试/新页签/忽略）
 - `live`: `{"url","intervalMs","etag","rowKey","mode"}`（`merge` 对账保选中/视口；页脚写最近一次 fetch 时刻）；无 `live.url` 为纯静态页
 

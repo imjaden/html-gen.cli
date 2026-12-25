@@ -13,7 +13,7 @@ Layer 3: 将 JSON/Markdown 注入模板，输出单文件 HTML
 import html, json, re, sys, os, time, argparse, types, unicodedata, hashlib
 from pathlib import Path
 
-__version__ = "3.20"             # CL016: 版本号 (格式 \d+\.\d+) —— 唯一来源(勿在 docstring 写死)
+__version__ = "3.21"             # CL016: 版本号 (格式 \d+\.\d+) —— 唯一来源(勿在 docstring 写死)
 __release_date__ = "2026-12-25"  # CL016: 发版日期 (格式 YYYY-MM-DD, 与版本同步)
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -900,15 +900,16 @@ GRAPH_COMPONENT_TYPES = {
     'external': ('外部', '#94a3b8'),
 }
 GRAPH_COMPONENT_KEYS = ('id', 'type', 'label', 'sublabel', 'tag', 'detail', 'explanation', 'href',
-                        'drilldowns', 'sources', 'change', 'emphasis', 'row', 'col', 'pos', 'file')
+                        'drilldowns', 'sources', 'change', 'emphasis', 'row', 'col', 'pos', 'file', 'color')
 GRAPH_CONNECTION_KEYS = ('from', 'to', 'label', 'variant')
 GRAPH_BOUNDARY_KEYS = ('label', 'wraps', 'pad')
 GRAPH_TOP_KEYS = ('schema_version', 'diagram_type', 'meta', 'layout', 'components', 'connections',
                   'boundaries', 'live', 'output')
-GRAPH_META_KEYS = ('title', 'subtitle', 'legend', 'views', 'parentHref', 'columns', 'stateKey')
+GRAPH_META_KEYS = ('title', 'subtitle', 'legend', 'views', 'parentHref', 'columns', 'stateKey', 'colors')
 GRAPH_COLUMN_KEYS = ('label', 'count')
 GRAPH_LAYOUT_KEYS = ('mode', 'cols', 'gapX', 'gapY', 'nodeW', 'nodeH', 'split', 'detail', 'zoomLock',
-                     'edgePorts', 'edgeStyle', 'edgeLabels', 'edgeDim', 'highlight', 'toggleSelect')
+                     'edgePorts', 'edgeStyle', 'edgeLabels', 'edgeDim', 'highlight', 'toggleSelect',
+                     'nodeVariant', 'nodeTooltip', 'openBadge')
 GRAPH_LIVE_KEYS = ('url', 'intervalMs', 'etag', 'rowKey', 'mode')
 GRAPH_CHANGES = ('added', 'modified', 'removed', 'unchanged')
 GRAPH_VARIANTS = ('default', 'dashed')
@@ -916,6 +917,7 @@ GRAPH_EDGE_PORTS = ('center', 'fan')
 GRAPH_EDGE_STYLES = ('mono', 'sourceType')
 GRAPH_EDGE_LABELS = ('always', 'selected', 'none')
 GRAPH_HIGHLIGHTS = ('chain', 'hop2')
+GRAPH_NODE_VARIANTS = ('flat', 'soft')
 
 
 def _graph_unknown(obj, known, where):
@@ -959,6 +961,8 @@ def graph_validate(ir):
             warns.append(f'{where}.change={c["change"]!r} 未知取值（{"/".join(GRAPH_CHANGES)}）')
         if 'emphasis' in c and not isinstance(c['emphasis'], bool):
             warns.append(f'{where}.emphasis 应为布尔值')
+        if 'color' in c and (not isinstance(c['color'], str) or not c['color'].strip()):
+            warns.append(f'{where}.color 应为非空颜色字符串')
         if 'col' in c and not isinstance(c['col'], int):
             errors.append(f'{where}.col 必须是整数')
         if 'row' in c and not isinstance(c['row'], int):
@@ -1025,16 +1029,27 @@ def graph_validate(ir):
                     warns += _graph_unknown(col, GRAPH_COLUMN_KEYS, where)
         if 'stateKey' in meta and (not isinstance(meta['stateKey'], str) or not meta['stateKey'].strip()):
             warns.append('meta.stateKey 应为非空字符串')
+        if 'colors' in meta:
+            mc = meta['colors']
+            if not isinstance(mc, dict):
+                warns.append('meta.colors 应为对象 {type: 颜色}')
+            else:
+                for ck, cv in mc.items():
+                    if not isinstance(cv, str) or not cv.strip():
+                        warns.append(f'meta.colors.{ck} 应为非空颜色字符串')
+                    if ck not in GRAPH_COMPONENT_TYPES:
+                        warns.append(f'meta.colors.{ck} 未知类型')
     lay = ir.get('layout') or {}
     if not isinstance(lay, dict):
         errors.append('layout 必须是对象')
     else:
         warns += _graph_unknown(lay, GRAPH_LAYOUT_KEYS, 'layout')
-        for _bk in ('split', 'detail', 'zoomLock', 'edgeDim', 'toggleSelect'):
+        for _bk in ('split', 'detail', 'zoomLock', 'edgeDim', 'toggleSelect', 'nodeTooltip', 'openBadge'):
             if _bk in lay and not isinstance(lay[_bk], bool):
                 warns.append(f'layout.{_bk} 应为布尔值')
         for _ek, _ev in (('edgePorts', GRAPH_EDGE_PORTS), ('edgeStyle', GRAPH_EDGE_STYLES),
-                         ('edgeLabels', GRAPH_EDGE_LABELS), ('highlight', GRAPH_HIGHLIGHTS)):
+                         ('edgeLabels', GRAPH_EDGE_LABELS), ('highlight', GRAPH_HIGHLIGHTS),
+                         ('nodeVariant', GRAPH_NODE_VARIANTS)):
             if _ek in lay and lay[_ek] not in _ev:
                 warns.append(f'layout.{_ek}={lay[_ek]!r} 未知取值（{"/".join(_ev)}）')
     live = ir.get('live')
@@ -1562,6 +1577,7 @@ TEMPLATE_CONTRACT = {
                 ('parentHref', '父图地址 (存在时头部出「← 返回」)', ''),
                 ('columns', '列头数组 [{label,count}] (按列索引定位; count 缺省自动统计该列节点数, false 隐藏计数; 缺省无列头)', ''),
                 ('stateKey', '状态 localStorage 键 (缺省按页面路径隔离 html-gen:graph:state 加路径后缀)', ''),
+                ('colors', '类型色覆盖 {type: 颜色} (节点/图例/箭头/热边同源)', ''),
             ],
             'layout': [
                 ('mode', '布局模式 auto (Kahn 分层) / 缺省 auto', 'auto'),
@@ -1579,6 +1595,9 @@ TEMPLATE_CONTRACT = {
                 ('edgeDim', '布尔: true 时选中后非热边淡出 (缺省 false 保持原样)', 'false'),
                 ('highlight', '高亮语义 chain 整条有向链路 / hop2 无向 2 跳', 'chain'),
                 ('toggleSelect', '布尔: true 再点已选节点取消选中 / false 保持选中并重载预览', 'true'),
+                ('nodeVariant', '节点卡样式 flat 纯色卡 / soft 按类型色渐变底 + 左色条 + hover 上浮', 'flat'),
+                ('nodeTooltip', '布尔: true 时节点 title 为 label · sublabel/file (sublabel 优先)', 'false'),
+                ('openBadge', '布尔: false 时隐藏 ↗ 角标并禁用双击/Alt 打开', 'true'),
             ],
             'components': [
                 ('id', '节点唯一 id (必填)', ''),
@@ -1597,6 +1616,7 @@ TEMPLATE_CONTRACT = {
                 ('col', '显式列号 (整数; 缺省 Kahn 分层; 环上须显式 col)', ''),
                 ('pos', '显式坐标 [x,y] px (优先于 col/row)', ''),
                 ('file', '同目录页面路径 (split 布局下点击在右栏 iframe 预览)', ''),
+                ('color', '节点颜色覆盖 (CSS 颜色字符串, 如 #93c5fd; 缺省用类型色)', ''),
             ],
             'connections': [
                 ('from', '起点节点 id (必填)', ''),
@@ -1870,11 +1890,13 @@ HELP_GRAPH_EXAMPLES = """\
   "live": {"url": "/api/topology", "intervalMs": 60000, "etag": true, "mode": "merge"}
 }
 
-可选渲染开关 (列头 / 边样式 / 高亮语义, 缺省保持基础渲染):
+可选渲染开关 (列头 / 边样式 / 高亮语义 / 节点呈现, 缺省保持基础渲染):
 {
-  "meta": {"columns": [{"label": "Shortcut 实例"}, {"label": "HTML 模板"}, {"label": "HTML 产出"}]},
+  "meta": {"columns": [{"label": "Shortcut 实例"}, {"label": "HTML 模板"}, {"label": "HTML 产出"}],
+           "colors": {"frontend": "#93c5fd"}},
   "layout": {"edgePorts": "fan", "edgeStyle": "sourceType", "edgeLabels": "selected",
-             "edgeDim": true, "highlight": "hop2", "toggleSelect": false}
+             "edgeDim": true, "highlight": "hop2", "toggleSelect": false,
+             "nodeVariant": "soft", "nodeTooltip": true, "openBadge": false}
 }
 
 输出目标 (CLI -o 优先, 缺省读 JSON 顶层 output):

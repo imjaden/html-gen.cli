@@ -182,3 +182,16 @@ html-gen graph -i data.json [-o out.html] [--title ...] [--strict] [--quiet]
 
 状态持久化同步修正：`Esc` 取消与 `0` 重置视图均 `saveState()`；选中态统一落盘。
 案例验证：以 shortcut 案例 IR 开上述旋钮生成纯模板页，对照原页拓扑差异记录——列头 3/3、初始可见边标签 0/0、高亮 `sel/dim/hot = 1/17/2` 对 `on/near/off/edgeOn = 1/2/17/2`、扇出接点 y 一致、再次点击保持选中，全部归零；剩余差异仅 A4 色板/卡片样式/行内 tooltip/`↗` 角标等未纳入本批的呈现项。
+
+## 11. 3.21 追加：A4 节点呈现旋钮
+
+| 键 | 取值 / 缺省 | 语义 |
+|:--|:--|:--|
+| `meta.colors` | `{type: 颜色}` | 类型色覆盖（节点/图例/箭头/热边同源） |
+| `components[].color` | CSS 颜色 | 节点级颜色覆盖（左色条/卡底/热边与箭头） |
+| `layout.nodeVariant` | `flat`(缺省) / `soft` | 节点卡：纯色卡 / 按类型色渐变底 + 左色条 + hover 上浮 + 选中光晕（11px 圆角） |
+| `layout.nodeTooltip` | `false`(缺省) / `true` | 节点 `title = label · sublabel/file`（sublabel 优先） |
+| `layout.openBadge` | `true`(缺省) / `false` | 隐藏 `↗` 角标并禁用双击/Alt 打开 |
+
+`edgeStyle: sourceType` 同步原页基础边样式（1.1px/22% 灰、热边 1.8px、虚线 5 4、弱化箭头 `gArrow-dim`）。
+案例验证：shortcut 案例 IR 开 A1–A6 + A4 旋钮后对照原页 15 项全 PASS：列头 3/3、初始标签 0/0、高亮 1/17/2 对 1/2/17/2、tooltip 20/20 一致、`↗` 0、节点卡 11px+渐变、off/dim 透明度 0.26、边基础样式与热边色一致、fan 接点 y 一致、再次点击保持选中。
