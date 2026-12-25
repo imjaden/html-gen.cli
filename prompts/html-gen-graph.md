@@ -83,11 +83,12 @@ html-gen graph -d data.json --data-url /api/topology --interval 60 -o graph.html
 - **回环**（未显式 `col`）：exit 2 —— 给环上节点显式 `col` 即可
 - `layout` 参数：`gapX`(74) `gapY`(27) `nodeW`(176) `nodeH`(56) `split`(false) `detail`(true) `zoomLock`(false)
   - `detail: false` → 点击节点不弹详情浮层（只选中 + 高亮链路 + 预览）；`zoomLock: true` → 默认锁滚轮缩放（−/%/+ 仍可用）
-  - 渲染旋钮（缺省保持基础渲染）：`edgePorts`（`center`|`fan` 按出入度扇形分接点）、`edgeStyle`（`mono`|`sourceType` 按源类型着色箭头与热边）、`edgeLabels`（`always`|`selected`|`none`）、`edgeDim`（`true` 选中后非热边淡出）、`highlight`（`chain`|`hop2` 无向 2 跳）、`toggleSelect`（`false` 再点已选节点保持选中并重载预览）
+  - 渲染旋钮（缺省保持基础渲染）：`edgePorts`（`center`|`fan` 按出入度扇形分接点）、`edgeStyle`（`mono`|`sourceType` 按源类型着色箭头与热边，并同步原页基础边样式）、`edgeLabels`（`always`|`selected`|`none`）、`edgeDim`（`true` 选中后非热边淡出）、`highlight`（`chain`|`hop2` 无向 2 跳）、`toggleSelect`（`false` 再点已选节点保持选中并重载预览）
+  - 节点呈现（A4）：`nodeVariant`（`flat`|`soft` 按类型色渐变卡+左色条+hover 上浮）、`nodeTooltip`（`true` 节点 `title = label · sublabel/file`，sublabel 优先）、`openBadge`（`false` 隐藏 `↗` 并禁用双击/Alt 打开）
 
 ### meta
 
-`title` / `subtitle` / `legend`（`[{type,label}]`，缺省按实际类型合成） / `parentHref`（头部「← 返回」） / `columns`（列头 `[{label,count}]`，count 缺省按列节点数自动、`false` 隐藏）/ `stateKey`（状态 localStorage 键覆盖，缺省按页面路径隔离）
+`title` / `subtitle` / `legend`（`[{type,label}]`，缺省按实际类型合成） / `parentHref`（头部「← 返回」） / `columns`（列头 `[{label,count}]`，count 缺省按列节点数自动、`false` 隐藏）/ `stateKey`（状态 localStorage 键覆盖，缺省按页面路径隔离）/ `colors`（类型色覆盖 `{type: 颜色}`，节点/图例/箭头/热边同源；节点级另见 `components[].color`）
 
 ### live 数据（运行时取数）
 

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.20+tpl7bf38b51">
+<meta name="generator" content="html-gen v3.21+tpl687c3098">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>E 型拓扑图演示 · Shortcut 依赖关系</title>
@@ -304,6 +304,9 @@ body { overflow: hidden; display: flex; flex-direction: column; }
 .g-edge.dashed { stroke-dasharray: 6 5; }
 .g-edge.dim { opacity: .18; }
 .g-edge.hot { stroke: var(--edge-hot, var(--accent-400)); }
+svg.g-edges-src .g-edge:not(.hot) { stroke: rgba(148,163,184,.22); stroke-width: 1.1; }
+svg.g-edges-src .g-edge.dashed { stroke-dasharray: 5 4; }
+svg.g-edges-src .g-edge.hot { stroke-width: 1.8; }
 .g-edge-label { font-size: 11px; fill: #b6c2e0; paint-order: stroke; stroke: var(--surface-950); stroke-width: 3px; }
 .g-boundary { position: absolute; border: 1px dashed #3f4a6b; border-radius: var(--radius-lg); background: rgba(99,102,241,.05); }
 .g-boundary > span { position: absolute; left: 8px; top: -9px; font-size: 11px; color: #9fb0d8; background: var(--surface-950); padding: 0 4px; }
@@ -334,6 +337,19 @@ body { overflow: hidden; display: flex; flex-direction: column; }
 .g-node.ghost { border-style: dashed; opacity: .55; text-decoration: line-through; }
 .g-node.ch-added { box-shadow: 0 0 0 1px #34d399; }
 .g-node.ch-modified { box-shadow: 0 0 0 1px #fbbf24; }
+/* nodeVariant=soft：按类型色的渐变卡 + 左色条 + hover 上浮（对齐旧版 shortcut 页） */
+.g-soft .g-node { border-radius: 11px; padding: 7px 10px 7px 12px; gap: 3px; overflow: hidden; box-shadow: none;
+  border: 1px solid color-mix(in srgb, var(--nc) 22%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--nc) 9%, transparent), color-mix(in srgb, var(--nc) 1.5%, transparent));
+  transition: opacity .18s, box-shadow .18s, border-color .18s, transform .18s; }
+.g-soft .g-node::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--nc); opacity: .9; }
+.g-soft .g-node:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--nc) 22%, transparent); }
+.g-soft .g-node.sel { transform: translateY(-1px) scale(1.02);
+  border-color: color-mix(in srgb, var(--nc) 85%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--nc) 35%, transparent), 0 0 20px color-mix(in srgb, var(--nc) 28%, transparent); }
+.g-soft .g-node.dim { opacity: .26; }
+.g-soft .g-node .g-node-label { font-size: 12.5px; font-weight: 700; }
+.g-soft .g-node .g-node-sub { font-size: 10px; }
 .g-hint { position: absolute; left: 12px; bottom: 8px; font-size: 0.68rem; color: var(--text-muted); pointer-events: none; }
 .g-status { font-size: 0.7rem; color: var(--text-secondary); }
 .g-status.err { color: #fca5a5; }
@@ -492,6 +508,17 @@ body { overflow: hidden; display: flex; flex-direction: column; }
   var raw = document.getElementById('graph-ir').textContent || '{}';
   var IR;
   try { IR = JSON.parse(raw); } catch (e) { IR = { components: [], connections: [] }; }
+  /* meta.colors: 覆盖类型色（节点 / 图例 / 箭头 / 热边同源） */
+  var META_COLORS = (IR.meta && IR.meta.colors && typeof IR.meta.colors === 'object') ? IR.meta.colors : null;
+  if (META_COLORS) {
+    Object.keys(META_COLORS).forEach(function(k) {
+      var v = META_COLORS[k];
+      if (typeof v === 'string' && v) {
+        TYPE_COLOR[k] = v;
+        if (TYPE_META[k]) TYPE_META[k][1] = v;
+      }
+    });
+  }
 
   var stage = document.getElementById('gStage');
   var canvas = document.getElementById('gCanvas');
@@ -628,6 +655,13 @@ body { overflow: hidden; display: flex; flex-direction: column; }
   function edgeDimOn() { return layoutCfg().edgeDim === true; }
   function highlightMode() { return layoutCfg().highlight === 'hop2' ? 'hop2' : 'chain'; }
   function toggleSelectOn() { return layoutCfg().toggleSelect !== false; }
+  function nodeVariantMode() { return layoutCfg().nodeVariant === 'soft' ? 'soft' : 'flat'; }
+  function nodeTooltipOn() { return layoutCfg().nodeTooltip === true; }
+  function openBadgeOn() { return layoutCfg().openBadge !== false; }
+  function nodeColor(c) {
+    if (c && typeof c.color === 'string' && c.color) return c.color;
+    return (c && TYPE_COLOR[c.type]) || '#94a3b8';
+  }
 
   function buildModel(ir) {
     var comps = (ir.components || []).slice();
@@ -673,10 +707,23 @@ body { overflow: hidden; display: flex; flex-direction: column; }
     var style = edgeStyleMode();
     var labelsMode = edgeLabelsMode();
     var dimOn = edgeDimOn();
+    svg.classList.toggle('g-edges-src', style === 'sourceType');
     var defs = '<defs><marker id="gArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7f8db0"></path></marker>';
+    var customMarker = {};
     if (style === 'sourceType') {
-      Object.keys(TYPE_META).forEach(function(k) {
-        defs += '<marker id="gArrow-' + k + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="' + TYPE_META[k][1] + '"></path></marker>';
+      defs += '<marker id="gArrow-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="rgba(148,163,184,.45)"></path></marker>';
+      Object.keys(TYPE_COLOR).forEach(function(k) {
+        defs += '<marker id="gArrow-' + k + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="' + TYPE_COLOR[k] + '"></path></marker>';
+      });
+      var ci = 0;
+      model.edges.forEach(function(e) {
+        var a = model.byId[e.from];
+        if (!a || typeof a.color !== 'string' || !a.color) return;
+        var tc = TYPE_COLOR[a.type] || '#94a3b8';
+        if (a.color !== tc && !customMarker[a.color]) {
+          customMarker[a.color] = 'gArrow-c' + (ci++);
+          defs += '<marker id="' + customMarker[a.color] + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="' + a.color + '"></path></marker>';
+        }
       });
     }
     defs += '</defs>';
@@ -718,11 +765,16 @@ body { overflow: hidden; display: flex; flex-direction: column; }
       if (dimOn && dim && !isHot) cls += ' dim';
       if (isHot) cls += ' hot';
       var srcType = (a.type && TYPE_COLOR[a.type]) ? a.type : 'external';
+      var srcColor = nodeColor(a);
       var marker = 'url(#gArrow)';
       var extraStyle = '';
       if (style === 'sourceType') {
-        if (TYPE_COLOR[srcType]) marker = 'url(#gArrow-' + srcType + ')';
-        if (isHot) extraStyle = ' style="--edge-hot:' + TYPE_COLOR[srcType] + '"';
+        marker = isHot ? 'url(#gArrow-' + srcType + ')' : 'url(#gArrow-dim)';
+        if (isHot) {
+          var tcol = TYPE_COLOR[srcType] || '#94a3b8';
+          if (a.color && a.color !== tcol && customMarker[a.color]) marker = 'url(#' + customMarker[a.color] + ')';
+          extraStyle = ' style="--edge-hot:' + srcColor + '"';
+        }
       }
       paths.push('<path class="' + cls + '" d="' + d + '" marker-end="' + marker + '"' + extraStyle + ' data-e="' + i + '"></path>');
       var showLabel = !!e.label && (labelsMode === 'always' || (labelsMode === 'selected' && isHot));
@@ -814,6 +866,7 @@ body { overflow: hidden; display: flex; flex-direction: column; }
 
   function renderNodes() {
     nodesEl.querySelectorAll('.g-node').forEach(function(el) { el.parentNode.removeChild(el); });
+    nodesEl.classList.toggle('g-soft', nodeVariantMode() === 'soft');
     var w = nodeW(), h = nodeH();
     var nb = sel ? linkOf(sel) : null;
     model.comps.forEach(function(c) {
@@ -828,7 +881,10 @@ body { overflow: hidden; display: flex; flex-direction: column; }
       el.className = cls;
       el.style.left = c.pos[0] + 'px'; el.style.top = c.pos[1] + 'px';
       el.style.width = w + 'px'; el.style.height = h + 'px';
-      el.style.setProperty('--nc', TYPE_COLOR[c.type] || '#94a3b8');
+      el.style.setProperty('--nc', nodeColor(c));
+      if (nodeTooltipOn()) {
+        el.title = (c.label || c.id) + (c.sublabel ? ' · ' + c.sublabel : (c.file ? ' · ' + c.file : ''));
+      }
       el.setAttribute('data-id', c.id);
       el.setAttribute('tabindex', '0');
       el.setAttribute('role', 'button');
@@ -844,7 +900,7 @@ body { overflow: hidden; display: flex; flex-direction: column; }
         sub.className = 'g-node-sub'; sub.textContent = esc(c.sublabel);
         el.appendChild(sub);
       }
-      if (c.href || c.file || (c.drilldowns && (c.drilldowns.length || 0) > 0)) {
+      if (openBadgeOn() && (c.href || c.file || (c.drilldowns && (c.drilldowns.length || 0) > 0))) {
         var op = document.createElement('span');
         op.className = 'g-node-open'; op.textContent = '↗'; op.title = '打开链接';
         el.appendChild(op);
@@ -864,6 +920,7 @@ body { overflow: hidden; display: flex; flex-direction: column; }
   }
 
   function openNodeTarget(c) {
+    if (!openBadgeOn()) return;
     var target = null;
     if (c.href) target = c.href;
     else if (Array.isArray(c.drilldowns) && c.drilldowns.length) {
