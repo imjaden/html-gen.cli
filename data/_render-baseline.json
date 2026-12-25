@@ -29,8 +29,8 @@
       "home": false
     },
     "templates/layout-graph.html": {
-      "sha256": "269f07597d9f873b25b805685e0d8f04e09802a841e44f45839fdc84dfbed7ed",
-      "bytes": 82300,
+      "sha256": "a80902f7338ef3e7a3ae66db639a682bf8fcc07a529a0a644010c9e73c04ea82",
+      "bytes": 82410,
       "corner": false,
       "home": false
     },
@@ -123,26 +123,26 @@
       "home": false
     },
     "demos/graph-demo.html": {
-      "sha256": "4f68ca0be4a3be743d54294dbc8185e6a4cf0ce253a1f2e641285ddc484e6525",
-      "bytes": 96932,
+      "sha256": "3b7a9ebd87722f10f1b6f1653306fa809ad31482b0b0d3573ab7b24c61efd775",
+      "bytes": 97042,
       "corner": false,
       "home": false
     },
     "demos/graph-detail.html": {
-      "sha256": "87e452f362fe849735fb65abe35addcc9d1ebddff4257d76f09b4f49f4b64792",
-      "bytes": 93431,
+      "sha256": "e0b0ff5c5e7b89e7c091c79332b96acb7f28dfd3322217fe4daca822debe1de2",
+      "bytes": 93541,
       "corner": false,
       "home": false
     },
     "demos/graph-split-demo.html": {
-      "sha256": "914ec43a109ada29393ef96f634d7b9da0aad0af6b3b95c4ffdb6496f4faa0e2",
-      "bytes": 93267,
+      "sha256": "3bf84f6a67790182afcf767d2600e76965262b8788b9b77243c1ccf3701df73d",
+      "bytes": 93377,
       "corner": false,
       "home": false
     },
     "demos/graph-shortcut.html": {
-      "sha256": "47b21227b24319327d6ff2b9fb9b192f5e9c93cb9cc4a87c293bcd8079ae0272",
-      "bytes": 98212,
+      "sha256": "0cec28ad714532ea87379edf61fc9cf129659c09411a0d92e94ee4cd982adefb",
+      "bytes": 98322,
       "corner": false,
       "home": false
     },

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.22+tpl269f0759">
+<meta name="generator" content="html-gen v3.22+tpla80902f7">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>产出详情图 · 身体健康报告</title>
@@ -439,15 +439,15 @@ svg.g-edges-src .g-edge.hot { stroke-width: 1.8; }
 /* ── layout.shell=classic：对齐旧 shortcut 页外壳（默认 standard 不生效） ── */
 body.shell-classic .g-header { position: sticky; top: 0; z-index: 30; align-items: center; gap: 10px;
   padding: 10px 14px; background: rgba(11,14,26,.88); backdrop-filter: blur(12px); }
-body.shell-classic .g-header h1 { font-size: 15px; font-weight: 700; letter-spacing: .3px;
+body.shell-classic .g-header h1 { font-size: 15px; font-weight: 700; letter-spacing: .3px; line-height: normal;
   background: linear-gradient(90deg,#60a5fa,#a78bfa); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 body.shell-classic .g-sub { display: none; }
 body.shell-classic .g-ver { display: inline-block; font-family: "SF Mono","JetBrains Mono",monospace;
-  font-size: 10px; color: var(--text-muted); border: 1px solid var(--border-strong); border-radius: 5px;
+  font-size: 10px; line-height: normal; color: var(--text-muted); border: 1px solid var(--border-strong); border-radius: 5px;
   padding: 2px 6px; white-space: nowrap; }
 body.shell-classic .g-tools { gap: 8px; flex-wrap: nowrap; }
-body.shell-classic .g-btn { font-size: 11.5px; font-weight: 600; padding: 6px 10px; border-radius: 8px; }
-body.shell-classic .g-btn:has(> svg) { padding: 6px 7px; }
+body.shell-classic .g-btn { font-size: 11.5px; font-weight: 600; line-height: 16px; padding: 6px 10px; border-radius: 8px; }
+body.shell-classic .g-btn:has(> svg) { padding: 6px 7px; line-height: 0; }
 body.shell-classic .g-btn:hover { border-color: #3d4a75; background: #222949; }
 body.shell-classic .g-footer { display: none; }
 body.shell-classic .g-main { padding: 10px; }
@@ -511,8 +511,8 @@ body.shell-classic #gGoPreviewBtn, body.shell-classic #gGoTopoBtn { display: non
   body.shell-classic .g-header h1 { font-size: 13.5px; }
   body.shell-classic .g-ver { display: none; }
   body.shell-classic .g-main { flex-direction: column; gap: 8px; padding: 8px; flex: 0 0 auto; height: auto; }
-  body.shell-classic .g-left { width: auto !important; flex: 0 0 auto; height: calc(100vh - var(--g-hdr-h, 0px)); height: calc(100dvh - var(--g-hdr-h, 0px)); min-height: 210px; }
-  body.shell-classic .g-preview { margin-left: 0; flex: 0 0 auto; height: calc(100vh - var(--g-hdr-h, 0px)); height: calc(100dvh - var(--g-hdr-h, 0px)); min-height: 0; }
+  body.shell-classic .g-main.split .g-left { width: auto !important; flex: 0 0 auto; height: calc(100vh - var(--g-hdr-h, 0px)); height: calc(100dvh - var(--g-hdr-h, 0px)); min-height: 210px; }
+  body.shell-classic .g-main.split .g-preview { width: auto; margin-left: 0; flex: 0 0 auto; height: calc(100vh - var(--g-hdr-h, 0px)); height: calc(100dvh - var(--g-hdr-h, 0px)); min-height: 0; }
   body.shell-classic .g-pv-resize { display: none; }
   body.shell-classic .g-lbar { padding: 6px 8px; gap: 6px; }
   body.shell-classic #gGoPreviewBtn, body.shell-classic #gGoTopoBtn { display: inline-flex; align-items: center; }
@@ -1600,13 +1600,13 @@ body.shell-classic #gGoPreviewBtn, body.shell-classic #gGoTopoBtn { display: non
     window.addEventListener('resize', syncHdrH);
     if (goPrev) goPrev.addEventListener('click', function() {
       var hdr = document.querySelector('.g-header');
-      var y = previewEl.getBoundingClientRect().top + window.scrollY - ((hdr && hdr.offsetHeight) || 0) - 8;
+      var y = previewEl.getBoundingClientRect().top + window.scrollY - ((hdr && hdr.offsetHeight) || 0);
       window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
     });
     var goTopo = document.getElementById('gGoTopoBtn');
     if (goTopo) goTopo.addEventListener('click', function() {
       var hdr = document.querySelector('.g-header');
-      var y = leftEl.getBoundingClientRect().top + window.scrollY - ((hdr && hdr.offsetHeight) || 0) - 8;
+      var y = leftEl.getBoundingClientRect().top + window.scrollY - ((hdr && hdr.offsetHeight) || 0);
       window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
     });
   }

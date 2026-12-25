@@ -827,8 +827,9 @@ class TestGraphInteract(unittest.TestCase):
         mob = self.driver.execute_script('''
           const l = document.getElementById('gLeft').getBoundingClientRect();
           const p = document.getElementById('gPreview').getBoundingClientRect();
+          const hh = document.querySelector('.g-header').offsetHeight;
           return {
-            lh: l.height, pgap: p.top - l.bottom,
+            lh: l.height, ph: p.height, pgap: p.top - l.bottom, ih: innerHeight, hh: hh,
             gp: getComputedStyle(document.getElementById('gGoPreviewBtn')).display,
             gt: getComputedStyle(document.getElementById('gGoTopoBtn')).display,
             oy: getComputedStyle(document.body).overflowY,
@@ -836,10 +837,25 @@ class TestGraphInteract(unittest.TestCase):
           };
         ''')
         self.assertGreater(mob['lh'], 200)
+        self.assertAlmostEqual(mob['lh'], mob['ih'] - mob['hh'], delta=1, msg='移动端拓扑区应撑满视口高度')
+        self.assertAlmostEqual(mob['ph'], mob['ih'] - mob['hh'], delta=1, msg='移动端预览区应撑满视口高度')
         self.assertGreater(mob['pgap'], 0, '移动端上下分栏')
         self.assertNotEqual(mob['gp'], 'none')
         self.assertNotEqual(mob['gt'], 'none')
         self.assertEqual(mob['oy'], 'auto')
+        # 看预览 → 预览顶对齐标题栏下沿；看拓扑 → 回到拓扑
+        self.driver.find_element(By.ID, 'gGoPreviewBtn').click()
+        time.sleep(0.8)
+        down = self.driver.execute_script('''
+          const p = document.getElementById('gPreview').getBoundingClientRect();
+          return {y: scrollY, ptop: p.top, hh: document.querySelector('.g-header').offsetHeight};
+        ''')
+        self.assertGreater(down['y'], 0)
+        self.assertAlmostEqual(down['ptop'], down['hh'], delta=1, msg='看预览应把预览栏顶对齐标题栏下沿')
+        self.driver.find_element(By.ID, 'gGoTopoBtn').click()
+        time.sleep(0.8)
+        up = self.driver.execute_script('return scrollY;')
+        self.assertLessEqual(up, 12, '看拓扑应回到拓扑顶部')
         # 单指触摸平移应改变画布变换
         self.driver.execute_script('''
           const s = document.getElementById('gStage');
