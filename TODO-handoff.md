@@ -1,6 +1,6 @@
 # 会话轮转入口 — html-gen.cli
-<!-- generated: 2026-12-25 · source: cache/draft/TODO-20261225.md · sha256:3655e834 -->
-> 派生: 待执行 **6** 条 · 最近闭环 **CL103** · 差异知会 无（未找到含「差异知会」的设计文档）
+<!-- generated: 2026-12-25 · source: cache/draft/TODO-20261225.md · sha256:b4f466dc -->
+> 派生: 待执行 **7** 条 · 最近闭环 **CL103** · 差异知会 无（未找到含「差异知会」的设计文档）
 > （本行由 `hm loop entry-page` 自动统计，人工段勿复述这些数字；`hm check handoff` 校验人工段声明与实数一致）
 ## 一、已登记待执行（来源: live draft cache/draft/TODO-20261225.md）
 
@@ -12,6 +12,7 @@
 | HTML-GEN-CL082 | HTML-GEN-CL082 graph 模板对齐旧 shortcut 拓扑页 UX 约定（状态持久化/过渡层/移动端/窄屏） | 完成 | feat | P2 | - |
 | HTML-GEN-CL083 | HTML-GEN-CL083 graph 模板按钮全图标化（内联 SVG + title/aria-label 存原文字） | 完成 | feat | P2 | - |
 | HTML-GEN-CL084 | HTML-GEN-CL084 hm check all 两处既有红（CLI 规范 version 子指令分发口径 + doc-slide handbook 表格列数） | 待开工 | docs | P3 | - |
+| HTML-GEN-CL085 | HTML-GEN-CL085 graph 模板新增真实案例快照 + www/daily-tracker 恢复原始手写拓扑页 | 完成 | feat | P2 | - |
 <!-- generated end -->
 
 > 新会话开场只读本页：① 当前批次状态 ② 待执行清单（**串行，按序做**） ③ 关键指针。
