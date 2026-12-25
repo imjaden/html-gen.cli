@@ -11,6 +11,15 @@
 > 以下 3.4 – 3.13 已进源码与产物，但**从未打包**（`dist/` 曾长期停在 3.3）。3.14 已于 2026-12-13 打包，见下方已发版节。打包与守卫见 `tests/test_dist_version_sync.py`。
 
 
+### 3.20 — graph 模板渲染旋钮（对齐旧版 shortcut 拓扑语义）
+
+- **边渲染**：`layout.edgePorts`（`center` 缺省 / `fan` 按出入度扇形分接点）、`edgeStyle`（`mono` 缺省 / `sourceType` 按源节点类型着色箭头与热边）、`edgeLabels`（`always` 缺省 / `selected` 仅选中链路显 / `none`）。
+- **边淡出**：`layout.edgeDim`（缺省 `false` 保持原样；`true` 时选中后非热边加 `.dim`——顺带修正原先 `!hot` 恒假导致高亮非热边永不淡出的死代码）。
+- **选中语义**：`layout.highlight`（`chain` 缺省整条有向链路 / `hop2` 无向 2 跳）、`layout.toggleSelect`（缺省 `true` 再点取消 / `false` 保持选中并重载预览）。
+- **列头**：`meta.columns` `[{label,count}]`（按列定位；count 缺省自动统计该列节点数，`false` 隐藏）。
+- **状态键**：状态改按页面路径隔离（`html-gen:graph:state:<pathname>`，`meta.stateKey` 可覆盖）；`Esc` 取消选中、`0` 重置视图补 `saveState()`；选中态统一落盘。
+- **守卫**：`test_graph_schema` 3 例 + `test_graph_interact` 6 例；`help graph` / `TEMPLATE_CONTRACT['graph']` / docs / SKILL 同步。
+
 ### 3.19 — graph 交互打磨（CL081）
 
 - **详情浮层可配置**：`layout.detail`（缺省 `true`，`false` 时点击节点只选中 + 高亮链路 + 预览，不弹浮层）。

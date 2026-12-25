@@ -62,6 +62,38 @@ class TestGraphInteract(unittest.TestCase):
             time.sleep(0.1)
         time.sleep(0.25)
 
+    def _build_payload(self, name, payload):
+        import json
+        src = Path(self.tmp) / (name + '.json')
+        src.write_text(json.dumps(payload, ensure_ascii=False), encoding='utf-8')
+        out = Path(self.tmp) / (name + '.html')
+        r = subprocess.run([sys.executable, str(GEN), 'graph', '-d', str(src), '-o', str(out)],
+                           cwd=str(PROJECT), capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return out
+
+    @staticmethod
+    def _knob_payload(**layout):
+        """4 节点小图: a→b / a→c / c→d; b 的 hop2 = {a,b,c}, chain = {a,b}."""
+        lay = {'edgePorts': 'fan', 'edgeStyle': 'sourceType', 'edgeLabels': 'selected',
+               'edgeDim': True, 'highlight': 'hop2', 'toggleSelect': False}
+        lay.update(layout)
+        return {
+            'meta': {'columns': [{'label': '源'}, {'label': '目标'}]},
+            'layout': lay,
+            'components': [
+                {'id': 'a', 'type': 'frontend', 'label': 'A', 'col': 0},
+                {'id': 'b', 'type': 'backend', 'label': 'B', 'col': 1},
+                {'id': 'c', 'type': 'backend', 'label': 'C', 'col': 1},
+                {'id': 'd', 'type': 'database', 'label': 'D', 'col': 1},
+            ],
+            'connections': [
+                {'from': 'a', 'to': 'b', 'label': '加载'},
+                {'from': 'a', 'to': 'c', 'label': '生成', 'variant': 'dashed'},
+                {'from': 'c', 'to': 'd', 'label': '加载'},
+            ],
+        }
+
     # ── 基础渲染 ────────────────────────────────────────────────
     def test_01_render_counts(self):
         self._open(self.demo)
@@ -99,6 +131,8 @@ class TestGraphInteract(unittest.TestCase):
         self.assertIn('日常健康报告入口', txt)         # detail markdown 构建期渲染
         self.assertGreater(len(self.driver.find_elements(By.CSS_SELECTOR, '.g-node.dim')), 0)
         self.assertGreaterEqual(len(self.driver.find_elements(By.CSS_SELECTOR, '.g-edge.hot')), 1)
+        self.assertEqual(len(self.driver.find_elements(By.CSS_SELECTOR, '.g-edge.dim')), 0,
+                         '默认 layout.edgeDim=false 时非热边不应淡出')
         self.assertTrue(self.driver.find_elements(By.CSS_SELECTOR, '.g-node.sel'))
 
     def test_05_esc_clears_selection(self):
@@ -439,6 +473,131 @@ class TestGraphInteract(unittest.TestCase):
         after = self.driver.find_element(By.ID, 'gZoomLockBtn').get_attribute('innerHTML')
         self.assertNotEqual(before, after, '缩放锁图标应随状态切换')
         self.assertTrue('7.5-2' in before or '7.5-2' in after, '应由 lock/unlock 两态图标构成')
+
+
+    # ── 渲染旋钮 (A1/A2/A3/A5/A6) ──────────────────────────────
+    def test_24_columns_heads_rendered_with_counts(self):
+        page = self._build_payload('knob-columns', self._knob_payload())
+        self._open(page)
+        heads = self.driver.find_elements(By.CSS_SELECTOR, '.g-colhead')
+        self.assertEqual(len(heads), 2)
+        self.assertEqual(heads[0].find_element(By.TAG_NAME, 'b').text, '源')
+        self.assertEqual(heads[0].find_element(By.TAG_NAME, 'span').text, '1')
+        self.assertEqual(heads[1].find_element(By.TAG_NAME, 'b').text, '目标')
+        self.assertEqual(heads[1].find_element(By.TAG_NAME, 'span').text, '3')
+        # 列头在最上节点上方 28px（不遮节点）
+        top = self.driver.execute_script(
+            "return parseFloat(getComputedStyle(document.querySelector('.g-colhead')).top);")
+        node_top = self.driver.execute_script(
+            "return parseFloat(document.querySelector('.g-node[data-id=\"b\"]').style.top);")
+        self.assertAlmostEqual(top, node_top - 28, places=1)
+
+    def test_25_selected_labels_and_edge_dim(self):
+        page = self._build_payload('knob-labels', self._knob_payload())
+        self._open(page)
+        self.assertEqual(len(self.driver.find_elements(By.CSS_SELECTOR, '.g-edge-label')), 0,
+                         'edgeLabels=selected 时未选中不渲染标签')
+        self.driver.find_element(By.CSS_SELECTOR, '.g-node[data-id="b"]').click()
+        time.sleep(0.25)
+        self.assertEqual(len(self.driver.find_elements(By.CSS_SELECTOR, '.g-edge-label')), 2,
+                         '命中链路的两条边应显标签')
+        self.assertEqual(len(self.driver.find_elements(By.CSS_SELECTOR, '.g-edge.hot')), 2)
+        self.assertEqual(len(self.driver.find_elements(By.CSS_SELECTOR, '.g-edge.dim')), 1,
+                         'edgeDim=true 时非热边应带 dim')
+
+    def test_26_fan_ports_source_type_and_hop2(self):
+        fan = self._build_payload('knob-fan', self._knob_payload())
+        center = self._build_payload('knob-center',
+                                     self._knob_payload(edgePorts='center', edgeStyle='mono'))
+        chain = self._build_payload('knob-chain', self._knob_payload(highlight='chain'))
+
+        self._open(fan)
+        defs = self.driver.execute_script("return document.getElementById('gEdges').innerHTML;")
+        self.assertIn('id="gArrow-frontend"', defs)
+        self.assertIn('id="gArrow-backend"', defs)
+        def start_y(sel):
+            d = self.driver.find_element(By.CSS_SELECTOR, sel).get_attribute('d')
+            return d.split('M', 1)[1].split(',', 1)[1].split(' ', 1)[0]
+        self.assertNotEqual(start_y('.g-edge[data-e="0"]'), start_y('.g-edge[data-e="1"]'),
+                            'fan 时同一源节点两条出边接点 y 应不同')
+        self.assertIn('gArrow-frontend', self.driver.find_element(
+            By.CSS_SELECTOR, '.g-edge[data-e="0"]').get_attribute('marker-end'))
+        # hop2: b 的 2 跳 = {a,b,c}，d 置灰，热边 2（a→b / a→c）
+        self.driver.find_element(By.CSS_SELECTOR, '.g-node[data-id="b"]').click()
+        time.sleep(0.25)
+        self.assertEqual(len(self.driver.find_elements(By.CSS_SELECTOR, '.g-node.dim')), 1)
+        self.assertEqual(len(self.driver.find_elements(By.CSS_SELECTOR, '.g-edge.hot')), 2)
+        hot0 = self.driver.find_element(By.CSS_SELECTOR, '.g-edge.hot')
+        self.assertIn('--edge-hot:', hot0.get_attribute('style') or '')
+
+        self._open(center)
+        self.assertEqual(start_y('.g-edge[data-e="0"]'), start_y('.g-edge[data-e="1"]'),
+                         'center 时同一源节点两条出边接点 y 应一致')
+        self.assertNotIn('id="gArrow-frontend"',
+                         self.driver.execute_script("return document.getElementById('gEdges').innerHTML;"))
+        self.assertEqual(self.driver.find_element(
+            By.CSS_SELECTOR, '.g-edge[data-e="0"]').get_attribute('marker-end'), 'url(#gArrow)',
+            'edgeStyle=mono 时统一单色箭头')
+
+        self._open(chain)
+        self.driver.find_element(By.CSS_SELECTOR, '.g-node[data-id="b"]').click()
+        time.sleep(0.25)
+        self.assertEqual(len(self.driver.find_elements(By.CSS_SELECTOR, '.g-node.dim')), 2,
+                         'chain: b 的有向链路 = {a,b}')
+        self.assertEqual(len(self.driver.find_elements(By.CSS_SELECTOR, '.g-edge.hot')), 1)
+
+    def test_27_toggle_select_false_keeps_selection(self):
+        page = self._build_payload('knob-toggle', self._knob_payload())
+        self._open(page)
+        self.driver.find_element(By.CSS_SELECTOR, '.g-node[data-id="b"]').click()
+        time.sleep(0.25)
+        self.driver.find_element(By.CSS_SELECTOR, '.g-node[data-id="b"]').click()
+        time.sleep(0.25)
+        self.assertEqual(len(self.driver.find_elements(By.CSS_SELECTOR, '.g-node.sel')), 1,
+                         'toggleSelect=false 时再点已选节点应保持选中')
+
+    def test_28_state_key_path_scoped_and_custom(self):
+        # 默认: 按页面路径隔离
+        self._open(self.demo)
+        self.driver.find_element(By.CSS_SELECTOR, '.g-node[data-id="sc-daily-report"]').click()
+        time.sleep(0.35)
+        keys = self.driver.execute_script("return Object.keys(localStorage);")
+        self.assertTrue(any(k.startswith('html-gen:graph:state:') for k in keys), keys)
+        # 自定义 meta.stateKey
+        payload = self._knob_payload()
+        payload['meta']['stateKey'] = 'my-graph-state'
+        page = self._build_payload('knob-state', payload)
+        self._open(page)
+        self.driver.find_element(By.CSS_SELECTOR, '.g-node[data-id="a"]').click()
+        time.sleep(0.35)
+        keys = self.driver.execute_script("return Object.keys(localStorage);")
+        self.assertIn('my-graph-state', keys)
+
+    def test_29_esc_and_zero_persist_state(self):
+        self._open(self.demo)
+        self.driver.find_element(By.CSS_SELECTOR, '.g-node[data-id="sc-daily-report"]').click()
+        time.sleep(0.35)
+        self.driver.find_element(By.ID, 'gZoomInBtn').click()
+        time.sleep(0.4)   # touchView 去抖 250ms
+        self.driver.execute_script(
+            "document.dispatchEvent(new KeyboardEvent('keydown', {key:'0'}))")
+        time.sleep(0.2)
+        self.driver.execute_script(
+            "document.dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'}))")
+        time.sleep(0.2)
+        raw = self.driver.execute_script("""
+            var ks = Object.keys(localStorage).filter(function(k){ return k.indexOf('html-gen:graph:state:') === 0; });
+            return ks.length ? localStorage.getItem(ks[0]) : null;
+        """)
+        self.assertIsNotNone(raw, '应写入路径隔离的 state 键')
+        import json
+        st = json.loads(raw)
+        self.assertIsNone(st.get('sel'), 'Esc 取消选中应落盘')
+        self.assertIsNone(st.get('view'), '0 键重置视图应落盘')
+        self._open(self.demo, fresh=False)
+        time.sleep(0.3)
+        self.assertFalse(self.driver.find_elements(By.CSS_SELECTOR, '.g-node.sel'),
+                         '刷新后不应恢复已取消的选中')
 
 
 if __name__ == '__main__':

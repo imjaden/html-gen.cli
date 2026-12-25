@@ -101,14 +101,16 @@ data.json ──► graph_validate（必填/枚举/引用/环/未知键）
 - 位置优先级：`pos`（`[x,y]` px）> `col`/`row`（整数）> `auto`（Kahn 拓扑分层：入度 0 = 第 0 列）。
 - **回环**：未显式 `col` 的环 ⇒ `exit 2`（给环上节点显式 `col` 即可）。
 - 非法引用（`from`/`to` 不存在、`wraps` 里 id 不存在）⇒ `exit 2`；未知键 ⇒ stderr 告警（`--strict` 转错误）。
+- 可选渲染旋钮（缺省均保持基础渲染）：`layout.edgePorts`（`center`/`fan`）、`edgeStyle`（`mono`/`sourceType`）、`edgeLabels`（`always`/`selected`/`none`）、`edgeDim`（选中后非热边淡出）、`highlight`（`chain`/`hop2`）、`toggleSelect`（再点已选节点取消/保持重载）；`meta.columns`（列头 `[{label,count}]`）、`meta.stateKey`（localStorage 键覆盖，缺省按路径隔离）。
 
 ## 四、功能清单
 
 ### 已实现 ✅
 
 - 自动分层（Kahn）+ 显式 `col`/`row`/`pos`；贝塞尔边 + 箭头（实线/虚线）；分组框。
-- 节点选中 → 高亮入出链 + 其余置灰；`detail`（markdown 构建期渲染）详情抽屉；`href` / `drilldowns` 打开（「↗」或双击）。
-- 缩放 0.35–2.2 / 拖拽平移 / 重置视图（`0` 键）；Esc 取消选中。
+- 节点选中 → 高亮入出链 + 其余置灰（`layout.highlight=hop2` 可切无向 2 跳）；`detail`（markdown 构建期渲染）详情抽屉；`href` / `drilldowns` 打开（「↗」或双击）。
+- 渲染旋钮：列头（`meta.columns`）、连线接点/着色/标签/淡出（`edgePorts`/`edgeStyle`/`edgeLabels`/`edgeDim`）、无向 2 跳高亮 / 不 toggle 选中（`highlight`/`toggleSelect`）。
+- 缩放 0.35–2.2 / 拖拽平移 / 重置视图（`0` 键）；Esc 取消选中（Esc/0 均落盘状态）；状态键默认按页面路径隔离，`meta.stateKey` 可覆盖。
 - `layout.split`：右栏 iframe 预览 `file` 节点（8s 看门狗 + 错误卡 + 重试/新页签/忽略 + 拖拽分栏 + localStorage 记忆）；移动端上下布局。
 - 跨图：`parentHref` → 头部「← 返回」。
 - **live**：`--data-url` / IR `live.url` ⇒ 条件注入刷新引擎（手动刷新 + 定时 + 页隐藏暂停 + 指数退避 + AbortController + ETag +「最近一次 fetch 时刻（N 分钟前）」）；`merge` 模式按 `rowKey` 对账（保留选中/视口，消失节点标 removed ghost）。

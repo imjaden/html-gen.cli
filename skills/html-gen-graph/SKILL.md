@@ -92,10 +92,11 @@ html-gen graph -d data.json --data-url /api/topology --interval 60 -o graph.html
 - **回环**（未显式 `col`）：exit 2 —— 给环上节点显式 `col` 即可
 - `layout` 参数：`gapX`(74) `gapY`(27) `nodeW`(176) `nodeH`(56) `split`(false) `detail`(true) `zoomLock`(false)
   - `detail: false` → 点击节点不弹详情浮层（只选中 + 高亮链路 + 预览）；`zoomLock: true` → 默认锁滚轮缩放（−/%/+ 仍可用）
+  - 渲染旋钮（缺省保持基础渲染）：`edgePorts`（`center`|`fan` 按出入度扇形分接点）、`edgeStyle`（`mono`|`sourceType` 按源类型着色箭头与热边）、`edgeLabels`（`always`|`selected`|`none`）、`edgeDim`（`true` 选中后非热边淡出）、`highlight`（`chain`|`hop2` 无向 2 跳）、`toggleSelect`（`false` 再点已选节点保持选中并重载预览）
 
 ### meta
 
-`title` / `subtitle` / `legend`（`[{type,label}]`，缺省按实际类型合成） / `parentHref`（头部「← 返回」）
+`title` / `subtitle` / `legend`（`[{type,label}]`，缺省按实际类型合成） / `parentHref`（头部「← 返回」） / `columns`（列头 `[{label,count}]`，count 缺省按列节点数自动、`false` 隐藏）/ `stateKey`（状态 localStorage 键覆盖，缺省按页面路径隔离）
 
 ### live 数据（运行时取数）
 
@@ -113,14 +114,14 @@ html-gen graph -d data.json --data-url /api/topology --interval 60 -o graph.html
 
 | 动作 | 效果 |
 |:--|:--|
-| 点节点 | 选中 + **高亮整条链路**（上游∪下游节点与全部连线）+ 其余置灰；有 `detail` 且 `layout.detail≠false` 时开详情浮层 |
-| 再点 / `Esc` | 取消选中 / 关抽屉 |
+| 点节点 | 选中 + **高亮整条链路**（上游∪下游节点与全部连线；`highlight: hop2` 改为无向 2 跳）+ 其余置灰；有 `detail` 且 `layout.detail≠false` 时开详情浮层 |
+| 再点 / `Esc` | 取消选中（`toggleSelect: false` 保持选中并重载预览）/ 关抽屉；`Esc`、`0` 都会落盘状态 |
 | 滚轮 | 缩放 0.35–2.2（以光标为中心；`zoomLock` 时禁用） |
 | 缩放控件（左下） | 🔒 锁定滚轮 / − / 百分比 / + |
 | 头部按钮 | 收起标题栏 · 收起图谱（split 时，预览铺满）· 新页签（被 iframe 嵌入时，开本页）· 重置视图 |
 | 预览栏 | 复制路径 · 新页签 · 重试（错误卡另有 复制路径 / 忽略并继续） |
 | 按钮形态 | 全部图标按钮（内联 SVG，无可见文字；`title` / `aria-label` 写原文字标题）|
-| 状态 | 选中/缩放平移/标题栏收起/收起图谱/分栏/缩放锁 写 `localStorage`（`html-gen:graph:state`），刷新还原；PC 还原回填预览 |
+| 状态 | 选中/缩放平移/标题栏收起/收起图谱/分栏/缩放锁 写 `localStorage`（`html-gen:graph:state` 默认按页面路径隔离，`meta.stateKey` 可覆盖），刷新还原；PC 还原回填预览 |
 | 移动端 | ≤900px 上下布局、不自动拉预览（只还原选中态）；≤480px 图例只留色点 |
 | 空白拖拽 | 平移 |
 | `0` 或「重置视图」 | fit 到视口 |

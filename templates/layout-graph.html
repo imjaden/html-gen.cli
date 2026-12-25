@@ -37,10 +37,14 @@ body { overflow: hidden; display: flex; flex-direction: column; }
 .g-edge { fill: none; stroke: #7f8db0; stroke-width: 1.6; }
 .g-edge.dashed { stroke-dasharray: 6 5; }
 .g-edge.dim { opacity: .18; }
-.g-edge.hot { stroke: var(--accent-400); }
+.g-edge.hot { stroke: var(--edge-hot, var(--accent-400)); }
 .g-edge-label { font-size: 11px; fill: #b6c2e0; paint-order: stroke; stroke: var(--surface-950); stroke-width: 3px; }
 .g-boundary { position: absolute; border: 1px dashed #3f4a6b; border-radius: var(--radius-lg); background: rgba(99,102,241,.05); }
 .g-boundary > span { position: absolute; left: 8px; top: -9px; font-size: 11px; color: #9fb0d8; background: var(--surface-950); padding: 0 4px; }
+.g-colhead { position: absolute; display: flex; align-items: baseline; gap: 5px; white-space: nowrap;
+  font-size: 11px; letter-spacing: .04em; color: var(--text-secondary); }
+.g-colhead b { font-weight: 600; color: #9fb0d8; }
+.g-colhead span { font-size: 0.64rem; color: var(--text-muted); }
 .g-node {
   position: absolute; display: flex; flex-direction: column; justify-content: center;
   padding: 5px 9px; border-radius: var(--radius-md); cursor: pointer;
@@ -246,12 +250,17 @@ body { overflow: hidden; display: flex; flex-direction: column; }
   var pvLoading = document.getElementById('gPvLoading');
   var EMPTY_TIP = pvEmpty.textContent;
   var STATE_KEY = 'html-gen:graph:state';
+  function stateKey() {
+    var mk = (IR.meta && IR.meta.stateKey);
+    if (typeof mk === 'string' && mk) return mk;
+    return STATE_KEY + ':' + (location.pathname || '/');
+  }
   var S = { sel: null, split: '', hdrHidden: false, stageHidden: false, zoomLocked: null, view: null };
   var saveTimer = 0;
-  function saveState() { try { localStorage.setItem(STATE_KEY, JSON.stringify(S)); } catch (e) {} }
+  function saveState() { try { localStorage.setItem(stateKey(), JSON.stringify(S)); } catch (e) {} }
   function loadState() {
     try {
-      var raw = localStorage.getItem(STATE_KEY);
+      var raw = localStorage.getItem(stateKey());
       if (raw) {
         var o = JSON.parse(raw);
         if (o && typeof o === 'object') {
@@ -344,6 +353,15 @@ body { overflow: hidden; display: flex; flex-direction: column; }
   function nodeH() { return layoutCfg().nodeH || 56; }
   function gapX() { return layoutCfg().gapX || 74; }
   function gapY() { return layoutCfg().gapY || 27; }
+  function edgePortsMode() { return layoutCfg().edgePorts === 'fan' ? 'fan' : 'center'; }
+  function edgeStyleMode() { return layoutCfg().edgeStyle === 'sourceType' ? 'sourceType' : 'mono'; }
+  function edgeLabelsMode() {
+    var m = layoutCfg().edgeLabels;
+    return (m === 'selected' || m === 'none') ? m : 'always';
+  }
+  function edgeDimOn() { return layoutCfg().edgeDim === true; }
+  function highlightMode() { return layoutCfg().highlight === 'hop2' ? 'hop2' : 'chain'; }
+  function toggleSelectOn() { return layoutCfg().toggleSelect !== false; }
 
   function buildModel(ir) {
     var comps = (ir.components || []).slice();
@@ -385,31 +403,64 @@ body { overflow: hidden; display: flex; flex-direction: column; }
 
   function renderEdges(hot, dim) {
     var w = nodeW(), h = nodeH();
-    var paths = ['<defs><marker id="gArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7f8db0"></path></marker></defs>'];
+    var ports = edgePortsMode();
+    var style = edgeStyleMode();
+    var labelsMode = edgeLabelsMode();
+    var dimOn = edgeDimOn();
+    var defs = '<defs><marker id="gArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7f8db0"></path></marker>';
+    if (style === 'sourceType') {
+      Object.keys(TYPE_META).forEach(function(k) {
+        defs += '<marker id="gArrow-' + k + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="' + TYPE_META[k][1] + '"></path></marker>';
+      });
+    }
+    defs += '</defs>';
+    var paths = [defs];
+    var outIdx = {}, inIdx = {};
+    if (ports === 'fan') {
+      model.edges.forEach(function(e, i) {
+        (outIdx[e.from] = outIdx[e.from] || []).push(i);
+        (inIdx[e.to] = inIdx[e.to] || []).push(i);
+      });
+    }
     model.edges.forEach(function(e, i) {
       var a = model.byId[e.from], b = model.byId[e.to];
       if (!a.pos || !b.pos) return;
       var ax = a.pos[0], ay = a.pos[1], bx = b.pos[0], by = b.pos[1];
+      var ro = 0.5, ri = 0.5;
+      if (ports === 'fan') {
+        var of = outIdx[e.from] || [i], inf = inIdx[e.to] || [i];
+        ro = (of.indexOf(i) + 1) / (of.length + 1);
+        ri = (inf.indexOf(i) + 1) / (inf.length + 1);
+      }
       var x1, y1, x2, y2, d;
       if (Math.abs(bx - ax) < w / 2) {
         var down = by >= ay;
-        x1 = ax + w / 2; y1 = down ? ay + h : ay;
-        x2 = bx + w / 2; y2 = down ? by : by + h;
+        x1 = ax + w * ro; y1 = down ? ay + h : ay;
+        x2 = bx + w * ri; y2 = down ? by : by + h;
         var k = Math.max(28, Math.abs(y2 - y1) * 0.5);
         d = 'M' + x1 + ',' + y1 + ' C' + x1 + ',' + (y1 + (down ? k : -k)) + ' ' + x2 + ',' + (y2 + (down ? -k : k)) + ' ' + x2 + ',' + y2;
       } else {
         var right = bx > ax;
-        x1 = right ? ax + w : ax; y1 = ay + h / 2;
-        x2 = right ? bx : bx + w; y2 = by + h / 2;
+        x1 = right ? ax + w : ax; y1 = ay + h * ro;
+        x2 = right ? bx : bx + w; y2 = by + h * ri;
         var kk = Math.max(30, Math.abs(x2 - x1) * 0.5);
         d = 'M' + x1 + ',' + y1 + ' C' + (x1 + (right ? kk : -kk)) + ',' + y1 + ' ' + (x2 + (right ? -kk : kk)) + ',' + y2 + ' ' + x2 + ',' + y2;
       }
+      var isHot = !!(hot && hot[i]);
       var cls = 'g-edge';
       if (e.variant === 'dashed') cls += ' dashed';
-      if (dim && !hot) cls += ' dim';
-      if (hot && hot[i]) cls += ' hot';
-      paths.push('<path class="' + cls + '" d="' + d + '" marker-end="url(#gArrow)" data-e="' + i + '"></path>');
-      if (e.label) {
+      if (dimOn && dim && !isHot) cls += ' dim';
+      if (isHot) cls += ' hot';
+      var srcType = (a.type && TYPE_COLOR[a.type]) ? a.type : 'external';
+      var marker = 'url(#gArrow)';
+      var extraStyle = '';
+      if (style === 'sourceType') {
+        if (TYPE_COLOR[srcType]) marker = 'url(#gArrow-' + srcType + ')';
+        if (isHot) extraStyle = ' style="--edge-hot:' + TYPE_COLOR[srcType] + '"';
+      }
+      paths.push('<path class="' + cls + '" d="' + d + '" marker-end="' + marker + '"' + extraStyle + ' data-e="' + i + '"></path>');
+      var showLabel = !!e.label && (labelsMode === 'always' || (labelsMode === 'selected' && isHot));
+      if (showLabel) {
         var mx = (x1 + x2) / 2, my = (y1 + y2) / 2 - 4;
         paths.push('<text class="g-edge-label" x="' + mx + '" y="' + my + '" text-anchor="middle">' + escapeXml(e.label) + '</text>');
       }
@@ -474,10 +525,31 @@ body { overflow: hidden; display: flex; flex-direction: column; }
     return { nodes: ns, edges: es };
   }
 
+  /* 无向 2 跳（layout.highlight=hop2）：选中节点起按无向边 BFS 2 层，边两端都在集合内才高亮 */
+  function hop2Of(id) {
+    var ns = {}; ns[id] = true; var frontier = [id];
+    for (var d = 0; d < 2; d++) {
+      var next = [];
+      frontier.forEach(function(f) {
+        model.edges.forEach(function(e) {
+          var o = e.from === f ? e.to : (e.to === f ? e.from : null);
+          if (o && !ns[o]) { ns[o] = true; next.push(o); }
+        });
+      });
+      frontier = next;
+    }
+    var es = {};
+    model.edges.forEach(function(e, i) {
+      if (ns[e.from] && ns[e.to]) es[i] = true;
+    });
+    return { nodes: ns, edges: es };
+  }
+  function linkOf(id) { return highlightMode() === 'hop2' ? hop2Of(id) : chainOf(id); }
+
   function renderNodes() {
     nodesEl.querySelectorAll('.g-node').forEach(function(el) { el.parentNode.removeChild(el); });
     var w = nodeW(), h = nodeH();
-    var nb = sel ? chainOf(sel) : null;
+    var nb = sel ? linkOf(sel) : null;
     model.comps.forEach(function(c) {
       if (!c.pos) return;
       var el = document.createElement('div');
@@ -537,6 +609,12 @@ body { overflow: hidden; display: flex; flex-direction: column; }
 
   function selectNode(id, openDetail) {
     var same = (sel === id);
+    if (same && !toggleSelectOn()) {
+      /* toggleSelect=false：再点已选节点保持选中并重载预览（不 toggle） */
+      var sc = model.byId[id];
+      if (layoutCfg().split && sc && sc.file) loadPreview(sc);
+      return;
+    }
     /* 已选但预览还没加载（移动端还原选中态 / 刷新后）：首点按「加载预览」处理，不当作去选 */
     if (same && layoutCfg().split && model.byId[id] && model.byId[id].file && pvCurrent !== model.byId[id]) {
       loadPreview(model.byId[id]);
@@ -545,6 +623,7 @@ body { overflow: hidden; display: flex; flex-direction: column; }
     sel = same ? null : id;
     renderAll();
     if (sel) {
+      S.sel = sel; saveState();
       if (openDetail && layoutCfg().detail !== false) showDetail(model.byId[sel]);
       else hideDetail();
       if (layoutCfg().split && model.byId[sel]) {
@@ -572,10 +651,45 @@ body { overflow: hidden; display: flex; flex-direction: column; }
   function renderAll() {
     if (!model) return;
     placeMissing();
+    renderColHeads();
     renderBoundaries();
-    var hot = sel ? chainOf(sel).edges : null;
+    var hot = sel ? linkOf(sel).edges : null;
     renderEdges(hot, !!sel);
     renderNodes();
+  }
+
+  /* 列头（meta.columns）：按列取最左/最上节点定位，count 缺省统计该列节点数，false 隐藏 */
+  function renderColHeads() {
+    nodesEl.querySelectorAll('.g-colhead').forEach(function(el) { el.parentNode.removeChild(el); });
+    var cols = (IR.meta && IR.meta.columns) || [];
+    if (!Array.isArray(cols) || !cols.length) return;
+    var bycol = {};
+    model.comps.forEach(function(c) {
+      if (!c.pos) return;
+      var ci = (c.col != null) ? c.col : Math.round(c.pos[0] / (nodeW() + gapX()));
+      var o = bycol[ci] || (bycol[ci] = { x: c.pos[0], y: c.pos[1], n: 0 });
+      o.x = Math.min(o.x, c.pos[0]);
+      o.y = Math.min(o.y, c.pos[1]);
+      o.n += 1;
+    });
+    cols.forEach(function(col, i) {
+      if (!col || typeof col !== 'object') return;
+      var o = bycol[i];
+      if (!o) return;
+      var el = document.createElement('div');
+      el.className = 'g-colhead';
+      el.style.left = o.x + 'px';
+      el.style.top = (o.y - 28) + 'px';
+      var b = document.createElement('b');
+      b.textContent = esc(col.label || '');
+      el.appendChild(b);
+      if (col.count !== false) {
+        var sp = document.createElement('span');
+        sp.textContent = String(typeof col.count === 'number' ? col.count : o.n);
+        el.appendChild(sp);
+      }
+      nodesEl.appendChild(el);
+    });
   }
 
   /* ── 详情抽屉 ── */
@@ -709,6 +823,7 @@ body { overflow: hidden; display: flex; flex-direction: column; }
       x2 = Math.max(x2, c.pos[0] + w); y2 = Math.max(y2, c.pos[1] + h);
     });
     if (!isFinite(x1)) return;
+    if (IR.meta && Array.isArray(IR.meta.columns) && IR.meta.columns.length) y1 -= 28;   /* 列头占高 */
     var sw = stage.clientWidth || 800, sh = stage.clientHeight || 500;
     var pad = 40;
     var sc = Math.min(1, Math.min((sw - pad * 2) / Math.max(1, x2 - x1), (sh - pad * 2) / Math.max(1, y2 - y1)));
@@ -757,8 +872,8 @@ body { overflow: hidden; display: flex; flex-direction: column; }
       touchView();
     }, { passive: false });
     document.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape') { sel = null; hideDetail(); renderAll(); }
-      else if (e.key === '0') fitView();
+      if (e.key === 'Escape') { sel = null; S.sel = null; saveState(); hideDetail(); renderAll(); }
+      else if (e.key === '0') { fitView(); saveState(); }
     });
   })();
 

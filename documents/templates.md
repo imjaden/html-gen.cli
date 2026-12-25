@@ -104,13 +104,14 @@ source: AGENTS.md 外移（HTML-GEN-CL023）
 
 ### layout-graph.html（E 型拓扑图）
 
-- **键规范**（顶层键 9 / meta 5 / layout 9 / components 16 / connections 4 / boundaries 3 / live 5 / 节点类型 7 / 变更标记 4 / 交互行为 6 / CLI 参数 11）见 `html-gen help graph` 的键规范段（单一事实源：`TEMPLATE_CONTRACT['graph']`）
+- **键规范**（顶层键 9 / meta 7 / layout 15 / components 16 / connections 4 / boundaries 3 / live 5 / 节点类型 7 / 变更标记 4 / 交互行为 6 / CLI 参数 11）见 `html-gen help graph` 的键规范段（单一事实源：`TEMPLATE_CONTRACT['graph']`）
 - 数据规范对齐 archify `architecture` schema 的兼容子集（`components` / `connections` / `boundaries` / `meta` / `layout`）+ 扩展块 `live`
 - 构建期（Python）完成校验 + **Kahn 分层布局**并把 `col`/`pos` 写回 IR ⇒ 产物确定、可被 baseline 钉住；`detail` 的 markdown 构建期渲染成 `detailHtml`
 - 按钮全图标化：工具栏 / 缩放控件 / 预览栏 / 错误卡 / 详情关闭 /「← 返回」链接 全部为内联 SVG 图标按钮（无可见文字，`title` + `aria-label` 写原文字标题，悬浮显示；缩放锁 lock↔unlock、收起标题栏 chevron 上下、复制成功换 ✓）
-- 状态持久化：选中项 / 缩放平移 / 标题栏收起 / 收起图谱 / 分栏比例 / 缩放锁 写 `localStorage`（键 `html-gen:graph:state`），刷新还原；PC 还原即回填预览，移动端（≤900px）只还原选中态不自动拉预览；≤480px 图例只留色点
+- 状态持久化：选中项 / 缩放平移 / 标题栏收起 / 收起图谱 / 分栏比例 / 缩放锁 写 `localStorage`（键 `html-gen:graph:state` 默认按页面路径隔离，`meta.stateKey` 可覆盖；Esc 取消选中 / `0` 重置视图均落盘），刷新还原；PC 还原即回填预览，移动端（≤900px）只还原选中态不自动拉预览；≤480px 图例只留色点
 - 预览：加载过渡层 spinner + iframe `load` 后 `ready` 淡入；无 `file` 节点给空态提示；错误卡含「重试 / 新页签打开 / 复制路径 / 忽略并继续」
-- 交互：选中**高亮整条链路**（上游 ∪ 下游的节点与全部连线）+ 其余置灰；`detail` 详情浮层（`layout.detail: false` 关闭）；`href` / `drilldowns`（「↗」或双击，新页签）；滚轮缩放 0.35–2.2（`layout.zoomLock: true` 默认锁）+ 缩放控件（锁定 / − / % / +）+ 拖拽平移 + `0` 重置视图；`Esc` 取消选中；头部「收起标题栏」/「收起图谱」(split) / 「新页签」(被 iframe 嵌入时)；预览栏「复制路径」
+- 交互：选中**高亮整条链路**（上游 ∪ 下游的节点与全部连线，`layout.highlight: hop2` 切无向 2 跳）+ 其余置灰；再点取消（`layout.toggleSelect: false` 保持选中并重载预览）；`detail` 详情浮层（`layout.detail: false` 关闭）；`href` / `drilldowns`（「↗」或双击，新页签）；滚轮缩放 0.35–2.2（`layout.zoomLock: true` 默认锁）+ 缩放控件（锁定 / − / % / +）+ 拖拽平移 + `0` 重置视图；`Esc` 取消选中；头部「收起标题栏」/「收起图谱」(split) / 「新页签」(被 iframe 嵌入时)；预览栏「复制路径」
+- 渲染旋钮（缺省保持基础渲染）：`meta.columns` 列头（`[{label,count}]`，count 缺省按列节点数自动、false 隐藏）；`layout.edgePorts`（`center`/`fan` 扇出接点）、`edgeStyle`（`mono`/`sourceType` 按源类型着色箭头与热边）、`edgeLabels`（`always`/`selected`/`none`）、`edgeDim`（true 时选中后非热边淡出）
 - `layout.split: true`：左拓扑 + 右栏 iframe 预览 `file` 节点（8s 看门狗 + http HEAD 探针 + 错误卡 + 重试/新页签/忽略 + 分栏拖拽 + localStorage 记忆 + 移动端上下布局）
 - `meta.parentHref` → 头部「← 返回」（跨图 drilldown 子页）
 - **live**（CL078）：IR 有 `live.url` 才条件注入刷新引擎（手动刷新 + 定时 + `document.hidden` 暂停 + 指数退避 + `AbortController` + ETag 304）；`merge` 模式按 `rowKey` 对账（保留选中/视口，消失节点标 `removed` ghost）；页脚写「最近一次 fetch 时刻（N 分钟前）」（口径对齐 `single-table-page-structure-spec` §3.6 S1）

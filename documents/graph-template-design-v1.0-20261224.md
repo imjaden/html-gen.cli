@@ -164,3 +164,21 @@ html-gen graph -i data.json [-o out.html] [--title ...] [--strict] [--quiet]
 - `~/CodeSpace/git-cloner/tt-a1i-archify/archify/schemas/architecture.schema.json`、`common.schema.json`（只读参照，不引用）
 - `~/CodeSpace/hermes-manager/documents/solutions/single-table-page-structure-spec-v1.0-20261221.md` §3.6（live 时间戳口径 S1）
 - `~/CodeSpace/http-server.cli/cache/forwarded/202612241740-…-table-live-data-architecture.md`（table live 五条硬原因，已登记不回执）
+
+## 10. 3.20 追加：渲染旋钮（A1/A2/A3/A5/A6）
+
+为对齐旧版 shortcut 拓扑页语义，模板新增**缺省保持基础渲染**的可选旋钮（键规范见 `html-gen help graph`）：
+
+| 键 | 取值 / 缺省 | 语义 |
+|:--|:--|:--|
+| `meta.columns` | `[{label,count}]` | 无框列头（按列索引定位；`count` 缺省自动统计该列节点数，`false` 隐藏；fit 预留 28px 列头高） |
+| `meta.stateKey` | 字符串 | 覆盖 localStorage 状态键（缺省按页面路径隔离 `html-gen:graph:state:<pathname>`） |
+| `layout.edgePorts` | `center`(缺省) / `fan` | 边接点：居中束拢 / 按出入度 `(k+1)/(n+1)` 扇形分散（横边分 y、竖边分 x） |
+| `layout.edgeStyle` | `mono`(缺省) / `sourceType` | 箭头与热边按源节点类型着色（热边写 `--edge-hot` 变量，标记 `gArrow-<type>`） |
+| `layout.edgeLabels` | `always`(缺省) / `selected` / `none` | 边标签常显 / 仅选中链路显 / 不显 |
+| `layout.edgeDim` | `false`(缺省) / `true` | 选中后非热边淡出（同时修复 `!hot` 恒假导致的 `.g-edge.dim` 死代码） |
+| `layout.highlight` | `chain`(缺省) / `hop2` | 高亮语义：整条有向链路 / 无向 2 跳 |
+| `layout.toggleSelect` | `true`(缺省) / `false` | 再点已选节点：取消选中 / 保持选中并重载预览 |
+
+状态持久化同步修正：`Esc` 取消与 `0` 重置视图均 `saveState()`；选中态统一落盘。
+案例验证：以 shortcut 案例 IR 开上述旋钮生成纯模板页，对照原页拓扑差异记录——列头 3/3、初始可见边标签 0/0、高亮 `sel/dim/hot = 1/17/2` 对 `on/near/off/edgeOn = 1/2/17/2`、扇出接点 y 一致、再次点击保持选中，全部归零；剩余差异仅 A4 色板/卡片样式/行内 tooltip/`↗` 角标等未纳入本批的呈现项。

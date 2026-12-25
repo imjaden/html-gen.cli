@@ -13,8 +13,8 @@ Layer 3: 将 JSON/Markdown 注入模板，输出单文件 HTML
 import html, json, re, sys, os, time, argparse, types, unicodedata, hashlib
 from pathlib import Path
 
-__version__ = "3.19"             # CL016: 版本号 (格式 \d+\.\d+) —— 唯一来源(勿在 docstring 写死)
-__release_date__ = "2026-11-30"  # CL016: 发版日期 (格式 YYYY-MM-DD, 与版本同步)
+__version__ = "3.20"             # CL016: 版本号 (格式 \d+\.\d+) —— 唯一来源(勿在 docstring 写死)
+__release_date__ = "2026-12-25"  # CL016: 发版日期 (格式 YYYY-MM-DD, 与版本同步)
 
 BASE_DIR = Path(__file__).resolve().parent
 TEMPLATES_DIR = BASE_DIR / 'templates'      # Layer 1(CSS) + Layer 2(模板) 归位目录（2026-11-30 目录规范化）
@@ -905,11 +905,17 @@ GRAPH_CONNECTION_KEYS = ('from', 'to', 'label', 'variant')
 GRAPH_BOUNDARY_KEYS = ('label', 'wraps', 'pad')
 GRAPH_TOP_KEYS = ('schema_version', 'diagram_type', 'meta', 'layout', 'components', 'connections',
                   'boundaries', 'live', 'output')
-GRAPH_META_KEYS = ('title', 'subtitle', 'legend', 'views', 'parentHref')
-GRAPH_LAYOUT_KEYS = ('mode', 'cols', 'gapX', 'gapY', 'nodeW', 'nodeH', 'split', 'detail', 'zoomLock')
+GRAPH_META_KEYS = ('title', 'subtitle', 'legend', 'views', 'parentHref', 'columns', 'stateKey')
+GRAPH_COLUMN_KEYS = ('label', 'count')
+GRAPH_LAYOUT_KEYS = ('mode', 'cols', 'gapX', 'gapY', 'nodeW', 'nodeH', 'split', 'detail', 'zoomLock',
+                     'edgePorts', 'edgeStyle', 'edgeLabels', 'edgeDim', 'highlight', 'toggleSelect')
 GRAPH_LIVE_KEYS = ('url', 'intervalMs', 'etag', 'rowKey', 'mode')
 GRAPH_CHANGES = ('added', 'modified', 'removed', 'unchanged')
 GRAPH_VARIANTS = ('default', 'dashed')
+GRAPH_EDGE_PORTS = ('center', 'fan')
+GRAPH_EDGE_STYLES = ('mono', 'sourceType')
+GRAPH_EDGE_LABELS = ('always', 'selected', 'none')
+GRAPH_HIGHLIGHTS = ('chain', 'hop2')
 
 
 def _graph_unknown(obj, known, where):
@@ -1002,14 +1008,35 @@ def graph_validate(ir):
         errors.append('meta 必须是对象')
     else:
         warns += _graph_unknown(meta, GRAPH_META_KEYS, 'meta')
+        if 'columns' in meta:
+            cols_ = meta['columns']
+            if not isinstance(cols_, list):
+                errors.append('meta.columns 必须是数组')
+            else:
+                for i, col in enumerate(cols_):
+                    where = f'meta.columns[{i}]'
+                    if not isinstance(col, dict):
+                        errors.append(f'{where} 必须是对象')
+                        continue
+                    if not isinstance(col.get('label'), str) or not col.get('label').strip():
+                        errors.append(f'{where} 缺 label')
+                    if 'count' in col and not isinstance(col['count'], (bool, int)):
+                        warns.append(f'{where}.count 应为数字或布尔值')
+                    warns += _graph_unknown(col, GRAPH_COLUMN_KEYS, where)
+        if 'stateKey' in meta and (not isinstance(meta['stateKey'], str) or not meta['stateKey'].strip()):
+            warns.append('meta.stateKey 应为非空字符串')
     lay = ir.get('layout') or {}
     if not isinstance(lay, dict):
         errors.append('layout 必须是对象')
     else:
         warns += _graph_unknown(lay, GRAPH_LAYOUT_KEYS, 'layout')
-        for _bk in ('split', 'detail', 'zoomLock'):
+        for _bk in ('split', 'detail', 'zoomLock', 'edgeDim', 'toggleSelect'):
             if _bk in lay and not isinstance(lay[_bk], bool):
                 warns.append(f'layout.{_bk} 应为布尔值')
+        for _ek, _ev in (('edgePorts', GRAPH_EDGE_PORTS), ('edgeStyle', GRAPH_EDGE_STYLES),
+                         ('edgeLabels', GRAPH_EDGE_LABELS), ('highlight', GRAPH_HIGHLIGHTS)):
+            if _ek in lay and lay[_ek] not in _ev:
+                warns.append(f'layout.{_ek}={lay[_ek]!r} 未知取值（{"/".join(_ev)}）')
     live = ir.get('live')
     if live is not None:
         if not isinstance(live, dict):
@@ -1533,6 +1560,8 @@ TEMPLATE_CONTRACT = {
                 ('legend', '图例数组 [{type,label}] (缺省按分量类型自动合成)', ''),
                 ('views', '预留: 预设视图 (当前不渲染)', ''),
                 ('parentHref', '父图地址 (存在时头部出「← 返回」)', ''),
+                ('columns', '列头数组 [{label,count}] (按列索引定位; count 缺省自动统计该列节点数, false 隐藏计数; 缺省无列头)', ''),
+                ('stateKey', '状态 localStorage 键 (缺省按页面路径隔离 html-gen:graph:state 加路径后缀)', ''),
             ],
             'layout': [
                 ('mode', '布局模式 auto (Kahn 分层) / 缺省 auto', 'auto'),
@@ -1544,6 +1573,12 @@ TEMPLATE_CONTRACT = {
                 ('split', '布尔: true 时分栏布局 (左拓扑 + 右 iframe 预览 node.file)', 'false'),
                 ('detail', '布尔: 点击节点是否弹详情浮层 (false = 只选中/高亮/预览, 不弹浮层)', 'true'),
                 ('zoomLock', '布尔: true 时默认锁定滚轮缩放 (仍可用 −/%/+ 按钮与重置视图)', 'false'),
+                ('edgePorts', '连线接点 center 居中束拢 / fan 按出入度扇形分散', 'center'),
+                ('edgeStyle', '连线样式 mono 单色箭头 / sourceType 按源节点类型着色箭头与热边', 'mono'),
+                ('edgeLabels', '连线标签 always 常显 / selected 仅选中链路显 / none 不显', 'always'),
+                ('edgeDim', '布尔: true 时选中后非热边淡出 (缺省 false 保持原样)', 'false'),
+                ('highlight', '高亮语义 chain 整条有向链路 / hop2 无向 2 跳', 'chain'),
+                ('toggleSelect', '布尔: true 再点已选节点取消选中 / false 保持选中并重载预览', 'true'),
             ],
             'components': [
                 ('id', '节点唯一 id (必填)', ''),
@@ -1598,7 +1633,7 @@ TEMPLATE_CONTRACT = {
             ],
         },
         'behaviors': [
-            ('选中', '点节点高亮整条链路 (上游+下游的节点与全部连线) 并把其余节点置灰; 再点取消; Esc 取消'),
+            ('选中', '点节点高亮整条链路 (上游+下游的节点与全部连线, layout.highlight=hop2 改为无向 2 跳) 并把其余节点置灰; 再点取消 (layout.toggleSelect=false 保持选中并重载预览); Esc 取消并落盘状态'),
             ('详情', '节点带 detail 时点击展开详情浮层 (构建期渲染); layout.detail=false 不弹浮层; href 经「↗」或双击打开新页签'),
             ('缩放平移', '滚轮缩放 0.35~2.2 (layout.zoomLock=true 默认锁); 缩放控件 (锁定/−/%/+); 空白处拖拽平移; 0 键或「重置视图」复位 fit; 状态 (选中/缩放平移/标题栏/收起图谱/分栏/缩放锁) 写 localStorage 刷新还原; 移动端(≤900px) 只还原选中态不自动拉预览; ≤480px 图例只留色点'),
             ('分栏预览', 'layout.split 为 true 时右栏 iframe 加载 file 节点; 8s 看门狗 + 错误卡 (重试/新页签/复制路径/忽略); 加载 spinner + load 后 ready 淡入; 预览栏「复制路径」; 头部「收起标题栏」/「收起图谱」(split); 缩放控件左「新页签」(被 iframe 嵌入时); 所有按钮为内联 SVG 图标按钮 (无可见文字, title/aria-label 存原文字标题)'),
@@ -1833,6 +1868,13 @@ HELP_GRAPH_EXAMPLES = """\
   ],
   "boundaries": [{"label": "服务层", "wraps": ["api"]}],
   "live": {"url": "/api/topology", "intervalMs": 60000, "etag": true, "mode": "merge"}
+}
+
+可选渲染开关 (列头 / 边样式 / 高亮语义, 缺省保持基础渲染):
+{
+  "meta": {"columns": [{"label": "Shortcut 实例"}, {"label": "HTML 模板"}, {"label": "HTML 产出"}]},
+  "layout": {"edgePorts": "fan", "edgeStyle": "sourceType", "edgeLabels": "selected",
+             "edgeDim": true, "highlight": "hop2", "toggleSelect": false}
 }
 
 输出目标 (CLI -o 优先, 缺省读 JSON 顶层 output):

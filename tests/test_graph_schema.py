@@ -256,6 +256,59 @@ class TestGraphSchema(unittest.TestCase):
         self.assertIn('layout.detail 应为布尔值', r.stderr)
         self.assertIn('layout.zoomLock 应为布尔值', r.stderr)
 
+    # ── 渲染旋钮 (A1/A2/A3/A5/A6) 校验 ────────────────────────
+    def test_22_render_knobs_accepted_strict(self):
+        payload = _min()
+        payload['meta'] = {
+            'columns': [{'label': '源', 'count': 1}, {'label': '目标', 'count': False}],
+            'stateKey': 'my-graph-state',
+        }
+        payload['layout'] = {
+            'edgePorts': 'fan', 'edgeStyle': 'sourceType', 'edgeLabels': 'selected',
+            'edgeDim': True, 'highlight': 'hop2', 'toggleSelect': False,
+        }
+        r, html = _run(payload, ['--strict'])
+        self.assertEqual(r.returncode, 0, r.stderr)
+        ir = _ir_of(html)
+        self.assertEqual(ir['meta']['columns'][0]['label'], '源')
+        self.assertEqual(ir['meta']['stateKey'], 'my-graph-state')
+        self.assertIs(ir['layout']['edgeDim'], True)
+        self.assertIs(ir['layout']['toggleSelect'], False)
+        self.assertNotIn('未知键', r.stderr)
+
+    def test_23_render_knobs_enum_and_bool_warn(self):
+        payload = _min()
+        payload['layout'] = {
+            'edgePorts': 'spread', 'edgeStyle': 'rainbow', 'edgeLabels': 'hover',
+            'highlight': 'drop', 'edgeDim': 'yes', 'toggleSelect': 1,
+        }
+        r, _ = _run(payload)
+        self.assertEqual(r.returncode, 0)
+        for token in ('layout.edgePorts', 'layout.edgeStyle', 'layout.edgeLabels', 'layout.highlight'):
+            self.assertIn(token, r.stderr)
+        self.assertIn('layout.edgeDim 应为布尔值', r.stderr)
+        self.assertIn('layout.toggleSelect 应为布尔值', r.stderr)
+        # --strict 下转为错误
+        r2, _ = _run(payload, ['--strict'])
+        self.assertEqual(r2.returncode, 2)
+
+    def test_24_meta_columns_validation(self):
+        payload = _min()
+        payload['meta'] = {'columns': [{'label': ''}], 'stateKey': ''}
+        r, _ = _run(payload)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn('meta.columns[0] 缺 label', r.stderr)
+        self.assertIn('meta.stateKey 应为非空字符串', r.stderr)
+        payload['meta'] = {'columns': 'bad'}
+        r2, _ = _run(payload)
+        self.assertEqual(r2.returncode, 2)
+        self.assertIn('meta.columns 必须是数组', r2.stderr)
+        payload['meta'] = {'columns': [{'label': 'X', 'count': '3', 'bogus': 1}]}
+        r3, _ = _run(payload)
+        self.assertEqual(r3.returncode, 0, r3.stderr)
+        self.assertIn('count 应为数字或布尔值', r3.stderr)
+        self.assertIn('bogus', r3.stderr)
+
 
 if __name__ == '__main__':
     unittest.main()
