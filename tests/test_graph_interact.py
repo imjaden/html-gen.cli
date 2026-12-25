@@ -843,6 +843,12 @@ class TestGraphInteract(unittest.TestCase):
         self.assertNotEqual(mob['gp'], 'none')
         self.assertNotEqual(mob['gt'], 'none')
         self.assertEqual(mob['oy'], 'auto')
+        icons = self.driver.execute_script(
+            "return [document.getElementById('gGoPreviewBtn').innerHTML, document.getElementById('gGoTopoBtn').innerHTML];")
+        self.assertIn('M12 5v14', icons[0])
+        self.assertIn('M12 19V5', icons[1])
+        self.assertIn('stroke-width="2"', icons[0])
+        self.assertIn('stroke-width="2"', icons[1])
         # 看预览 → 预览顶对齐标题栏下沿；看拓扑 → 回到拓扑
         self.driver.find_element(By.ID, 'gGoPreviewBtn').click()
         time.sleep(0.8)

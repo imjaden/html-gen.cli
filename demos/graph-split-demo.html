@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.22+tpla80902f7">
+<meta name="generator" content="html-gen v3.22+tplfe8aca28">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>E 型拓扑图 · 分栏预览演示</title>
@@ -545,7 +545,7 @@ body.shell-classic #gGoPreviewBtn, body.shell-classic #gGoTopoBtn { display: non
 <div class="g-main" id="gMain">
   <div class="g-left" id="gLeft">
   <div class="g-lbar" id="gLbar" hidden>
-    <button type="button" class="g-btn" id="gGoPreviewBtn" data-icon="chevDown" title="看预览" aria-label="看预览"></button>
+    <button type="button" class="g-btn" id="gGoPreviewBtn" data-icon="arrowDown" title="看预览" aria-label="看预览"></button>
   </div>
   <div class="g-stage" id="gStage">
     <div class="g-canvas" id="gCanvas">
@@ -584,7 +584,7 @@ body.shell-classic #gGoPreviewBtn, body.shell-classic #gGoTopoBtn { display: non
         <button type="button" class="g-btn" id="gPvCopyBtn" data-icon="copy" title="复制预览路径" aria-label="复制预览路径"></button>
         <button type="button" class="g-btn" id="gPvOpenBtn" data-icon="extLink" title="新页签打开" aria-label="新页签打开"></button>
         <button type="button" class="g-btn" id="gPvRetryBtn" data-icon="refresh" title="重新加载" aria-label="重新加载"></button>
-        <button type="button" class="g-btn" id="gGoTopoBtn" data-icon="chevUp" title="看拓扑" aria-label="看拓扑" hidden></button>
+        <button type="button" class="g-btn" id="gGoTopoBtn" data-icon="arrowUp" title="看拓扑" aria-label="看拓扑" hidden></button>
       </div>
     </div>
     <div class="g-pv-body">
@@ -748,7 +748,9 @@ body.shell-classic #gGoPreviewBtn, body.shell-classic #gGoTopoBtn { display: non
       eyeOff: o + '<path d="M3 3l18 18"/><path d="M10.6 6.2A9 9 0 0 1 21 12a9 9 0 0 1-1.6 2.3"/><path d="M6.3 6.7A9 9 0 0 0 3 12a9 9 0 0 0 12.7 4.6"/>' + dot,
       eye: o + '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>' + dot,
       close: o + '<path d="M6 6l12 12M18 6L6 18"/>' + dot,
-      arrowLeft: o + '<path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/>' + dot
+      arrowLeft: o + '<path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/>' + dot,
+      arrowDown: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>',
+      arrowUp: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>'
     };
   })();
   function setIcon(btn, key, label) {
