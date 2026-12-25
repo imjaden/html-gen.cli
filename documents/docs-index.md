@@ -11,7 +11,7 @@
 | documents/directory-layout.md | html-gen | guide | 1.0 | 2026-11-09 | current | 71 |
 | documents/doc-slide-template-handbook-v1.0-20260908.md | html-gen | guide | 1.0 | 2026-09-08 | current | 227 |
 | documents/engineering-testing-handbook-v1.0-20260908.md | html-gen | guide | 1.0 | 2026-09-08 | current | 121 |
-| documents/graph-template-design-v1.0-20261224.md | html-gen | design | 1.0 | 2026-12-24 | current | 197 |
+| documents/graph-template-design-v1.0-20261224.md | html-gen | design | 1.0 | 2026-12-24 | current | 215 |
 | documents/html-gen-cli-handbook-v1.0-20260908.md | html-gen | guide | 1.0 | 2026-09-08 | current | 285 |
 | documents/knowledge-template-handbook-v1.0-20261224.md | html-gen | guide | 1.0 | 2026-12-24 | current | 107 |
 | documents/pages-content-handbook-v1.0-20260908.md | html-gen | guide | 1.0 | 2026-09-08 | current | 224 |
@@ -26,5 +26,5 @@
 | documents/solutions/table-split-grid-design-v1.0-20261109.md | html-gen | design | v1.0 | 2026-11-09 | current | 162 |
 | documents/solutions/table-text-xss-escape-design-v1.0-20260911.md | table-text-xss-escape-design | design | 1.0 | 2026-09-11 | current | 118 |
 | documents/table-template-handbook-v1.0-20260908.md | html-gen | guide | 1.0 | 2026-09-08 | current | 303 |
-| documents/templates.md | html-gen | guide | 1.0 | 2026-11-09 | current | 208 |
+| documents/templates.md | html-gen | guide | 1.0 | 2026-11-09 | current | 209 |
 | documents/testing.md | html-gen | guide | 1.0 | 2026-11-09 | current | 117 |

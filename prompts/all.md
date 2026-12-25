@@ -891,6 +891,7 @@ html-gen knowledge -d data.json -g groups.json --title "知识库" --welcome "�
 - 交互：点节点**高亮整条链路**（上游∪下游；`layout.highlight: hop2` 切无向 2 跳）+ 详情抽屉（`detail` markdown 构建期渲染，`layout.detail: false` 可关）；再点取消（`layout.toggleSelect: false` 保持选中并重载预览）；`href`/`drilldowns` 跨图；滚轮缩放（`layout.zoomLock` 可默认锁）+ 缩放控件 + 拖拽平移；`0` 重置视图；Esc 取消选中（Esc/0 均落盘状态）
 - 渲染旋钮（缺省保持基础渲染）：`meta.columns` 列头 `[{label,count}]`、`layout.edgePorts`（`center`/`fan`）、`edgeStyle`（`mono`/`sourceType`）、`edgeLabels`（`always`/`selected`/`none`）、`edgeDim`（非热边淡出）；状态键默认按页面路径隔离，`meta.stateKey` 可覆盖
 - 节点呈现（A4）：`meta.colors` 类型色覆盖 / `components[].color` 节点色；`layout.nodeVariant`（`flat`/`soft` 渐变卡）、`nodeTooltip`（`label · sublabel/file`）、`openBadge`（false 隐藏 ↗ 并禁用双击/Alt 打开）
+- classic 外壳（`layout.shell: 'classic'` + `splitRatio` 缺省 0.46）：`meta.versionTag`/`home`/`chips`/`empty`，图例与缩放条入左栏工具条、预览栏 chip+标题+路径、toast、标题栏整栏收起、移动端上下分栏+看预览/看拓扑+触控平移/双指缩放、状态 schema 兼容旧页（`meta.stateKey`）
 - `layout.split: true`：右栏 iframe 预览 `file` 节点（8s 看门狗 + 错误卡 + 重试/新页签/忽略）
 - `live`: `{"url","intervalMs","etag","rowKey","mode"}`（`merge` 对账保选中/视口；页脚写最近一次 fetch 时刻）；无 `live.url` 为纯静态页
 
@@ -1210,10 +1211,11 @@ html-gen graph -d data.json --data-url /api/topology --interval 60 -o graph.html
   - `detail: false` → 点击节点不弹详情浮层（只选中 + 高亮链路 + 预览）；`zoomLock: true` → 默认锁滚轮缩放（−/%/+ 仍可用）
   - 渲染旋钮（缺省保持基础渲染）：`edgePorts`（`center`|`fan` 按出入度扇形分接点）、`edgeStyle`（`mono`|`sourceType` 按源类型着色箭头与热边，并同步原页基础边样式）、`edgeLabels`（`always`|`selected`|`none`）、`edgeDim`（`true` 选中后非热边淡出）、`highlight`（`chain`|`hop2` 无向 2 跳）、`toggleSelect`（`false` 再点已选节点保持选中并重载预览）
   - 节点呈现（A4）：`nodeVariant`（`flat`|`soft` 按类型色渐变卡+左色条+hover 上浮）、`nodeTooltip`（`true` 节点 `title = label · sublabel/file`，sublabel 优先）、`openBadge`（`false` 隐藏 `↗` 并禁用双击/Alt 打开）
+  - classic 外壳：`shell`（`standard` 缺省 / `classic` 旧 shortcut 外壳：图例/缩放条并入左栏工具条、预览栏 chip+标题+路径、toast、标题栏整栏收起/展示、移动端上下分栏 + 看预览/看拓扑 + 触控平移/双指缩放）、`splitRatio`（0.30–0.72，缺省 standard 0.54 / classic 0.46）
 
 ### meta
 
-`title` / `subtitle` / `legend`（`[{type,label}]`，缺省按实际类型合成） / `parentHref`（头部「← 返回」） / `columns`（列头 `[{label,count}]`，count 缺省按列节点数自动、`false` 隐藏）/ `stateKey`（状态 localStorage 键覆盖，缺省按页面路径隔离）/ `colors`（类型色覆盖 `{type: 颜色}`，节点/图例/箭头/热边同源；节点级另见 `components[].color`）
+`title` / `subtitle` / `legend`（`[{type,label}]`，缺省按实际类型合成） / `parentHref`（头部「← 返回」） / `columns`（列头 `[{label,count}]`，count 缺省按列节点数自动、`false` 隐藏）/ `stateKey`（状态 localStorage 键覆盖，缺省按页面路径隔离；classic 可设旧页键如 `gather-view:v1.3`）/ `colors`（类型色覆盖 `{type: 颜色}`，节点/图例/箭头/热边同源；节点级另见 `components[].color`）/ `versionTag`（classic 版本徽标）/ `home`（classic 首页按钮 `{href,label,title}`，http 非 iframe 显示）/ `chips`（classic 预览芯片 `{type: tag}`）/ `empty`（classic 空态卡 `{icon,title,body,noFile}`，`body` 的 `\n` 渲染 `<br>`）
 
 ### live 数据（运行时取数）
 
