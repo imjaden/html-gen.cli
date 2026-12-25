@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.19+tpl149e036c">
+<meta name="generator" content="html-gen v3.20+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🧩 拓扑图（模板E）</title>
@@ -535,7 +535,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>🧩 拓扑图（模板E）</h1>
-      <div class="meta">字数: 1,768 · 阅读约 6 分钟<span class="meta-path"> · 路径: <code>graph-guide.md</code></span></div>
+      <div class="meta">字数: 1,905 · 阅读约 6 分钟<span class="meta-path"> · 路径: <code>graph-guide.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><blockquote><div class="bq-line">html-gen <strong>E 型 · 拓扑图（graph）</strong>：把依赖关系数据（JSON，字段对齐 archify <code>architecture</code> schema 的兼容子集）渲染为自包含单文件页 —— 列分层拓扑 + 节点点击（打开链接 / 展开详情 / 跨图 drilldown）+ 可选的运行时取数（live）。</div><div class="bq-line">设计方案见 <code>documents/graph-template-design-v1.0-20261224.md</code>；键名以 <code>html-gen help graph</code> 为准；成套面落点见本文 §七 与 <code>documents/templates.md</code>。</div></blockquote>
 <h2 id="一-使用场景">一、使用场景</h2>
@@ -628,13 +628,15 @@ Layer 3: html-gen.py cmd_graph（校验 → 分层布局 → 注入 IR → 可�
 <li>位置优先级：<code>pos</code>（<code>[x,y]</code> px）&gt; <code>col</code>/<code>row</code>（整数）&gt; <code>auto</code>（Kahn 拓扑分层：入度 0 = 第 0 列）。</li>
 <li><strong>回环</strong>：未显式 <code>col</code> 的环 ⇒ <code>exit 2</code>（给环上节点显式 <code>col</code> 即可）。</li>
 <li>非法引用（<code>from</code>/<code>to</code> 不存在、<code>wraps</code> 里 id 不存在）⇒ <code>exit 2</code>；未知键 ⇒ stderr 告警（<code>--strict</code> 转错误）。</li>
+<li>可选渲染旋钮（缺省均保持基础渲染）：<code>layout.edgePorts</code>（<code>center</code>/<code>fan</code>）、<code>edgeStyle</code>（<code>mono</code>/<code>sourceType</code>）、<code>edgeLabels</code>（<code>always</code>/<code>selected</code>/<code>none</code>）、<code>edgeDim</code>（选中后非热边淡出）、<code>highlight</code>（<code>chain</code>/<code>hop2</code>）、<code>toggleSelect</code>（再点已选节点取消/保持重载）；<code>meta.columns</code>（列头 <code>[{label,count}]</code>）、<code>meta.stateKey</code>（localStorage 键覆盖，缺省按路径隔离）。</li>
 </ul>
 <h2 id="四-功能清单">四、功能清单</h2>
 <h3 id="已实现">已实现 ✅</h3>
 <ul>
 <li>自动分层（Kahn）+ 显式 <code>col</code>/<code>row</code>/<code>pos</code>；贝塞尔边 + 箭头（实线/虚线）；分组框。</li>
-<li>节点选中 → 高亮入出链 + 其余置灰；<code>detail</code>（markdown 构建期渲染）详情抽屉；<code>href</code> / <code>drilldowns</code> 打开（「↗」或双击）。</li>
-<li>缩放 0.35–2.2 / 拖拽平移 / 重置视图（<code>0</code> 键）；Esc 取消选中。</li>
+<li>节点选中 → 高亮入出链 + 其余置灰（<code>layout.highlight=hop2</code> 可切无向 2 跳）；<code>detail</code>（markdown 构建期渲染）详情抽屉；<code>href</code> / <code>drilldowns</code> 打开（「↗」或双击）。</li>
+<li>渲染旋钮：列头（<code>meta.columns</code>）、连线接点/着色/标签/淡出（<code>edgePorts</code>/<code>edgeStyle</code>/<code>edgeLabels</code>/<code>edgeDim</code>）、无向 2 跳高亮 / 不 toggle 选中（<code>highlight</code>/<code>toggleSelect</code>）。</li>
+<li>缩放 0.35–2.2 / 拖拽平移 / 重置视图（<code>0</code> 键）；Esc 取消选中（Esc/0 均落盘状态）；状态键默认按页面路径隔离，<code>meta.stateKey</code> 可覆盖。</li>
 <li><code>layout.split</code>：右栏 iframe 预览 <code>file</code> 节点（8s 看门狗 + 错误卡 + 重试/新页签/忽略 + 拖拽分栏 + localStorage 记忆）；移动端上下布局。</li>
 <li>跨图：<code>parentHref</code> → 头部「← 返回」。</li>
 <li><strong>live</strong>：<code>--data-url</code> / IR <code>live.url</code> ⇒ 条件注入刷新引擎（手动刷新 + 定时 + 页隐藏暂停 + 指数退避 + AbortController + ETag +「最近一次 fetch 时刻（N 分钟前）」）；<code>merge</code> 模式按 <code>rowKey</code> 对账（保留选中/视口，消失节点标 removed ghost）。</li>

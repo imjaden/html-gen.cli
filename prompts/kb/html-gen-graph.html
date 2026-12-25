@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.19+tpl149e036c">
+<meta name="generator" content="html-gen v3.20+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>html-gen-graph</title>
@@ -535,7 +535,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>html-gen-graph</h1>
-      <div class="meta">字数: 1,348 · 阅读约 4 分钟<span class="meta-path"> · 路径: <code>html-gen-graph.md</code></span></div>
+      <div class="meta">字数: 1,499 · 阅读约 5 分钟<span class="meta-path"> · 路径: <code>html-gen-graph.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><h2 id="概述">概述</h2>
 <p>E 型拓扑图把依赖关系数据（JSON）渲染为自包含单文件页：<strong>列分层拓扑</strong>（HTML 节点 + SVG 贝塞尔边 + 分组框）+ 节点交互（选中高亮 / 详情抽屉 / 打开链接 / 跨图 drilldown）+ 可再生布局 + 可选<strong>运行时取数（live）</strong>。数据规范对齐 archify <code>architecture</code> schema 的兼容子集（<code>components</code> / <code>connections</code> / <code>boundaries</code> / <code>meta</code> / <code>layout</code>，外加 <code>live</code>）。</p>
@@ -634,8 +634,9 @@ html-gen graph -d data.json --data-url /api/topology --interval 60 -o graph.html
 <li><code>layout</code> 参数：<code>gapX</code>(74) <code>gapY</code>(27) <code>nodeW</code>(176) <code>nodeH</code>(56) <code>split</code>(false) <code>detail</code>(true) <code>zoomLock</code>(false)</li>
 </ul>
 <p>- <code>detail: false</code> → 点击节点不弹详情浮层（只选中 + 高亮链路 + 预览）；<code>zoomLock: true</code> → 默认锁滚轮缩放（−/%/+ 仍可用）</p>
+<p>- 渲染旋钮（缺省保持基础渲染）：<code>edgePorts</code>（<code>center</code>|<code>fan</code> 按出入度扇形分接点）、<code>edgeStyle</code>（<code>mono</code>|<code>sourceType</code> 按源类型着色箭头与热边）、<code>edgeLabels</code>（<code>always</code>|<code>selected</code>|<code>none</code>）、<code>edgeDim</code>（<code>true</code> 选中后非热边淡出）、<code>highlight</code>（<code>chain</code>|<code>hop2</code> 无向 2 跳）、<code>toggleSelect</code>（<code>false</code> 再点已选节点保持选中并重载预览）</p>
 <h3 id="meta">meta</h3>
-<p><code>title</code> / <code>subtitle</code> / <code>legend</code>（<code>[{type,label}]</code>，缺省按实际类型合成） / <code>parentHref</code>（头部「← 返回」）</p>
+<p><code>title</code> / <code>subtitle</code> / <code>legend</code>（<code>[{type,label}]</code>，缺省按实际类型合成） / <code>parentHref</code>（头部「← 返回」） / <code>columns</code>（列头 <code>[{label,count}]</code>，count 缺省按列节点数自动、<code>false</code> 隐藏）/ <code>stateKey</code>（状态 localStorage 键覆盖，缺省按页面路径隔离）</p>
 <h3 id="live-数据-运行时取数">live 数据（运行时取数）</h3>
 <pre><code class="language-json">"live": {"url": "/api/topology", "intervalMs": 60000, "etag": true, "rowKey": "id", "mode": "merge"}</code></pre>
 <ul>
@@ -652,11 +653,11 @@ html-gen graph -d data.json --data-url /api/topology --interval 60 -o graph.html
 </tr></thead><tbody>
 <tr>
 <td>点节点</td>
-<td>选中 + <strong>高亮整条链路</strong>（上游∪下游节点与全部连线）+ 其余置灰；有 <code>detail</code> 且 <code>layout.detail≠false</code> 时开详情浮层</td>
+<td>选中 + <strong>高亮整条链路</strong>（上游∪下游节点与全部连线；<code>highlight: hop2</code> 改为无向 2 跳）+ 其余置灰；有 <code>detail</code> 且 <code>layout.detail≠false</code> 时开详情浮层</td>
 </tr>
 <tr>
 <td>再点 / <code>Esc</code></td>
-<td>取消选中 / 关抽屉</td>
+<td>取消选中（<code>toggleSelect: false</code> 保持选中并重载预览）/ 关抽屉；<code>Esc</code>、<code>0</code> 都会落盘状态</td>
 </tr>
 <tr>
 <td>滚轮</td>
@@ -680,7 +681,7 @@ html-gen graph -d data.json --data-url /api/topology --interval 60 -o graph.html
 </tr>
 <tr>
 <td>状态</td>
-<td>选中/缩放平移/标题栏收起/收起图谱/分栏/缩放锁 写 <code>localStorage</code>（<code>html-gen:graph:state</code>），刷新还原；PC 还原回填预览</td>
+<td>选中/缩放平移/标题栏收起/收起图谱/分栏/缩放锁 写 <code>localStorage</code>（<code>html-gen:graph:state</code> 默认按页面路径隔离，<code>meta.stateKey</code> 可覆盖），刷新还原；PC 还原回填预览</td>
 </tr>
 <tr>
 <td>移动端</td>
