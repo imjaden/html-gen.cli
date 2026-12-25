@@ -34,6 +34,7 @@ PRODUCT_BUDGET = {
     'demos/hermes-profile-skills-list.html': 59_000,  # 实测 45,238
     'demos/knowledge-demo.html': 36_000,            # 实测 26,928
     'demos/graph-demo.html': 21_600,                # 实测 16,595（CL082 重钉）
+    'demos/graph-shortcut.html': 23_200,            # 实测 17,800（真实案例快照，CL085）
 }
 
 

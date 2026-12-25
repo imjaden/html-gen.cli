@@ -147,6 +147,8 @@ python3 html-gen.py graph -d data/graph-demo.json --strict -o graph.html
 - `demos/graph-demo.html` ← `data/graph-demo.json`：18 节点 / 14 连接 / 3 分组框（Shortcut 依赖拓扑），含详情、emphasis、change、drilldowns。
 - `demos/graph-detail.html` ← `data/graph-detail.json`：drilldown 子页（自动分层 + `parentHref` 返回）。
 - `demos/graph-split-demo.html` ← `data/graph-split-demo.json`：分栏预览（`layout.split`，`file` 节点在右栏加载）。
+- `demos/graph-shortcut.html` ← `data/graph-shortcut.json`：**真实案例快照**（www.jaden.tech/web/shortcut 拓扑页，20 节点 / 16 连线 / 3 分组，`split:true` + `detail:false` + `zoomLock:true`）；
+  其 `file` 指向 www 仓的 `render/*.html`，本仓无对应文件 → 点击预览 404 属预期，只用于看布局与交互形态。
 
 ## 七、影响面说明
 
@@ -157,7 +159,7 @@ python3 html-gen.py graph -d data/graph-demo.json --strict -o graph.html
 | **指令面** | `html-gen help graph`（`TEMPLATE_CONTRACT['graph']`：顶层键 / meta / layout / components / connections / boundaries / live / 节点类型 / 变更标记 / 交互行为 / CLI） |
 | **Skills 面** | `skills/html-gen-graph/SKILL.md`、`skills/html-gen/SKILL.md`（总览 E 型行 + E 型段） |
 | **文档面** | 本文件（→ `graph-guide.html`）、`documents/templates.md`、`documents/data-formats.md`（graph 输入段）、`documents/graph-template-design-v1.0-20261224.md`、`features.md` |
-| **案例面** | `demos/graph-demo.html` + `data/graph-demo.json`；`demos/graph-detail.html` + `data/graph-detail.json`；`demos/graph-split-demo.html` + `data/graph-split-demo.json`；`data/_demos-data.json` 卡片话术 |
+| **案例面** | `demos/graph-demo.html` + `data/graph-demo.json`；`demos/graph-detail.html` + `data/graph-detail.json`；`demos/graph-split-demo.html` + `data/graph-split-demo.json`；`demos/graph-shortcut.html` + `data/graph-shortcut.json`（真实案例）；`data/_demos-data.json` 卡片话术 |
 | **测试面** | `tests/test_graph_schema.py`（校验/布局/环）、`tests/test_graph_interact.py`（Selenium 交互）、`tests/test_graph_live.py`（假 API 对账）、`tests/test_help_contract.py`、`tests/test_page_weight.py` |
 | **基线/门禁面** | `scripts/baseline.py`（`GRAPH_PRODUCTS` + `SUBSET`）、`data/_render-baseline.json`、`documents/docs-index.md` |
 | **打包面** | `src/html_gen/layout-graph.html` → `scripts/build-package.py`；`prompts/index.html` 由 `html-gen prompt --site` 出（+ 拓扑图页签） |

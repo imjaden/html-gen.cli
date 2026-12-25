@@ -19,6 +19,7 @@
 - **链路高亮**：点节点改为高亮整条链路（上游 ∪ 下游的全部节点与连线），其余节点置灰。
 - **状态持久化**（CL082，对齐旧 shortcut 拓扑页 v1.4 约定）：选中项 / 缩放平移 / 标题栏收起 / 收起图谱 / 分栏比例 / 缩放锁 统一写 `localStorage` 键 `html-gen:graph:state`，刷新还原；PC 还原即回填预览，移动端（≤900px）只还原选中态不自动拉预览；≤480px 图例只留色点；「新页签(本页)」并入缩放控件（缩放锁左侧）。
 - **预览过渡层**（CL082）：加载 spinner + iframe `load` + `ready` 淡入；无 `file` 节点给空态提示；错误卡加「复制路径」；hint 3.5s 淡出；未手动改视图时 resize 自动 re-fit。
+- **真实案例快照**（CL085）：新增 `demos/graph-shortcut.html` ← `data/graph-shortcut.json`（www.jaden.tech 拓扑页 20 节点/16 连线/3 分组，split+detail:false+zoomLock），进 `GRAPH_PRODUCTS` 基线；本仓 `file` 指向 www 仓 render，预览 404 属预期。
 - **按钮全图标化**（CL083）：工具栏 / 缩放控件 / 预览栏 / 错误卡 / 详情关闭 全部改为内联 SVG 图标按钮（无可见文字，`title` + `aria-label` 存原文字标题；缩放锁 lock↔unlock、收起标题栏 chevron 上下、收起图谱面板图标、复制成功换 ✓）。
 
 ### 3.18 — 新模板 E 型 · 拓扑图（graph）+ live 数据架构

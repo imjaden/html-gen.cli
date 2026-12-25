@@ -1,0 +1,79 @@
+{
+  "schema_version": "1",
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Shortcut 视图导航",
+    "subtitle": "v1.4 · 20261217 ｜ 8 Shortcut 实例 · 6 HTML 模板 · 6 HTML 产出 ｜ 点节点载入右栏预览",
+    "legend": [
+      {"type": "frontend", "label": "SHORTCUT 实例"},
+      {"type": "backend", "label": "HTML 模板"},
+      {"type": "database", "label": "HTML 产出"}
+    ],
+    "parentHref": "../../bmi-tracker.html"
+  },
+  "layout": {"mode": "auto", "split": true, "detail": false, "zoomLock": true},
+  "components": [
+    {"id": "sc-daily-report", "type": "frontend", "label": "Daily Report", "sublabel": "健康报告入口", "tag": "SC", "col": 0,
+     "file": "render/daily-report.html"},
+    {"id": "sc-daily-tracker", "type": "frontend", "label": "Daily Tracker", "sublabel": "依赖 体脂秤 · iWatch", "tag": "SC", "col": 0,
+     "file": "render/daily-report.html"},
+    {"id": "sc-body-record", "type": "frontend", "label": "Body Record", "sublabel": "身体数据记录", "tag": "SC", "col": 0,
+     "detail": "**无 HTML 产出**：直接加载 3 个体态模板（身体记录 · 男 / 身体记录 · 女 / 体脂率形象图），故无可预览产出页。"},
+    {"id": "sc-daily-checkin", "type": "frontend", "label": "Daily Checkin", "sublabel": "每日打卡", "tag": "SC", "col": 0,
+     "file": "render/checkin-report.html"},
+    {"id": "sc-bwh", "type": "frontend", "label": "BWH Tracker", "sublabel": "围度记录", "tag": "SC", "col": 0,
+     "file": "render/bwh-report.html"},
+    {"id": "sc-weight", "type": "frontend", "label": "Weight Tracker", "sublabel": "依赖 体脂秤", "tag": "SC", "col": 0,
+     "file": "render/weight-report.html"},
+    {"id": "sc-sleep", "type": "frontend", "label": "Sleep Tracker", "sublabel": "依赖 iWatch", "tag": "SC", "col": 0,
+     "file": "render/sleep-report.html"},
+    {"id": "sc-gather", "type": "frontend", "label": "Gather View", "sublabel": "汇总入口", "tag": "SC", "col": 0,
+     "file": "render/gather-view.html"},
+
+    {"id": "tpl-multi", "type": "backend", "label": "多视图报告模板", "tag": "TPL", "col": 1,
+     "file": "templates/shortcut-multi-viewer-v3.2-20261213.html"},
+    {"id": "tpl-daily-tracker", "type": "backend", "label": "日常追踪模板", "tag": "TPL", "col": 1,
+     "file": "templates/shortcut-daily-tracker-v1.9-20261213.html"},
+    {"id": "tpl-body-male", "type": "backend", "label": "身体记录模板 · 男", "tag": "TPL", "col": 1,
+     "file": "templates/shortcut-body-record-male-v2.4-20261213.html"},
+    {"id": "tpl-body-female", "type": "backend", "label": "身体记录模板 · 女", "tag": "TPL", "col": 1,
+     "file": "templates/shortcut-body-record-female-v2.4-20261213.html"},
+    {"id": "tpl-body-figure", "type": "backend", "label": "体脂率形象图模板", "tag": "TPL", "col": 1,
+     "file": "templates/body-fat-percentage-figure-v1.4-20261213.html"},
+    {"id": "tpl-gather", "type": "backend", "label": "汇总视图模板（本页上一版）", "tag": "TPL", "col": 1,
+     "file": "templates/shortcut-gather-view-v1.1-20261209.html"},
+
+    {"id": "out-daily", "type": "database", "label": "身体健康报告", "tag": "OUT", "col": 2, "file": "render/daily-report.html"},
+    {"id": "out-checkin", "type": "database", "label": "每日打卡", "tag": "OUT", "col": 2, "file": "render/checkin-report.html"},
+    {"id": "out-bwh", "type": "database", "label": "BWH 记录卡", "tag": "OUT", "col": 2, "file": "render/bwh-report.html"},
+    {"id": "out-weight", "type": "database", "label": "体重报告", "tag": "OUT", "col": 2, "file": "render/weight-report.html"},
+    {"id": "out-sleep", "type": "database", "label": "睡眠报告", "tag": "OUT", "col": 2, "file": "render/sleep-report.html"},
+    {"id": "out-gather", "type": "database", "label": "汇总视图", "tag": "OUT", "col": 2, "file": "render/gather-view.html"}
+  ],
+  "connections": [
+    {"from": "sc-daily-tracker", "to": "tpl-daily-tracker", "label": "加载"},
+    {"from": "tpl-daily-tracker", "to": "out-daily", "label": "生成", "variant": "dashed"},
+    {"from": "sc-daily-report", "to": "out-daily", "label": "加载"},
+
+    {"from": "sc-body-record", "to": "tpl-body-male", "label": "加载"},
+    {"from": "sc-body-record", "to": "tpl-body-female", "label": "加载"},
+    {"from": "sc-body-record", "to": "tpl-body-figure", "label": "加载"},
+
+    {"from": "sc-daily-checkin", "to": "tpl-multi", "label": "加载"},
+    {"from": "sc-bwh", "to": "tpl-multi", "label": "加载"},
+    {"from": "sc-weight", "to": "tpl-multi", "label": "加载"},
+    {"from": "sc-sleep", "to": "tpl-multi", "label": "加载"},
+    {"from": "tpl-multi", "to": "out-checkin", "label": "生成", "variant": "dashed"},
+    {"from": "tpl-multi", "to": "out-bwh", "label": "生成", "variant": "dashed"},
+    {"from": "tpl-multi", "to": "out-weight", "label": "生成", "variant": "dashed"},
+    {"from": "tpl-multi", "to": "out-sleep", "label": "生成", "variant": "dashed"},
+
+    {"from": "sc-gather", "to": "tpl-gather", "label": "加载"},
+    {"from": "tpl-gather", "to": "out-gather", "label": "生成", "variant": "dashed"}
+  ],
+  "boundaries": [
+    {"label": "Shortcut 实例层", "wraps": ["sc-daily-report", "sc-daily-tracker", "sc-body-record", "sc-daily-checkin", "sc-bwh", "sc-weight", "sc-sleep", "sc-gather"]},
+    {"label": "HTML 模板层", "wraps": ["tpl-multi", "tpl-daily-tracker", "tpl-body-male", "tpl-body-female", "tpl-body-figure", "tpl-gather"]},
+    {"label": "HTML 产出层", "wraps": ["out-daily", "out-checkin", "out-bwh", "out-weight", "out-sleep", "out-gather"]}
+  ]
+}

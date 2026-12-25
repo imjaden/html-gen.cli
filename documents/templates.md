@@ -184,7 +184,7 @@ source: AGENTS.md 外移（HTML-GEN-CL023）
 | B 型 doc | ✅ help doc | ✅ data-formats §doc/slide | ✅ doc-guide + doc-slide-template-handbook | ✅ skills/html-gen-doc | ✅ doc-features-demo | ✅ test_doc_*.py / test_md_*.py | ✅ DOC_PRODUCTS | ✅ |
 | C 型 knowledge | ✅ help knowledge | ✅ data-formats §knowledge | ✅ knowledge-guide + knowledge-template-handbook-v1.0-20261224 | ✅ skills/html-gen-knowledge | ✅ knowledge-demo + drama/chaitin/cloudwise | ✅ test_knowledge_*.py / test_drama_knowledge | ✅ KB_PRODUCTS | ✅ |
 | D 型 slide | ✅ help slide | ✅ data-formats §doc/slide | ✅ slide-guide + doc-slide-template-handbook | ✅ skills/html-gen-slide | ✅ slide-features-demo（← slide-features-demo.md） | ✅ test_slide_h3_toggle / test_templates::TestSlide | ✅ SLIDE_PRODUCTS | ✅ |
-| E 型 graph | ✅ help graph | ✅ data-formats §graph | ✅ graph-guide + graph-template-design-v1.0 | ✅ skills/html-gen-graph | ✅ graph-demo + graph-detail + graph-split-demo | ✅ test_graph_schema / _interact / _live | ✅ GRAPH_PRODUCTS + 预算行 | ✅ |
+| E 型 graph | ✅ help graph | ✅ data-formats §graph | ✅ graph-guide + graph-template-design-v1.0 | ✅ skills/html-gen-graph | ✅ graph-demo + graph-detail + graph-split-demo + graph-shortcut（真实案例快照） | ✅ test_graph_schema / _interact / _live | ✅ GRAPH_PRODUCTS + 预算行 | ✅ |
 
 **缺口登记（2026-12-24，CL079 后已清零）**：
 

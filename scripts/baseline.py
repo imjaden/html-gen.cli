@@ -60,6 +60,7 @@ SUBSET = [
     'demos/graph-demo.html',
     'demos/graph-detail.html',
     'demos/graph-split-demo.html',
+    'demos/graph-shortcut.html',
     'demos/doc-features-demo.html',
     'demos/knowledge-demo.html',
     'demos/drama.html',
@@ -90,6 +91,7 @@ GRAPH_PRODUCTS = {
     'demos/graph-demo.html': 'data/graph-demo.json',
     'demos/graph-detail.html': 'data/graph-detail.json',
     'demos/graph-split-demo.html': 'data/graph-split-demo.json',
+    'demos/graph-shortcut.html': 'data/graph-shortcut.json',
 }
 # knowledge 产物 → (kb-data, groups)。groups 缺失的页（the-price-you-choose）走 SKIP：
 # 它是生成后注入层产物（rx-patch + canonical + w-note），CLI 直渲 != 产物。
