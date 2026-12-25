@@ -11,6 +11,15 @@
 > 以下 3.4 – 3.13 已进源码与产物，但**从未打包**（`dist/` 曾长期停在 3.3）。3.14 已于 2026-12-13 打包，见下方已发版节。打包与守卫见 `tests/test_dist_version_sync.py`。
 
 
+### 3.22 — graph 模板 classic 外壳（模板页 100% 替代旧 shortcut 页）
+
+- **外壳模式**：`layout.shell: 'classic'`（缺省 `standard`，opt-in 不影响默认渲染）—— `body.shell-classic` 样式覆盖；图例与缩放条并入左栏工具条 `g-lbar`；默认分栏比例 0.46（`layout.splitRatio` 0.30–0.72 可调）。
+- **头部**：版本徽标 `meta.versionTag`；首页按钮 `meta.home`（`{href,label,title}`，http 非 iframe 显示）；classic 下标题栏整栏收起/展示（`body.g-hdr-hidden` + 预览栏展示按钮），重置/收起图谱按钮标题对齐原页。
+- **预览栏**：`meta.chips`（`{type: tag}`）chip、当前节点标题 + 目标路径（点击复制）、预览目标解析（`SC` 节点映射到同文件 `OUT` 节点，`title/chip` 仍取点击节点）、初始空态卡与无产出文案 `meta.empty`（`icon`/`title`/`body`/`noFile`，`body` 的 `\n` 渲染 `<br>`）、打开/刷新按钮初始禁用、classic 加载带 `_t` 缓存戳、错误卡路径与文案对齐原页。
+- **反馈/状态**：toast 提示（重置视图/缩放锁/标题栏/复制结果）；classic 本地状态 schema `{sel,split,collapsed,hdrHidden,zoomLocked,view:{x,y,k}}`（配合 `meta.stateKey` 继承旧页键，如 `gather-view:v1.3`）；classic fit 视野公式对齐原页（画布含 22px 留白、fit 边距 26px / 移动端 16px）。
+- **移动端**：`body` 允许纵向滚动、上下分栏、看预览/看拓扑滚动按钮、单指触摸平移与双指捏合缩放；底部 footer 隐藏。
+- **校验/测试/文档**：schema +2 例、Selenium +3 例；shortcut 案例 IR 开 classic 外壳对照原页 42/42 项全 PASS（含交互/状态/localStorage schema）。
+
 ### 3.21 — graph 模板 A4 节点呈现旋钮（对齐旧版 shortcut 视觉）
 
 - **类型色**：`meta.colors` `{type: 颜色}` 覆盖类型色（节点/图例/箭头/热边同源）；`components[].color` 支持节点级颜色覆盖。

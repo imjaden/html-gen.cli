@@ -681,6 +681,179 @@ class TestGraphInteract(unittest.TestCase):
         self.assertEqual(st['titles'], 0)
         self.assertEqual(st['badges'], 2)
 
+    # ── classic 外壳（shell=classic）───────────────────────────
+    def _classic_payload(self, **layout):
+        (Path(self.tmp) / 'stub-out.html').write_text('<!doctype html><h1>out</h1>', encoding='utf-8')
+        (Path(self.tmp) / 'stub-tpl.html').write_text('<!doctype html><h1>tpl</h1>', encoding='utf-8')
+        lay = {'shell': 'classic', 'split': True, 'splitRatio': 0.46, 'detail': False, 'zoomLock': True}
+        lay.update(layout)
+        return {
+            'meta': {
+                'title': 'Shortcut',
+                'stateKey': 'gather-view:v1.3',
+                'versionTag': 'v1.4 · 20261217',
+                'home': {'href': '/index.html', 'label': 'Shortcut', 'title': '返回 Daily Tracker 首页'},
+                'chips': {'messagebus': 'SC', 'frontend': 'TPL', 'backend': 'OUT'},
+                'colors': {'messagebus': '#fb923c', 'frontend': '#93c5fd', 'backend': '#34d399'},
+                'legend': [{'type': 'messagebus', 'label': 'SHORTCUT 实例'},
+                           {'type': 'frontend', 'label': 'HTML 模板'},
+                           {'type': 'backend', 'label': 'HTML 产出'}],
+                'empty': {'icon': '◧', 'title': '暂无预览',
+                          'body': '第一行说明\n第二行说明', 'noFile': '该 Shortcut 实例暂无匹配的 HTML 产出。'},
+            },
+            'layout': lay,
+            'components': [
+                {'id': 'a', 'type': 'messagebus', 'label': '快捷入口', 'sublabel': '副标题A',
+                 'file': 'stub-out.html', 'col': 0},
+                {'id': 'b', 'type': 'frontend', 'label': '模板节点', 'sublabel': '副标题B',
+                 'file': 'stub-tpl.html', 'col': 1},
+                {'id': 'c', 'type': 'backend', 'label': '产出一', 'sublabel': '副标题C',
+                 'file': 'stub-out.html', 'col': 1},
+                {'id': 'd', 'type': 'messagebus', 'label': '无产出项', 'sublabel': '无产出副标题', 'col': 0},
+            ],
+            'connections': [{'from': 'a', 'to': 'b'}, {'from': 'b', 'to': 'c'}],
+        }
+
+    def test_32_classic_shell_layout_pv_and_state(self):
+        page = self._build_payload('classic-a', self._classic_payload())
+        self._open(page)
+        st = self.driver.execute_script('''
+          const lbar = document.getElementById('gLbar');
+          const hdr = document.querySelector('.g-header');
+          const empty = document.getElementById('gPvEmpty');
+          return {
+            cls: document.body.className,
+            ver: document.getElementById('gVerTag').textContent,
+            legendInLbar: !!lbar.querySelector('#gLegend'),
+            zoomInLbar: !!lbar.querySelector('#gZoom'),
+            lbarDisp: getComputedStyle(lbar).display,
+            leftW: document.getElementById('gLeft').style.width,
+            footerDisp: getComputedStyle(document.querySelector('.g-footer')).display,
+            home: !!document.getElementById('gHomeBtn'),
+            chip: document.getElementById('gPvChip').textContent,
+            title: document.getElementById('gPvTitle').textContent,
+            file: document.getElementById('gPvFile').textContent,
+            emptyIco: empty.querySelector('.g-pv-empty-ico') ? empty.querySelector('.g-pv-empty-ico').textContent : '',
+            emptyTitle: empty.querySelector('b') ? empty.querySelector('b').textContent : '',
+            emptyBr: empty.querySelectorAll('p br').length,
+            zoomOut: document.getElementById('gZoomOutBtn').textContent.trim(),
+            locked: document.getElementById('gZoomLockBtn').classList.contains('on'),
+            hint: document.querySelector('.g-hint').textContent,
+          };
+        ''')
+        self.assertIn('shell-classic', st['cls'])
+        self.assertEqual(st['ver'], 'v1.4 · 20261217')
+        self.assertTrue(st['legendInLbar'] and st['zoomInLbar'])
+        self.assertEqual(st['lbarDisp'], 'flex')
+        self.assertEqual(st['leftW'], '46%')
+        self.assertEqual(st['footerDisp'], 'none')
+        self.assertFalse(st['home'], 'file:// 下首页按钮应隐藏')
+        self.assertEqual(st['chip'], '—')
+        self.assertEqual(st['title'], '未选择预览对象')
+        self.assertEqual(st['file'], '点击左侧模板 / 产出节点加载 html')
+        self.assertEqual(st['emptyIco'], '◧')
+        self.assertEqual(st['emptyTitle'], '暂无预览')
+        self.assertEqual(st['emptyBr'], 1, '两行空态正文应渲染一个 <br>')
+        self.assertEqual(st['zoomOut'], '−')
+        self.assertTrue(st['locked'])
+        self.assertIn('已锁定', st['hint'])
+        # 点击有 file 的快捷节点 → 预览对象解析为同 file 的目标节点
+        self.driver.find_element(By.CSS_SELECTOR, '.g-node[data-id="a"]').click()
+        time.sleep(0.8)
+        pv = self.driver.execute_script('''
+          return {chip: document.getElementById('gPvChip').textContent,
+                  title: document.getElementById('gPvTitle').textContent,
+                  file: document.getElementById('gPvFile').textContent,
+                  src: document.getElementById('gPvFrame').getAttribute('src')};
+        ''')
+        self.assertEqual(pv['chip'], 'SC')
+        self.assertEqual(pv['title'], '快捷入口')
+        self.assertEqual(pv['file'], './stub-out.html')
+        self.assertTrue(pv['src'].split('?')[0].endswith('stub-out.html'))
+        state = self.driver.execute_script("return JSON.parse(localStorage.getItem('gather-view:v1.3'));")
+        self.assertEqual(state['sel'], 'a')
+        self.assertIsInstance(state['split'], float)
+        self.assertAlmostEqual(state['split'], 0.46, places=2)
+        self.assertIs(state['collapsed'], False)
+        self.assertIs(state['zoomLocked'], True)
+        self.assertIn('view', state)
+        # 点击无 file 的快捷节点 → 专属空态文案
+        self.driver.find_element(By.CSS_SELECTOR, '.g-node[data-id="d"]').click()
+        time.sleep(0.4)
+        nofile = self.driver.execute_script('''
+          const e = document.getElementById('gPvEmpty');
+          return {chip: document.getElementById('gPvChip').textContent,
+                  title: document.getElementById('gPvTitle').textContent,
+                  file: document.getElementById('gPvFile').textContent,
+                  body: e.querySelector('p') ? e.querySelector('p').textContent : '',
+                  on: e.className};
+        ''')
+        self.assertEqual(nofile['chip'], 'SC')
+        self.assertEqual(nofile['title'], '无产出项')
+        self.assertEqual(nofile['file'], '无产出副标题')
+        self.assertEqual(nofile['body'], '该 Shortcut 实例暂无匹配的 HTML 产出。')
+        self.assertIn('on', nofile['on'])
+
+    def test_33_classic_toast_and_header_collapse(self):
+        page = self._build_payload('classic-b', self._classic_payload())
+        self._open(page)
+        self.driver.find_element(By.ID, 'gZoomLockBtn').click()
+        time.sleep(0.2)
+        self.assertEqual(self.driver.find_element(By.ID, 'gToast').text, '已解锁缩放（启用滚轮/双指缩放）')
+        self.assertIn('show', self.driver.find_element(By.ID, 'gToast').get_attribute('class') or '')
+        self.assertIn('双指缩放', self.driver.find_element(By.CSS_SELECTOR, '.g-hint').text)
+        self.driver.find_element(By.ID, 'gFitBtn').click()
+        time.sleep(0.2)
+        self.assertEqual(self.driver.find_element(By.ID, 'gToast').text, '已重置为自适应视图')
+        # 标题栏整栏收起 + 预览栏展示按钮
+        self.driver.find_element(By.ID, 'gHdrBtn').click()
+        time.sleep(0.3)
+        self.assertIn('g-hdr-hidden', self.driver.find_element(By.TAG_NAME, 'body').get_attribute('class') or '')
+        self.assertEqual(self.driver.execute_script("return getComputedStyle(document.querySelector('.g-header')).display;"), 'none')
+        self.assertFalse(self.driver.find_element(By.ID, 'gHdrShowBtn').get_attribute('hidden'))
+        self.assertEqual(self.driver.find_element(By.ID, 'gToast').text, '已收起标题栏')
+        self.driver.find_element(By.ID, 'gHdrShowBtn').click()
+        time.sleep(0.3)
+        self.assertNotIn('g-hdr-hidden', self.driver.find_element(By.TAG_NAME, 'body').get_attribute('class') or '')
+        self.assertTrue(self.driver.find_element(By.ID, 'gHdrShowBtn').get_attribute('hidden'))
+        self.assertEqual(self.driver.find_element(By.ID, 'gToast').text, '已展示标题栏')
+        state = self.driver.execute_script("return JSON.parse(localStorage.getItem('gather-view:v1.3'));")
+        self.assertIs(state['hdrHidden'], False)
+
+    def test_34_classic_mobile_layout_and_touch_pan(self):
+        self.driver.set_window_size(430, 800)
+        page = self._build_payload('classic-c', self._classic_payload())
+        self._open(page)
+        mob = self.driver.execute_script('''
+          const l = document.getElementById('gLeft').getBoundingClientRect();
+          const p = document.getElementById('gPreview').getBoundingClientRect();
+          return {
+            lh: l.height, pgap: p.top - l.bottom,
+            gp: getComputedStyle(document.getElementById('gGoPreviewBtn')).display,
+            gt: getComputedStyle(document.getElementById('gGoTopoBtn')).display,
+            oy: getComputedStyle(document.body).overflowY,
+            tf0: document.getElementById('gCanvas').style.transform,
+          };
+        ''')
+        self.assertGreater(mob['lh'], 200)
+        self.assertGreater(mob['pgap'], 0, '移动端上下分栏')
+        self.assertNotEqual(mob['gp'], 'none')
+        self.assertNotEqual(mob['gt'], 'none')
+        self.assertEqual(mob['oy'], 'auto')
+        # 单指触摸平移应改变画布变换
+        self.driver.execute_script('''
+          const s = document.getElementById('gStage');
+          function ev(t, x, y) { s.dispatchEvent(new PointerEvent(t, {pointerId:1, pointerType:'touch', clientX:x, clientY:y, bubbles:true})); }
+          ev('pointerdown', 200, 300);
+          ev('pointermove', 200, 300);
+          ev('pointermove', 230, 320);
+          ev('pointermove', 260, 340);
+          ev('pointerup', 260, 340);
+        ''')
+        time.sleep(0.2)
+        tf1 = self.driver.execute_script("return document.getElementById('gCanvas').style.transform;")
+        self.assertNotEqual(tf1, mob['tf0'], '触摸平移应更新画布变换')
+
 
 if __name__ == '__main__':
     unittest.main()

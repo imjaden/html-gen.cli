@@ -25,7 +25,7 @@ TEMPLATE_BUDGET = {
     'layout-doc.html': 12_300,        # 实测 9,407
     'layout-slide.html': 11_600,      # 实测 8,905
     'style-guide.css': 4_100,         # 实测 3,086
-    'layout-graph.html': 16_500,      # 实测 12,671（CL082 状态持久化/过渡层/移动端后重钉）
+    'layout-graph.html': 29_000,      # 实测 22,059（CL090 classic 外壳后重钉；此前 16,114）
 }
 
 # 抽样产物 gzip 预算（同上口径；覆盖 A 型表 / C 型知识库 / 大表）
@@ -33,8 +33,8 @@ PRODUCT_BUDGET = {
     'demos/countries.html': 88_000,                 # 实测 66,906（195 行 × 18 列）
     'demos/hermes-profile-skills-list.html': 59_000,  # 实测 45,238
     'demos/knowledge-demo.html': 36_000,            # 实测 26,928
-    'demos/graph-demo.html': 21_600,                # 实测 16,595（CL082 重钉）
-    'demos/graph-shortcut.html': 23_200,            # 实测 17,800（真实案例快照，CL085）
+    'demos/graph-demo.html': 34_000,                # 实测 25,804（CL090 classic 外壳后重钉；此前 20,000）
+    'demos/graph-shortcut.html': 34_000,            # 实测 25,830（CL090 classic 外壳后重钉；此前 19,869）
 }
 
 

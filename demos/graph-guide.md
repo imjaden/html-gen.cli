@@ -103,6 +103,7 @@ data.json ──► graph_validate（必填/枚举/引用/环/未知键）
 - 非法引用（`from`/`to` 不存在、`wraps` 里 id 不存在）⇒ `exit 2`；未知键 ⇒ stderr 告警（`--strict` 转错误）。
 - 可选渲染旋钮（缺省均保持基础渲染）：`layout.edgePorts`（`center`/`fan`）、`edgeStyle`（`mono`/`sourceType`）、`edgeLabels`（`always`/`selected`/`none`）、`edgeDim`（选中后非热边淡出）、`highlight`（`chain`/`hop2`）、`toggleSelect`（再点已选节点取消/保持重载）；`meta.columns`（列头 `[{label,count}]`）、`meta.stateKey`（localStorage 键覆盖，缺省按路径隔离）。
 - 可选节点呈现（A4）：`meta.colors` 类型色覆盖 `{type: 颜色}`、`components[].color` 节点颜色、`layout.nodeVariant`（`flat`/`soft`）、`nodeTooltip`（`label · sublabel/file`）、`openBadge`（false 隐藏 ↗ 并禁用双击/Alt 打开）。
+- 可选 classic 外壳（对齐旧 shortcut 页）：`layout.shell: 'classic'` + `layout.splitRatio`（缺省 0.46）、`meta.versionTag`、`meta.home`（`{href,label,title}`）、`meta.chips`（`{type: tag}`）、`meta.empty`（`{icon,title,body,noFile}`）；图例/缩放条并入左栏工具条、预览栏 chip+标题+路径、toast、标题栏整栏收起、状态 schema 兼容旧页（`meta.stateKey`）。
 
 ## 四、功能清单
 
@@ -111,6 +112,7 @@ data.json ──► graph_validate（必填/枚举/引用/环/未知键）
 - 自动分层（Kahn）+ 显式 `col`/`row`/`pos`；贝塞尔边 + 箭头（实线/虚线）；分组框。
 - 节点选中 → 高亮入出链 + 其余置灰（`layout.highlight=hop2` 可切无向 2 跳）；`detail`（markdown 构建期渲染）详情抽屉；`href` / `drilldowns` 打开（「↗」或双击）。
 - 渲染旋钮：列头（`meta.columns`）、连线接点/着色/标签/淡出（`edgePorts`/`edgeStyle`/`edgeLabels`/`edgeDim`）、无向 2 跳高亮 / 不 toggle 选中（`highlight`/`toggleSelect`）、节点渐变卡/提示/角标（`nodeVariant`/`nodeTooltip`/`openBadge` + `meta.colors`/节点 `color`）。
+- classic 外壳（`layout.shell: 'classic'`）：版本徽标/首页按钮/预览芯片与空态卡（`meta.versionTag`/`home`/`chips`/`empty`）、图例与缩放条移入左栏工具条、预览栏 chip+标题+路径（点击复制）、toast 提示、标题栏整栏收起/展示、分栏比例记忆（`splitRatio`）、移动端上下分栏 + 看预览/看拓扑按钮 + 触控平移/双指缩放；状态键可继承旧页（`meta.stateKey`）。
 - 缩放 0.35–2.2 / 拖拽平移 / 重置视图（`0` 键）；Esc 取消选中（Esc/0 均落盘状态）；状态键默认按页面路径隔离，`meta.stateKey` 可覆盖。
 - `layout.split`：右栏 iframe 预览 `file` 节点（8s 看门狗 + 错误卡 + 重试/新页签/忽略 + 拖拽分栏 + localStorage 记忆）；移动端上下布局。
 - 跨图：`parentHref` → 头部「← 返回」。

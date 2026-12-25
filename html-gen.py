@@ -13,7 +13,7 @@ Layer 3: 将 JSON/Markdown 注入模板，输出单文件 HTML
 import html, json, re, sys, os, time, argparse, types, unicodedata, hashlib
 from pathlib import Path
 
-__version__ = "3.21"             # CL016: 版本号 (格式 \d+\.\d+) —— 唯一来源(勿在 docstring 写死)
+__version__ = "3.22"             # CL016: 版本号 (格式 \d+\.\d+) —— 唯一来源(勿在 docstring 写死)
 __release_date__ = "2026-12-25"  # CL016: 发版日期 (格式 YYYY-MM-DD, 与版本同步)
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -905,11 +905,14 @@ GRAPH_CONNECTION_KEYS = ('from', 'to', 'label', 'variant')
 GRAPH_BOUNDARY_KEYS = ('label', 'wraps', 'pad')
 GRAPH_TOP_KEYS = ('schema_version', 'diagram_type', 'meta', 'layout', 'components', 'connections',
                   'boundaries', 'live', 'output')
-GRAPH_META_KEYS = ('title', 'subtitle', 'legend', 'views', 'parentHref', 'columns', 'stateKey', 'colors')
+GRAPH_META_KEYS = ('title', 'subtitle', 'legend', 'views', 'parentHref', 'columns', 'stateKey', 'colors',
+                   'versionTag', 'home', 'chips', 'empty')
 GRAPH_COLUMN_KEYS = ('label', 'count')
+GRAPH_HOME_KEYS = ('href', 'label', 'title')
+GRAPH_EMPTY_KEYS = ('icon', 'title', 'body', 'noFile')
 GRAPH_LAYOUT_KEYS = ('mode', 'cols', 'gapX', 'gapY', 'nodeW', 'nodeH', 'split', 'detail', 'zoomLock',
                      'edgePorts', 'edgeStyle', 'edgeLabels', 'edgeDim', 'highlight', 'toggleSelect',
-                     'nodeVariant', 'nodeTooltip', 'openBadge')
+                     'nodeVariant', 'nodeTooltip', 'openBadge', 'shell', 'splitRatio')
 GRAPH_LIVE_KEYS = ('url', 'intervalMs', 'etag', 'rowKey', 'mode')
 GRAPH_CHANGES = ('added', 'modified', 'removed', 'unchanged')
 GRAPH_VARIANTS = ('default', 'dashed')
@@ -918,6 +921,7 @@ GRAPH_EDGE_STYLES = ('mono', 'sourceType')
 GRAPH_EDGE_LABELS = ('always', 'selected', 'none')
 GRAPH_HIGHLIGHTS = ('chain', 'hop2')
 GRAPH_NODE_VARIANTS = ('flat', 'soft')
+GRAPH_SHELLS = ('standard', 'classic')
 
 
 def _graph_unknown(obj, known, where):
@@ -1039,6 +1043,38 @@ def graph_validate(ir):
                         warns.append(f'meta.colors.{ck} 应为非空颜色字符串')
                     if ck not in GRAPH_COMPONENT_TYPES:
                         warns.append(f'meta.colors.{ck} 未知类型')
+        if 'versionTag' in meta and (not isinstance(meta['versionTag'], str) or not meta['versionTag'].strip()):
+            warns.append('meta.versionTag 应为非空字符串')
+        if 'chips' in meta:
+            mp = meta['chips']
+            if not isinstance(mp, dict):
+                warns.append('meta.chips 应为对象 {type: 标记}')
+            else:
+                for ck, cv in mp.items():
+                    if not isinstance(cv, str) or not cv.strip():
+                        warns.append(f'meta.chips.{ck} 应为非空字符串')
+                    if ck not in GRAPH_COMPONENT_TYPES:
+                        warns.append(f'meta.chips.{ck} 未知类型')
+        if 'home' in meta:
+            hm = meta['home']
+            if not isinstance(hm, dict):
+                warns.append('meta.home 应为对象 {href,label,title}')
+            else:
+                if not isinstance(hm.get('href'), str) or not hm.get('href', '').strip():
+                    warns.append('meta.home.href 应为非空字符串')
+                for hk in ('label', 'title'):
+                    if hk in hm and (not isinstance(hm[hk], str) or not hm[hk].strip()):
+                        warns.append(f'meta.home.{hk} 应为非空字符串')
+                warns += _graph_unknown(hm, GRAPH_HOME_KEYS, 'meta.home')
+        if 'empty' in meta:
+            em = meta['empty']
+            if not isinstance(em, dict):
+                warns.append('meta.empty 应为对象 {icon,title,body,noFile}')
+            else:
+                for ek, ev in em.items():
+                    if ek in GRAPH_EMPTY_KEYS and not isinstance(ev, str):
+                        warns.append(f'meta.empty.{ek} 应为字符串')
+                warns += _graph_unknown(em, GRAPH_EMPTY_KEYS, 'meta.empty')
     lay = ir.get('layout') or {}
     if not isinstance(lay, dict):
         errors.append('layout 必须是对象')
@@ -1049,9 +1085,13 @@ def graph_validate(ir):
                 warns.append(f'layout.{_bk} 应为布尔值')
         for _ek, _ev in (('edgePorts', GRAPH_EDGE_PORTS), ('edgeStyle', GRAPH_EDGE_STYLES),
                          ('edgeLabels', GRAPH_EDGE_LABELS), ('highlight', GRAPH_HIGHLIGHTS),
-                         ('nodeVariant', GRAPH_NODE_VARIANTS)):
+                         ('nodeVariant', GRAPH_NODE_VARIANTS), ('shell', GRAPH_SHELLS)):
             if _ek in lay and lay[_ek] not in _ev:
                 warns.append(f'layout.{_ek}={lay[_ek]!r} 未知取值（{"/".join(_ev)}）')
+        if 'splitRatio' in lay:
+            _sr = lay['splitRatio']
+            if isinstance(_sr, bool) or not isinstance(_sr, (int, float)) or not (0.30 <= _sr <= 0.72):
+                warns.append('layout.splitRatio 应为 0.30–0.72 的数字')
     live = ir.get('live')
     if live is not None:
         if not isinstance(live, dict):
@@ -1578,6 +1618,10 @@ TEMPLATE_CONTRACT = {
                 ('columns', '列头数组 [{label,count}] (按列索引定位; count 缺省自动统计该列节点数, false 隐藏计数; 缺省无列头)', ''),
                 ('stateKey', '状态 localStorage 键 (缺省按页面路径隔离 html-gen:graph:state 加路径后缀)', ''),
                 ('colors', '类型色覆盖 {type: 颜色} (节点/图例/箭头/热边同源)', ''),
+                ('versionTag', '标题栏版本徽标文字 (如 v1.4 · 20261217; 缺省不显示)', ''),
+                ('home', '标题栏首页按钮 {href,label,title} (iframe 内与 file 协议下隐藏)', ''),
+                ('chips', '预览栏类型短标 {type: SC/TPL/OUT} (classic 外壳用)', ''),
+                ('empty', '空态卡片文案 {icon,title,body,noFile} (classic 外壳用; body 支持换行)', ''),
             ],
             'layout': [
                 ('mode', '布局模式 auto (Kahn 分层) / 缺省 auto', 'auto'),
@@ -1598,6 +1642,8 @@ TEMPLATE_CONTRACT = {
                 ('nodeVariant', '节点卡样式 flat 纯色卡 / soft 按类型色渐变底 + 左色条 + hover 上浮', 'flat'),
                 ('nodeTooltip', '布尔: true 时节点 title 为 label · sublabel/file (sublabel 优先)', 'false'),
                 ('openBadge', '布尔: false 时隐藏 ↗ 角标并禁用双击/Alt 打开', 'true'),
+                ('shell', '外壳模式 standard 默认模板壳 / classic 对齐旧版 shortcut 页外壳 (左栏图例+缩放条 / 预览栏 chip 标题 / 居中空态卡 / toast / 头部整体收起 / 移动端滚动按钮与触控)', 'standard'),
+                ('splitRatio', '左侧图谱宽度占比 (0.30–0.72; 缺省 standard 0.54 / classic 0.46)', ''),
             ],
             'components': [
                 ('id', '节点唯一 id (必填)', ''),
@@ -1890,13 +1936,18 @@ HELP_GRAPH_EXAMPLES = """\
   "live": {"url": "/api/topology", "intervalMs": 60000, "etag": true, "mode": "merge"}
 }
 
-可选渲染开关 (列头 / 边样式 / 高亮语义 / 节点呈现, 缺省保持基础渲染):
+可选渲染开关 (列头 / 边样式 / 高亮语义 / 节点呈现 / classic 外壳, 缺省保持基础渲染):
 {
   "meta": {"columns": [{"label": "Shortcut 实例"}, {"label": "HTML 模板"}, {"label": "HTML 产出"}],
-           "colors": {"frontend": "#93c5fd"}},
+           "colors": {"frontend": "#93c5fd"},
+           "versionTag": "v1.4 · 20261217",
+           "home": {"href": "/index.html", "label": "Shortcut", "title": "返回首页"},
+           "chips": {"messagebus": "SC", "frontend": "TPL", "backend": "OUT"},
+           "empty": {"icon": "◧", "title": "暂无预览", "body": "从左侧拓扑点击节点加载对应 HTML。", "noFile": "暂无产出"}},
   "layout": {"edgePorts": "fan", "edgeStyle": "sourceType", "edgeLabels": "selected",
              "edgeDim": true, "highlight": "hop2", "toggleSelect": false,
-             "nodeVariant": "soft", "nodeTooltip": true, "openBadge": false}
+             "nodeVariant": "soft", "nodeTooltip": true, "openBadge": false,
+             "shell": "classic", "splitRatio": 0.46}
 }
 
 输出目标 (CLI -o 优先, 缺省读 JSON 顶层 output):

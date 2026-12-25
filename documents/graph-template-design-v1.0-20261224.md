@@ -195,3 +195,21 @@ html-gen graph -i data.json [-o out.html] [--title ...] [--strict] [--quiet]
 
 `edgeStyle: sourceType` 同步原页基础边样式（1.1px/22% 灰、热边 1.8px、虚线 5 4、弱化箭头 `gArrow-dim`）。
 案例验证：shortcut 案例 IR 开 A1–A6 + A4 旋钮后对照原页 15 项全 PASS：列头 3/3、初始标签 0/0、高亮 1/17/2 对 1/2/17/2、tooltip 20/20 一致、`↗` 0、节点卡 11px+渐变、off/dim 透明度 0.26、边基础样式与热边色一致、fan 接点 y 一致、再次点击保持选中。
+
+## 12. 3.22 追加：classic 外壳（shell 层差异收口）
+
+| 键 | 取值 / 缺省 | 语义 |
+|:--|:--|:--|
+| `layout.shell` | `standard`(缺省) / `classic` | 外壳模式：classic 启用旧 shortcut 页布局/交互/状态 schema，opt-in 不影响默认渲染 |
+| `layout.splitRatio` | 0.30–0.72（standard 0.54 / classic 0.46） | 初始左栏占比（拖拽仍可调并记忆） |
+| `meta.versionTag` | 非空字符串 | header 版本徽标（classic 显示） |
+| `meta.home` | `{href,label,title}` | header 首页按钮（classic 且 http 非 iframe 显示，anchor 打开 `href`） |
+| `meta.chips` | `{type: tag}` | 预览栏 chip 文案映射（classic） |
+| `meta.empty` | `{icon,title,body,noFile}` | 预览初始空态卡 / 无产出文案；`body` 的 `\n` 渲染 `<br>`（classic） |
+
+classic 语义对齐：
+- 图例与缩放条移入左栏工具条 `g-lbar`；header 按钮顺序/标题对齐原页（收起标题栏 / 收起图谱 / 重置视图 / 首页），标题栏整栏收起后由预览栏展示按钮恢复；footer 隐藏。
+- 预览目标：`SC` 类型节点映射到同文件（或同名 basename）`OUT` 类型节点加载；chip/title 仍取点击节点，路径取目标 `file`（`./` 前缀）；无 `file` 显示 `meta.empty.noFile`；打开/刷新按钮仅在有目标时启用；classic iframe 追加 `?_t=` 缓存戳；初始空态卡与错误卡文案对齐原页。
+- 状态：localStorage schema `{sel, split, collapsed, hdrHidden, zoomLocked, view:{x,y,k}}`（配合 `meta.stateKey` 可继承旧页键）；fit 视野对齐原页公式（画布 bbox 左右各加 22px 留白、fit 边距 26px、移动端 `MOBILE_MIN_ZOOM 0.72` 与 16px 边距）。
+- 移动端（≤900px）：`body` 纵向滚动、上下分栏、看预览/看拓扑按钮、单指触摸平移与双指捏合缩放。
+案例验证：/tmp/verify_shell.py 以 HTTP 对照原 shortcut 页 42/42 项全 PASS（header/version/home、图例与缩放位置和文案、初始与选中/无产出预览状态及按钮禁用态、toast、标题栏收起/展示、fit 缩放值、localStorage 键集合与字段、加载 URL 含 `_t`）；A1–A4 拓扑外观 15/15 保持 PASS。剩余有意差异：首页按钮为 `<a href>`（原页为 button+JS 跳转），header 高度差 2px。

@@ -102,8 +102,8 @@ source: AGENTS.md 外移（HTML-GEN-CL023）
 
 - 位置优先级：`pos`（`[x, y]` px）> `col`/`row`（整数）> 自动 **Kahn 分层**（入度 0 = 第 0 列）；环上节点须显式 `col`
 - 校验（exit 2）：`from`/`to` 或 `boundaries.wraps` 指向不存在的 id、缺 `id`/`type`/`label`、id 重复、回环、`pos` 非两数字；未知键 → stderr 告警（`--strict` 转 exit 2）
-- `layout` 交互开关：`split`（右栏 iframe 预览 `file`）/ `detail`（点击节点是否弹详情浮层，缺省 `true`；`false` 只选中/高亮/预览）/ `zoomLock`（默认锁滚轮缩放，缺省 `false`）/ `edgePorts`（`center`/`fan`）/ `edgeStyle`（`mono`/`sourceType`）/ `edgeLabels`（`always`/`selected`/`none`）/ `edgeDim`（true 时选中后非热边淡出）/ `highlight`（`chain`/`hop2`）/ `toggleSelect`（默认 `true`；`false` 再点已选节点保持选中并重载预览）/ `nodeVariant`（`flat`/`soft` 渐变卡）/ `nodeTooltip`（true 节点 title=`label · sublabel/file`）/ `openBadge`（false 隐藏 ↗ 并禁用双击/Alt 打开）
-- `meta.columns` 列头 `[{label,count}]`；`meta.stateKey` 覆盖状态 localStorage 键（缺省按页面路径隔离 `html-gen:graph:state:<pathname>`）；`meta.colors` 类型色覆盖 `{type: 颜色}`；`components[].color` 节点级颜色覆盖
+- `layout` 交互开关：`split`（右栏 iframe 预览 `file`）/ `detail`（点击节点是否弹详情浮层，缺省 `true`；`false` 只选中/高亮/预览）/ `zoomLock`（默认锁滚轮缩放，缺省 `false`）/ `edgePorts`（`center`/`fan`）/ `edgeStyle`（`mono`/`sourceType`）/ `edgeLabels`（`always`/`selected`/`none`）/ `edgeDim`（true 时选中后非热边淡出）/ `highlight`（`chain`/`hop2`）/ `toggleSelect`（默认 `true`；`false` 再点已选节点保持选中并重载预览）/ `nodeVariant`（`flat`/`soft` 渐变卡）/ `nodeTooltip`（true 节点 title=`label · sublabel/file`）/ `openBadge`（false 隐藏 ↗ 并禁用双击/Alt 打开）/ `shell`（`standard` 缺省 / `classic` 旧 shortcut 外壳）/ `splitRatio`（0.30–0.72，缺省 standard 0.54 / classic 0.46）
+- `meta.columns` 列头 `[{label,count}]`；`meta.stateKey` 覆盖状态 localStorage 键（缺省按页面路径隔离 `html-gen:graph:state:<pathname>`）；`meta.colors` 类型色覆盖 `{type: 颜色}`；`components[].color` 节点级颜色覆盖；`meta.versionTag` 版本徽标；`meta.home` 首页按钮 `{href,label,title}`；`meta.chips` 预览芯片 `{type: tag}`；`meta.empty` 空态卡 `{icon,title,body,noFile}`
 - `live`（可选）：`url` 缺省 = 纯静态页（不注入刷新引擎）；`mode` = `merge`（按 `rowKey` 对账）| `replace`
 - 输出目标三态：CLI `-o` > JSON 顶层 `output` > 中断 exit 1
 

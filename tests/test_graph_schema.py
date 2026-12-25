@@ -345,6 +345,44 @@ class TestGraphSchema(unittest.TestCase):
         r3, _ = _run(payload, ['--strict'])
         self.assertEqual(r3.returncode, 2)
 
+    def test_27_classic_shell_keys_accepted_strict(self):
+        payload = _min()
+        payload['meta'] = {
+            'versionTag': 'v1.4 · 20261217',
+            'home': {'href': '/index.html', 'label': 'Shortcut', 'title': '返回 Daily Tracker 首页'},
+            'chips': {'frontend': 'TPL', 'backend': 'OUT'},
+            'empty': {'icon': '◧', 'title': '暂无预览', 'body': '第一行\n第二行', 'noFile': '暂无产出'},
+        }
+        payload['layout'] = {'shell': 'classic', 'splitRatio': 0.46}
+        r, html = _run(payload, ['--strict'])
+        self.assertEqual(r.returncode, 0, r.stderr)
+        ir = _ir_of(html)
+        self.assertEqual(ir['meta']['versionTag'], 'v1.4 · 20261217')
+        self.assertEqual(ir['meta']['home']['label'], 'Shortcut')
+        self.assertEqual(ir['meta']['chips']['backend'], 'OUT')
+        self.assertEqual(ir['meta']['empty']['noFile'], '暂无产出')
+        self.assertEqual(ir['layout']['shell'], 'classic')
+        self.assertAlmostEqual(ir['layout']['splitRatio'], 0.46)
+        self.assertNotIn('未知键', r.stderr)
+
+    def test_28_classic_shell_keys_warn(self):
+        payload = _min()
+        payload['meta'] = {
+            'versionTag': '',
+            'home': {'label': 'x', 'bogus': 1},
+            'chips': {'frontend': '', 'weird': 'X'},
+            'empty': {'icon': 123, 'bogus': 'x'},
+        }
+        payload['layout'] = {'shell': 'retro', 'splitRatio': 0.9}
+        r, _ = _run(payload)
+        self.assertEqual(r.returncode, 0)
+        for token in ('meta.versionTag 应为非空字符串', 'meta.home.href 应为非空字符串',
+                      'meta.home.bogus', 'meta.chips.frontend 应为非空字符串', 'meta.chips.weird 未知类型',
+                      'meta.empty.icon 应为字符串', 'meta.empty.bogus', 'layout.shell', 'layout.splitRatio'):
+            self.assertIn(token, r.stderr)
+        r2, _ = _run(payload, ['--strict'])
+        self.assertEqual(r2.returncode, 2)
+
 
 if __name__ == '__main__':
     unittest.main()
