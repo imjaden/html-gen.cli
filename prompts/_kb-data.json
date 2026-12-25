@@ -265,8 +265,8 @@
     "group": "graph",
     "section": "使用案例",
     "badge": "案例",
-    "desc": "E 型拓扑图演示 (分组框/详情/live)",
-    "url": "../demos/graph-demo.html",
+    "desc": "Shortcut 视图导航 · classic 外壳（隐藏右侧预览 / 点击节点详情浮层）",
+    "url": "../demos/graph-shortcut.html",
     "kind": "case"
   }
 ]

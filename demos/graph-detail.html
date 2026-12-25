@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.22+tplfe8aca28">
+<meta name="generator" content="html-gen v3.23+tpl136d803a">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>产出详情图 · 身体健康报告</title>
@@ -453,6 +453,9 @@ body.shell-classic .g-footer { display: none; }
 body.shell-classic .g-main { padding: 10px; }
 body.shell-classic .g-left { flex: 0 0 auto; min-width: 260px; overflow: hidden;
   background: var(--surface-900); border: 1px solid var(--border-strong); border-radius: 14px; }
+body.shell-classic .g-main:not(.split) .g-left { flex: 1 1 auto; min-width: 0; }
+body.shell-classic .g-main:not(.split) #gGoPreviewBtn,
+body.shell-classic .g-main:not(.split) #gGoTopoBtn { display: none !important; }
 body.shell-classic .g-stage { flex: 1 1 auto; min-height: 0; touch-action: none;
   background-color: var(--surface-950); background-image: radial-gradient(rgba(147,197,253,.10) 1px, transparent 1px); background-size: 18px 18px; }
 body.shell-classic .g-lbar { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; flex-wrap: wrap;
@@ -512,6 +515,7 @@ body.shell-classic #gGoPreviewBtn, body.shell-classic #gGoTopoBtn { display: non
   body.shell-classic .g-ver { display: none; }
   body.shell-classic .g-main { flex-direction: column; gap: 8px; padding: 8px; flex: 0 0 auto; height: auto; }
   body.shell-classic .g-main.split .g-left { width: auto !important; flex: 0 0 auto; height: calc(100vh - var(--g-hdr-h, 0px)); height: calc(100dvh - var(--g-hdr-h, 0px)); min-height: 210px; }
+  body.shell-classic .g-main:not(.split) .g-left { width: auto !important; flex: 0 0 auto; height: calc(100vh - var(--g-hdr-h, 0px)); height: calc(100dvh - var(--g-hdr-h, 0px)); min-height: 210px; }
   body.shell-classic .g-main.split .g-preview { width: auto; margin-left: 0; flex: 0 0 auto; height: calc(100vh - var(--g-hdr-h, 0px)); height: calc(100dvh - var(--g-hdr-h, 0px)); min-height: 0; }
   body.shell-classic .g-pv-resize { display: none; }
   body.shell-classic .g-lbar { padding: 6px 8px; gap: 6px; }
@@ -1108,6 +1112,7 @@ body.shell-classic #gGoPreviewBtn, body.shell-classic #gGoTopoBtn { display: non
       /* toggleSelect=false：再点已选节点保持选中并重载预览（不 toggle） */
       var sc = model.byId[id];
       if (layoutCfg().split && sc && sc.file) loadPreview(sc);
+      else if (!layoutCfg().split && sc && layoutCfg().detail !== false) showDetail(sc);
       return;
     }
     /* 已选但预览还没加载（移动端还原选中态 / 刷新后）：首点按「加载预览」处理，不当作去选 */
