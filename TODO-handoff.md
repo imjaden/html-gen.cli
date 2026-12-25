@@ -1,6 +1,6 @@
 # 会话轮转入口 — html-gen.cli
-<!-- generated: 2026-12-25 · source: cache/draft/TODO-20261225.md · sha256:1fbe326b -->
-> 派生: 待执行 **3** 条 · 最近闭环 **CL103** · 差异知会 无（未找到含「差异知会」的设计文档）
+<!-- generated: 2026-12-25 · source: cache/draft/TODO-20261225.md · sha256:47faa556 -->
+> 派生: 待执行 **4** 条 · 最近闭环 **CL103** · 差异知会 无（未找到含「差异知会」的设计文档）
 > （本行由 `hm loop entry-page` 自动统计，人工段勿复述这些数字；`hm check handoff` 校验人工段声明与实数一致）
 ## 一、已登记待执行（来源: live draft cache/draft/TODO-20261225.md）
 
@@ -9,6 +9,7 @@
 | HTML-GEN-CL080 | HTML-GEN-CL080 favicon 缺省值为绝对域地址，消费仓逐页覆写 | 待开工 | docs | P3 | - |
 | HTML-GEN-CL084 | HTML-GEN-CL084 hm check all 两处既有红（CLI 规范 version 子指令分发口径 + doc-slide handbook 表格列数） | 待开工 | docs | P3 | - |
 | HTML-GEN-CL086 | HTML-GEN-CL086 跨仓派发 HTTP-SERVER-CL025 hs status 按 web 名解析 + 输出 web name + state/show/info 别名 | 已交付 | feat | P2 | - |
+| HTML-GEN-CL087 | HTML-GEN-CL087 跨仓派发 HTTP-SERVER-CL026 cl005-verify A17 daemon / A13 残留排查 | 已派发 | fix | P2 | - |
 <!-- generated end -->
 
 > 新会话开场只读本页：① 当前批次状态 ② 待执行清单（**串行，按序做**） ③ 关键指针。
