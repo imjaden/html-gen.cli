@@ -117,8 +117,8 @@
       "home": false
     },
     "demos/graph-guide.html": {
-      "sha256": "29e877bf51548e9757ae7b525505c98d6de346837cb8a684c95d2fe3429692db",
-      "bytes": 58843,
+      "sha256": "614ea25de1ccc4a7c6a1c2e8f701b1d0afe8903287f6d9d33bed44ebcea92d93",
+      "bytes": 58937,
       "corner": false,
       "home": false
     },
@@ -141,8 +141,8 @@
       "home": false
     },
     "demos/graph-shortcut.html": {
-      "sha256": "b633463d17f062965d11652fe4d0b0bb10052f5bfe9bf68c7718103e52e969bd",
-      "bytes": 97707,
+      "sha256": "47b21227b24319327d6ff2b9fb9b192f5e9c93cb9cc4a87c293bcd8079ae0272",
+      "bytes": 98212,
       "corner": false,
       "home": false
     },
