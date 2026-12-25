@@ -11,7 +11,7 @@
 | documents/directory-layout.md | html-gen | guide | 1.0 | 2026-11-09 | current | 71 |
 | documents/doc-slide-template-handbook-v1.0-20260908.md | html-gen | guide | 1.0 | 2026-09-08 | current | 227 |
 | documents/engineering-testing-handbook-v1.0-20260908.md | html-gen | guide | 1.0 | 2026-09-08 | current | 121 |
-| documents/graph-template-design-v1.0-20261224.md | html-gen | design | 1.0 | 2026-12-24 | current | 215 |
+| documents/graph-template-design-v1.0-20261224.md | html-gen | design | 1.0 | 2026-12-24 | current | 225 |
 | documents/html-gen-cli-handbook-v1.0-20260908.md | html-gen | guide | 1.0 | 2026-09-08 | current | 285 |
 | documents/knowledge-template-handbook-v1.0-20261224.md | html-gen | guide | 1.0 | 2026-12-24 | current | 107 |
 | documents/pages-content-handbook-v1.0-20260908.md | html-gen | guide | 1.0 | 2026-09-08 | current | 224 |

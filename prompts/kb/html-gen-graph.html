@@ -535,7 +535,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>html-gen-graph</h1>
-      <div class="meta">字数: 1,708 · 阅读约 5 分钟<span class="meta-path"> · 路径: <code>html-gen-graph.md</code></span></div>
+      <div class="meta">字数: 1,997 · 阅读约 6 分钟<span class="meta-path"> · 路径: <code>html-gen-graph.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><h2 id="概述">概述</h2>
 <p>E 型拓扑图把依赖关系数据（JSON）渲染为自包含单文件页：<strong>列分层拓扑</strong>（HTML 节点 + SVG 贝塞尔边 + 分组框）+ 节点交互（选中高亮 / 详情抽屉 / 打开链接 / 跨图 drilldown）+ 可再生布局 + 可选<strong>运行时取数（live）</strong>。数据规范对齐 archify <code>architecture</code> schema 的兼容子集（<code>components</code> / <code>connections</code> / <code>boundaries</code> / <code>meta</code> / <code>layout</code>，外加 <code>live</code>）。</p>
@@ -543,7 +543,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <ul>
 <li>依赖/流程/链路需要「看得见关系」：Shortcut → 模板 → 产出、服务 → 库 → 表、模块 → 文件</li>
 <li>需要点节点看详情 / 跳详情页 / 下钻子图（<code>drilldowns</code> + <code>parentHref</code>）</li>
-<li>需要「左拓扑右预览」导航页（<code>layout.split</code> + 节点 <code>file</code>）</li>
+<li>需要「左拓扑右预览」导航页（<code>layout.split</code> + 节点 <code>file</code>）或旧 shortcut 式 classic 外壳（<code>layout.shell: 'classic'</code>；无分栏时点击节点弹详情浮层）</li>
 <li>需要运行时刷新拓扑（<code>live.url</code>；见「live 数据」段）</li>
 </ul>
 <p>不适合：序列图/ER/时间线/瀑布（只做拓扑一类）；需要导出图片/动画/编辑器（不做）。</p>
@@ -618,7 +618,7 @@ html-gen graph -d data.json --data-url /api/topology --interval 60 -o graph.html
 </tr>
 <tr>
 <td><code>file</code></td>
-<td>同目录页面路径（<code>layout.split</code> 下点击加载到右栏）</td>
+<td>同目录页面路径（<code>layout.split: true</code> 下点击加载到右栏；<code>layout.split: false</code> 时仅作为详情浮层链接）</td>
 </tr>
 </tbody></table>
 <h3 id="节点类型-缺省配色">节点类型（缺省配色）</h3>
@@ -633,10 +633,11 @@ html-gen graph -d data.json --data-url /api/topology --interval 60 -o graph.html
 <li><strong>回环</strong>（未显式 <code>col</code>）：exit 2 —— 给环上节点显式 <code>col</code> 即可</li>
 <li><code>layout</code> 参数：<code>gapX</code>(74) <code>gapY</code>(27) <code>nodeW</code>(176) <code>nodeH</code>(56) <code>split</code>(false) <code>detail</code>(true) <code>zoomLock</code>(false)</li>
 </ul>
-<p>- <code>detail: false</code> → 点击节点不弹详情浮层（只选中 + 高亮链路 + 预览）；<code>zoomLock: true</code> → 默认锁滚轮缩放（−/%/+ 仍可用）</p>
-<p>- 渲染旋钮（缺省保持基础渲染）：<code>edgePorts</code>（<code>center</code>|<code>fan</code> 按出入度扇形分接点）、<code>edgeStyle</code>（<code>mono</code>|<code>sourceType</code> 按源类型着色箭头与热边，并同步原页基础边样式）、<code>edgeLabels</code>（<code>always</code>|<code>selected</code>|<code>none</code>）、<code>edgeDim</code>（<code>true</code> 选中后非热边淡出）、<code>highlight</code>（<code>chain</code>|<code>hop2</code> 无向 2 跳）、<code>toggleSelect</code>（<code>false</code> 再点已选节点保持选中并重载预览）</p>
+<p>- <code>detail</code>（缺省 <code>true</code>）→ 点击节点弹详情浮层（标题/副标题/<code>detailHtml</code>/<code>explanation</code>/链接/来源；节点无正文也弹）；<code>detail: false</code> → 只选中 + 高亮链路 + 预览；<code>zoomLock: true</code> → 默认锁滚轮缩放（−/%/+ 仍可用）</p>
+<p>- <code>split: false</code>（缺省）→ 不显示右栏预览，拓扑占满宽度（classic 下移动端单栏满屏、隐藏看预览/看拓扑）；<code>split: true</code> → 左拓扑右预览</p>
+<p>- 渲染旋钮（缺省保持基础渲染）：<code>edgePorts</code>（<code>center</code>|<code>fan</code> 按出入度扇形分接点）、<code>edgeStyle</code>（<code>mono</code>|<code>sourceType</code> 按源类型着色箭头与热边，并同步原页基础边样式）、<code>edgeLabels</code>（<code>always</code>|<code>selected</code>|<code>none</code>）、<code>edgeDim</code>（<code>true</code> 选中后非热边淡出）、<code>highlight</code>（<code>chain</code>|<code>hop2</code> 无向 2 跳）、<code>toggleSelect</code>（<code>false</code> 再点已选节点保持选中：split 时重载预览，无分栏且 <code>detail≠false</code> 时重开详情浮层）</p>
 <p>- 节点呈现（A4）：<code>nodeVariant</code>（<code>flat</code>|<code>soft</code> 按类型色渐变卡+左色条+hover 上浮）、<code>nodeTooltip</code>（<code>true</code> 节点 <code>title = label · sublabel/file</code>，sublabel 优先）、<code>openBadge</code>（<code>false</code> 隐藏 <code>↗</code> 并禁用双击/Alt 打开）</p>
-<p>- classic 外壳：<code>shell</code>（<code>standard</code> 缺省 / <code>classic</code> 旧 shortcut 外壳：图例/缩放条并入左栏工具条、预览栏 chip+标题+路径、toast、标题栏整栏收起/展示、移动端上下分栏 + 看预览/看拓扑 + 触控平移/双指缩放）、<code>splitRatio</code>（0.30–0.72，缺省 standard 0.54 / classic 0.46）</p>
+<p>- classic 外壳：<code>shell</code>（<code>standard</code> 缺省 / <code>classic</code> 旧 shortcut 外壳：图例/缩放条并入左栏工具条、预览栏 chip+标题+路径、toast、标题栏整栏收起/展示；<code>split:true</code> 时移动端上下分栏 + 看预览/看拓扑 + 触控平移/双指缩放；<code>split:false</code> 时单栏满屏、无预览栏与滚动按钮）、<code>splitRatio</code>（0.30–0.72，缺省 standard 0.54 / classic 0.46）</p>
 <h3 id="meta">meta</h3>
 <p><code>title</code> / <code>subtitle</code> / <code>legend</code>（<code>[{type,label}]</code>，缺省按实际类型合成） / <code>parentHref</code>（头部「← 返回」） / <code>columns</code>（列头 <code>[{label,count}]</code>，count 缺省按列节点数自动、<code>false</code> 隐藏）/ <code>stateKey</code>（状态 localStorage 键覆盖，缺省按页面路径隔离；classic 可设旧页键如 <code>gather-view:v1.3</code>）/ <code>colors</code>（类型色覆盖 <code>{type: 颜色}</code>，节点/图例/箭头/热边同源；节点级另见 <code>components[].color</code>）/ <code>versionTag</code>（classic 版本徽标）/ <code>home</code>（classic 首页按钮 <code>{href,label,title}</code>，http 非 iframe 显示）/ <code>chips</code>（classic 预览芯片 <code>{type: tag}</code>）/ <code>empty</code>（classic 空态卡 <code>{icon,title,body,noFile}</code>，<code>body</code> 的 <code>\n</code> 渲染 <code>&lt;br&gt;</code>）</p>
 <h3 id="live-数据-运行时取数">live 数据（运行时取数）</h3>
@@ -655,11 +656,11 @@ html-gen graph -d data.json --data-url /api/topology --interval 60 -o graph.html
 </tr></thead><tbody>
 <tr>
 <td>点节点</td>
-<td>选中 + <strong>高亮整条链路</strong>（上游∪下游节点与全部连线；<code>highlight: hop2</code> 改为无向 2 跳）+ 其余置灰；有 <code>detail</code> 且 <code>layout.detail≠false</code> 时开详情浮层</td>
+<td>选中 + <strong>高亮整条链路</strong>（上游∪下游节点与全部连线；<code>highlight: hop2</code> 改为无向 2 跳）+ 其余置灰；<code>layout.detail≠false</code>（缺省）时开详情浮层（有 <code>detail</code>/<code>explanation</code> 显示正文，否则显示标题/副标题/链接）；<code>layout.split: true</code> 同时加载右栏预览</td>
 </tr>
 <tr>
 <td>再点 / <code>Esc</code></td>
-<td>取消选中（<code>toggleSelect: false</code> 保持选中并重载预览）/ 关抽屉；<code>Esc</code>、<code>0</code> 都会落盘状态</td>
+<td>取消选中（<code>toggleSelect: false</code> 保持选中：split 时重载预览，无分栏时重开详情浮层）/ 关抽屉；<code>Esc</code>、<code>0</code> 都会落盘状态</td>
 </tr>
 <tr>
 <td>滚轮</td>
@@ -687,7 +688,7 @@ html-gen graph -d data.json --data-url /api/topology --interval 60 -o graph.html
 </tr>
 <tr>
 <td>移动端</td>
-<td>≤900px 上下布局、不自动拉预览（只还原选中态）；≤480px 图例只留色点</td>
+<td>≤900px：<code>split:true</code> 上下分栏（+ 看预览/看拓扑滚动按钮），<code>split:false</code> 单栏满屏；不自动拉预览（只还原选中态）；≤480px 图例只留色点</td>
 </tr>
 <tr>
 <td>空白拖拽</td>
@@ -707,7 +708,8 @@ html-gen graph -d data.json --data-url /api/topology --interval 60 -o graph.html
 <li>有向环不给 <code>col</code> → exit 2（报错会点名回环节点）</li>
 <li><code>wraps</code> / <code>from</code> / <code>to</code> 指向不存在的 id → exit 2</li>
 <li><code>detail</code> 是 markdown 不是 HTML；要原样 HTML 请写 <code>explanation</code></li>
-<li>split 预览只在 <code>layout.split: true</code> 时生效；<code>file</code> 是相对<strong>页面</strong>的路径（同目录）</li>
+<li>split 预览只在 <code>layout.split: true</code> 时生效；<code>split:false</code> 时点击节点只弹详情浮层（classic 无分栏不会渲染右栏，要右栏预览必须 <code>split:true</code>）；<code>file</code> 是相对<strong>页面</strong>的路径（同目录）</li>
+<li>classic 分栏比例 <code>splitRatio</code> 只在 <code>split:true</code> 时有视觉作用；<code>split:false</code> 时左栏自动全宽/移动端满屏并隐藏看预览/看拓扑按钮</li>
 <li><code>--interval</code> 单位是<strong>秒</strong>（写入 IR 时转毫秒）</li>
 </ul>
 <h2 id="验证">验证</h2>
@@ -717,6 +719,7 @@ python3 -m pytest tests/test_graph_schema.py tests/test_graph_interact.py tests/
 <ul>
 <li><code>html-gen help graph</code> — 键规范单一事实源</li>
 <li><code>demos/graph-guide.md</code> — 模板方案指南（场景/数据格式/影响面）</li>
+<li><code>demos/graph-shortcut.html</code> + <code>data/graph-shortcut.json</code> — classic 无分栏 + 点击详情浮层案例（Prompt 门户「拓扑图演示」）</li>
 <li><code>documents/graph-template-design-v1.0-20261224.md</code> — 设计方案（含 live 架构）</li>
 <li><code>documents/templates.md</code> — 影响面矩阵 / 模板成套面现状</li>
 </ul></div>

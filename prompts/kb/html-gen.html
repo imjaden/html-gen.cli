@@ -535,7 +535,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>html-gen</h1>
-      <div class="meta">字数: 3,171 · 阅读约 10 分钟<span class="meta-path"> · 路径: <code>html-gen.md</code></span></div>
+      <div class="meta">字数: 3,244 · 阅读约 11 分钟<span class="meta-path"> · 路径: <code>html-gen.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><h2 id="概述">概述</h2>
 <p><code>html-gen</code> 是一个零依赖 Python CLI 工具，将 Markdown/JSON 数据注入 HTML 模板，输出自包含单文件 HTML。深色主题，5 种模板类型（A/B/C/D + E 型拓扑图）。</p>
@@ -844,11 +844,11 @@ html-gen knowledge -d data.json -g groups.json --title "知识库" --welcome "�
 <ul>
 <li>节点必填 <code>id</code>/<code>type</code>/<code>label</code>；<code>type</code> ∈ frontend/backend/database/cloud/security/messagebus/external</li>
 <li>位置：<code>pos</code> <code>[x,y]</code> &gt; <code>col</code>/<code>row</code> &gt; 自动 <strong>Kahn 分层</strong>；有向环须显式 <code>col</code>（否则 exit 2）</li>
-<li>交互：点节点<strong>高亮整条链路</strong>（上游∪下游；<code>layout.highlight: hop2</code> 切无向 2 跳）+ 详情抽屉（<code>detail</code> markdown 构建期渲染，<code>layout.detail: false</code> 可关）；再点取消（<code>layout.toggleSelect: false</code> 保持选中并重载预览）；<code>href</code>/<code>drilldowns</code> 跨图；滚轮缩放（<code>layout.zoomLock</code> 可默认锁）+ 缩放控件 + 拖拽平移；<code>0</code> 重置视图；Esc 取消选中（Esc/0 均落盘状态）</li>
+<li>交互：点节点<strong>高亮整条链路</strong>（上游∪下游；<code>layout.highlight: hop2</code> 切无向 2 跳）+ 详情浮层（<code>layout.detail</code> 缺省 <code>true</code>；<code>detail</code> markdown 构建期渲染，无正文也显示标题/副标题/链接，<code>false</code> 可关）；再点取消（<code>layout.toggleSelect: false</code> 保持选中：split 时重载预览、无分栏时重开详情浮层）；<code>href</code>/<code>drilldowns</code> 跨图；滚轮缩放（<code>layout.zoomLock</code> 可默认锁）+ 缩放控件 + 拖拽平移；<code>0</code> 重置视图；Esc 取消选中（Esc/0 均落盘状态）</li>
 <li>渲染旋钮（缺省保持基础渲染）：<code>meta.columns</code> 列头 <code>[{label,count}]</code>、<code>layout.edgePorts</code>（<code>center</code>/<code>fan</code>）、<code>edgeStyle</code>（<code>mono</code>/<code>sourceType</code>）、<code>edgeLabels</code>（<code>always</code>/<code>selected</code>/<code>none</code>）、<code>edgeDim</code>（非热边淡出）；状态键默认按页面路径隔离，<code>meta.stateKey</code> 可覆盖</li>
 <li>节点呈现（A4）：<code>meta.colors</code> 类型色覆盖 / <code>components[].color</code> 节点色；<code>layout.nodeVariant</code>（<code>flat</code>/<code>soft</code> 渐变卡）、<code>nodeTooltip</code>（<code>label · sublabel/file</code>）、<code>openBadge</code>（false 隐藏 ↗ 并禁用双击/Alt 打开）</li>
-<li>classic 外壳（<code>layout.shell: 'classic'</code> + <code>splitRatio</code> 缺省 0.46）：<code>meta.versionTag</code>/<code>home</code>/<code>chips</code>/<code>empty</code>，图例与缩放条入左栏工具条、预览栏 chip+标题+路径、toast、标题栏整栏收起、移动端上下分栏+看预览/看拓扑+触控平移/双指缩放、状态 schema 兼容旧页（<code>meta.stateKey</code>）</li>
-<li><code>layout.split: true</code>：右栏 iframe 预览 <code>file</code> 节点（8s 看门狗 + 错误卡 + 重试/新页签/忽略）</li>
+<li>classic 外壳（<code>layout.shell: 'classic'</code> + <code>splitRatio</code> 缺省 0.46）：<code>meta.versionTag</code>/<code>home</code>/<code>chips</code>/<code>empty</code>，图例与缩放条入左栏工具条、预览栏 chip+标题+路径、toast、标题栏整栏收起、状态 schema 兼容旧页（<code>meta.stateKey</code>）；<code>split:true</code> 时移动端上下分栏+看预览/看拓扑+触控平移/双指缩放，<code>split:false</code> 时左栏全宽/移动端单栏满屏并隐藏滚动按钮</li>
+<li><code>layout.split</code>（缺省 <code>false</code>）：<code>true</code> 时右栏 iframe 预览 <code>file</code> 节点（8s 看门狗 + 错误卡 + 重试/新页签/忽略）；<code>false</code> 时点击节点只走详情浮层（案例见 <code>demos/graph-shortcut.html</code>）</li>
 <li><code>live</code>: <code>{"url","intervalMs","etag","rowKey","mode"}</code>（<code>merge</code> 对账保选中/视口；页脚写最近一次 fetch 时刻）；无 <code>live.url</code> 为纯静态页</li>
 </ul>
 <p>完整键表见 <code>html-gen help graph</code>；详见 <code>html-gen-graph</code> skill。</p>

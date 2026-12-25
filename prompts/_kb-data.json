@@ -40,7 +40,7 @@
     "group": "graph",
     "section": "指令 CLI",
     "badge": "Prompt",
-    "desc": "html-gen E 型拓扑图模板规范。用 html-gen graph 生成依赖关系/拓扑图页面（节点点击、详情、drilldown、split 预览、可选 live）时参考。",
+    "desc": "html-gen E 型拓扑图模板规范。用 html-gen graph 生成依赖关系/拓扑图页面（节点点击、详情浮层、drilldown、split 预览、classic 外壳、可选 live）时参考。",
     "url": "kb/html-gen-graph.html",
     "kind": "skill"
   },
