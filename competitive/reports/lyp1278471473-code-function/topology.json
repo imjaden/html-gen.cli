@@ -1,0 +1,307 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "code-function 项目拓扑：从仓库扫描到功能地图",
+    "locale": "zh-CN",
+    "output": "topology.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/lyp1278471473/code-function",
+      "provider": "github",
+      "revision": "50f21c28bb909d48151456e36db8954d4a316c7f"
+    }
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    {
+      "id": "agent",
+      "type": "external",
+      "label": "用户 / AI Agent",
+      "sublabel": "配置、功能归因与结果复核",
+      "icon": "ai",
+      "sources": [
+        { "path": "SKILL.md", "line": 45, "end_line": 88, "label": "Agent 工作流" }
+      ]
+    },
+    {
+      "id": "repo",
+      "type": "external",
+      "label": "目标代码仓库",
+      "sublabel": "源码、manifest、Git 元数据",
+      "icon": "doc",
+      "sources": [
+        { "path": "scripts/analyze.mjs", "line": 22, "end_line": 27, "label": "仓库与配置输入" },
+        { "path": "scripts/analyze.mjs", "line": 79, "end_line": 107, "label": "只读递归扫描" }
+      ]
+    },
+    {
+      "id": "analyze",
+      "type": "backend",
+      "label": "analyze.mjs 扫描器",
+      "sublabel": "文件、LOC、模块、依赖与入口",
+      "icon": "search",
+      "sources": [
+        { "path": "scripts/analyze.mjs", "line": 79, "end_line": 137, "label": "文件与语言统计" },
+        { "path": "scripts/analyze.mjs", "line": 138, "end_line": 170, "label": "模块识别" },
+        { "path": "scripts/analyze.mjs", "line": 253, "end_line": 300, "label": "入口挖掘" }
+      ]
+    },
+    {
+      "id": "summary",
+      "type": "database",
+      "label": "analysis-summary.json",
+      "sublabel": "供 Agent 阅读的紧凑画像",
+      "icon": "doc",
+      "sources": [
+        { "path": "scripts/analyze.mjs", "line": 369, "end_line": 383, "label": "摘要输出" }
+      ]
+    },
+    {
+      "id": "analysis",
+      "type": "database",
+      "label": "analysis.json 全量快照",
+      "sublabel": "文件树、依赖边、入口与覆盖",
+      "icon": "database",
+      "sources": [
+        { "path": "scripts/analyze.mjs", "line": 344, "end_line": 368, "label": "全量数据模型" }
+      ]
+    },
+    {
+      "id": "features",
+      "type": "database",
+      "label": "features.json 功能归因",
+      "sublabel": "功能点 → 跨栈 file:line",
+      "icon": "filter",
+      "sources": [
+        { "path": "SKILL.md", "line": 60, "end_line": 104, "label": "功能枚举与字段格式" },
+        { "path": "scripts/analyze.mjs", "line": 324, "end_line": 342, "label": "覆盖核对" }
+      ]
+    },
+    {
+      "id": "facets",
+      "type": "database",
+      "label": "facets.json / meta.json",
+      "sublabel": "可选扩展页与模块解释",
+      "icon": "doc",
+      "sources": [
+        { "path": "scripts/render.mjs", "line": 39, "end_line": 42, "label": "理解层输入" },
+        { "path": "references/facets.md", "line": 14, "end_line": 69, "label": "Facet 数据契约" }
+      ]
+    },
+    {
+      "id": "render",
+      "type": "backend",
+      "label": "render.mjs 渲染器",
+      "sublabel": "裁剪、合并、转义与模板注入",
+      "icon": "tool",
+      "sources": [
+        { "path": "scripts/render.mjs", "line": 30, "end_line": 42, "label": "分析补跑与数据读取" },
+        { "path": "scripts/render.mjs", "line": 50, "end_line": 87, "label": "Embed 与 HTML 写出" }
+      ]
+    },
+    {
+      "id": "viewer",
+      "type": "frontend",
+      "label": "viewer.html 模板",
+      "sublabel": "Features、Architecture、Explorer、Facets",
+      "icon": "eye",
+      "sources": [
+        { "path": "assets/viewer.html", "line": 306, "end_line": 355, "label": "数据、主题与 Tab" },
+        { "path": "assets/viewer.html", "line": 554, "end_line": 587, "label": "Facet 与启动" }
+      ]
+    },
+    {
+      "id": "map",
+      "type": "frontend",
+      "label": "单文件离线功能地图",
+      "sublabel": "无 CDN，功能卡与交互图随文件携带",
+      "icon": "download",
+      "sources": [
+        { "path": "scripts/render.mjs", "line": 65, "end_line": 87, "label": "最终 HTML 生成" },
+        { "path": "assets/viewer.html", "line": 585, "end_line": 587, "label": "默认视图启动" }
+      ]
+    },
+    {
+      "id": "editor",
+      "type": "external",
+      "label": "浏览器与本地编辑器",
+      "sublabel": "按绝对路径和行号打开实现",
+      "icon": "edit",
+      "sources": [
+        { "path": "assets/viewer.html", "line": 366, "end_line": 376, "label": "编辑器 URI" },
+        { "path": "assets/viewer.html", "line": 404, "end_line": 413, "label": "点击打开事件" }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "agent-repo",
+      "from": "agent",
+      "to": "repo",
+      "label": "选择只读分析目标",
+      "citations": [
+        { "path": "SKILL.md", "line": 127, "end_line": 138 }
+      ]
+    },
+    {
+      "id": "agent-analyze",
+      "from": "agent",
+      "to": "analyze",
+      "label": "提供 repo、out 与 config",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "SKILL.md", "line": 60, "end_line": 71 },
+        { "path": "scripts/analyze.mjs", "line": 16, "end_line": 27 }
+      ]
+    },
+    {
+      "id": "repo-analyze",
+      "from": "repo",
+      "to": "analyze",
+      "label": "递归读取文本与 Git 元数据",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "scripts/analyze.mjs", "line": 79, "end_line": 107 },
+        { "path": "scripts/analyze.mjs", "line": 317, "end_line": 322 }
+      ]
+    },
+    {
+      "id": "analyze-summary",
+      "from": "analyze",
+      "to": "summary",
+      "label": "生成紧凑摘要",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "scripts/analyze.mjs", "line": 369, "end_line": 383 }
+      ]
+    },
+    {
+      "id": "analyze-analysis",
+      "from": "analyze",
+      "to": "analysis",
+      "label": "同时保存全量快照",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "scripts/analyze.mjs", "line": 348, "end_line": 368 }
+      ]
+    },
+    {
+      "id": "summary-agent",
+      "from": "summary",
+      "to": "agent",
+      "label": "入口与用途供功能枚举",
+      "citations": [
+        { "path": "SKILL.md", "line": 60, "end_line": 88 }
+      ]
+    },
+    {
+      "id": "agent-features",
+      "from": "agent",
+      "to": "features",
+      "label": "编写跨栈功能与行号",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "SKILL.md", "line": 80, "end_line": 104 }
+      ]
+    },
+    {
+      "id": "features-analyze",
+      "from": "features",
+      "to": "analyze",
+      "label": "重扫核对 uncovered",
+      "variant": "dashed",
+      "citations": [
+        { "path": "scripts/analyze.mjs", "line": 324, "end_line": 342 }
+      ]
+    },
+    {
+      "id": "analysis-render",
+      "from": "analysis",
+      "to": "render",
+      "label": "裁剪后提供扫描数据",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "scripts/render.mjs", "line": 30, "end_line": 63 }
+      ]
+    },
+    {
+      "id": "features-render",
+      "from": "features",
+      "to": "render",
+      "label": "合并功能卡数据",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "scripts/render.mjs", "line": 39, "end_line": 42 },
+        { "path": "scripts/render.mjs", "line": 65, "end_line": 78 }
+      ]
+    },
+    {
+      "id": "facets-render",
+      "from": "facets",
+      "to": "render",
+      "label": "合并扩展页与模块解释",
+      "citations": [
+        { "path": "scripts/render.mjs", "line": 39, "end_line": 42 },
+        { "path": "scripts/render.mjs", "line": 65, "end_line": 78 }
+      ]
+    },
+    {
+      "id": "viewer-render",
+      "from": "viewer",
+      "to": "render",
+      "label": "提供含占位符的模板",
+      "citations": [
+        { "path": "scripts/render.mjs", "line": 80, "end_line": 84 }
+      ]
+    },
+    {
+      "id": "render-map",
+      "from": "render",
+      "to": "map",
+      "label": "安全替换并写出 HTML",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "scripts/render.mjs", "line": 80, "end_line": 87 }
+      ]
+    },
+    {
+      "id": "render-analyze",
+      "from": "render",
+      "to": "analyze",
+      "label": "缺少 analysis 时自动补跑",
+      "variant": "dashed",
+      "citations": [
+        { "path": "scripts/render.mjs", "line": 30, "end_line": 37 }
+      ]
+    },
+    {
+      "id": "map-editor",
+      "from": "map",
+      "to": "editor",
+      "label": "点击 file:line 构造编辑器 URI",
+      "citations": [
+        { "path": "assets/viewer.html", "line": 366, "end_line": 376 },
+        { "path": "assets/viewer.html", "line": 404, "end_line": 413 }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "两类数据分工",
+      "items": [
+        "analysis-summary.json 给 Agent 做功能枚举；analysis.json 给渲染器提供模块、依赖和 LOC 树。",
+        "features.json 是人工或 AI 的理解层；它把功能点映射到真实跨栈代码，而不是扫描器自动推断业务语义。"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "快照与失败边界",
+      "items": [
+        "功能行号随代码变化会漂移，刷新地图时必须复核；编辑器链接依赖生成时的仓库绝对路径。",
+        "目标仓库不存在时扫描或渲染以状态码 2 退出；模板缺少占位符时渲染失败，不生成所谓成功产物。"
+      ]
+    }
+  ]
+}

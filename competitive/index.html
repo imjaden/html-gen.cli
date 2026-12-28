@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>竞品分析与仓库地图 · html-gen competitive</title>
+<style>
+  :root {
+    --bg: #0b0f14;
+    --panel: #111821;
+    --edge: #1f2a37;
+    --ink: #e6edf3;
+    --muted: #8b98a5;
+    --accent: #58a6ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 36px 24px 56px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font-size: 1.6rem; font-weight: 600; }
+  .sub { margin: 0 0 28px; color: var(--muted); font-size: 0.92rem; }
+  h2 { margin: 32px 0 14px; font-size: 1.05rem; color: var(--muted); font-weight: 600; letter-spacing: .04em; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .card {
+    display: block;
+    padding: 16px 18px;
+    background: var(--panel);
+    border: 1px solid var(--edge);
+    border-radius: 12px;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color .15s ease, transform .15s ease;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .card .name { font-size: 1.02rem; font-weight: 600; margin-bottom: 4px; }
+  .card .desc { font-size: 0.84rem; color: var(--muted); }
+  .card .meta { margin-top: 10px; font-size: 0.76rem; color: #64748b; }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .link {
+    display: inline-block;
+    padding: 8px 14px;
+    background: var(--panel);
+    border: 1px solid var(--edge);
+    border-radius: 8px;
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.86rem;
+  }
+  .link:hover { border-color: var(--accent); }
+  footer { margin-top: 40px; color: #64748b; font-size: 0.78rem; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>竞品分析与仓库地图</h1>
+  <p class="sub">html-gen · competitive 模块 · 迁入自 archify-funmap（2026-12-28）· 全部产物自包含、离线可读</p>
+
+  <h2>报告</h2>
+  <div class="grid">
+    <a class="card" href="reports/http-server.cli/function-map.html">
+      <div class="name">http-server.cli</div>
+      <div class="desc">仓级功能地图与模块架构：22 功能点 / 7 模块，锚定 1fa1eb6 @ 2026-12-25。</div>
+      <div class="meta">reports/http-server.cli/function-map.html</div>
+    </a>
+    <a class="card" href="reports/lyp1278471473-code-function/function-map.html">
+      <div class="name">lyp1278471473/code-function</div>
+      <div class="desc">code-function 工具自身的功能地图：静态扫描 + 渲染管线与交互查看器。</div>
+      <div class="meta">reports/lyp1278471473-code-function/function-map.html</div>
+    </a>
+    <a class="card" href="reports/tt-a1i-archify/topology.html">
+      <div class="name">tt-a1i/archify</div>
+      <div class="desc">架构图平台样本产物：交互拓扑图 + 功能地图。</div>
+      <div class="meta">reports/tt-a1i-archify/topology.html · function-map.html</div>
+    </a>
+    <a class="card" href="reports/html-gen-graph/graph-demo.html">
+      <div class="name">three-way：shortcut / html-gen graph / archify</div>
+      <div class="desc">三方功能架构拆解、能力对照与 IR 互操作实测。</div>
+      <div class="meta">reports/html-gen-graph/graph-demo.html</div>
+    </a>
+    <a class="card" href="reports/shortcut/index.html">
+      <div class="name">shortcut 手写拓扑页 v1.4</div>
+      <div class="desc">手写单页拓扑快照（数据与渲染同文件），作为 graph 模板对照基线。</div>
+      <div class="meta">reports/shortcut/index.html</div>
+    </a>
+  </div>
+
+  <h2>文档</h2>
+  <div class="links">
+    <a class="link" href="documents/html-gen-graph-competitive-analysis-v1.0-20261225.md">html-gen-graph 竞品分析 v1.0</a>
+    <a class="link" href="documents/graphify-archify-landscape-summary-v1.1-20261225.md">graphify / archify 定位对比及同类项目图谱 v1.1</a>
+    <a class="link" href="README.md">README.md（维护口径）</a>
+  </div>
+
+  <footer>
+    重渲染与维护口径见 <code>README.md</code>；生成的 HTML/JSON 不手改，改动只落在 JSON 源与构建脚本。
+  </footer>
+</div>
+</body>
+</html>

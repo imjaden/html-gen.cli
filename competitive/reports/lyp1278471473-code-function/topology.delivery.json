@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "2896be19-76ad-45fa-a7ee-d23189a6adeb",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/Users/jadenli/CodeSpace/archify-funmap/reports/lyp1278471473-code-function/topology.json",
+  "output": "/Users/jadenli/CodeSpace/archify-funmap/reports/lyp1278471473-code-function/topology.html",
+  "specification": {
+    "sha256": "8ccb79d058a0bc89bac389c3fcb4210d6d5cddecce01f14eef250a9284571f33",
+    "bytes": 9690
+  },
+  "artifact": {
+    "sha256": "e03f3cca4aef49c8b2aeb59bed5210e8aecc063dc1f90ed699e54209c44d43ec",
+    "bytes": 1245014
+  }
+}

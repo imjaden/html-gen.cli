@@ -1,0 +1,25 @@
+{
+  "repo": "/Users/jadenli/CodeSpace/http-server.cli",
+  "title": "http-server.cli",
+  "subtitle": "本地静态预览 + 服务注册与页面入口 · 零依赖 Python CLI（hs）",
+  "out": "function-map.html",
+  "analysis": "analysis.json",
+  "features": "features.json",
+  "meta": "meta.json",
+  "modules": [
+    { "id": "root", "path": "(root)", "kind": "manifest" },
+    { "id": "src", "path": "src/http_server_cli", "kind": "cli" },
+    { "id": "tests", "path": "tests", "kind": "test" },
+    { "id": "scripts", "path": "scripts", "kind": "verify" },
+    { "id": "skills", "path": "skills", "kind": "guidance" },
+    { "id": "documents", "path": "documents", "kind": "docs" },
+    { "id": "web", "path": "web", "kind": "site" }
+  ],
+  "edges": [
+    ["tests", "src"],
+    ["scripts", "src"],
+    ["skills", "src"],
+    ["web", "documents"],
+    ["root", "src"]
+  ]
+}

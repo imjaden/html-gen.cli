@@ -1,0 +1,65 @@
+{
+  "schema_version": "1",
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "E 型拓扑图演示 · Shortcut 依赖关系",
+    "subtitle": "7 Shortcut · 5 模板 · 6 产出 ｜ 分组框 + 详情抽屉 + 实线=加载 / 虚线=生成",
+    "legend": [
+      {"type": "frontend", "label": "Shortcut 实例"},
+      {"type": "backend", "label": "HTML 模板"},
+      {"type": "database", "label": "HTML 产出"}
+    ]
+  },
+  "layout": {"mode": "auto", "gapX": 74, "gapY": 27, "nodeW": 176, "nodeH": 56},
+  "components": [
+    {"id": "sc-daily-report", "type": "frontend", "label": "Daily Report", "sublabel": "健康报告入口", "tag": "SC", "col": 0,
+     "detail": "**日常健康报告入口**\n\n- 加载 `render/daily-report.html`\n- 体脂秤 / iWatch 数据汇总\n- 演示: 节点 `detail` 为 markdown, 构建期渲染成详情抽屉", "emphasis": true},
+    {"id": "sc-daily-tracker", "type": "frontend", "label": "Daily Tracker", "sublabel": "依赖 体脂秤 · iWatch", "tag": "SC", "col": 0},
+    {"id": "sc-body-record", "type": "frontend", "label": "Body Record", "sublabel": "身体数据记录", "tag": "SC", "col": 0},
+    {"id": "sc-daily-checkin", "type": "frontend", "label": "Daily Checkin", "sublabel": "每日打卡", "tag": "SC", "col": 0},
+    {"id": "sc-weight", "type": "frontend", "label": "Weight Tracker", "sublabel": "依赖 体脂秤", "tag": "SC", "col": 0},
+    {"id": "sc-sleep", "type": "frontend", "label": "Sleep Tracker", "sublabel": "依赖 iWatch", "tag": "SC", "col": 0},
+    {"id": "sc-gather", "type": "frontend", "label": "Gather View", "sublabel": "汇总入口", "tag": "SC", "col": 0,
+     "drilldowns": [{"label": "查看产出详情图", "href": "graph-detail.html"}]},
+
+    {"id": "tpl-multi", "type": "backend", "label": "多视图报告模板", "tag": "TPL", "col": 1,
+     "detail": "四类报告共用一套多视图模板; `variant: dashed` 表示「模板 → 产出」的生成关系。"},
+    {"id": "tpl-daily-tracker", "type": "backend", "label": "日常追踪模板", "tag": "TPL", "col": 1},
+    {"id": "tpl-body", "type": "backend", "label": "身体记录模板 · 男女", "tag": "TPL", "col": 1},
+    {"id": "tpl-figure", "type": "backend", "label": "体脂率形象图模板", "tag": "TPL", "col": 1},
+    {"id": "tpl-gather", "type": "backend", "label": "汇总视图模板", "tag": "TPL", "col": 1},
+
+    {"id": "out-daily", "type": "database", "label": "身体健康报告", "tag": "OUT", "col": 2,
+     "sources": ["render/daily-report.html"]},
+    {"id": "out-checkin", "type": "database", "label": "每日打卡", "tag": "OUT", "col": 2},
+    {"id": "out-bwh", "type": "database", "label": "BWH 记录卡", "tag": "OUT", "col": 2},
+    {"id": "out-weight", "type": "database", "label": "体重报告", "tag": "OUT", "col": 2},
+    {"id": "out-sleep", "type": "database", "label": "睡眠报告", "tag": "OUT", "col": 2},
+    {"id": "out-gather", "type": "database", "label": "汇总视图", "tag": "OUT", "col": 2,
+     "change": "modified"}
+  ],
+  "connections": [
+    {"from": "sc-daily-tracker", "to": "tpl-daily-tracker", "label": "加载"},
+    {"from": "sc-daily-report", "to": "out-daily", "label": "加载"},
+    {"from": "tpl-daily-tracker", "to": "out-daily", "label": "生成", "variant": "dashed"},
+
+    {"from": "sc-body-record", "to": "tpl-body", "label": "加载"},
+    {"from": "sc-body-record", "to": "tpl-figure", "label": "加载"},
+
+    {"from": "sc-daily-checkin", "to": "tpl-multi", "label": "加载"},
+    {"from": "sc-weight", "to": "tpl-multi", "label": "加载"},
+    {"from": "sc-sleep", "to": "tpl-multi", "label": "加载"},
+    {"from": "tpl-multi", "to": "out-checkin", "label": "生成", "variant": "dashed"},
+    {"from": "tpl-multi", "to": "out-bwh", "label": "生成", "variant": "dashed"},
+    {"from": "tpl-multi", "to": "out-weight", "label": "生成", "variant": "dashed"},
+    {"from": "tpl-multi", "to": "out-sleep", "label": "生成", "variant": "dashed"},
+
+    {"from": "sc-gather", "to": "tpl-gather", "label": "加载"},
+    {"from": "tpl-gather", "to": "out-gather", "label": "生成", "variant": "dashed"}
+  ],
+  "boundaries": [
+    {"label": "Shortcut 实例层", "wraps": ["sc-daily-report", "sc-daily-tracker", "sc-body-record", "sc-daily-checkin", "sc-weight", "sc-sleep", "sc-gather"]},
+    {"label": "模板层", "wraps": ["tpl-multi", "tpl-daily-tracker", "tpl-body", "tpl-figure", "tpl-gather"]},
+    {"label": "HTML 产出层", "wraps": ["out-daily", "out-checkin", "out-bwh", "out-weight", "out-sleep", "out-gather"]}
+  ]
+}

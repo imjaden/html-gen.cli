@@ -1,0 +1,2838 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<script>
+/* ============================================================
+   shortcut-daily-tracker v1.9 · 20261213
+   单页汇总视图：睡眠 / 体重 / 活动 / 围度
+   ------------------------------------------------------------
+   本实例视图类型（保留标识，便于以后并入 multi-viewer 家族）
+   ============================================================ */
+const VIEW_TYPE = "daily-tracker";
+/* ===== 版本号（title 与页头共用） ===== */
+const APP_VERSION = { major: 1, minor: 10 };
+
+/* ===== 底部抽屉面板配置（手工可调，集中置顶） ===== */
+const SHEET_UI = {
+  defaultMaxHeight: "88vh",          // 收缩态面板最大高度（内容不足时按内容自适应）
+  defaultExpandHeight: "100vh",      // 展开态默认高度（可被下方选项覆盖）
+  expandOptions: ["70vh", "80vh", "90vh", "100vh"]  // 抽屉框扩展高度可选项
+};
+
+/* ===== 体脂率身材形象配置（手工可调，集中置顶） =====
+   maleImg     男性 6 档位 sprite 条形图；内嵌 base64 可离线渲染，
+               同目录部署时也可改为相对路径，如 './body-fat-percentage-figure-male-v1.2.png'
+   columns     每张条形图包含的档位数量
+   maleRanges  男性各档位体脂率区间（由低到高，与图中从左到右一一对应）
+   maleLabels  各档位区间标签（与 maleRanges 一一对应）
+   targetLevel 目标身材（薄肌型）对应档位（1-6）
+   targetCssFix 目标框左移手工纠正（百分比，对齐手绘边缘）
+   levelFix    各档位现状框左移纠正（百分比，与档位下标一一对应）
+*/
+const FIGURE_UI = {
+  maleImg: "../img/body-fat-percentage-figure-male-v1.2.png",
+  columns: 6,
+  maleRanges: [[8, 11], [12, 16], [16, 19], [20, 24], [25, 29], [30, 35]],
+  maleLabels: ["8%-11%", "12%-15%", "16%-19%", "20%-24%", "25%-29%", "30%-35%"],
+  targetLevel: 2,
+  targetCssFix: 1.2,
+  levelFix: [0, 1.2, 1.2, 0, 0, 0]
+};
+
+/* ===== Shortcut 注入区（仅此处需改） ===== */
+window.__CFG__ = {
+  INJECT_DATE: "20261207",            // 本报告日期 YYYYMMDD     ← {{DATA_DATE}}
+  INJECT_DATA: "DAILY_DATA_JSON",      // 当日汇总 JSON 对象      ← {{DAILY_DATA_JSON}}
+  INJECT_SUPABASE_SUBMIT_DATA: "SUPABASE_SUBMIT_DATA"      // 数据提交 supabase 状态数据      ← {{SUPABASE_SUBMIT_DATA}}
+};
+
+/* CL100 · Supabase 只读取数（http/https 页面生效；file:// 仍用内嵌数据） */
+const SUPA_CFG = {
+  url: "https://wbbjgpsxkhomvwxgjfov.supabase.co",
+  key: "sb_publishable_oP1j0C1fG8W7ViQXI9TMwQ_EW19ClVS",  // gitleaks:allow
+  table: "daily_records"
+};
+</script>
+<!--
+  ============================================================
+  使用方法
+     1. 复制本文件到快捷指令「文本」动作，把 DAILY_DATA_JSON
+        换成当日汇总 JSON 文本变量，DATA_DATE 换成日期
+     2. 「在网页视图中显示」打开该文本即可
+  契约
+     · 未替换的占位符（纯大写串）视为未注入，自动落示例数据
+     · 示例数据只喂页面主体，顶部新鲜度徽章照实显示「示例」
+     · 键名兼容：walking+running-distance / sleep-bmp / sleep-util 均可解析
+     · v1.1 新增：注入脚本语法容错（时间未加引号也能渲染）、BWH PascalCase 兼容、
+       updated-at 兼容 timestamp / created-at 等写法
+     · v1.2 更名：视图标识 daily-one → daily-tracker；注入键支持
+       INJECT_DAILY_TRACKER（旧 INJECT_DAILY_ONE 继续可用）
+     · v1.3 展示重构：标题日期改为「日期 时:分 (相对时间)」；副标题改状态
+       解读；新鲜度徽章显示数据覆盖数；隐私徽章显示身体类型（BMI×体脂）；
+       总览条扩为 7 个核心指标（手机 3 个 / PC 自适应）；指标卡片 3 列自适应；
+       分组可折叠且记忆折叠状态
+     · v1.4 标题改「数据健康报告」；分组标题加「N小时前」时标；隐私徽章改为
+       身体类型并可打开 BMI×体脂矩阵面板（现状绿 / 目标紫 / 点格看差距）；
+       新鲜度徽章改百分比；面板底部加隐私开关；指标卡末行平分整行
+     · v1.5 面板加同类报告入口；隐私只管身高年龄且默认开启；类型改薄肌型；
+       各分组指标顺序由 METRIC_ORDER 手工配置
+     · v1.6 标题改「身体追踪报告」；完整性徽章配色 100% 绿 / ≥50% 橙 / <50% 红；
+       副标题异常指标橙色加粗；隐私仅遮身高年龄且默认开启；弹窗新增排序
+       （默认 / 异常优先）与移动端单行指标数（2/3/4/5，默认 3）；顶部与各分组
+       指标顺序按配置调整；围度分组加历史记录弹窗；时效色阶：睡眠/体重/活动
+       6h 绿 / 12h 橙 / >12h 红，围度 6 天绿 / 7 天橙 / >7 天红；分组标题行加
+       显隐切换；运动分钟目标 60 min、活动热量目标 660 kcal；全部设置本地缓存
+     · v1.7 标题统一「身体健康报告」；修复分组显隐切换不生效；体重标题行加
+       「每日总消耗拆解」弹窗（活动模式下拉 / TDEE 拆解 / 热量双轨 / 宏量营养
+       分配）；数值 0 视为未获取；体脂率读取 body-fat-percentage；注入键更名
+       INJECT_DATA（旧键继续兼容）
+     · v1.8 所有弹出框统一改为底部抽屉；抽屉抓手由横杠改为扁宽上 / 下箭头，
+       点击向上扩展（高度取扩展高度选项）/ 向下收缩（恢复默认高度）；面板内容区
+       #sheetBody 支持纵向滚动；新增「抽屉框扩展高度」选项（70/80/90/100vh，
+       默认 100vh）；抽屉展开态、扩展高度等用户行为全部本地缓存，刷新后保持；
+       抽屉相关配置集中置顶于 SHEET_UI
+     · v1.9 个人信息配置新增性别（默认男，暂不在页面展示）；身体类型抽屉按当前
+       体脂率展示对应男性身材形象；点击「体脂率」指标卡片，抽屉补充男性各档位
+       身材条形对照，方框标注当前身材与目标身材；形象相关配置集中置顶于
+       FIGURE_UI；类型矩阵所选档位、既有抽屉 / 排序 / 列数等用户行为本地缓存，
+       刷新后保持；兼容 PC 与移动端
+     · v1.10 天气 + 打卡：标题行日期后展示 温度 · 湿度 · AQI（只认 temperature /
+       humidity / air-quality-index；缺段省略；AQI 附国标等级）；副标题行首加
+       打卡状态（daily 的 english-practice / uni-course / exercise 有字段 →
+       「今日打卡 x/3」，无 → 「未打卡」）
+  ============================================================
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>健康看板 · v1.10</title>
+<link rel="icon" href="https://www.jaden.tech/static/img/favicon-64.png?t=1794890228">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    background: #f2f4f7;
+    color: #1d2129;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap {
+    max-width: 95vw;
+    margin: 12px auto;
+    background: #fff;
+    border-radius: 16px;
+    padding: 14px 5px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* ---------- 头部 ---------- */
+  .header { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 0 10px; }
+  .header-actions { display: flex; align-items: center; gap: 8px; }
+  .title-main { font-size: 17px; font-weight: 700; }
+  .title-date { font-size: 12px; color: #86909c; font-style: normal; margin-top: 2px; letter-spacing: .1px; }
+  .title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .header-bottom { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; }
+  .header-info { display: flex; flex-direction: column; min-width: 0; }
+  .header-info > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .header-bottom .header-actions { margin-left: 0; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .header-bottom .header-actions .badge {
+    width: 78px; height: 20px; min-width: 0; padding: 0 8px; border-radius: 8px; justify-content: center;
+    flex-direction: row; gap: 4px; font-size: 12px; letter-spacing: .2px; white-space: nowrap;
+  }
+  .sub { font-size: 12px; color: #86909c; margin-top: 2px; line-height: 1.5; }
+  .sub .chk-state { color: #1e8e4a; font-weight: 600; }
+  .sub .chk-state.none { color: #c97412; }
+  .sample-tag { font-style: normal; color: #c97412; margin-left: 4px; }
+
+  .badge {
+    width: 52px; height: 52px; border-radius: 50%;
+    display: inline-flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-size: 12.5px; font-weight: 700; color: #fff; text-align: center;
+    line-height: 1.15; gap: 1px; flex-shrink: 0; cursor: pointer;
+    border: none; padding: 0; font-family: inherit;
+  }
+  .fig-badge {
+    width: 52px; height: 22px; border-radius: 50%;
+    display: inline-flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-size: 12.5px; font-weight: 700; color: #fff; text-align: center;
+    line-height: 1.15; gap: 1px; flex-shrink: 0; cursor: pointer;
+    border: none; padding: 0; font-family: inherit;
+  }
+  .badge .icon,.fig-badge .icon  { font-size: 11px; font-weight: 400; opacity: .95; }
+  .badge.green,.fig-badge.green  { background: #27ae60; }
+  .badge.orange,.fig-badge.orange { background: #f08c1e; }
+  .badge.red,.fig-badge.red    { background: #e74c3c; }
+  .badge.blue,.fig-badge.blue   { background: #4a90d9; }
+  .badge.wide,.fig-badge.wide   { width: auto; min-width: 52px; padding: 0 9px; border-radius: 26px; font-size: 11.5px; letter-spacing: .2px; }
+
+  /* ---------- 今日总览（三格） ---------- */
+  .ov3 {
+    background: #fff; border: 1px solid #eef0f3; border-radius: 14px;
+    margin: 0 10px; padding: 13px 4px;
+    display: grid; grid-template-columns: repeat(var(--ov-cols, 3), minmax(0, 1fr));
+  }
+  @media (min-width: 561px) {
+    .ov3 { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); padding: 13px 6px; }
+  }
+  .ov3 .cell { position: relative; text-align: center; padding: 0 4px; cursor: pointer; }
+  .ov3 .cell + .cell::before {
+    content: ''; position: absolute; left: 0; top: 4px; bottom: 4px;
+    width: 1px; background: #eef0f3;
+  }
+  .ov3 .v { font-size: 21px; font-weight: 800; letter-spacing: -.6px; line-height: 1.1; }
+  .ov3 .v .u { font-size: 10.5px; font-weight: 600; color: #86909c; margin-left: 1px; letter-spacing: 0; }
+  .ov3 .n { font-size: 11px; color: #86909c; margin-top: 3px; }
+  .ov3 .s { font-size: 10.5px; font-weight: 600; margin-top: 1px; }
+
+  /* ---------- 分组标题 ---------- */
+  .ghead {
+    display: flex; justify-content: space-between; align-items: center;
+    margin: 4px 12px 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .ghead .right { display: flex; align-items: center; gap: 6px; }
+  .ghead .gtime { font-size: 10.5px; color: #a9aeb8; font-weight: 400; }
+  .ghead .gtime.warn { color: #c97412; }
+  .ghead .gtime.bad  { color: #d0342b; }
+  .ghead .fold {
+    width: 20px; height: 20px; border-radius: 6px; background: #f2f3f5;
+    color: #4e5969; font-size: 10px; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: background .15s ease, color .15s ease;
+  }
+  .ghead .fold.is-folded { background: #e8f1fd; color: #2563c9; }
+  .gbody { overflow: hidden; transition: max-height .18s ease; }
+  .ghead .t { font-size: 12.5px; font-weight: 700; color: #4e5969; }
+  .ghead .c { font-size: 10.5px; color: #a9aeb8; }
+  .gsub { margin: 1px 12px 0; font-size: 10.5px; color: #a9aeb8; }
+
+  /* ---------- 指标卡片（2 列） ---------- */
+  .mrow { display: flex; gap: 7px; margin: 0 10px; }
+  .mrow + .mrow { margin-top: 7px; }
+  .mrow .mcard { flex: 1 1 0; min-width: 0; }
+  @media (max-width: 560px) {
+    .mcard { padding: 8px 7px 7px; min-height: 66px; }
+    .mcard .val { font-size: 17px; }
+    .mcard .unit { font-size: 9.5px; }
+    .mcard .nm { font-size: 10px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mcard .st { font-size: 9.5px; }
+    .mcard .delta { font-size: 9px; }
+  }
+  .mcard {
+    border-radius: 12px; padding: 9px 11px 8px; cursor: pointer;
+    background: #f7f8fa; min-height: 74px;
+    display: flex; flex-direction: column; justify-content: center;
+    transition: transform .12s ease;
+  }
+  .mcard:active { transform: scale(.975); }
+  .mcard .vrow { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 2px; }
+  .mcard .val { font-size: 20px; font-weight: 800; letter-spacing: -.5px; line-height: 1.15; }
+  .mcard .unit { font-size: 10.5px; font-weight: 600; color: #86909c; }
+  .mcard .delta { font-size: 10px; color: #a9aeb8; margin-left: 3px; }
+  .mcard .nm { font-size: 11px; color: #86909c; margin-top: 4px; }
+  .mcard .st { font-size: 10.5px; font-weight: 700; margin-top: 2px; }
+  .mcard.st-ok   { background: #eaf7ee; } .mcard.st-ok   .st { color: #1e8e4a; }
+  .mcard.st-low  { background: #e8f1fd; } .mcard.st-low  .st { color: #2563c9; }
+  .mcard.st-warn { background: #fdf3e7; } .mcard.st-warn .st { color: #c97412; }
+  .mcard.st-bad  { background: #fdecea; } .mcard.st-bad  .st { color: #d0342b; }
+  .mcard.st-info { background: #f7f8fa; } .mcard.st-info .st { color: #4e5969; }
+  .mcard.st-none { background: #f2f3f5; } .mcard.st-none .st { color: #a9aeb8; }
+
+  .note { font-size: 11px; color: #86909c; line-height: 1.6; margin: 2px 12px 0; }
+
+  /* ---------- 底部抽屉（所有弹出框统一使用） ---------- */
+  .sheet-mask {
+    position: fixed; inset: 0; background: rgba(0,0,0,.42); z-index: 60;
+    display: none; align-items: flex-end;
+  }
+  .sheet-mask.show { display: flex; }
+  .sheet {
+    width: 100%; background: #fff; border-radius: 18px 18px 0 0;
+    padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    max-height: var(--sheet-max, 88vh);
+    display: flex; flex-direction: column;
+    animation: sheetUp .22s ease;
+  }
+  .sheet.expanded { height: var(--sheet-expand, 100vh); max-height: var(--sheet-expand, 100vh); }
+  @keyframes sheetUp { from { transform: translateY(28px); opacity: .7; } to { transform: none; opacity: 1; } }
+
+  /* 抽屉抓手：扁宽上 / 下箭头；收缩态显上箭头（点击向上扩展），展开态显下箭头（点击向下收缩） */
+  .sheet-grip {
+    width: 90vw; height: 22px; margin: 0 auto 10px; flex: 0 0 auto;
+    display: flex; align-items: center; justify-content: center;
+    background: #f2f3f5; border: none; border-radius: 99px; cursor: pointer; padding: 0;
+  }
+  .sheet-grip::before {
+    content: ""; width: 26px; height: 10px; background: #4e5969;
+    clip-path: polygon(50% 0, 0 100%, 100% 100%);   /* 扁宽上箭头（收缩态：点击向上扩展） */
+  }
+  .sheet-grip.is-expanded::before {
+    clip-path: polygon(50% 100%, 0 0, 100% 0);     /* 扁宽下箭头（展开态：点击向下收缩） */
+  }
+  /* 抽屉内容区：纵向滚动条，便于滑动翻看 */
+  .sheet-body { overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1 1 auto; min-height: 0; }
+
+  .sh-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .sh-val { font-size: 34px; font-weight: 800; letter-spacing: -1px; line-height: 1.1; }
+  .sh-val .u { font-size: 13px; font-weight: 600; color: #4e5969; margin-left: 2px; letter-spacing: 0; }
+  .sh-cap { font-size: 11.5px; color: #86909c; margin-top: 3px; }
+  .sh-rate { text-align: right; padding-top: 4px; }
+  .sh-rate .rv { font-size: 16px; font-weight: 700; }
+  .sh-delta { font-size: 11.5px; color: #86909c; margin-top: 10px; }
+
+  .band-wrap { margin-top: 16px; }
+  .band-outer { position: relative; padding-top: 9px; }
+  .band { position: relative; height: 10px; border-radius: 999px; display: flex; overflow: hidden; }
+  .band i { display: block; height: 100%; }
+  .band-outer .ptr {
+    position: absolute; top: 0; width: 0; height: 0; transform: translateX(-50%);
+    border-left: 5px solid transparent; border-right: 5px solid transparent;
+    border-top: 8px solid #1d2129;
+  }
+  .band-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 9px; font-size: 10.5px; color: #4e5969; }
+  .band-legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .band-legend i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+  .band-scale { display: flex; justify-content: space-between; font-size: 10px; color: #a9aeb8; margin-top: 3px; }
+
+  .sh-sec { margin-top: 16px; padding-top: 14px; border-top: 1px solid #f0f1f3; }
+  .sh-sec h4 { font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+  .sh-sec p { font-size: 12px; color: #4e5969; line-height: 1.65; }
+  .sh-sec p b { color: #1d2129; }
+
+  .modal-close {
+    display: block; width: 100%; margin-top: 18px; text-align: center;
+    font-size: 14px; font-weight: 600; color: #1d2129; background: #f2f3f5;
+    padding: 13px; border-radius: 12px; cursor: pointer; border: none;
+  }
+  .modal-close:active { opacity: .8; }
+
+  /* ---------- 抽屉标题 / 行（原居中弹窗样式，已并入底部抽屉） ---------- */
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 60;
+    display: none; align-items: flex-end;
+  }
+  .modal-mask.show { display: flex; }
+  .modal-panel {
+    width: 100%; background: #fff; border-radius: 18px 18px 0 0;
+    padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    max-height: var(--sheet-max, 88vh); display: flex; flex-direction: column;
+  }
+  .modal-panel.expanded { height: var(--sheet-expand, 100vh); max-height: var(--sheet-expand, 100vh); }
+  .modal-head { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .ov-row { padding: 10px 12px; border-radius: 8px; margin-top: 8px; font-size: 13px; border-left: 3px solid transparent; }
+  .ov-row.ok      { background: #eaf7ee; border-left-color: #27ae60; }
+  .ov-row.stale   { background: #fdf3e7; border-left-color: #f08c1e; }
+  .ov-row.missing { background: #fdecea; border-left-color: #e74c3c; }
+  .ov-line1 { display: flex; align-items: center; gap: 8px; }
+  .ov-dot { width: 14px; flex-shrink: 0; font-size: 11px; }
+  .ov-label { flex: 1; font-weight: 600; }
+  .ov-date { font-size: 11px; color: #86909c; }
+  .ov-state { font-size: 11px; font-weight: 600; min-width: 44px; text-align: right; }
+  .ov-row.ok .ov-state      { color: #1e8e4a; }
+  .ov-row.stale .ov-state   { color: #c97412; }
+  .ov-row.missing .ov-state { color: #d0342b; }
+  .ov-metric { margin: 3px 0 0 22px; font-size: 11px; color: #4e5969; line-height: 1.55; }
+  .modal-tip { font-size: 11px; color: #86909c; margin-top: 12px; line-height: 1.6; }
+  .modal-close.solid { background: #1d2129; color: #fff; }
+  /* ---------- CL104 BWH 录入表单 ---------- */
+  .bwhf { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .bwhf label { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: #4e5969; }
+  .bwhf input { width: 55%; font-size: 16px; padding: 8px 10px; border: 1px solid #e5e6eb; border-radius: 10px; background: #f7f8fa; color: #1d2129; outline: none; }
+  .bwhf input:focus { border-color: #2563c9; background: #fff; }
+  .bwhf-actions { display: flex; gap: 10px; margin-top: 14px; }
+  .bwhf-actions .modal-close { flex: 1; width: auto; margin-top: 0; }
+
+  /* ---------- 身体类型矩阵 ---------- */
+  #typeChart { margin-top: 2px; }
+  .tc-axis { display: flex; align-items: stretch; gap: 5px; }
+  .tc-ylab { display: flex; flex-direction: column; justify-content: space-around;
+    font-size: 10px; color: #86909c; width: 34px; text-align: right; padding: 1px 0; }
+  .tc-grid { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+  .tc-cell {
+    background: #f2f3f5; color: #a9aeb8; border-radius: 6px;
+    min-height: 44px; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; text-align: center; padding: 2px; cursor: pointer;
+    transition: transform .12s ease;
+  }
+  .tc-cell:active { transform: scale(.97); }
+  .tc-cell.cur { background: #27ae60; color: #fff; }
+  .tc-cell.tgt { background: #8b5cf6; color: #fff; }
+  .tc-cell.sel { box-shadow: 0 0 0 2px #1d2129 inset; }
+  .tc-xlab { display: flex; justify-content: space-between; margin: 4px 0 0 39px;
+    font-size: 10px; color: #86909c; }
+  .type-legend { display: flex; align-items: center; gap: 5px; margin: 8px 0 2px;
+    font-size: 10.5px; color: #86909c; }
+  .type-legend .lg { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+  .type-legend .lg.cur { background: #27ae60; }
+  .type-legend .lg.tgt { background: #8b5cf6; margin-left: 10px; }
+  .gap-title { font-size: 12.5px; font-weight: 700; margin-top: 10px; color: #1d2129; }
+  .gap-tb { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 11px; }
+  .gap-tb th, .gap-tb td { padding: 5px 4px; text-align: center; border-bottom: 1px solid #eef0f3; }
+  .gap-tb th { color: #86909c; font-weight: 600; }
+  .gap-tb td:first-child { text-align: left; color: #4e5969; }
+  .gap-note { margin-top: 6px; font-size: 11px; color: #c97412; line-height: 1.5; }
+
+  /* ---------- 同类报告 ---------- */
+  .rep-block { margin: 10px 0 2px; }
+  .rep-t { font-size: 11.5px; color: #86909c; margin-bottom: 6px; }
+  .rep-list { display: flex; gap: 6px; flex-wrap: wrap; }
+  .rep-list button {
+    flex: 1 1 0; min-width: 62px; padding: 7px 4px; border: none; border-radius: 9px;
+    background: #f2f3f5; color: #1d2129; font-size: 12px; font-weight: 600;
+    font-family: inherit; cursor: pointer;
+  }
+  .rep-list button:active { background: #e8f1fd; color: #2563c9; }
+
+  /* ---------- 轻提示 ---------- */
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(8px);
+    background: rgba(29,33,41,.92); color: #fff; font-size: 12px; padding: 8px 14px;
+    border-radius: 10px; opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease;
+    z-index: 90; max-width: 80vw; text-align: center; line-height: 1.4;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ---------- 隐私开关行 ---------- */
+  .priv-row {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 10px 0 2px; padding: 10px 12px; border-radius: 10px;
+    background: #f7f8fa; cursor: pointer;
+  }
+  .priv-row .pv-t { font-size: 12.5px; color: #1d2129; font-weight: 600; }
+  .priv-row .pv-s { font-size: 11.5px; font-weight: 700; color: #86909c; }
+  .priv-row.on { background: #fdf3e7; }
+  .priv-row.on .pv-s { color: #c97412; }
+
+  /* ---------- v1.6 分组显隐 / 历史按钮 ---------- */
+  .ghead .act-btn {
+    width: 20px; height: 20px; border-radius: 6px; background: #f2f3f5;
+    color: #4e5969; font-size: 11px; line-height: 0; border: none; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; padding: 0;
+    font-family: inherit;
+  }
+  .ghead .act-btn:active { background: #e8f1fd; color: #2563c9; }
+  .ghead .act-btn.is-off { background: #fdecea; color: #d0342b; }
+  .ghead .gbody-hidden { display: none; }
+  .gbody.gbody-hidden { display: none; }
+
+  /* ---------- v1.6 副标题异常标识 ---------- */
+  .sub-bad  { color: #d0342b; font-weight: 700; }
+  .sub-warn { color: #c97412; font-weight: 700; }
+
+  /* ---------- v1.6 弹窗选项：排序 / 列数 ---------- */
+  .opt-sec { margin-top: 12px; padding-top: 12px; border-top: 1px solid #f0f1f3; }
+  .opt-t { font-size: 12px; font-weight: 700; color: #1d2129; margin-bottom: 8px; }
+  .opt-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .opt-btn {
+    flex: 1 1 0; min-width: 62px; padding: 8px 6px; border: 1px solid #e5e6eb;
+    border-radius: 9px; background: #fff; color: #4e5969; font-size: 12px; font-weight: 600;
+    font-family: inherit; cursor: pointer; display: inline-flex; align-items: center;
+    justify-content: center; gap: 5px;
+  }
+  .opt-btn.sel { background: #1d2129; color: #fff; border-color: #1d2129; }
+  .opt-radio { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: #1d2129; }
+  .opt-radio input { accent-color: #1d2129; }
+  .opt-cols { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  /* ---------- v1.6 围度历史表 ---------- */
+  .hist-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #eef0f3; border-radius: 12px; margin-top: 8px; }
+  .hist-tb { border-collapse: separate; border-spacing: 0; font-size: 11.5px; min-width: 100%; }
+  .hist-tb th, .hist-tb td { padding: 7px 9px; text-align: right; white-space: nowrap; border-bottom: 1px solid #f2f3f5; }
+  .hist-tb thead th { background: #f7f8fa; color: #4e5969; font-weight: 700; font-size: 11px; text-align: center; }
+  .hist-tb thead th:first-child, .hist-tb tbody th { text-align: left; }
+  .hist-tb tbody th { color: #86909c; font-weight: 600; font-size: 11px; }
+  .hist-tb tbody tr:last-child th, .hist-tb tbody tr:last-child td { border-bottom: none; }
+  .hist-tb td.cur { font-weight: 700; }
+  .hist-tb td.cur.ok   { background: #eaf7ee; color: #1e8e4a; }
+  .hist-tb td.cur.warn { background: #fdf3e7; color: #c97412; }
+  .hist-tb td.cur.bad  { background: #fdecea; color: #d0342b; }
+  .hist-tb td.tgt { color: #8b5cf6; font-weight: 600; }
+  .hist-tb td.old { color: #86909c; }
+  .hist-empty { padding: 14px; text-align: center; color: #a9aeb8; font-size: 11.5px; }
+
+  /* ---------- v1.7 每日总消耗拆解弹窗 ---------- */
+  .td-card { background: #f7f8fa; border-radius: 12px; padding: 12px; margin-top: 10px; }
+  .td-card h3 { font-size: 13px; font-weight: 700; margin-bottom: 8px; color: #1d2129; }
+  .td-card select {
+    width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid #e5e6eb;
+    background: #fff; font-size: 13px; color: #1d2129; font-family: inherit;
+  }
+  .split3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .split { border-radius: 10px; padding: 10px 8px; text-align: center; color: #fff; }
+  .split.bmr  { background: #1f4e8c; }
+  .split.neat { background: #4a90d9; }
+  .split.ex   { background: #f08c1e; }
+  .split .k { font-size: 11px; opacity: .9; }
+  .split .v { font-size: 16px; font-weight: 700; margin: 3px 0; }
+  .split .p { font-size: 11px; opacity: .9; }
+  .donut-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+  .donut {
+    width: 92px; height: 92px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .donut .hole {
+    width: 58px; height: 58px; border-radius: 50%; background: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .donut .hole .t { font-size: 10px; color: #86909c; }
+  .donut .hole .n { font-size: 13px; font-weight: 700; }
+  .td-legend { flex: 1; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+  .td-legend li { list-style: none; display: flex; align-items: center; gap: 6px; }
+  .td-legend .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .targets { display: flex; flex-direction: column; gap: 8px; }
+  .target-line { background: #fff; border-radius: 12px; padding: 12px; }
+  .target-line .lab { font-size: 12px; color: #86909c; }
+  .target-line .big { font-size: 20px; font-weight: 800; margin: 4px 0; }
+  .target-line .logic { font-size: 11px; color: #4e5969; line-height: 1.5; }
+  .target-line.recommend { border-left: 4px solid #007aff; }
+  .target-line.floor { border-left: 4px solid #e74c3c; }
+  .target-line .big.blue { color: #007aff; }
+  .target-line .big.red { color: #e74c3c; }
+  .macro-tb { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .macro-tb th, .macro-tb td { padding: 6px 4px; text-align: right; border-bottom: 1px solid #eef0f3; }
+  .macro-tb th { color: #86909c; font-weight: 600; }
+  .macro-tb td:first-child, .macro-tb th:first-child { text-align: left; color: #4e5969; }
+  .td-risk { margin-top: 8px; font-size: 11px; color: #d0342b; line-height: 1.55; }
+  .td-risk.hidden { display: none; }
+
+  /* ---------- v1.9 体脂率身材形象 ---------- */
+  /* 单格形象卡（身体类型抽屉：当前身材） */
+  .portrait-card { border: 1px solid #eef0f4; border-radius: 14px; overflow: hidden; background: #fafbfc; }
+  .portrait-card .gender { padding: 10px 12px; font-size: 13px; font-weight: 600; color: #1d2129; display: flex; justify-content: space-between; align-items: baseline; }
+  .portrait-card .gender .tag { font-size: 11.5px; font-weight: 500; color: #86909c; }
+  .portrait-card .img-box { display: flex; align-items: center; justify-content: center; padding: 6px 10px; }
+  /* sprite 窗口：内部图片按列位移（位移百分比相对图片自身宽度） */
+  .sprite { position: relative; overflow: hidden; width: 100%; max-width: 120px; aspect-ratio: 405 / 896; }
+  .sprite img { position: absolute; top: 0; left: 0; height: 100%; width: 600%; max-width: none; object-fit: fill; }
+  .portrait-card .foot { padding: 10px 12px; font-size: 12px; color: #4e5969; text-align: center; line-height: 1.5; }
+
+  /* 全档位条形对照（体脂率卡片抽屉：当前 + 目标双框） */
+  .strip-wrap { margin-top: 12px; }
+  .strip-row { position: relative; margin-bottom: 12px; }
+  .drawer-strip { overflow: hidden; border-radius: 10px; background: #fafbfc; }
+  .drawer-strip img { width: 100%; height: auto; display: block; }
+  .fig-box { position: absolute; top: 0; bottom: 0; border-radius: 10px; pointer-events: none; }
+  .fig-box .fig-badge { position: absolute; right: 2px; top: 2px; color: #fff; font-size: 10.5px; padding: 2px 8px; border-radius: 8px; white-space: nowrap; opacity: .7; }
+  .fig-box.cur { border: 2.5px solid #f59e0b; box-shadow: 0 0 0 4px rgba(245, 158, 11, .15); }
+  .fig-box.cur .fig-badge { background: #f59e0b; }
+  .fig-box.cur.same .fig-badge { top: auto; right: auto; bottom: 2px; left: 2px; }  /* CL109: 同档 → 当前徽章左下角 */
+  .fig-box.tgt { border: 2.5px solid #27ae60; box-shadow: 0 0 0 4px rgba(39, 174, 96, .15); }
+  .fig-box.tgt .fig-badge { background: #27ae60; }
+  .fig-labels { display: grid; grid-template-columns: repeat(6, 1fr); margin-top: 2px; }
+  .fig-labels span { font-size: 10px; color: #86909c; text-align: center; }
+  @media (min-width: 561px) {
+    .sprite { max-width: 150px; }
+  }
+  /* ---------- CL104：BWH 待核实提示条 ---------- */
+  .bwhqc { margin: 8px 0; padding: 9px 12px; border-radius: 10px; font-size: 12.5px; line-height: 1.55;
+    border-left: 3px solid transparent; word-break: break-word; }
+  .bwhqc b { font-weight: 700; }
+  .bwhqc.pending { background: #fff7e6; border-left-color: #f59e0b; color: #8a5a00; }
+  .bwhqc.flagged { background: #fdecea; border-left-color: #d0342b; color: #8f1d14; }
+  .bwhqc.approved { background: #eaf7ee; border-left-color: #27ae60; color: #1c6b3c; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div class="title-row">
+      <div class="title-main">健康看板</div>
+      <div class="title-date" id="titleDate"></div>
+    </div>
+    <div class="header-bottom">
+      <div class="header-info">
+        <div class="title-date title-temperature" id="titleTemperature"></div>
+        <div class="sub" id="subInfo"></div>
+      </div>
+      <div class="header-actions">
+        <button id="privacyBtn" class="badge wide blue" onclick="openType()" title="身体类型">
+          <span class="icon">💪</span>
+          <span id="privacyText">健康</span>
+        </button>
+        <button id="freshBtn" class="badge green" onclick="openFresh()" title="数据新鲜度">
+          <span class="icon">📊</span>
+          <span id="freshText">100%</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="page"></div>
+
+  <p class="note" id="globalNote"></p>
+  <div class="toast" id="toast"></div>
+</div>
+
+<!-- 指标详情底部抽屉 -->
+<div class="sheet-mask" id="sheetMask" onclick="closeSheet()">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-grip" role="button" aria-label="展开 / 收缩" onclick="toggleSheetExpand(this)"></div>
+    <div class="sheet-body" id="sheetBody"></div>
+    <button class="modal-close" onclick="closeSheet()">收起</button>
+  </div>
+</div>
+
+<!-- 数据状态 / 设置底部抽屉 -->
+<div class="sheet-mask" id="freshMask" onclick="closeFresh()">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-grip" role="button" aria-label="展开 / 收缩" onclick="toggleSheetExpand(this)"></div>
+    <div class="sheet-body">
+      <div class="modal-head">📊 数据状态</div>
+      <div id="freshList"></div>
+      <div class="priv-row" id="privRow" onclick="togglePrivacy()">
+        <span class="pv-t">隐私模式</span>
+        <span class="pv-s" id="privState">关闭</span>
+      </div>
+
+      <div class="opt-sec">
+        <div class="opt-t">排序</div>
+        <div class="opt-row" id="sortRow">
+          <button class="opt-btn" data-sort="default" onclick="setSort('default')">🗂️ 默认</button>
+          <button class="opt-btn" data-sort="abnormal" onclick="setSort('abnormal')">⚠️ 异常优先</button>
+        </div>
+      </div>
+
+      <div class="opt-sec">
+        <div class="opt-t">单行指标数量（移动端）</div>
+        <div class="opt-cols" id="colsRow">
+          <label class="opt-radio"><input type="radio" name="mcols" value="2" onclick="setMobileCols(2)"> 2</label>
+          <label class="opt-radio"><input type="radio" name="mcols" value="3" onclick="setMobileCols(3)"> 3</label>
+          <label class="opt-radio"><input type="radio" name="mcols" value="4" onclick="setMobileCols(4)"> 4</label>
+          <label class="opt-radio"><input type="radio" name="mcols" value="5" onclick="setMobileCols(5)"> 5</label>
+        </div>
+      </div>
+
+      <div class="opt-sec">
+        <div class="opt-t">抽屉框扩展高度</div>
+        <div class="opt-cols" id="sheetHRow">
+          <label class="opt-radio"><input type="radio" name="sheeth" value="70vh" onclick="setSheetHeight('70vh')"> 70vh</label>
+          <label class="opt-radio"><input type="radio" name="sheeth" value="80vh" onclick="setSheetHeight('80vh')"> 80vh</label>
+          <label class="opt-radio"><input type="radio" name="sheeth" value="90vh" onclick="setSheetHeight('90vh')"> 90vh</label>
+          <label class="opt-radio"><input type="radio" name="sheeth" value="100vh" onclick="setSheetHeight('100vh')"> 100vh</label>
+        </div>
+      </div>
+
+      <div class="rep-block">
+        <div class="rep-t">同类报告</div>
+        <div class="rep-list">
+          <button onclick="openReport('sleep-report.html')">睡眠</button>
+          <button onclick="openReport('weight-report.html')">体重</button>
+          <button onclick="openReport('checkin-report.html')">打卡</button>
+          <button onclick="openReport('bwh-report.html')">BWH</button>
+        </div>
+      </div>
+      <div class="modal-tip">
+        <div>汇总数据须为当天；示例数据不计入新鲜度判定</div>
+        <div>缺失指标以 -- 占位，不参与达标计数</div>
+      </div>
+    </div>
+    <button class="modal-close solid" onclick="closeFresh()">关闭</button>
+  </div>
+</div>
+
+<!-- 身体类型矩阵面板 -->
+<div class="sheet-mask" id="typeMask" onclick="closeType()">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-grip" role="button" aria-label="展开 / 收缩" onclick="toggleSheetExpand(this)"></div>
+    <div class="sheet-body">
+      <div class="modal-head">💪 身体类型</div>
+      <div id="typeChart"></div>
+      <div class="type-legend"><i class="lg cur"></i>当前类型<i class="lg tgt"></i>目标类型</div>
+      <div id="typeGap"></div>
+      <div class="sh-sec">
+        <h4>当前身材（男性）</h4>
+        <div class="portrait-card">
+          <div class="gender"><span>男性</span><span class="tag" id="figMaleTag"></span></div>
+          <div class="img-box">
+            <div class="sprite" id="figMaleSprite"><img id="figMaleImg" alt="男性当前身材" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="foot" id="figMaleRange"></div>
+        </div>
+      </div>
+    </div>
+    <button class="modal-close solid" onclick="closeType()">关闭</button>
+  </div>
+</div>
+
+<!-- BWH 录入抽屉（CL104） -->
+<div class="sheet-mask" id="bwhAddMask" onclick="closeBwhAdd()">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-grip" role="button" aria-label="展开 / 收缩" onclick="toggleSheetExpand(this)"></div>
+    <div class="sheet-body">
+      <div class="modal-head">📏 添加 BWH 记录</div>
+      <div class="bwhf">
+        <label>日期<input id="bafDate" type="date"></label>
+        <label>腰围 cm<input id="bafWaist" type="number" step="0.1" inputmode="decimal" placeholder="80.5"></label>
+        <label>臀围 cm<input id="bafHip" type="number" step="0.1" inputmode="decimal" placeholder="84.5"></label>
+        <label>胸围 cm<input id="bafChest" type="number" step="0.1" inputmode="decimal" placeholder="91.5"></label>
+        <label>臂围松 cm<input id="bafArmRelax" type="number" step="0.1" inputmode="decimal" placeholder="27.5"></label>
+        <label>臂围紧 cm<input id="bafArmFlex" type="number" step="0.1" inputmode="decimal" placeholder="29.5"></label>
+        <label>大腿围 cm<input id="bafThigh" type="number" step="0.1" inputmode="decimal" placeholder="51.0"></label>
+        <label>小腿围 cm<input id="bafCalf" type="number" step="0.1" inputmode="decimal" placeholder="34.5"></label>
+      </div>
+      <div class="bwhf-actions">
+        <button class="modal-close" onclick="closeBwhAdd()">取消</button>
+        <button class="modal-close solid" onclick="submitBwhAdd()">提交</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 围度历史记录弹窗 -->
+<div class="sheet-mask" id="histMask" onclick="closeHist()">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-grip" role="button" aria-label="展开 / 收缩" onclick="toggleSheetExpand(this)"></div>
+    <div class="sheet-body">
+      <div class="modal-head">📏 BWH 历史记录</div>
+      <div id="histBody"></div>
+    </div>
+    <button class="modal-close solid" onclick="closeHist()">关闭</button>
+  </div>
+</div>
+
+<!-- 每日总消耗拆解弹窗 -->
+<div class="sheet-mask" id="tdeeMask" onclick="closeTdee()">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-grip" role="button" aria-label="展开 / 收缩" onclick="toggleSheetExpand(this)"></div>
+    <div class="sheet-body">
+      <div class="modal-head">🔥 每日总消耗拆解</div>
+      <div id="tdeeBody"></div>
+    </div>
+    <button class="modal-close solid" onclick="closeTdee()">关闭</button>
+  </div>
+</div>
+
+<script>
+/* lazyImgSrc：本仓线上版图片懒加载——src 推迟到「距视口 400px 内 且 元素真正可见」再赋值。
+   体型 sprite 单张 2MB+；visibility:hidden 抽屉里的图（IntersectionObserver 对隐藏元素也会相交）
+   等展开时由下面的 MutationObserver 补拉。无 IntersectionObserver 时立即赋值。 */
+var _lazyQueue = [], _lazyMW = null;
+function _lazyShown(el) {
+  try {
+    if (el.checkVisibility) return el.checkVisibility({ visibilityProperty: true, opacityProperty: false });
+  } catch (e) {}
+  return el.offsetParent !== null;
+}
+function _lazyFlush() {
+  for (var i = _lazyQueue.length - 1; i >= 0; i--) {
+    var it = _lazyQueue[i];
+    if (it.el.isConnected && _lazyShown(it.el)) { it.el.src = it.url; _lazyQueue.splice(i, 1); }
+  }
+}
+function lazyImgSrc(el, url) {
+  if (!el) return;
+  if (el._lazyUrl === url && (el._lazySeen || el.getAttribute('src'))) return;
+  if (!('IntersectionObserver' in window)) { el.src = url; return; }
+  if (el._lazyObs) el._lazyObs.disconnect();
+  el._lazyUrl = url; el._lazySeen = false;
+  el._lazyObs = new IntersectionObserver(function (entries, obs) {
+    for (var i = 0; i < entries.length; i++) {
+      if (!entries[i].isIntersecting) continue;
+      el._lazySeen = true; obs.disconnect();
+      if (_lazyShown(el)) el.src = url; else _lazyQueue.push({ el: el, url: url });
+      return;
+    }
+  }, { rootMargin: '400px' });
+  el._lazyObs.observe(el);
+  if (!_lazyMW) {
+    _lazyMW = new MutationObserver(function () { _lazyFlush(); setTimeout(_lazyFlush, 300); });
+    _lazyMW.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['class', 'style'] });
+  }
+}
+
+(function () {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+
+  /* 注入容错：配置脚本语法出错（典型是时间值未加引号）时，window.__CFG__ 会整体丢失。
+     回读配置脚本源码，修补未加引号的日期时间后重新求值兜底。 */
+  function readCfgScript() {
+    try {
+      const list = Array.prototype.slice.call(document.scripts);
+      return list.filter(s => /__CFG__\s*=/.test(s.textContent || ""))[0] || null;
+    } catch (e) { return null; }
+  }
+  function safeCfg() {
+    if (window.__CFG__ && typeof window.__CFG__ === "object") return window.__CFG__;
+    try {
+      const s = readCfgScript();
+      if (!s) return {};
+      const txt = s.textContent.replace(
+        /(:\s*)(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}(?::\d{2})?)(\s*[,}\]])/g,
+        '$1"$2 $3"$4'
+      );
+      const fn = new Function(txt + "\n;return window.__CFG__ || {};");
+      return fn() || {};
+    } catch (e) { return {}; }
+  }
+  const CFG = safeCfg();
+  const INJECT_DATE = String(CFG.INJECT_DATE || "");
+
+  /* ============================================================
+     ① 配置（常量口径）
+     ============================================================ */
+  const CONFIG = {
+    heightCm: 170,
+    age: 37,
+    sex: "male",                    // 性别：male / female（v1.9 新增；暂不在页面展示）
+    showSex: false,                 // 是否在分组副标题展示性别标签（暂不展示）
+    targetWeightNear: 65,
+    targetWeightFar: 60,
+    bmiMin: 18.5, bmiMax: 23.9,
+    bfMin: 12, bfMax: 18,
+    sleepDurMin: 7, sleepDurMax: 9,
+    deepPctMin: 15, deepPctMax: 25,
+    sleepBpmMin: 50, sleepBpmMax: 65,
+    scoreGreat: 85, scoreGood: 70,
+    debtOk: 0.5, debtWarn: 1.5,
+    rechargeOk: 100, rechargeLow: 80,
+    stepsGoal: 7000,
+    exerciseMinGoal: 60,          // 运动分钟目标（min）
+    caloriesGoal: 660,            // 活动热量目标（kcal）
+    bwhTarget: { waist: 78, hip: 85, chest: 92, armRelax: 28, armFlex: 30, thigh: 52, calf: 35 },
+    whrIdeal: 0.85, whrGood: 0.90,
+    tdeeFactor: 1.20,
+    /* ----- 每日总消耗拆解 / 热量双轨 / 宏量营养 ----- */
+    deficitLow: 300,            // 减脂缺口下限（kcal）
+    deficitHigh: 400,           // 减脂缺口上限（kcal）
+    eaTarget: 25,               // EA 能量可用性安全线（kcal/kg FFM）
+    defaultMode: "hiit40",
+    activityLevels: {
+      sedentary: { factor: 1.20,  exKcal: 0   },
+      light:     { factor: 1.375, exKcal: 150 },
+      hiit40:    { factor: 1.425, exKcal: 280 },
+      strength:  { factor: 1.55,  exKcal: 400 },
+      high:      { factor: 1.725, exKcal: 600 }
+    }
+  };
+  const ACTIVITY_MODES = [
+    ["sedentary", "久坐（日常办公，无结构化训练）"],
+    ["light", "久坐 + 日常活动（散步 / 拉伸）"],
+    ["hiit40", "久坐 + HIIT 约 40 分钟"],
+    ["strength", "力量训练 1 小时左右"],
+    ["high", "高强度训练 1 小时以上"]
+  ];
+
+  /* ===== 顶部全局指标顺序（id 即下方指标定义 id） ===== */
+  const CORE_IDS = ["sleep-dur", "bmi", "weight", "bodyfat", "bmr", "total-cal", "waist"];
+
+  /* ===== 各分组指标默认顺序（未列出的排在后面） ===== */
+  const METRIC_ORDER = {
+    sleep:    ["sleep-dur", "sleep-deep", "sleep-bpm", "sleep-rating", "sleep-deep-pct", "sleep-balance", "sleep-debt", "sleep-recharge"],
+    weight:   ["bmr", "bmi", "bodyfat", "weight", "ffm", "tdee"],
+    activity: ["total-cal", "exercise-min", "steps", "distance", "stand-min", "walking-hr"],
+    bwh:      ["waist", "chest", "hip", "whr", "armRelax", "armFlex", "thigh", "calf"]
+  };
+
+  /* ===== 围度历史记录（手工维护：date YYYYMMDD，数值 cm；最新一条视为当前） ===== */
+  const BWH_HISTORY = [
+    { date: "20261214", waist: 80.5, hip: 84.0, chest: 90.0, armRelax: 26.5, armFlex: 29.5, thigh: 51.5, calf: 34.0 },
+    { date: "20261207", waist: 80.5, hip: 84.5, chest: 91.5, armRelax: 27.5, armFlex: 29.5, thigh: 51.0, calf: 34.5 },
+    { date: "20261201", waist: 81.5, hip: 86.0, chest: 90.0, armRelax: 27.0, armFlex: 29.0, thigh: 52.0, calf: 35.0 },
+    { date: "20261122", waist: 81.0, hip: 84.0, chest: 90.5, armRelax: 27.0, armFlex: 29.0, thigh: 51.0, calf: 34.0 },
+    { date: "20261111", waist: 80.0, hip: 84.0, chest: 89.0, armRelax: 26.0, armFlex: 27.5, thigh: 50.0, calf: 34.5 }
+  ];
+
+  const SNAP_KEY = "daily_one_snapshot_v1";
+  const PRIVACY_KEY = "privacy_daily_one";
+  const FOLD_KEY = "tracker_fold_v1";
+  const SORT_KEY = "tracker_sort_v1";
+  const COLS_KEY = "tracker_mcols_v1";
+  const HIDDEN_KEY = "tracker_hidden_v1";
+  const MODE_KEY = "tracker_activity_mode_v1";
+  const SHEET_EXPAND_KEY = "tracker_sheet_expand_v1";   // 抽屉是否处于展开态
+  const SHEET_HEIGHT_KEY = "tracker_sheet_expand_h_v1"; // 抽屉框扩展高度（70/80/90/100vh）
+  const TYPE_SEL_KEY = "tracker_type_sel_v1";           // 身体类型矩阵所选档位（r,c）
+
+  /* ============================================================
+     ② 注入解析 / 日期 / 数值
+     ============================================================ */
+  function parseInjected(v) {
+    if (v == null) return null;
+    if (typeof v === "object") return v;
+    if (typeof v === "string") {
+      const t = v.trim();
+      if (!t || /^[A-Z_]+$/.test(t)) return null;
+      try { return JSON.parse(t); } catch (e) { return null; }
+    }
+    return null;
+  }
+  function todayYmd() {
+    const d = new Date();
+    return d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+  }
+  function parseYmd(s) {
+    const m = String(s || "").match(/^(\d{4})-?(\d{2})-?(\d{2})/);
+    if (!m) return null;
+    return new Date(+m[1], +m[2] - 1, +m[3]);
+  }
+  function fmtYmd(d) {
+    return d.getFullYear() + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + String(d.getDate()).padStart(2, "0");
+  }
+  function dayDiff(ds) {
+    const d = parseYmd(ds);
+    if (!d) return null;
+    const now = new Date();
+    const a = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const b = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    return Math.round((a - b) / 86400000);
+  }
+  function dateLabel(ds) {
+    const d = parseYmd(ds);
+    if (!d) return "——";
+    const diff = dayDiff(ds);
+    if (diff === null) return "——";
+    let tag;
+    if (diff === 0) tag = "今天";
+    else if (diff === 1) tag = "昨天";
+    else if (diff === 2) tag = "前天";
+    else if (diff > 2) tag = diff + " 天前";
+    else if (diff === -1) tag = "明天";
+    else tag = (-diff) + " 天后";
+    return fmtYmd(d) + "（" + tag + "）";
+  }
+  /* 时间戳：秒 >59 视为格式串错误，截断到分钟并返回提示 */
+  function parseStamp(s) {
+    if (s == null || String(s).trim() === "") return { text: "--", note: "" };
+    const str = String(s).trim();
+    const m = str.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{1,2}))?/);
+    if (!m) return { text: str, note: "" };
+    const base = m[1] + "-" + m[2] + "-" + m[3] + " " + m[4] + ":" + m[5];
+    if (m[6] == null) return { text: base + ":00", note: "" };
+    const sec = parseInt(m[6], 10);
+    if (sec > 59) return { text: base, note: "（原秒值 " + m[6] + " 非法，已按分钟显示）" };
+    return { text: base + ":" + String(sec).padStart(2, "0"), note: "" };
+  }
+  /* AutoSleep 原始串 / 标准串 → HH:MM */
+  function fmtClock(s) {
+    if (!s) return "--";
+    const str = String(s).trim();
+    let m = str.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+    if (m) return m[4] + ":" + m[5];
+    m = str.match(/^(\d{2})\/(\d{1,2})\/(\d{1,2}),\s*\w+,\s*(\d{1,2}):(\d{2})/);
+    if (m) return String(m[4]).padStart(2, "0") + ":" + m[5];
+    return str;
+  }
+  const num = v => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
+
+  /* ============================================================
+     ③ 键名归一与取值（别名兼容）
+     ============================================================ */
+  function normKey(k) {
+    return String(k).toLowerCase().trim().replace(/[_\s]+/g, "-").replace(/\+/g, "-");
+  }
+  function buildRec(raw) {
+    const out = {};
+    Object.keys(raw || {}).forEach(k => { out[normKey(k)] = raw[k]; });
+    return out;
+  }
+  function rawPick(rec, names) {
+    for (let i = 0; i < names.length; i++) {
+      const k = normKey(names[i]);
+      if (rec[k] !== undefined && rec[k] !== null && rec[k] !== "") return rec[k];
+    }
+    return null;
+  }
+
+  /* ============================================================
+     ④ 示例数据（占位符未替换时使用，date 取当天）
+     ============================================================ */
+  function sampleRecord() {
+    return {
+      date: todayYmd(),
+      "total-calories": 349.27,
+      "walking-running-distance": 3.06,
+      weight: 61.7,
+      steps: 3702,
+      "exercise-minutes": 27,
+      "walking-heart-rate": 84,
+      "stand-minutes": 59,
+      "sleep-duration": 9.52,
+      "sleep-deep": 2.23,
+      "sleep-bpm": 56,
+      "sleep-rating": 98,
+      "sleep-balance": 9.54,
+      "sleep-recharge": 119,
+      "sleep-debt": 0.0,
+      "sleep-start": "26/12/6, Sun, 23:06",
+      "sleep-end": "26/12/7, Mon, 08:15",
+      "bwh-waist": 80.5,
+      "bwh-hip": 84.5,
+      "bwh-chest": 91.5,
+      "bwh-arm-relax": 27.5,
+      "bwh-arm-flex": 29.5,
+      "bwh-thigh": 51,
+      "bwh-calf": 34.5,
+      "updated-at": "2026-12-07 17:13:00"
+    };
+  }
+
+  /* ============================================================
+     ⑤ 数据构建（含派生指标）
+     ============================================================ */
+  function buildData(rec) {
+    const R = buildRec(rec);
+    const g = names => {
+      const v = rawPick(R, names);
+      if (v === null) return null;
+      const n = parseFloat(v);
+      return isNaN(n) ? null : n;
+    };
+    /* 0 视为未获取到该值（设备未写入），按缺失处理 */
+    const g0 = names => {
+      const n = g(names);
+      return n == null || n === 0 ? null : n;
+    };
+    const s = names => {
+      const v = rawPick(R, names);
+      return v === null ? "" : String(v);
+    };
+    const d = {};
+    d.date = s(["date"]) || INJECT_DATE;
+    d.updatedAt = s(["updated-at", "timestamp", "updatedat", "update-time", "created-at"]);
+    d.sleepTs = s(["sleep-timestamp", "sleep-updated-at"]);
+    d.weightTs = s(["weight-timestamp", "weight-updated-at"]);
+    d.bwhTs = s(["bwh-timestamp", "bwh-updated-at"]);
+    d.calTs = s(["calories-timestamp", "activity-timestamp", "activity-updated-at"]);
+    d.weight = g0(["weight", "Weight"]);
+    d.totalCal = g0(["total-calories", "active-calories", "calories", "totalCalories"]);
+    d.distance = g0(["walking-running-distance", "walking-distance", "distance", "walk-run-distance"]);
+    d.steps = g0(["steps", "step-count"]);
+    d.exerciseMin = g0(["exercise-minutes", "exercise-time"]);
+    d.walkingHr = g0(["walking-heart-rate", "walk-hr"]);
+    d.standMin = g0(["stand-minutes", "stand-time"]);
+    d.sleepDur = g0(["sleep-duration"]);
+    d.sleepDeep = g0(["sleep-deep"]);
+    d.sleepBpm = g0(["sleep-bpm", "sleep-bmp"]);
+    d.sleepRating = g0(["sleep-rating"]);
+    d.sleepBalance = g0(["sleep-balance"]);
+    d.sleepRecharge = g0(["sleep-recharge"]);
+    d.sleepDebt = g(["sleep-debt"]);
+    d.sleepStart = s(["sleep-start", "sleep-begin"]);
+    d.sleepEnd = s(["sleep-end", "sleep-util", "sleep-wake", "sleep-stop"]);
+    d.waist = g0(["bwh-waist", "waist", "Waist"]);
+    d.hip = g0(["bwh-hip", "hip", "Hip"]);
+    d.chest = g0(["bwh-chest", "chest", "Chest"]);
+    d.armRelax = g0(["bwh-arm-relax", "arm-relax", "armrelax", "ArmRelax"]);
+    d.armFlex = g0(["bwh-arm-flex", "arm-flex", "armflex", "ArmFlex"]);
+    d.thigh = g0(["bwh-thigh", "thigh", "Thigh"]);
+    d.calf = g0(["bwh-calf", "calf", "Calf"]);
+    /* 天气：只认 temperature / humidity / air-quality-index（daily.txt 原键） */
+    d.temp = s(["temperature"]);
+    d.humidity = g0(["humidity"]);
+    d.aqi = g0(["air-quality-index"]);
+    /* checkin：daily.txt 的 english-practice / uni-course / exercise */
+    d.chkEnglish = s(["english-practice"]);
+    d.chkUni = s(["uni-course"]);
+    d.chkExercise = s(["exercise"]);
+
+    const H = CONFIG.heightCm / 100;
+    d.bmi = d.weight != null ? d.weight / (H * H) : null;
+    /* 体脂率：优先读取实测 body-fat-percentage，缺失时按男式公式估算 */
+    const bfRaw = g0(["body-fat-percentage", "bodyfat-percentage", "bodyfat", "body-fat", "BodyFatPercentage"]);
+    d.bodyfat = bfRaw != null
+      ? bfRaw
+      : (d.bmi != null
+        ? 1.20 * d.bmi + 0.23 * CONFIG.age - 10.8 * (CONFIG.sex === "male" ? 1 : 0) - 5.4
+        : null);
+    d.ffm = (d.weight != null && d.bodyfat != null) ? d.weight * (1 - d.bodyfat / 100) : null;
+    d.bmr = d.weight != null
+      ? 10 * d.weight + 6.25 * CONFIG.heightCm - 5 * CONFIG.age + (CONFIG.sex === "male" ? 5 : -161)
+      : null;
+    d.neat = d.bmr != null ? d.bmr * (CONFIG.tdeeFactor - 1) : null;
+    d.tdee = (d.bmr != null && d.totalCal != null) ? d.bmr + d.neat + d.totalCal : null;
+    d.deepPct = (d.sleepDur && d.sleepDeep != null) ? d.sleepDeep / d.sleepDur * 100 : null;
+    d.whr = (d.waist != null && d.hip) ? d.waist / d.hip : null;
+    return d;
+  }
+
+  /* ============================================================
+     ⑥ 状态 / 色阶 / 格式化
+     ============================================================ */
+  const ST = {
+    ok:   t => ({ l: "ok",   t: t || "标准" }),
+    low:  t => ({ l: "low",  t: t || "偏低" }),
+    warn: t => ({ l: "warn", t: t || "警戒" }),
+    bad:  t => ({ l: "bad",  t: t || "异常" }),
+    info: t => ({ l: "info", t: t || "参考" }),
+    none: () => ({ l: "none", t: "无数据" })
+  };
+  const CL = { ok: "#1e8e4a", low: "#2563c9", warn: "#c97412", bad: "#d0342b", info: "#4e5969", none: "#a9aeb8" };
+  const B = (min, max, segs) => ({ min, max, segs });
+
+  function fv(v, dec) {
+    if (v == null || isNaN(v)) return "--";
+    if (dec === 0) return String(Math.round(v));
+    return v.toFixed(dec);
+  }
+  function fvInt(v) {
+    if (v == null || isNaN(v)) return "--";
+    return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  function stTarget(v, target, tolOk, tolWarn) {
+    if (v == null) return ST.none();
+    const diff = v - target;
+    const abs = Math.abs(diff);
+    if (abs <= tolOk) return ST.ok("达标");
+    if (diff > 0) return abs <= tolWarn ? ST.warn("略超") : ST.bad("超出");
+    return abs <= tolWarn ? ST.warn("偏低") : ST.low("偏低");
+  }
+
+  /* ============================================================
+     ⑦ 指标定义（顺序即展示顺序）
+     ============================================================ */
+  function buildMetrics(d) {
+    const C = CONFIG;
+    const list = [];
+    const add = o => { list.push(o); return o; };
+
+    /* ---------------- 睡眠 ---------------- */
+    add({
+      g: "sleep", id: "sleep-dur", name: "睡眠时长", unit: "h", dec: 2, v: d.sleepDur,
+      st(v) {
+        if (v == null) return ST.none();
+        if (v >= C.sleepDurMin && v <= C.sleepDurMax) return ST.ok("达标");
+        if (v < C.sleepDurMin) return v < 6 ? ST.bad("不足") : ST.warn("偏少");
+        return v <= 10 ? ST.warn("偏长") : ST.bad("过长");
+      },
+      band: B(3, 12, [
+        { at: 6,   color: "#f08c1e", label: "不足" },
+        { at: 7,   color: "#f5b93e", label: "偏少" },
+        { at: 9,   color: "#27ae60", label: "标准" },
+        { at: 12,  color: "#f5b93e", label: "偏长" }
+      ]),
+      targetText: () => "目标 7.0–9.0 h",
+      adv(v, st) {
+        if (v == null) return "本次未写入睡眠时长，建议检查 AutoSleep 同步。";
+        if (st.l === "ok") return "睡眠时长处在 7–9 小时的推荐区间，保持当前入睡与起床时间即可。";
+        if (v < C.sleepDurMin) return "比 7 h 少 " + (7 - v).toFixed(1) + " h。今晚提前 30 分钟上床，明早按固定时间起床，比周末补觉更有效。";
+        return "比 9 h 多 " + (v - 9).toFixed(1) + " h。长睡多与作息后移有关，建议把上床时间稳定在同一时段，午睡控制在 20 分钟内。";
+      },
+      desc: "睡眠总时长，含深睡、浅睡与清醒时段，由 AutoSleep 估算。成人推荐 7–9 h。"
+    });
+
+    add({
+      g: "sleep", id: "sleep-deep", name: "深睡时长", unit: "h", dec: 2, v: d.sleepDeep,
+      st(v) {
+        if (v == null || d.deepPct == null) return ST.none();
+        const p = d.deepPct;
+        if (p >= C.deepPctMin && p <= C.deepPctMax) return ST.ok("达标");
+        if (p < C.deepPctMin) return p < 12 ? ST.bad("偏少") : ST.warn("偏少");
+        return p <= 30 ? ST.warn("偏多") : ST.bad("偏多");
+      },
+      band: B(0, 3.2, [
+        { at: 1.0, color: "#f08c1e", label: "偏少" },
+        { at: 1.4, color: "#27ae60", label: "标准" },
+        { at: 3.2, color: "#f5b93e", label: "偏多" }
+      ]),
+      targetText: () => "目标按占比 15–25% 折算",
+      adv(v, st) {
+        if (v == null) return "本次未写入深睡时长，无法判断恢复质量。";
+        const p = d.deepPct == null ? "--" : d.deepPct.toFixed(1) + "%";
+        if (st.l === "ok") return "深睡 " + v.toFixed(2) + " h，占比 " + p + "，处在 15–25% 的健康区间，恢复质量良好。";
+        if (st.l === "warn" || st.l === "bad") return "深睡 " + v.toFixed(2) + " h，占比 " + p + "偏出 15–25% 区间。睡前 1 小时远离屏幕、卧室保持 18–20℃，并避免晚间饮酒。";
+        return "深睡比例偏高，通常与前一晚睡眠不足后的补偿有关，连续观察 3 天再判断。";
+      },
+      desc: "深度睡眠（慢波睡眠）时长，是身体修复与记忆巩固的主要阶段，通常占总睡眠的 15–25%。"
+    });
+
+    add({
+      g: "sleep", id: "sleep-deep-pct", name: "深睡占比", unit: "%", dec: 1, v: d.deepPct,
+      st(v) {
+        if (v == null) return ST.none();
+        if (v >= C.deepPctMin && v <= C.deepPctMax) return ST.ok("达标");
+        if (v < C.deepPctMin) return v < 12 ? ST.bad("偏低") : ST.warn("偏低");
+        return v <= 30 ? ST.warn("偏高") : ST.bad("偏高");
+      },
+      band: B(0, 40, [
+        { at: 12, color: "#f08c1e", label: "偏低" },
+        { at: 15, color: "#f5b93e", label: "偏少" },
+        { at: 25, color: "#27ae60", label: "标准" },
+        { at: 30, color: "#f5b93e", label: "偏多" },
+        { at: 40, color: "#f08c1e", label: "过高" }
+      ]),
+      targetText: () => "目标 15–25%",
+      adv(v, st) {
+        if (v == null) return "缺少深睡或总时长，无法计算占比。";
+        if (st.l === "ok") return "深睡占比 " + v.toFixed(1) + "%，落在标准区间，说明睡眠结构较完整。";
+        if (v < 15) return "深睡占比 " + v.toFixed(1) + "%，低于 15%。优先延长总睡眠，其次降低睡前核心体温（温水澡后 1 小时入睡）。";
+        return "深睡占比 " + v.toFixed(1) + "%，高于 25%。若白天仍感疲惫，注意排查睡眠呼吸问题。";
+      },
+      desc: "深睡占比 = 深睡时长 ÷ 总睡眠时长，比单看深睡小时数更能反映睡眠结构。"
+    });
+
+    add({
+      g: "sleep", id: "sleep-bpm", name: "夜间心率", unit: "bpm", dec: 0, v: d.sleepBpm,
+      st(v) {
+        if (v == null) return ST.none();
+        if (v >= C.sleepBpmMin && v <= C.sleepBpmMax) return ST.ok("标准");
+        if (v < C.sleepBpmMin) return v < 45 ? ST.bad("偏低") : ST.warn("偏低");
+        return v <= 70 ? ST.warn("偏高") : ST.bad("偏高");
+      },
+      band: B(40, 90, [
+        { at: 50, color: "#f5b93e", label: "偏低" },
+        { at: 65, color: "#27ae60", label: "标准" },
+        { at: 70, color: "#f5b93e", label: "偏高" },
+        { at: 90, color: "#f08c1e", label: "过高" }
+      ]),
+      targetText: () => "参考 50–65 bpm",
+      adv(v, st) {
+        if (v == null) return "本次未写入夜间心率。";
+        if (st.l === "ok") return "夜间心率 " + Math.round(v) + " bpm，静息恢复良好，说明心肺负荷适中。";
+        if (v > 65) return "夜间心率 " + Math.round(v) + " bpm，高于 65。避免睡前 2 小时咖啡因与高强度训练，并留意是否伴随入睡困难。";
+        return "夜间心率 " + Math.round(v) + " bpm，低于 50。若无头晕、乏力，多为运动适应表现。";
+      },
+      desc: "睡眠期间的平均心率，反映夜间自主神经恢复水平；长期运动人群静息心率偏低属正常。"
+    });
+
+    add({
+      g: "sleep", id: "sleep-rating", name: "综合评分", unit: "分", dec: 0, v: d.sleepRating,
+      st(v) {
+        if (v == null) return ST.none();
+        if (v >= C.scoreGreat) return ST.ok("优秀");
+        if (v >= C.scoreGood) return ST.warn("一般");
+        return ST.bad("偏低");
+      },
+      band: B(0, 100, [
+        { at: 70, color: "#f08c1e", label: "偏低" },
+        { at: 85, color: "#f5b93e", label: "一般" },
+        { at: 100, color: "#27ae60", label: "优秀" }
+      ]),
+      targetText: () => "目标 ≥ 85 分",
+      adv(v, st) {
+        if (v == null) return "本次未写入睡眠评分。";
+        if (st.l === "ok") return "综合评分 " + Math.round(v) + " 分，夜间恢复质量优秀，保持现有作息节奏。";
+        if (st.l === "warn") return "综合评分 " + Math.round(v) + " 分，处于一般区间。优先补足总时长，其次提升深睡占比。";
+        return "综合评分 " + Math.round(v) + " 分，恢复不足。若连续 3 天低于 70，建议排查作息规律与压力水平。";
+      },
+      desc: "AutoSleep 依据时长、深睡比例、心率与规律性给出的综合评分，85 分以上视为优秀。"
+    });
+
+    add({
+      g: "sleep", id: "sleep-balance", name: "睡眠平衡", unit: "h", dec: 2, v: d.sleepBalance,
+      st(v) {
+        if (v == null || d.sleepDur == null) return ST.none();
+        const diff = Math.abs(v - d.sleepDur);
+        if (diff <= 0.5) return ST.ok("稳定");
+        return diff <= 1.0 ? ST.warn("偏差") : ST.bad("失衡");
+      },
+      targetText: () => "与本次时长差 ≤ 0.5 h",
+      adv(v, st) {
+        if (v == null) return "本次未写入睡眠平衡值。";
+        const diff = d.sleepDur == null ? null : Math.abs(v - d.sleepDur);
+        if (st.l === "ok") return "睡眠平衡 " + v.toFixed(2) + " h，与本次时长差 " + diff.toFixed(2) + " h，作息稳定。";
+        return "睡眠平衡 " + v.toFixed(2) + " h，与本次时长差 " + (diff == null ? "--" : diff.toFixed(2)) + " h，说明近期作息波动较大，建议固定起床时间。";
+      },
+      desc: "AutoSleep 的睡眠平衡值，代表近期睡眠需求的供需平衡点；与本次时长接近说明作息稳定。"
+    });
+
+    add({
+      g: "sleep", id: "sleep-debt", name: "睡眠负债", unit: "h", dec: 1, v: d.sleepDebt,
+      st(v) {
+        if (v == null) return ST.none();
+        if (v <= C.debtOk) return ST.ok("健康");
+        return v <= C.debtWarn ? ST.warn("累积") : ST.bad("偏高");
+      },
+      band: B(0, 4, [
+        { at: 0.5, color: "#27ae60", label: "健康" },
+        { at: 1.5, color: "#f5b93e", label: "累积" },
+        { at: 4,   color: "#f08c1e", label: "偏高" }
+      ]),
+      targetText: () => "目标 ≤ 0.5 h",
+      adv(v, st) {
+        if (v == null) return "本次未写入睡眠负债。";
+        if (st.l === "ok") return "睡眠负债 " + v.toFixed(1) + " h，基本清偿，按当前作息维持即可。";
+        return "睡眠负债 " + v.toFixed(1) + " h。分 2–3 晚各多睡 30 分钟清偿，避免一次补觉超过 1 h 打乱节律。";
+      },
+      desc: "累计未偿还的睡眠缺口，按近 14 天睡眠需求与实际时长之差计算；0.5 h 内视为健康。"
+    });
+
+    add({
+      g: "sleep", id: "sleep-recharge", name: "充电恢复", unit: "", dec: 0, v: d.sleepRecharge,
+      st(v) {
+        if (v == null) return ST.none();
+        if (v >= C.rechargeOk) return ST.ok("充足");
+        return v >= C.rechargeLow ? ST.warn("一般") : ST.bad("不足");
+      },
+      band: B(40, 140, [
+        { at: 80,  color: "#f08c1e", label: "不足" },
+        { at: 100, color: "#f5b93e", label: "一般" },
+        { at: 140, color: "#27ae60", label: "充足" }
+      ]),
+      targetText: () => "目标 ≥ 100",
+      adv(v, st) {
+        if (v == null) return "本次未写入充电恢复值。";
+        if (st.l === "ok") return "充电恢复 " + Math.round(v) + "，夜间恢复充分，白天精力应较充沛。";
+        return "充电恢复 " + Math.round(v) + "，低于 100。睡前减少蓝光暴露、保持卧室安静，可提升深睡比例。";
+      },
+      desc: "AutoSleep 的充电恢复指标，100 表示睡眠已完全偿还当日消耗，越高代表恢复越充分。"
+    });
+
+    /* ---------------- 体重 ---------------- */
+    add({
+      g: "weight", id: "weight", name: "体重", unit: "kg", dec: 1, v: d.weight,
+      st(v) {
+        if (v == null) return ST.none();
+        if (v <= C.targetWeightNear) return ST.ok("达标");
+        if (v <= C.targetWeightNear + 2) return ST.warn("接近");
+        return ST.bad("偏离");
+      },
+      band: B(55, 75, [
+        { at: 60, color: "#27ae60", label: "远期达标" },
+        { at: 65, color: "#8bc34a", label: "近期达标" },
+        { at: 67, color: "#f5b93e", label: "接近" },
+        { at: 75, color: "#f08c1e", label: "偏离" }
+      ]),
+      targetText: () => "近期目标 65 kg · 远期 60 kg",
+      adv(v, st) {
+        if (v == null) return "本次未写入体重。";
+        if (st.l === "ok") return "体重 " + v.toFixed(1) + " kg，已达成近期目标 65 kg" + (v <= C.targetWeightFar ? "，并进入远期目标区间。" : "，可转向维持与体脂优化。");
+        const gap = v - C.targetWeightNear;
+        const weeks = Math.ceil(gap * 7700 / (350 * 7));
+        return "距 65 kg 还差 " + gap.toFixed(1) + " kg，按每日 300–400 kcal 缺口约需 " + weeks + " 周；下降期建议每周不超过体重的 0.7%。";
+      },
+      desc: "晨起空腹、排便后称重最稳定；单日波动 0.3–0.5 kg 属正常水分变化，看 7 日均值更有意义。"
+    });
+
+    add({
+      g: "weight", id: "bmi", name: "BMI", unit: "", dec: 1, v: d.bmi,
+      st(v) {
+        if (v == null) return ST.none();
+        if (v < C.bmiMin) return v < 17 ? ST.bad("偏低") : ST.low("偏低");
+        if (v <= C.bmiMax) return ST.ok("标准");
+        if (v < 28) return ST.warn("偏高");
+        return ST.bad("过高");
+      },
+      band: B(14, 34, [
+        { at: 18.5, color: "#3b8ef0", label: "偏低" },
+        { at: 24,   color: "#27ae60", label: "标准" },
+        { at: 28,   color: "#f5b93e", label: "偏高" },
+        { at: 34,   color: "#f08c1e", label: "过高" }
+      ]),
+      targetText: () => "标准 18.5–23.9",
+      adv(v, st) {
+        if (v == null) return "缺少体重，无法计算 BMI。";
+        if (st.l === "ok") return "BMI " + v.toFixed(1) + "，处在 18.5–23.9 标准区间。保持力量训练，避免体重下降时肌肉同步流失。";
+        if (v > 23.9) return "BMI " + v.toFixed(1) + "，高于 23.9。按每周 0.3–0.5 kg 的节奏下调，优先减脂而非单纯减重。";
+        return "BMI " + v.toFixed(1) + "，低于 18.5。建议提高优质蛋白与总热量，配合抗阻训练。";
+      },
+      desc: "BMI = 体重(kg) ÷ 身高(m)²，本页身高按 " + CONFIG.heightCm + " cm 计算；不区分肌肉与脂肪，需结合体脂率看。"
+    });
+
+    add({
+      g: "weight", id: "bodyfat", name: "体脂率", unit: "%", dec: 1, v: d.bodyfat,
+      st(v) {
+        if (v == null) return ST.none();
+        if (v < C.bfMin) return ST.low("偏低");
+        if (v <= C.bfMax) return ST.ok("标准");
+        if (v <= 21) return ST.warn("偏高");
+        return ST.bad("过高");
+      },
+      band: B(8, 28, [
+        { at: 12, color: "#3b8ef0", label: "偏低" },
+        { at: 18, color: "#27ae60", label: "标准" },
+        { at: 21, color: "#f5b93e", label: "偏高" },
+        { at: 28, color: "#f08c1e", label: "过高" }
+      ]),
+      targetText: () => "目标 12–18%",
+      adv(v, st) {
+        if (v == null) return "缺少体重，无法估算体脂率。";
+        if (st.l === "ok") return "体脂率约 " + v.toFixed(1) + "%（公式估算），落在 12–18% 目标区间。";
+        if (v > 18) return "体脂率约 " + v.toFixed(1) + "%，高出目标上限 " + (v - 18).toFixed(1) + " 个百分点。保持每日 300–400 kcal 缺口 + 每周 2 次力量训练。";
+        return "体脂率约 " + v.toFixed(1) + "%，低于 12%。可适度提高健康脂肪摄入，关注激素与精力状态。";
+      },
+      desc: "非实测值，按男式公式估算：1.20×BMI + 0.23×年龄 − 16.2（年龄 " + CONFIG.age + " 岁）。有体脂秤实测值时以实测为准。"
+    });
+
+    add({
+      g: "weight", id: "ffm", name: "去脂体重", unit: "kg", dec: 1, v: d.ffm,
+      st(v) { return v == null ? ST.none() : ST.info("参考"); },
+      targetText: () => "随体重变化观察，宜基本稳定",
+      adv(v, st) {
+        if (v == null) return "缺少体重，无法推算去脂体重。";
+        return "去脂体重约 " + v.toFixed(1) + " kg（体重 − 脂肪量）。减脂期该值应基本持平，若同步下降说明肌肉在流失，需提高蛋白摄入至 1.6 g/kg 并保留力量训练。";
+      },
+      desc: "去脂体重 = 体重 × (1 − 体脂率)，包含肌肉、骨骼、水分与器官，是判断减重质量的关键。"
+    });
+
+    add({
+      g: "weight", id: "bmr", name: "基础代谢", unit: "kcal", dec: 0, v: d.bmr,
+      st(v) { return v == null ? ST.none() : ST.info("参考"); },
+      targetText: () => "随体重与年龄变化",
+      adv(v, st) {
+        if (v == null) return "缺少体重，无法计算基础代谢。";
+        return "基础代谢约 " + Math.round(v) + " kcal，是维持呼吸、心跳等基本生命活动的消耗。任何情况下每日摄入不宜低于该值，否则易触发代谢适应。";
+      },
+      desc: "BMR 按 Mifflin-St Jeor 公式：10×体重 + 6.25×身高 − 5×年龄 + 5（男）。"
+    });
+
+    add({
+      g: "weight", id: "tdee", name: "总消耗", unit: "kcal", dec: 0, v: d.tdee,
+      st(v) { return v == null ? ST.none() : ST.info("参考"); },
+      targetText: v => v == null ? "按 TDEE 缺口 300–400 kcal 推算" : "减脂摄入 " + fvInt(v - 400) + "–" + fvInt(v - 300) + " kcal",
+      adv(v, st) {
+        if (v == null) return "缺少体重或活动消耗，无法拆解总消耗。";
+        const bmr = Math.round(d.bmr), neat = Math.round(d.neat), act = Math.round(d.totalCal);
+        return "TDEE = 基础代谢 " + bmr + " + NEAT " + neat + " + 活动消耗 " + act + " ≈ " + Math.round(v) + " kcal。按 300–400 kcal 缺口，今日摄入建议 " + (Math.round(v) - 400) + "–" + (Math.round(v) - 300) + " kcal。";
+      },
+      desc: "总消耗 = BMR + NEAT（BMR × 0.2）+ 当日活动消耗。本页活动消耗取实测 total-calories，不用活动系数估算。"
+    });
+
+    /* ---------------- 活动 ---------------- */
+    add({
+      g: "activity", id: "steps", name: "步数", unit: "步", dec: 0, comma: true, v: d.steps,
+      st(v) {
+        if (v == null) return ST.none();
+        if (v >= C.stepsGoal) return ST.ok("达标");
+        if (v >= 4000) return ST.warn("偏少");
+        return ST.bad("不足");
+      },
+      band: B(0, 12000, [
+        { at: 4000,  color: "#f08c1e", label: "不足" },
+        { at: 7000,  color: "#f5b93e", label: "偏少" },
+        { at: 10000, color: "#27ae60", label: "达标" },
+        { at: 12000, color: "#1e8e4a", label: "优秀" }
+      ]),
+      targetText: () => "目标 7,000 步",
+      adv(v, st) {
+        if (v == null) return "本次未写入步数。";
+        if (st.l === "ok") return "今日 " + fvInt(v) + " 步，已达成 7,000 步目标，可再补 10 分钟快走提升活动消耗。";
+        const gap = Math.max(0, C.stepsGoal - v);
+        return "今日 " + fvInt(v) + " 步，距 7,000 步还差 " + fvInt(gap) + " 步，约等于 " + Math.max(10, Math.round(gap / 110)) + " 分钟快走。";
+      },
+      desc: "Apple 健康当日累计步数，含步行、跑步与部分日常走动。"
+    });
+
+    add({
+      g: "activity", id: "distance", name: "步行距离", unit: "km", dec: 2, v: d.distance,
+      st(v) {
+        if (v == null) return ST.none();
+        if (v >= 5) return ST.ok("达标");
+        if (v >= 3) return ST.warn("偏少");
+        return ST.bad("不足");
+      },
+      band: B(0, 10, [
+        { at: 3, color: "#f08c1e", label: "不足" },
+        { at: 5, color: "#f5b93e", label: "偏少" },
+        { at: 8, color: "#27ae60", label: "达标" },
+        { at: 10, color: "#1e8e4a", label: "优秀" }
+      ]),
+      targetText: () => "目标 5 km",
+      adv(v, st) {
+        if (v == null) return "本次未写入步行距离。";
+        if (st.l === "ok") return "今日行走 " + v.toFixed(2) + " km，达标。保持每周 3 次以上 30 分钟连续快走。";
+        return "今日行走 " + v.toFixed(2) + " km，距 5 km 还差 " + (5 - v).toFixed(2) + " km，约为 30–40 分钟快走。";
+      },
+      desc: "步行 + 跑步距离合计（walking-running-distance），单位 km。"
+    });
+
+    add({
+      g: "activity", id: "total-cal", name: "活动热量", unit: "kcal", dec: 0, v: d.totalCal,
+      st(v) {
+        if (v == null) return ST.none();
+        if (v >= C.caloriesGoal) return ST.ok("达标");
+        if (v >= C.caloriesGoal / 2) return ST.warn("偏少");
+        return ST.bad("不足");
+      },
+      band: B(0, 800, [
+        { at: 330, color: "#f08c1e", label: "不足" },
+        { at: 450, color: "#f5b93e", label: "偏少" },
+        { at: 660, color: "#27ae60", label: "达标" },
+        { at: 800, color: "#1e8e4a", label: "优秀" }
+      ]),
+      targetText: () => "目标 " + C.caloriesGoal + " kcal",
+      adv(v, st) {
+        if (v == null) return "本次未写入活动消耗。";
+        if (st.l === "ok") return "活动消耗 " + Math.round(v) + " kcal，已达成 " + C.caloriesGoal + " kcal 目标，占总消耗约 " + (d.tdee ? Math.round(v / d.tdee * 100) : "--") + "%。";
+        return "活动消耗 " + Math.round(v) + " kcal，距 " + C.caloriesGoal + " kcal 还差 " + Math.max(0, Math.round(C.caloriesGoal - v)) + " kcal，约需 25–35 分钟中等强度快走。";
+      },
+      desc: "当日活动消耗（Active Energy），仅含运动与日常活动，不含基础代谢；数据源为 total-calories。"
+    });
+
+    add({
+      g: "activity", id: "exercise-min", name: "运动分钟", unit: "min", dec: 0, v: d.exerciseMin,
+      st(v) {
+        if (v == null) return ST.none();
+        if (v >= C.exerciseMinGoal) return ST.ok("达标");
+        if (v >= C.exerciseMinGoal / 2) return ST.warn("偏少");
+        return ST.bad("不足");
+      },
+      band: B(0, 90, [
+        { at: 30, color: "#f08c1e", label: "不足" },
+        { at: 45, color: "#f5b93e", label: "偏少" },
+        { at: 60, color: "#27ae60", label: "达标" },
+        { at: 90, color: "#1e8e4a", label: "优秀" }
+      ]),
+      targetText: () => "目标 " + C.exerciseMinGoal + " min",
+      adv(v, st) {
+        if (v == null) return "本次未写入运动分钟。";
+        if (st.l === "ok") return "运动 " + Math.round(v) + " 分钟，达到每日 " + C.exerciseMinGoal + " 分钟中等强度要求。";
+        return "运动 " + Math.round(v) + " 分钟，距 " + C.exerciseMinGoal + " 分钟还差 " + Math.max(0, Math.round(C.exerciseMinGoal - v)) + " 分钟。可拆成 2 段 10 分钟快走，效果等同连续运动。";
+      },
+      desc: "Apple 运动分钟（Exercise Minutes），指心率达到快走及以上强度的累计时长。"
+    });
+
+    add({
+      g: "activity", id: "stand-min", name: "站立分钟", unit: "min", dec: 0, v: d.standMin,
+      st(v) {
+        if (v == null) return ST.none();
+        if (v >= 50) return ST.ok("达标");
+        if (v >= 30) return ST.warn("偏少");
+        return ST.bad("不足");
+      },
+      band: B(0, 90, [
+        { at: 30, color: "#f08c1e", label: "不足" },
+        { at: 50, color: "#f5b93e", label: "偏少" },
+        { at: 70, color: "#27ae60", label: "达标" },
+        { at: 90, color: "#1e8e4a", label: "优秀" }
+      ]),
+      targetText: () => "目标 50 min",
+      adv(v, st) {
+        if (v == null) return "本次未写入站立分钟。";
+        if (st.l === "ok") return "站立 " + Math.round(v) + " 分钟，久坐打断情况良好。";
+        return "站立 " + Math.round(v) + " 分钟，距 50 分钟还差 " + Math.max(0, Math.round(50 - v)) + " 分钟。每坐 50 分钟起身 3–5 分钟即可补足。";
+      },
+      desc: "当日站立并轻微活动的累计分钟数，用于评估久坐打断情况。"
+    });
+
+    add({
+      g: "activity", id: "walking-hr", name: "步行心率", unit: "bpm", dec: 0, v: d.walkingHr,
+      st(v) {
+        if (v == null) return ST.none();
+        if (v < 90) return ST.info("低强度");
+        if (v <= 110) return ST.info("中等");
+        return ST.info("较高");
+      },
+      band: B(60, 140, [
+        { at: 90,  color: "#8bc34a", label: "低强度" },
+        { at: 110, color: "#27ae60", label: "中等" },
+        { at: 140, color: "#f5b93e", label: "较高" }
+      ]),
+      targetText: () => "不设目标，仅作强度参考",
+      adv(v, st) {
+        if (v == null) return "本次未写入步行心率。";
+        if (v < 90) return "步行平均心率 " + Math.round(v) + " bpm，属低强度。想提升心肺，可把步速提到心率 100–120 bpm 并保持 20 分钟以上。";
+        if (v <= 110) return "步行平均心率 " + Math.round(v) + " bpm，落在中等强度区间，对心肺训练有效。";
+        return "步行平均心率 " + Math.round(v) + " bpm，强度较高，注意补水与放松。";
+      },
+      desc: "步行时段的平均心率，用于判断步行强度，不设达标线。"
+    });
+
+    /* ---------------- 围度 ---------------- */
+    const T = C.bwhTarget;
+    const bwh = [
+      { id: "waist",    name: "腰围",       unit: "cm", dec: 1, v: d.waist,    target: T.waist,    band: B(66, 96, [{ at: 74, color: "#3b8ef0", label: "偏细" }, { at: 78, color: "#27ae60", label: "达标" }, { at: 82, color: "#f5b93e", label: "接近" }, { at: 96, color: "#f08c1e", label: "偏大" }]) },
+      { id: "hip",      name: "臀围",       unit: "cm", dec: 1, v: d.hip,      target: T.hip,      band: B(74, 100, [{ at: 80, color: "#3b8ef0", label: "偏小" }, { at: 85, color: "#27ae60", label: "达标" }, { at: 90, color: "#f5b93e", label: "偏大" }, { at: 100, color: "#f08c1e", label: "过大" }]) },
+      { id: "chest",    name: "胸围",       unit: "cm", dec: 1, v: d.chest,    target: T.chest,    band: B(80, 108, [{ at: 88, color: "#3b8ef0", label: "偏小" }, { at: 92, color: "#27ae60", label: "达标" }, { at: 98, color: "#f5b93e", label: "偏大" }, { at: 108, color: "#f08c1e", label: "过大" }]) },
+      { id: "armRelax", name: "臂围·放松",  unit: "cm", dec: 1, v: d.armRelax, target: T.armRelax, band: B(22, 38, [{ at: 26, color: "#3b8ef0", label: "偏细" }, { at: 28, color: "#27ae60", label: "达标" }, { at: 32, color: "#f5b93e", label: "偏粗" }, { at: 38, color: "#f08c1e", label: "过粗" }]) },
+      { id: "armFlex",  name: "臂围·发力",  unit: "cm", dec: 1, v: d.armFlex,  target: T.armFlex,  band: B(24, 40, [{ at: 28, color: "#3b8ef0", label: "偏细" }, { at: 30, color: "#27ae60", label: "达标" }, { at: 34, color: "#f5b93e", label: "偏粗" }, { at: 40, color: "#f08c1e", label: "过粗" }]) },
+      { id: "thigh",    name: "大腿围",     unit: "cm", dec: 1, v: d.thigh,    target: T.thigh,    band: B(42, 68, [{ at: 49, color: "#3b8ef0", label: "偏细" }, { at: 52, color: "#27ae60", label: "达标" }, { at: 58, color: "#f5b93e", label: "偏粗" }, { at: 68, color: "#f08c1e", label: "过粗" }]) },
+      { id: "calf",     name: "小腿围",     unit: "cm", dec: 1, v: d.calf,     target: T.calf,     band: B(28, 48, [{ at: 33, color: "#3b8ef0", label: "偏细" }, { at: 35, color: "#27ae60", label: "达标" }, { at: 40, color: "#f5b93e", label: "偏粗" }, { at: 48, color: "#f08c1e", label: "过粗" }]) }
+    ];
+    bwh.forEach(b => {
+      add({
+        g: "bwh", id: b.id, name: b.name, unit: b.unit, dec: b.dec, v: b.v,
+        st(v) { return stTarget(v, b.target, 1, 2.5); },
+        band: b.band,
+        targetText: () => "目标 " + b.target + " cm",
+        adv(v, st) {
+          if (v == null) return "本次未写入" + b.name + "，如已测量可在快捷指令中补录。";
+          const diff = v - b.target;
+          if (st.l === "ok") return b.name + " " + v.toFixed(1) + " cm，与目标 " + b.target + " cm 相差 " + Math.abs(diff).toFixed(1) + " cm，保持当前训练与饮食节奏。";
+          if (diff > 0) return b.name + " " + v.toFixed(1) + " cm，超出目标 " + diff.toFixed(1) + " cm。每周固定同一时间测量，关注 4 周趋势而非单次波动。";
+          return b.name + " " + v.toFixed(1) + " cm，低于目标 " + Math.abs(diff).toFixed(1) + " cm。若伴随力量下降，优先增加热量与抗阻训练量。";
+        },
+        desc: "围度用软尺水平测量，取呼气末数值；同一时间、同一姿势测量才具可比性。"
+      });
+    });
+
+    add({
+      g: "bwh", id: "whr", name: "腰臀比", unit: "", dec: 2, v: d.whr,
+      st(v) {
+        if (v == null) return ST.none();
+        if (v <= C.whrIdeal) return ST.ok("理想");
+        if (v <= C.whrGood) return ST.warn("临界");
+        return ST.bad("偏高");
+      },
+      band: B(0.70, 1.10, [
+        { at: 0.85, color: "#27ae60", label: "理想" },
+        { at: 0.90, color: "#f5b93e", label: "临界" },
+        { at: 1.10, color: "#f08c1e", label: "偏高" }
+      ]),
+      targetText: () => "目标 ≤ 0.85",
+      adv(v, st) {
+        if (v == null) return "缺少腰围或臀围，无法计算腰臀比。";
+        if (st.l === "ok") return "腰臀比 " + v.toFixed(2) + "，处在 0.85 以内的理想区间，内脏脂肪风险较低。";
+        return "腰臀比 " + v.toFixed(2) + "，高于 " + (v > 0.90 ? "0.90" : "0.85") + "。腰围是主要变量，优先通过有氧与饮食缺口缩减腹部脂肪。";
+      },
+      desc: "腰臀比 = 腰围 ÷ 臀围，反映脂肪分布；男性 ≤ 0.85 理想，> 0.90 提示腹型肥胖风险。"
+    });
+
+    return list;
+  }
+
+  /* ============================================================
+     ⑧ 渲染
+     ============================================================ */
+  const state = {
+    injected: false,
+    rec: null,
+    data: null,
+    list: [],
+    map: {},
+    delta: {},
+    prevYmd: null,
+    privacy: false,
+    fold: {},
+    hidden: {},
+    sortMode: "default",
+    mobileCols: 3,
+    activityMode: CONFIG.defaultMode,
+    bodyType: null,
+    typeSel: null,                                    // 身体类型矩阵所选档位（缓存）
+    sheetId: null,
+    sheetExpanded: false,                              // 抽屉展开态（缓存）
+    sheetExpandHeight: SHEET_UI.defaultExpandHeight    // 抽屉框扩展高度（缓存）
+  };
+
+  /* ===== 本地缓存：排序 / 移动端列数 / 分组显隐 / 活动模式 ===== */
+  function readSort() {
+    try { return localStorage.getItem(SORT_KEY) === "abnormal" ? "abnormal" : "default"; }
+    catch (e) { return "default"; }
+  }
+  function saveSort() {
+    try { localStorage.setItem(SORT_KEY, state.sortMode); } catch (e) {}
+  }
+  function readCols() {
+    try {
+      const v = parseInt(localStorage.getItem(COLS_KEY), 10);
+      return [2, 3, 4, 5].indexOf(v) >= 0 ? v : 3;
+    } catch (e) { return 3; }
+  }
+  function saveCols() {
+    try { localStorage.setItem(COLS_KEY, String(state.mobileCols)); } catch (e) {}
+  }
+  function readHidden() {
+    try { return JSON.parse(localStorage.getItem(HIDDEN_KEY) || "{}") || {}; } catch (e) { return {}; }
+  }
+  function saveHidden() {
+    try { localStorage.setItem(HIDDEN_KEY, JSON.stringify(state.hidden)); } catch (e) {}
+  }
+  function readMode() {
+    try {
+      const v = localStorage.getItem(MODE_KEY);
+      return CONFIG.activityLevels[v] ? v : CONFIG.defaultMode;
+    } catch (e) { return CONFIG.defaultMode; }
+  }
+  function saveMode() {
+    try { localStorage.setItem(MODE_KEY, state.activityMode); } catch (e) {}
+  }
+
+  /* ===== 底部抽屉：展开态 / 扩展高度 本地缓存 ===== */
+  function readSheetExpand() {
+    try { return localStorage.getItem(SHEET_EXPAND_KEY) === "1"; } catch (e) { return false; }
+  }
+  function saveSheetExpand() {
+    try { localStorage.setItem(SHEET_EXPAND_KEY, state.sheetExpanded ? "1" : "0"); } catch (e) {}
+  }
+  function readSheetHeight() {
+    try {
+      const v = localStorage.getItem(SHEET_HEIGHT_KEY);
+      return SHEET_UI.expandOptions.indexOf(v) >= 0 ? v : SHEET_UI.defaultExpandHeight;
+    } catch (e) { return SHEET_UI.defaultExpandHeight; }
+  }
+  function saveSheetHeight() {
+    try { localStorage.setItem(SHEET_HEIGHT_KEY, state.sheetExpandHeight); } catch (e) {}
+  }
+
+  /* 把缓存的展开态 / 扩展高度应用到所有抽屉面板与抓手箭头 */
+  function applySheetUI() {
+    document.querySelectorAll(".sheet, .modal-panel").forEach(panel => {
+      panel.style.setProperty("--sheet-max", SHEET_UI.defaultMaxHeight);
+      panel.style.setProperty("--sheet-expand", state.sheetExpandHeight);
+      panel.classList.toggle("expanded", state.sheetExpanded);
+      const grip = panel.querySelector(".sheet-grip");
+      if (grip) grip.classList.toggle("is-expanded", state.sheetExpanded);
+    });
+  }
+  window.toggleSheetExpand = function () {
+    state.sheetExpanded = !state.sheetExpanded;
+    saveSheetExpand();
+    applySheetUI();
+  };
+  window.setSheetHeight = function (h) {
+    if (SHEET_UI.expandOptions.indexOf(h) < 0) h = SHEET_UI.defaultExpandHeight;
+    state.sheetExpandHeight = h;
+    saveSheetHeight();
+    applySheetUI();
+    renderOptions();
+  };
+
+  function readPrivacy() {
+    try {
+      const v = localStorage.getItem(PRIVACY_KEY);
+      return v === null ? true : v === "1";   /* 首次默认开启 */
+    } catch (e) { return true; }
+  }
+  function writePrivacy(on) {
+    try { localStorage.setItem(PRIVACY_KEY, on ? "1" : "0"); } catch (e) {}
+  }
+
+  /* ===== 身体类型矩阵所选档位（本地缓存，刷新后保持） ===== */
+  function readTypeSel() {
+    try {
+      const v = localStorage.getItem(TYPE_SEL_KEY);
+      if (!v) return null;
+      const parts = v.split(",").map(Number);
+      return (parts[0] >= 0 && parts[1] >= 0) ? { r: parts[0], c: parts[1] } : null;
+    } catch (e) { return null; }
+  }
+  function saveTypeSel(sel) {
+    try {
+      if (sel) localStorage.setItem(TYPE_SEL_KEY, sel.r + "," + sel.c);
+      else localStorage.removeItem(TYPE_SEL_KEY);
+    } catch (e) {}
+  }
+  function loadSnap() {
+    try { const s = localStorage.getItem(SNAP_KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; }
+  }
+  function saveSnap(ymd, vals) {
+    try { localStorage.setItem(SNAP_KEY, JSON.stringify({ ymd: ymd, vals: vals })); } catch (e) {}
+  }
+
+  function buildDeltas() {
+    const cur = {};
+    state.list.forEach(m => { if (m.v != null) cur[m.id] = m.v; });
+    const prev = loadSnap();
+    const map = {};
+    if (prev && prev.ymd && prev.ymd !== state.data.date && prev.vals) {
+      Object.keys(cur).forEach(k => {
+        if (prev.vals[k] != null) map[k] = cur[k] - prev.vals[k];
+      });
+      state.prevYmd = prev.ymd;
+    }
+    saveSnap(state.data.date, cur);
+    state.delta = map;
+  }
+
+  function deltaText(id, dec) {
+    const dv = state.delta[id];
+    if (dv == null) return "";
+    if (Math.abs(dv) < Math.pow(10, -dec) / 2) return "持平";
+    const arrow = dv > 0 ? "↑" : "↓";
+    return arrow + Math.abs(dv).toFixed(dec);
+  }
+
+  function cardHtml(m) {
+    const st = m.st(m.v);
+    const valTxt = m.comma ? fvInt(m.v) : fv(m.v, m.dec);
+    const unitTxt = (m.unit && m.v != null) ? '<span class="unit">' + m.unit + "</span>" : "";
+    const dl = deltaText(m.id, m.dec);
+    const dlTxt = dl ? '<span class="delta">' + dl + "</span>" : "";
+    const stTxt = m.v == null ? "无数据" : st.t;
+    return '<div class="mcard st-' + st.l + '" data-id="' + m.id + '" onclick="openSheet(\'' + m.id + '\')">' +
+      '<div class="vrow"><span class="val">' + valTxt + "</span>" + unitTxt + dlTxt + "</div>" +
+      '<div class="nm">' + m.name + "</div>" +
+      '<div class="st">' + stTxt + "</div>" +
+      "</div>";
+  }
+
+  function agoLabel(ts, groupKey) {
+    const dt = parseLocal(parseStamp(ts).text);
+    if (!dt) return { t: "", cls: "" };
+    const mins = Math.round((Date.now() - dt.getTime()) / 60000);
+    if (mins < 0) return { t: "未来", cls: "warn" };
+    let t, cls;
+    if (groupKey === "bwh") {
+      const days = mins / 1440;
+      cls = days <= 6 ? "" : days <= 7 ? "warn" : "bad";
+      t = days < 1 ? Math.max(1, Math.round(mins / 60)) + "小时前" : Math.round(days) + "天前";
+    } else {
+      const hours = mins / 60;
+      cls = hours <= 6 ? "" : hours <= 12 ? "warn" : "bad";
+      t = mins < 60 ? Math.max(1, mins) + "分钟前" : Math.round(hours) + "小时前";
+    }
+    return { t: t, cls: cls };
+  }
+  function groupHtml(title, sub, metrics, key, timeTs) {
+    const valid = metrics.filter(m => m.v != null);
+    if (!valid.length) return "";
+    const okCount = valid.filter(m => m.st(m.v).l === "ok").length;
+    const ago = agoLabel(timeTs, key);
+    const isHidden = !!state.hidden[key];
+    let right = '<span class="c">' + okCount + "/" + valid.length + ' 达标</span>';
+    if (ago.t) right += '<span class="gtime ' + ago.cls + '">' + ago.t + "</span>";
+    if (key === "bwh") {
+      right += '<button class="act-btn" title="添加 BWH 记录" onclick="event.stopPropagation();openBwhAdd()">＋</button>';
+      right += '<button class="act-btn" title="历史记录" onclick="event.stopPropagation();openHist()">📜</button>';
+    }
+    if (key === "weight") {
+      right += '<button class="act-btn" title="每日总消耗拆解" onclick="event.stopPropagation();openTdee()">🔥</button>';
+    }
+    right += '<button class="act-btn' + (isHidden ? " is-off" : "") + '" title="隐藏 / 展示" onclick="event.stopPropagation();toggleHidden(\'' + key + '\')">' + (isHidden ? "🙈" : "👁️") + "</button>";
+    right += '<span class="fold" data-g="' + key + '">▾</span>';
+    let h = '<div class="ghead" data-g="' + key + '" onclick="toggleGroup(\'' + key + '\')">' +
+      '<span class="t">' + title + '</span><span class="right">' + right + "</span></div>";
+    if (sub) h += '<div class="gsub">' + sub + "</div>";
+    h += '<div class="gbody' + (isHidden ? " gbody-hidden" : "") + '" data-g="' + key + '">' + rowsHtml(metrics) + "</div>";
+    return h;
+  }
+
+  /* ---------- 折叠 ---------- */
+  function loadFold() {
+    try { return JSON.parse(localStorage.getItem(FOLD_KEY) || "{}") || {}; } catch (e) { return {}; }
+  }
+  function saveFold() {
+    try { localStorage.setItem(FOLD_KEY, JSON.stringify(state.fold)); } catch (e) {}
+  }
+  function applyFold() {
+    document.querySelectorAll(".gbody").forEach(body => {
+      const k = body.getAttribute("data-g");
+      if (state.fold[k]) {
+        const card = body.querySelector(".mcard");
+        const ch = card && card.offsetHeight > 20 ? card.offsetHeight : 74;
+        body.style.maxHeight = (ch + 8) + "px";
+      } else {
+        body.style.maxHeight = "";
+      }
+    });
+    document.querySelectorAll(".fold").forEach(el => {
+      const k = el.getAttribute("data-g");
+      el.textContent = state.fold[k] ? "▸" : "▾";
+      el.classList.toggle("is-folded", !!state.fold[k]);
+    });
+  }
+  window.toggleGroup = function (k) {
+    state.fold[k] = !state.fold[k];
+    saveFold();
+    applyFold();
+  };
+  window.toggleHidden = function (k) {
+    state.hidden[k] = !state.hidden[k];
+    saveHidden();
+    renderPage();
+  };
+
+  /* 列数：移动端取设置值（2/3/4/5）；PC 按卡宽自动算 */
+  function colCount() {
+    const vw = document.documentElement.clientWidth || window.innerWidth || 375;
+    if (vw <= 560) return state.mobileCols;
+    const avail = vw * 0.95 - 30;
+    return Math.max(2, Math.min(8, Math.floor((avail + 7) / 167)));
+  }
+  /* 按列数切行，末行不足则卡片 flex 平分整行 */
+  function rowsHtml(metrics) {
+    const cols = colCount();
+    let out = "";
+    for (let i = 0; i < metrics.length; i += cols) {
+      out += '<div class="mrow">' + metrics.slice(i, i + cols).map(cardHtml).join("") + "</div>";
+    }
+    return out;
+  }
+
+  function ovCell(id, value, unit, name, statusTxt, statusCls) {
+    return '<div class="cell" onclick="openSheet(\'' + id + '\')">' +
+      '<div class="v">' + value + '<span class="u">' + unit + "</span></div>" +
+      '<div class="n">' + name + "</div>" +
+      '<div class="s" style="color:' + statusCls + '">' + statusTxt + "</div>" +
+      "</div>";
+  }
+
+  /* 分组排序：先按配置顺序；异常优先时 bad/warn 排前，组内仍按配置顺序 */
+  function rankOf(m) {
+    const l = m.st(m.v).l;
+    return l === "bad" ? 0 : l === "warn" ? 1 : 2;
+  }
+  function orderGroup(arr, key) {
+    const ord = METRIC_ORDER[key] || [];
+    const idx = id => { const i = ord.indexOf(id); return i < 0 ? 999 : i; };
+    const base = arr.slice().sort((a, b) => idx(a.id) - idx(b.id));
+    if (state.sortMode !== "abnormal") return base;
+    return base.slice().sort((a, b) => rankOf(a) - rankOf(b) || idx(a.id) - idx(b.id));
+  }
+
+  function renderPage() {
+    const d = state.data;
+    if (!d) return;   /* CL104d：boot 前（resize 回调）无数据时直接返回，避免 sleepStart 空指针 */
+    const byId = state.map;
+    const sleepM = orderGroup(state.list.filter(m => m.g === "sleep"), "sleep");
+    const weightM = orderGroup(state.list.filter(m => m.g === "weight"), "weight");
+    const actM = orderGroup(state.list.filter(m => m.g === "activity"), "activity");
+    const bwhM = orderGroup(state.list.filter(m => m.g === "bwh"), "bwh");
+
+    /* 核心指标条：移动端按设置列数截取，PC 自适应铺满一行 */
+    const vw = document.documentElement.clientWidth || window.innerWidth || 375;
+    const topN = vw <= 560 ? state.mobileCols : 10;
+    const ovStyle = vw <= 560 ? ' style="grid-template-columns:repeat(' + topN + ',minmax(0,1fr))"' : "";
+    let ov = '<div class="ov3"' + ovStyle + '>';
+    CORE_IDS.slice(0, topN).forEach(id => {
+      const m = byId[id];
+      if (!m) return;
+      const st = m.st(m.v);
+      const val = m.v == null ? "--" : (m.comma ? fvInt(m.v) : fv(m.v, m.dec));
+      const unit = m.v != null ? m.unit : "";
+      ov += ovCell(id, val, unit, m.name, m.v == null ? "无数据" : st.t, stColor(st.l));
+    });
+    ov += "</div>";
+
+    let html = ov;
+    html += groupHtml("睡眠", "😴 " + fmtClock(d.sleepStart) + " 入睡 · " + fmtClock(d.sleepEnd) + " 起床", sleepM, "sleep", d.sleepTs);
+    html += groupHtml("体重",
+      "⚖️ 身高 " + (state.privacy ? "**" : CONFIG.heightCm) + " cm · " + (state.privacy ? "**" : CONFIG.age) + " 岁" +
+      (CONFIG.showSex ? " · " + (CONFIG.sex === "male" ? "男" : "女") : ""),
+      weightM, "weight", d.weightTs);
+    html += groupHtml("活动", "🏃 站立 " + fv(d.standMin, 0) + " min · 步行心率 " + fv(d.walkingHr, 0) + " bpm", actM, "activity", d.calTs || d.updatedAt);
+    html += groupHtml("BWH", "📏 七围 · 目标值参照 BWH 方案", bwhM, "bwh", d.bwhTs);
+    html += bwhQcNoteHtml(function (row) {
+      return ["waist", "hip", "chest"].every(function (k) {
+        const m = state.map && state.map[k];
+        return row[k] != null && m && m.v != null && Number(row[k]) === Number(m.v);
+      });
+    });
+    $("page").innerHTML = html;
+    applyFold();
+
+    /* 标题日期 + 状态副标题 */
+    $("titleDate").textContent = titleDateText(d);
+    var _wx = weatherText(d);
+    $("titleTemperature").textContent = _wx;
+    $("titleTemperature").style.display = _wx ? "" : "none";
+    $("subInfo").innerHTML = subHtml(d);
+    document.title = "健康看板 · v" + APP_VERSION.major + "." + APP_VERSION.minor + " · " + titleRelText(d);
+  }
+
+  function stColor(l) { return CL[l] || CL.info; }
+
+  /* ---------- 标题日期 / 副标题 / 身体类型 ---------- */
+  function parseLocal(str) {
+    const m = String(str || "").match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+    if (!m) return null;
+    return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+  }
+  function relTime(dt) {
+    if (!dt) return "";
+    const mins = Math.round((Date.now() - dt.getTime()) / 60000);
+    if (mins < 0) {
+      const f = -mins;
+      if (f < 60) return f + "分钟后";
+      if (f < 1440) return Math.round(f / 60) + "小时后";
+      if (f < 10080) return Math.round(f / 1440) + "天后";
+      return "";
+    }
+    if (mins < 1) return "刚刚";
+    if (mins < 60) return mins + "分钟前";
+    if (mins < 1440) return Math.round(mins / 60) + "小时前";
+    if (mins < 10080) return Math.round(mins / 1440) + "天前";
+    return "";
+  }
+  /* ---------- 天气 / 打卡（daily.txt 字段） ---------- */
+  function aqiLevel(v) {
+    if (v == null || isNaN(v)) return "";
+    if (v <= 50) return "优";
+    if (v <= 100) return "良";
+    if (v <= 150) return "轻度污染";
+    if (v <= 200) return "中度污染";
+    if (v <= 300) return "重度污染";
+    return "严重污染";
+  }
+  function weatherText(d) {
+    const segs = [];
+    if (d.temp) segs.push("🌡 " + d.temp);
+    if (d.humidity != null) segs.push("💧 " + d.humidity + "%");
+    if (d.aqi != null) segs.push("🍃 AQI " + d.aqi + (aqiLevel(d.aqi) ? " " + aqiLevel(d.aqi) : ""));
+    return segs.join(" · ");
+  }
+  function checkinState(d) {
+    const doneFlag = v => /^(done|true|完成|✅)$/i.test(String(v || "").trim());
+    const items = [doneFlag(d.chkEnglish), doneFlag(d.chkUni), !!(d.chkExercise && String(d.chkExercise).trim())];
+    const any = [d.chkEnglish, d.chkUni, d.chkExercise].some(v => v && String(v).trim());
+    return { okAny: any, done: items.filter(Boolean).length, total: 3 };
+  }
+  function subHtml(d) {
+    const c = checkinState(d);
+    const prefix = state.injected
+      ? '<span class="chk-state' + (c.okAny ? "" : " none") + '">' + (c.okAny ? "今日打卡 " + c.done + "/" + c.total : "未打卡") + '</span> · '
+      : "";
+    return prefix + subPhrase();
+  }
+  /* ov-metric 日期时间：今天 → 「今天，N 分钟|小时前」 */
+  function todayRelTextFromDate(dt) {
+    if (!dt) return "";
+    const now = new Date();
+    if (dt.getFullYear() !== now.getFullYear() || dt.getMonth() !== now.getMonth() || dt.getDate() !== now.getDate()) return "";
+    const mins = Math.max(0, Math.round((now.getTime() - dt.getTime()) / 60000));
+    if (mins < 1) return "今天，刚刚";
+    if (mins < 60) return "今天，" + mins + "分钟前";
+    return "今天，" + Math.floor(mins / 60) + "小时前";
+  }
+  function todayRelText(str) {
+    const dt = parseLocal(str);
+    return dt ? todayRelTextFromDate(dt) : "";
+  }
+  function titleDateText(d) {
+    const stamp = parseStamp(d.updatedAt);
+    if (stamp.text && stamp.text !== "--") {
+      const dt = parseLocal(stamp.text);
+      if (dt) {
+        const ymd = dt.getFullYear() + "/" + String(dt.getMonth() + 1).padStart(2, "0") + "/" + String(dt.getDate()).padStart(2, "0");
+        const rel = relTime(dt);
+        return ymd + (rel ? " (" + rel + ")" : "");
+      }
+    }
+    const dd = parseYmd(d.date) || new Date();
+    const relDay = dateLabel(d.date).replace(/^.*（/, "").replace("）", "");
+    return fmtYmd(dd) + (relDay ? " (" + relDay + ")" : "");
+  }
+  /* title 后缀的数据时效口径，与 #titleDate 括号内相对时间一致 */
+  function titleRelText(d) {
+    const stamp = parseStamp(d.updatedAt);
+    if (stamp.text && stamp.text !== "--") {
+      const dt = parseLocal(stamp.text);
+      if (dt) return relTime(dt) || "最新";
+    }
+    const relDay = dateLabel(d.date).replace(/^.*（/, "").replace("）", "");
+    return relDay || "最新";
+  }
+  const GNAME = { sleep: "睡眠", weight: "体重", activity: "活动", bwh: "BWH" };
+  function rankSt(m) { const l = m.st(m.v).l; return l === "bad" ? -1 : l === "warn" ? 0 : 1; }
+  /* 参考类指标（推导值 / 平衡值）不抢标题位，只在没有硬指标异常时提示 */
+  const SOFT = { "sleep-balance": 1, "ffm": 1, "bmr": 1, "tdee": 1, "sleep-recharge": 1 };
+  function subPhrase() {
+    if (!state.injected) return "示例数据，仅演示布局与判定逻辑";
+    const total = state.list.length;
+    const valid = state.list.filter(m => m.v != null);
+    if (!valid.length) return "未接收到任何指标，请检查快捷指令注入";
+    if (valid.length / total < 0.5) return "仅覆盖 " + valid.length + "/" + total + " 项，结论仅供参考";
+    const bad = valid.filter(m => m.st(m.v).l === "bad");
+    const hardBad = bad.filter(m => !SOFT[m.id]);
+    const head = hardBad.length ? hardBad[0] : bad[0];
+    if (head) {
+      const st = head.st(head.v);
+      const cls = st.l === "bad" ? "sub-bad" : "sub-warn";
+      return "⚠️ <span class=\"" + cls + "\">" + head.name + st.t + "</span>，今天优先处理这一项";
+    }
+    const ok = valid.filter(m => m.st(m.v).l === "ok").length;
+    if (ok === valid.length) return "🎯 全项达标，保持这个节奏";
+    const weak = valid.filter(m => m.st(m.v).l !== "ok").sort((a, b) => rankSt(a) - rankSt(b))[0];
+    const wCls = weak.st(weak.v).l === "bad" ? "sub-bad" : "sub-warn";
+    if (ok / valid.length >= 0.8) return "状态不错，<span class=\"" + wCls + "\">" + weak.name + "</span>再稳一点就全绿";
+    const gs = ["sleep", "weight", "activity", "bwh"].map(k => {
+      const arr = valid.filter(m => m.g === k);
+      const o = arr.filter(m => m.st(m.v).l === "ok").length;
+      return { k: k, r: arr.length ? o / arr.length : 2 };
+    });
+    gs.sort((a, b) => a.r - b.r);
+    return ok + "/" + valid.length + " 项达标，" + (GNAME[gs[0].k] || "") + "拖后腿";
+  }
+  /* 身体类型：BMI × 体脂率（对标体脂秤四象限矩阵） */
+  function bodyType(bmi, bf) {
+    if (bmi == null || bf == null) return { t: "未测", l: "info" };
+    const b = bmi, f = bf;
+    if (b >= 24) return f < 10 ? { t: "运动员型", l: "ok" } : f < 20 ? { t: "偏胖", l: "warn" } : { t: "肥胖", l: "bad" };
+    if (b >= 18.5) return f < 10 ? { t: "肌肉型", l: "ok" } : f < 20 ? { t: "健康", l: "ok" } : { t: "偏胖", l: "warn" };
+    if (b >= 17) return f < 10 ? { t: "苗条肌肉型", l: "low" } : f < 20 ? { t: "苗条型", l: "low" } : { t: "隐形肥胖", l: "warn" };
+    return f < 10 ? { t: "消瘦型", l: "warn" } : f < 20 ? { t: "偏瘦型", l: "low" } : { t: "隐形肥胖", l: "warn" };
+  }
+
+  /* ---------- Supabase 提交回执（SUPABASE_SUBMIT_DATA） ---------- */
+  function parseSubmitData(v) {
+    if (v == null || v === "") return null;
+    if (typeof v === "string") {
+      const s = v.trim();
+      if (!s || /^[A-Z][A-Z0-9_]*$/.test(s)) return null;     // 未替换占位符
+      try { v = JSON.parse(s); } catch (e) { return null; }
+    }
+    if (!v || typeof v !== "object") return null;
+    if (v.state == null && v.code == null) return null;
+    return v;
+  }
+  function submitRowHtml() {
+    const sub = parseSubmitData(CFG.INJECT_SUPABASE_SUBMIT_DATA);
+    if (!sub) {
+      return '<div class="ov-row missing">' +
+        '<div class="ov-line1"><span class="ov-dot">●</span><span class="ov-label">提交 Supabase</span>' +
+        '<span class="ov-state">未注入</span></div>' +
+        '<div class="ov-metric">未收到 SUPABASE_SUBMIT_DATA</div>' +
+        "</div>";
+    }
+    const code = sub.code != null ? String(sub.code) : "--";
+    const okState = String(sub.state || "").toLowerCase() === "success" || code === "200" || code === "201";
+    const st = parseStamp(sub.timestamp || "");
+    const when = todayRelText(st.text) || st.text || "--";
+    const dd = (sub.data && sub.data.date) ? String(sub.data.date) : "";
+    const metric = when + " · HTTP " + (sub.code != null ? sub.code : "--") + (dd ? " · 数据 " + dd : "");
+    return '<div class="ov-row ' + (okState ? "ok" : "stale") + '">' +
+      '<div class="ov-line1"><span class="ov-dot">●</span><span class="ov-label">提交 Supabase</span>' +
+      '<span class="ov-state">' + (okState ? "成功" : "失败") + '</span></div>' +
+      '<div class="ov-metric">' + metric + "</div>" +
+      "</div>";
+  }
+  /* ---------- 新鲜度 ---------- */
+  function renderFresh() {
+    const d = state.data;
+    const diff = dayDiff(d.date);
+    let cls = "missing", stateTxt = "未注入", dateTxt = d.date || "--";
+    if (state.injected) {
+      if (diff === 0) { cls = "ok"; stateTxt = "今天"; }
+      else if (diff > 0) { cls = "stale"; stateTxt = "过期 " + diff + " 天"; }
+      else { cls = "stale"; stateTxt = "未来 " + (-diff) + " 天"; }
+      dateTxt = diff === 0 ? (todayRelText(d.updatedAt) || "今天") : dateLabel(d.date);
+    }
+    const stamp = parseStamp(d.updatedAt);
+    const groups = [
+      { k: "sleep", n: "睡眠" }, { k: "weight", n: "体重" },
+      { k: "activity", n: "活动" }, { k: "bwh", n: "BWH" }
+    ];
+    const cover = groups.map(g => {
+      const all = state.list.filter(m => m.g === g.k);
+      const has = all.filter(m => m.v != null).length;
+      return all.length ? g.n + " " + has + "/" + all.length : g.n + " 0";
+    }).join(" · ");
+    const totalAll = state.list.length;
+    const totalHas = state.list.filter(m => m.v != null).length;
+
+    $("freshList").innerHTML =
+      '<div class="ov-row ' + cls + '">' +
+        '<div class="ov-line1"><span class="ov-dot">●</span><span class="ov-label">报告日期</span>' +
+        '<span class="ov-state">' + stateTxt + "</span></div>" +
+        '<div class="ov-metric">' + dateTxt + "</div>" +
+      "</div>" +
+      '<div class="ov-row ok">' +
+        '<div class="ov-line1"><span class="ov-dot">●</span><span class="ov-label">数据更新</span>' +
+        '<span class="ov-state">' + (stamp.text === "--" ? "缺失" : "已写入") + "</span></div>" +
+        '<div class="ov-metric">' + (todayRelText(stamp.text) || stamp.text) + (stamp.note ? " " + stamp.note : "") + "</div>" +
+      "</div>" +
+      '<div class="ov-row ' + (totalHas === totalAll ? "ok" : "stale") + '">' +
+        '<div class="ov-line1"><span class="ov-dot">●</span><span class="ov-label">覆盖范围</span>' +
+        '<span class="ov-state">' + totalHas + "/" + totalAll + " 项</span></div>" +
+        '<div class="ov-metric">' + cover + "</div>" +
+      "</div>" +
+      submitRowHtml();
+
+    const btn = $("freshBtn");
+    const pct = totalAll ? totalHas / totalAll : 0;
+    /* 完整性配色：100% 绿；≥50% 橙；<50% 红；未注入红 */
+    const badgeCls = !state.injected ? "red" : pct >= 1 ? "green" : pct >= 0.5 ? "orange" : "red";
+    btn.className = "badge " + badgeCls;
+    $("freshText").textContent = state.injected ? Math.round(pct * 100) + "%" : "示例";
+
+    renderOptions();
+  }
+
+  /* ===== 弹窗选项回显：排序 / 移动端列数 ===== */
+  function renderOptions() {
+    document.querySelectorAll("#sortRow .opt-btn").forEach(el => {
+      el.classList.toggle("sel", el.dataset.sort === state.sortMode);
+    });
+    document.querySelectorAll("#colsRow input[name=mcols]").forEach(el => {
+      el.checked = parseInt(el.value, 10) === state.mobileCols;
+    });
+    document.querySelectorAll("#sheetHRow input[name=sheeth]").forEach(el => {
+      el.checked = el.value === state.sheetExpandHeight;
+    });
+  }
+  window.setSort = function (mode) {
+    state.sortMode = mode === "abnormal" ? "abnormal" : "default";
+    saveSort();
+    renderOptions();
+    renderPage();
+  };
+  window.setMobileCols = function (n) {
+    state.mobileCols = [2, 3, 4, 5].indexOf(n) >= 0 ? n : 3;
+    saveCols();
+    renderOptions();
+    renderPage();
+  };
+
+  /* ---------- 顶部徽章 / 隐私 ---------- */
+  function renderPrivacy() {
+    const btn = $("privacyBtn");
+    const t = state.bodyType || bodyType(state.data.bmi, state.data.bodyfat);
+    const cls = t.l === "ok" ? "green" : t.l === "bad" ? "red" : t.l === "warn" ? "orange" : "blue";
+    btn.className = "badge wide " + cls;
+    $("privacyText").textContent = t.t;
+    btn.querySelector(".icon").textContent = "💪";
+    btn.title = "身体类型：" + t.t + "（点按查看矩阵）";
+    const row = $("privRow");
+    if (row) {
+      row.classList.toggle("on", !!state.privacy);
+      $("privState").textContent = state.privacy ? "已开启" : "关闭";
+    }
+  }
+
+  /* ---------- 身体类型矩阵面板 ---------- */
+  const TC_ROWS = [
+    { lab: "≥24", min: 24, max: null, txt: "≥24.0" },
+    { lab: "18.5", min: 18.5, max: 24, txt: "18.5–24.0" },
+    { lab: "", min: 17, max: 18.5, txt: "17.0–18.5" },
+    { lab: "<17", min: null, max: 17, txt: "<17.0" }
+  ];
+  const TC_COLS = [
+    { min: null, max: 10, txt: "<10%" },
+    { min: 10, max: 20, txt: "10–20%" },
+    { min: 20, max: null, txt: "≥20%" }
+  ];
+  const TC_NAME = [
+    ["运动员型", "偏胖", "肥胖"],
+    ["薄肌型", "健康", "偏胖"],
+    ["苗条肌肉型", "苗条型", "隐形肥胖"],
+    ["消瘦型", "偏瘦型", "隐形肥胖"]
+  ];
+  const TARGET_CELL = { r: 1, c: 0, name: "薄肌型", alias: "薄肌型" };
+
+  function cellOf(bmi, bf) {
+    if (bmi == null || bf == null) return null;
+    const r = bmi >= 24 ? 0 : bmi >= 18.5 ? 1 : bmi >= 17 ? 2 : 3;
+    const c = bf < 10 ? 0 : bf < 20 ? 1 : 2;
+    return { r: r, c: c };
+  }
+
+  /* ============================================================
+     ⑧ 体脂率身材形象（sprite 档位定位 / 现状·目标框）
+     ============================================================ */
+  /* 体脂率 → 档位（1-6）；区间外取最近档位 */
+  function fatToLevel(fat, ranges) {
+    const v = parseFloat(fat);
+    if (isNaN(v)) return 1;
+    for (let i = 0; i < ranges.length; i++) {
+      if (v >= ranges[i][0] && v <= ranges[i][1]) return i + 1;
+    }
+    let best = 1, bestDist = Infinity;
+    ranges.forEach((r, i) => {
+      const mid = (r[0] + r[1]) / 2;
+      const dist = Math.abs(v - mid);
+      if (dist < bestDist) { bestDist = dist; best = i + 1; }
+    });
+    return best;
+  }
+  function maleLevelOf(bf) { return fatToLevel(bf, FIGURE_UI.maleRanges); }
+  function boxLeft(level, fix) { return ((level - 1) / FIGURE_UI.columns) * 100 + (fix || 0); }
+
+  /* 身体类型抽屉：按当前体脂率展示对应男性身材（单格 sprite 位移） */
+  function renderPortrait() {
+    const img = $("figMaleImg");
+    if (!img) return;
+    const d = state.data;
+    const lv = maleLevelOf(d.bodyfat);
+    const step = 100 / FIGURE_UI.columns;
+    lazyImgSrc(img, FIGURE_UI.maleImg);
+    img.style.transform = "translateX(-" + ((lv - 1) * step) + "%)";
+    $("figMaleTag").textContent = FIGURE_UI.maleLabels[lv - 1];
+    const bfTxt = d.bodyfat == null ? "--" : fv(d.bodyfat, 1) + "%";
+    $("figMaleRange").textContent = "当前体脂率约 " + bfTxt + "，对应档位 " + FIGURE_UI.maleLabels[lv - 1];
+  }
+
+  /* 体脂率卡片抽屉：男性全档位条形对照（现状橙框 + 目标绿框） */
+  function figureStripHtml() {
+    const d = state.data;
+    const curLv = maleLevelOf(d.bodyfat);
+    const tgtLv = FIGURE_UI.targetLevel;
+    const colW = 100 / FIGURE_UI.columns;
+    const curFix = (FIGURE_UI.levelFix[curLv - 1] || 0);
+    const labels = FIGURE_UI.maleLabels.map(l => "<span>" + l + "</span>").join("");
+    return '<div class="sh-sec"><h4>男性各体脂率档位对照</h4>' +
+      '<div class="strip-wrap">' +
+        '<div class="strip-row">' +
+          '<div class="drawer-strip"><img src="' + FIGURE_UI.maleImg + '" alt="男性全档位身材" loading="lazy" decoding="async"></div>' +
+          '<div class="fig-box cur' + (curLv === tgtLv ? ' same' : '') + '" style="left:' + boxLeft(curLv, curFix) + '%;width:' + colW + '%">' +
+            '<span class="fig-badge">当前</span></div>' +
+          '<div class="fig-box tgt" style="left:' + boxLeft(tgtLv, FIGURE_UI.targetCssFix) + '%;width:' + colW + '%">' +
+            '<span class="fig-badge">目标</span></div>' +
+        "</div>" +
+        '<div class="fig-labels">' + labels + "</div>" +
+      "</div></div>";
+  }
+
+  function renderType(sel) {
+    const d = state.data;
+    if (sel) { state.typeSel = sel; saveTypeSel(sel); }   /* 所选档位本地缓存 */
+    const cur = cellOf(d.bmi, d.bodyfat);
+    const pick = sel || TARGET_CELL;
+    let h = '<div class="tc-axis"><div class="tc-ylab"><span>≥24</span><span>18.5</span><span>&lt;17</span></div><div class="tc-grid">';
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 3; c++) {
+        const isCur = cur && cur.r === r && cur.c === c;
+        const isTgt = pick.r === r && pick.c === c;
+        const isSel = sel && sel.r === r && sel.c === c;
+        h += '<div class="tc-cell' + (isCur ? " cur" : "") + (isTgt ? " tgt" : "") + (isSel ? " sel" : "") +
+          '" data-r="' + r + '" data-c="' + c + '">' + TC_NAME[r][c] + "</div>";
+      }
+    }
+    h += '</div></div><div class="tc-xlab"><span>体脂 &lt;10%</span><span>10–20%</span><span>≥20%</span></div>';
+    $("typeChart").innerHTML = h;
+    $("typeChart").querySelectorAll(".tc-cell").forEach(el => {
+      el.onclick = function () { renderType({ r: +this.dataset.r, c: +this.dataset.c }); };
+    });
+    $("typeGap").innerHTML = gapHtml(pick, d, cur);
+    renderPortrait();
+  }
+
+  function rngTxt(min, max) {
+    if (min == null) return "<" + max;
+    if (max == null) return "≥" + min;
+    return min + "–" + max;
+  }
+  function gapHtml(cell, d, cur) {
+    const row = TC_ROWS[cell.r], col = TC_COLS[cell.c];
+    const name = TC_NAME[cell.r][cell.c];
+    const isCur = cur && cur.r === cell.r && cur.c === cell.c;
+    const tag = (cell.r === TARGET_CELL.r && cell.c === TARGET_CELL.c) ? "（目标类型）" : "";
+    let bmiTxt = "--", bmiGap = "--";
+    if (d.bmi != null) {
+      bmiTxt = fv(d.bmi, 1);
+      if ((row.min == null || d.bmi >= row.min) && (row.max == null || d.bmi < row.max)) bmiGap = "已在区间";
+      else if (row.min != null && d.bmi < row.min) bmiGap = "需增 " + (row.min - d.bmi).toFixed(1);
+      else if (row.max != null && d.bmi >= row.max) bmiGap = "需降 " + (d.bmi - row.max).toFixed(1);
+    }
+    let bfTxt = "--", bfGap = "--";
+    if (d.bodyfat != null) {
+      bfTxt = fv(d.bodyfat, 1) + "%";
+      if ((col.min == null || d.bodyfat >= col.min) && (col.max == null || d.bodyfat < col.max)) bfGap = "已在区间";
+      else if (col.min != null && d.bodyfat < col.min) bfGap = "需增 " + (col.min - d.bodyfat).toFixed(1) + " 个点";
+      else if (col.max != null && d.bodyfat >= col.max) bfGap = "需降 " + (d.bodyfat - col.max).toFixed(1) + " 个点";
+    }
+    let h = '<table class="gap-tb"><tr><th>指标</th><th>当前</th><th>目标</th><th>差距</th></tr>' +
+      "<tr><td>BMI</td><td>" + bmiTxt + "</td><td>" + row.txt + "</td><td>" + bmiGap + "</td></tr>" +
+      "<tr><td>体脂率</td><td>" + bfTxt + "</td><td>" + col.txt + "</td><td>" + bfGap + "</td></tr></table>";
+    if (isCur) h += '<div class="gap-note">当前就在此区间，保持即可。</div>';
+    else if (cell.r === TARGET_CELL.r && cell.c === TARGET_CELL.c && d.bodyfat != null && d.bodyfat > 10) {
+      h += '<div class="gap-note">薄肌型 = 体脂压到 10% 以下、BMI 保持在 18.5–24，还需降 ' +
+        (d.bodyfat - 10).toFixed(1) + " 个百分点。</div>";
+    }
+    return '<div class="gap-title">' + name + tag + "</div>" + h;
+  }
+
+  function copyText(t) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t);
+        return true;
+      }
+    } catch (e) {}
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      return true;
+    } catch (e) { return false; }
+  }
+  let toastTimer = null;
+  /* CL104：BWH 待核实提示条（daily_bwh_records 最新一行；pending/flagged 必显，approved 且已并入则不显） */
+  var _BWH_QC_FIELDS = [["waist", "腰"], ["hip", "臀"], ["chest", "胸"], ["arm_relax", "臂松"],
+    ["arm_flex", "臂紧"], ["thigh", "腿"], ["calf", "小腿"]];
+  var BWH_QC_LATEST = null;
+  function bwhQcValsText(row) {
+    return _BWH_QC_FIELDS.filter(function (f) { return row[f[0]] != null; })
+      .map(function (f) { return f[1] + " " + Number(row[f[0]]).toFixed(1); }).join(" · ");
+  }
+  function bwhQcNoteHtml(isSame) {
+    var row = BWH_QC_LATEST;
+    if (!row || typeof row !== "object") return "";
+    var st = String(row.qc_status || "");
+    var d0 = String(row.date || "");
+    var dtxt = d0.length === 8 ? d0.slice(0, 4) + "-" + d0.slice(4, 6) + "-" + d0.slice(6) : d0;
+    var vals = bwhQcValsText(row);
+    var same = false;
+    try { same = !!(isSame && isSame(row)); } catch (e) {}
+    if (st === "pending")
+      return '<div class="bwhqc pending"><b>⏳ 待核实</b> · ' + dtxt + ' 提交：' + vals + '（AI 复核中，核实前不并入当前数据）</div>';
+    if (st === "flagged" || st === "rejected")
+      return '<div class="bwhqc flagged"><b>' + (st === "rejected" ? "⛔ 已驳回" : "⚠️ 待人工核实") + '</b> · ' + dtxt + ' 提交：' + vals +
+        (row.qc_note ? '（' + row.qc_note + '）' : '') + '</div>';
+    if (st === "approved" && !same)
+      return '<div class="bwhqc approved"><b>✅ 已核实</b> · ' + dtxt + ' 提交：' + vals + '（已复核，待流水线并入当前数据）</div>';
+    return "";
+  }
+  function supaBwhLatest(url, key) {
+    try {
+      if (!url || !key) return null;
+      if (!/^https?:$/.test(location.protocol)) return null;
+      var u = url + "/rest/v1/daily_bwh_records?select=*&order=updated_at.desc&limit=1";
+      var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 3000) : null;
+      return fetch(u, { headers: { apikey: key }, signal: ctrl ? ctrl.signal : undefined }).then(function (r) {
+        if (timer) clearTimeout(timer);
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      }).then(function (rows) {
+        return (Array.isArray(rows) && rows.length) ? rows[0] : null;
+      }).catch(function () { if (timer) clearTimeout(timer); return null; });
+    } catch (e) { return null; }
+  }
+
+  function toast(msg) {
+    const el = $("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 1800);
+  }
+  /* 同类报告：优先跳同目录文件，跳不动就把文件名复制走 */
+  window.openReport = function (file) {
+    let jumped = false;
+    try {
+      window.location.href = file;
+      jumped = true;
+    } catch (e) { jumped = false; }
+    setTimeout(function () {
+      if (!jumped) return;
+      copyText(file);
+      toast("当前环境打不开同级文件，已复制 " + file);
+    }, 600);
+  };
+  window.openType = function () {
+    renderType(state.typeSel);
+    $("typeMask").classList.add("show");
+    applySheetUI();
+    lockBody(true);
+  };
+  window.closeType = function () {
+    $("typeMask").classList.remove("show");
+    lockBody(false);
+  };
+
+  /* ---------- 底部抽屉 ---------- */
+  function bandHtml(m) {
+    const b = m.band;
+    if (!b) return "";
+    const span = b.max - b.min;
+    let segs = "", legend = "";
+    let prev = b.min;
+    b.segs.forEach(s => {
+      const wPct = Math.max(0, (s.at - prev) / span * 100);
+      segs += '<i style="width:' + wPct.toFixed(2) + '%;background:' + s.color + '"></i>';
+      legend += '<span><i style="background:' + s.color + '"></i>' + s.label + "</span>";
+      prev = s.at;
+    });
+    const last = b.segs[b.segs.length - 1];
+    if (prev < b.max) {
+      const wPct = (b.max - prev) / span * 100;
+      segs += '<i style="width:' + wPct.toFixed(2) + '%;background:' + last.color + '"></i>';
+    }
+    let ptr = "";
+    if (m.v != null) {
+      const p = Math.min(98, Math.max(2, (m.v - b.min) / span * 100));
+      ptr = '<span class="ptr" style="left:' + p.toFixed(2) + '%"></span>';
+    }
+    return '<div class="band-wrap">' +
+      '<div class="band-outer"><div class="band">' + segs + "</div>" + ptr + "</div>" +
+      '<div class="band-legend">' + legend + "</div>" +
+      '<div class="band-scale"><span>' + b.min + "</span><span>" + b.max + "</span></div>" +
+      "</div>";
+  }
+
+  /* 抽屉打开时锁定背景滚动，关闭时恢复 */
+  function lockBody(on) { document.body.style.overflow = on ? "hidden" : ""; }
+
+  function openSheet(id) {
+    const m = state.map[id];
+    if (!m) return;
+    state.sheetId = id;
+    const st = m.st(m.v);
+    const valTxt = m.comma ? fvInt(m.v) : fv(m.v, m.dec);
+    const unitTxt = (m.v != null && m.unit) ? '<span class="u">' + m.unit + "</span>" : "";
+    const dl = deltaText(id, m.dec);
+    let deltaLine;
+    if (dl) {
+      const pv = state.prevYmd ? state.prevYmd.slice(4, 6) + "/" + state.prevYmd.slice(6, 8) : "";
+      deltaLine = "相比上次 " + dl + " " + (m.unit || "") + (pv ? " · 上次记录 " + pv : "");
+    } else {
+      deltaLine = "首次记录，暂无跨日对比";
+    }
+    const targetLine = m.targetText ? '<div class="sh-cap" style="margin-top:6px">' + m.targetText(m.v) + "</div>" : "";
+
+    $("sheetBody").innerHTML =
+      '<div class="sh-top">' +
+        "<div><div class=\"sh-val\">" + (m.v == null ? "--" : valTxt) + unitTxt + "</div>" +
+        '<div class="sh-cap">' + m.name + "</div></div>" +
+        '<div class="sh-rate"><div class="rv" style="color:' + stColor(st.l) + '">' + st.t + '</div><div class="sh-cap">评级</div></div>' +
+      "</div>" +
+      targetLine +
+      '<div class="sh-delta">' + deltaLine + "</div>" +
+      bandHtml(m) +
+      (id === "bodyfat" ? figureStripHtml() : "") +
+      '<div class="sh-sec"><h4>分析建议</h4><p>' + m.adv(m.v, st) + "</p></div>" +
+      '<div class="sh-sec"><h4>指标说明</h4><p>' + m.desc + "</p></div>";
+    $("sheetMask").classList.add("show");
+    applySheetUI();
+    lockBody(true);
+  }
+  window.openSheet = openSheet;
+  window.closeSheet = function () {
+    $("sheetMask").classList.remove("show");
+    lockBody(false);
+    state.sheetId = null;
+  };
+  window.openFresh = function () {
+    renderFresh();
+    $("freshMask").classList.add("show");
+    applySheetUI();
+    lockBody(true);
+  };
+  window.closeFresh = function () {
+    $("freshMask").classList.remove("show");
+    lockBody(false);
+  };
+  window.togglePrivacy = function () {
+    state.privacy = !state.privacy;
+    writePrivacy(state.privacy);
+    renderPrivacy();
+    renderPage();
+  };
+
+  /* ===== 围度历史记录 ===== */
+  function histDate(ds) {
+    const m = String(ds).match(/^(\d{4})(\d{2})(\d{2})/);
+    return m ? m[2] + "-" + m[3] : String(ds);
+  }
+  function histVal(rec, k) {
+    if (k === "whr") {
+      const w = parseFloat(rec.waist), h = parseFloat(rec.hip);
+      return isFinite(w) && isFinite(h) && h ? w / h : null;
+    }
+    const v = parseFloat(rec[k]);
+    return isNaN(v) ? null : v;
+  }
+  function histFmt(v, k) {
+    if (v == null) return "--";
+    return k === "whr" ? v.toFixed(2) : v.toFixed(1);
+  }
+  function renderHist() {
+    const rows = BWH_HISTORY.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    const prev3 = rows.slice(1, 4);
+    const defs = [
+      { n: "腰围", k: "waist", t: CONFIG.bwhTarget.waist, m: "waist" },
+      { n: "胸围", k: "chest", t: CONFIG.bwhTarget.chest, m: "chest" },
+      { n: "臀围", k: "hip", t: CONFIG.bwhTarget.hip, m: "hip" },
+      { n: "腰臀比", k: "whr", t: CONFIG.whrIdeal, m: "whr" },
+      { n: "臂围·放松", k: "armRelax", t: CONFIG.bwhTarget.armRelax, m: "armRelax" },
+      { n: "臂围·发力", k: "armFlex", t: CONFIG.bwhTarget.armFlex, m: "armFlex" },
+      { n: "大腿围", k: "thigh", t: CONFIG.bwhTarget.thigh, m: "thigh" },
+      { n: "小腿围", k: "calf", t: CONFIG.bwhTarget.calf, m: "calf" }
+    ];
+    let h = '<div class="hist-scroll"><table class="hist-tb"><thead><tr><th>部位</th><th>当前</th><th>目标</th>';
+    prev3.forEach(r => { h += "<th>" + histDate(r.date) + "</th>"; });
+    h += "</tr></thead><tbody>";
+    defs.forEach(d => {
+      const m = state.map[d.m];
+      let cls = "";
+      let curTxt = "--";
+      if (m && m.v != null) {
+        const l = m.st(m.v).l;
+        cls = l === "ok" ? "ok" : l === "warn" ? "warn" : l === "bad" ? "bad" : "";
+        curTxt = d.k === "whr" ? m.v.toFixed(2) : m.v.toFixed(1);
+      }
+      h += "<tr><th>" + d.n + "</th>" +
+        '<td class="cur ' + cls + '">' + curTxt + "</td>" +
+        '<td class="tgt">' + (d.k === "whr" ? d.t.toFixed(2) : d.t.toFixed(1)) + "</td>";
+      prev3.forEach(r => {
+        const v = histVal(r, d.k);
+        h += '<td class="old">' + histFmt(v, d.k) + "</td>";
+      });
+      h += "</tr>";
+    });
+    h += "</tbody></table></div>";
+    $("histBody").innerHTML = h;
+  }
+  /* ===== CL104：BWH 录入（底部抽屉 → Supabase daily_bwh_records / RPC submit_bwh） ===== */
+  window.openBwhAdd = function () {
+    const t = new Date();
+    $("bafDate").value = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+    ["bafWaist", "bafHip", "bafChest", "bafArmRelax", "bafArmFlex", "bafThigh", "bafCalf"].forEach(function (id) { $(id).value = ""; });
+    $("bwhAddMask").classList.add("show");
+    applySheetUI();
+    lockBody(true);
+  };
+  window.closeBwhAdd = function () {
+    $("bwhAddMask").classList.remove("show");
+    lockBody(false);
+  };
+  function supaBwhSubmit(payload) {
+    const hdr = { "Content-Type": "application/json", apikey: SUPA_CFG.key, Authorization: "Bearer " + SUPA_CFG.key };
+    return fetch(SUPA_CFG.url + "/rest/v1/rpc/submit_bwh", { method: "POST", headers: hdr, body: JSON.stringify(payload) })
+      .then(function (r) {
+        return r.text().then(function (t) {
+          let j = null; try { j = JSON.parse(t); } catch (e) {}
+          if (!r.ok) throw new Error((j && (j.message || j.hint)) || ("HTTP " + r.status));
+          return j;
+        });
+      });
+  }
+  window.submitBwhAdd = function () {
+    const d = String($("bafDate").value || "").replace(/-/g, "");
+    const nv = function (id) { const v = parseFloat($(id).value); return isNaN(v) ? null : +v.toFixed(1); };
+    if (!/^\d{8}$/.test(d)) { toast("请先选择日期"); return; }
+    const rec = { date: d, waist: nv("bafWaist"), hip: nv("bafHip"), chest: nv("bafChest"),
+      armRelax: nv("bafArmRelax"), armFlex: nv("bafArmFlex"), thigh: nv("bafThigh"), calf: nv("bafCalf") };
+    if (rec.waist == null || rec.hip == null || rec.chest == null) { toast("腰围 / 臀围 / 胸围 必填"); return; }
+    const rng = [["腰围", rec.waist, 60, 120], ["臀围", rec.hip, 70, 130], ["胸围", rec.chest, 70, 130],
+      ["臂围松", rec.armRelax, 18, 40], ["臂围紧", rec.armFlex, 20, 45], ["大腿围", rec.thigh, 40, 65], ["小腿围", rec.calf, 25, 50]];
+    for (let i = 0; i < rng.length; i++) {
+      const nm = rng[i][0], v = rng[i][1], lo = rng[i][2], hi = rng[i][3];
+      if (v != null && (v < lo || v > hi)) { toast(nm + " 超出合理范围 " + lo + "–" + hi); return; }
+    }
+    const payload = { p_date: d, p_waist: rec.waist, p_hip: rec.hip, p_chest: rec.chest,
+      p_arm_relax: rec.armRelax, p_arm_flex: rec.armFlex, p_thigh: rec.thigh, p_calf: rec.calf, p_force: false };
+    toast("提交中…");
+    supaBwhSubmit(payload).then(function (res) {
+      if (res && res.code === 409 && res.state === "duplicate_diff") {
+        const ex = res.row || {};
+        const ok = window.confirm("该日期已有不同数据（腰 " + ex.waist + " / 臀 " + ex.hip + " / 胸 " + ex.chest + "），是否覆盖？");
+        if (!ok) { toast("已取消（保留原记录）"); return null; }
+        payload.p_force = true;
+        return supaBwhSubmit(payload);
+      }
+      return res;
+    }).then(function (res) {
+      if (!res) return;
+      if (res.code === 200 && (res.state === "created" || res.state === "updated")) {
+        window.closeBwhAdd();
+        if (res.row) BWH_QC_LATEST = res.row;   /* CL104：提交后立刻显示待核实条 */
+        try { renderPage(); } catch (e) {}
+        const notes = res.notes || [];
+        toast(notes.length ? ("已提交（" + notes.join("；") + "），待 AI 复核") : "已提交，待 AI 复核");
+      } else if (res.code === 200 && res.state === "duplicate_same") {
+        toast("该日期已存在相同数据（未变更）");
+      } else {
+        toast(res.message || "提交失败");
+      }
+    }).catch(function (e) {
+      try { console.warn("BWH 提交失败:", e); } catch (_) {}
+      toast("提交失败：" + (e && e.message ? e.message : e));
+    });
+  };
+
+  window.openHist = function () {
+    renderHist();
+    $("histMask").classList.add("show");
+    applySheetUI();
+    lockBody(true);
+  };
+  window.closeHist = function () {
+    $("histMask").classList.remove("show");
+    lockBody(false);
+  };
+
+  /* ===== 每日总消耗（TDEE）拆解 ===== */
+  function macro(intake, pound) {
+    const protein = pound * 0.8, fat = pound * 0.3;
+    return {
+      protein: protein, fat: fat,
+      fiber: intake / 1000 * 14,
+      carb: Math.max(0, (intake - protein * 4 - fat * 9) / 4)
+    };
+  }
+  function macroCells(m) {
+    const f = v => '<td>' + v.toFixed(1) + ' g</td>';
+    return f(m.protein) + f(m.fat) + f(m.carb) + f(m.fiber);
+  }
+  function renderTdee() {
+    const C = CONFIG;
+    const d = state.data;
+    const box = $("tdeeBody");
+    if (d.weight == null || d.bmr == null) {
+      box.innerHTML = '<div class="td-risk hidden"></div><div class="td-card"><h3>当日活动模式</h3><div style="font-size:12px;color:#86909c">缺少体重数据，暂无法拆解总消耗。</div></div>';
+      return;
+    }
+    const act = C.activityLevels[state.activityMode] || C.activityLevels[C.defaultMode];
+    const bmr = d.bmr;
+    const ex = act.exKcal;
+    const neat = bmr * (act.factor - 1);
+    const tdee = bmr + neat + ex;
+    const intakeHigh = Math.round(tdee - C.deficitLow);
+    const intakeLow = Math.round(tdee - C.deficitHigh);
+    const ffm = d.ffm != null ? d.ffm : 0;
+    const floorKcal = Math.round(C.eaTarget * ffm + ex);
+    const pound = d.weight * 2.2;
+    const macroRec = macro((intakeLow + intakeHigh) / 2, pound);
+    const macroFloor = macro(floorKcal, pound);
+
+    const pBmr = Math.round(bmr / tdee * 100);
+    const pNeat = Math.round(neat / tdee * 100);
+    const pEx = Math.max(0, 100 - pBmr - pNeat);
+    const seg = [["#1f4e8c", bmr], ["#4a90d9", neat], ["#f08c1e", ex]];
+    let acc = 0;
+    const stops = seg.map(pair => {
+      const s = acc / tdee * 100, e = (acc + pair[1]) / tdee * 100;
+      acc += pair[1];
+      return pair[0] + " " + s + "% " + e + "%";
+    });
+    const modes = ACTIVITY_MODES.map(m =>
+      '<option value="' + m[0] + '"' + (m[0] === state.activityMode ? " selected" : "") + ">" + m[1] + "</option>"
+    ).join("");
+    const riskHidden = intakeLow >= floorKcal ? " hidden" : "";
+
+    box.innerHTML =
+      '<div class="td-card"><h3>当日活动模式</h3><select id="activitySel">' + modes + "</select></div>" +
+      '<div class="td-card"><h3>每日总消耗（TDEE）拆解</h3>' +
+        '<div class="split3">' +
+          '<div class="split bmr"><div class="k">基础代谢 BMR</div><div class="v">' + Math.round(bmr) + " kcal</div><div class=\"p\">" + pBmr + "%</div></div>" +
+          '<div class="split neat"><div class="k">非结构消耗 NEAT</div><div class="v">' + Math.round(neat) + " kcal</div><div class=\"p\">" + pNeat + "%</div></div>" +
+          '<div class="split ex"><div class="k">结构消耗 运动</div><div class="v">' + Math.round(ex) + " kcal</div><div class=\"p\">" + pEx + "%</div></div>" +
+        "</div>" +
+        '<div class="donut-row">' +
+          '<div class="donut" style="background:conic-gradient(' + stops.join(",") + ')">' +
+            '<div class="hole"><div class="t">TDEE</div><div class="n">' + Math.round(tdee) + "</div></div>" +
+          "</div>" +
+          '<ul class="td-legend">' +
+            '<li><span class="dot" style="background:#1f4e8c"></span>BMR ' + Math.round(bmr) + " kcal（" + pBmr + "%）</li>" +
+            '<li><span class="dot" style="background:#4a90d9"></span>NEAT ' + Math.round(neat) + " kcal（" + pNeat + "%）</li>" +
+            '<li><span class="dot" style="background:#f08c1e"></span>运动消耗 ' + Math.round(ex) + " kcal（" + pEx + "%）</li>" +
+          "</ul>" +
+        "</div>" +
+      "</div>" +
+      '<div class="td-card"><h3>热量目标（双轨）</h3>' +
+        '<div class="targets">' +
+          '<div class="target-line recommend">' +
+            '<div class="lab">① 减脂推荐摄入（缺口 ' + C.deficitLow + "～" + C.deficitHigh + " kcal）</div>" +
+            '<div class="big blue">' + intakeLow + " ～ " + intakeHigh + " kcal</div>" +
+            '<div class="logic">TDEE ' + Math.round(tdee) + " − 缺口 " + C.deficitLow + "～" + C.deficitHigh + " kcal</div>" +
+          "</div>" +
+          '<div class="target-line floor">' +
+            '<div class="lab">② EA ≥ ' + C.eaTarget + " 安全底线（不可长期低于）</div>" +
+            '<div class="big red">≥ ' + floorKcal + " kcal</div>" +
+            '<div class="logic">= EA ' + C.eaTarget + " × FFM " + ffm.toFixed(1) + " kg + 运动消耗 " + Math.round(ex) + " kcal</div>" +
+          "</div>" +
+        "</div>" +
+        '<div class="td-risk' + riskHidden + '">⚠ 推荐摄入已接近/低于 EA 底线，长期可能抑制合成代谢与恢复，建议提高摄入或降低训练量。</div>' +
+      "</div>" +
+      '<div class="td-card"><h3>今日宏量营养分配</h3>' +
+        '<table class="macro-tb"><thead><tr><th>方案</th><th>蛋白</th><th>脂肪</th><th>碳水</th><th>纤维</th></tr></thead><tbody>' +
+          "<tr><td>减脂方案</td>" + macroCells(macroRec) + "</tr>" +
+          "<tr><td>底线方案</td>" + macroCells(macroFloor) + "</tr>" +
+        "</tbody></table>" +
+      "</div>";
+
+    const sel = $("activitySel");
+    if (sel) {
+      sel.addEventListener("change", function () {
+        state.activityMode = this.value;
+        saveMode();
+        renderTdee();
+      });
+    }
+  }
+  window.openTdee = function () {
+    renderTdee();
+    $("tdeeMask").classList.add("show");
+    applySheetUI();
+    lockBody(true);
+  };
+  window.closeTdee = function () {
+    $("tdeeMask").classList.remove("show");
+    lockBody(false);
+  };
+
+  /* CL100 · Supabase 取数：http(s) 页面优先读 Supabase 最新一行；失败/超时(2.5s) 回退内嵌 INJECT */
+  function supaRowToDaily(row) {
+    if (!row || typeof row !== "object") return null;
+    const out = {};
+    Object.keys(row).forEach(function (k) {
+      if (k === "id" || k === "created_at" || k === "updated_at" || row[k] == null) return;
+      out[k.replace(/_/g, "-")] = row[k];
+    });
+    return out;
+  }
+  function supaFetchDaily() {
+    try {
+      if (typeof SUPA_CFG === "undefined" || !SUPA_CFG || !SUPA_CFG.url || !SUPA_CFG.key) return null;
+      if (!/^https?:$/.test(location.protocol)) return null;
+      const u = SUPA_CFG.url + "/rest/v1/" + SUPA_CFG.table + "?select=*&order=date.desc&limit=1";
+      const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 4000) : null;
+      return fetch(u, { headers: { apikey: SUPA_CFG.key }, signal: ctrl ? ctrl.signal : undefined })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function (rows) {
+          if (timer) clearTimeout(timer);
+          const row = (Array.isArray(rows) && rows.length) ? rows[0] : null;
+          const d = supaRowToDaily(row);
+          return (d && d.date) ? d : null;
+        })
+        .catch(function (e) {
+          if (timer) clearTimeout(timer);
+          try { console.warn("Supabase 取数失败，回退内嵌数据:", e); } catch (_) {}
+          return null;
+        });
+    } catch (e) { return null; }
+  }
+  function bootWithSupa() {
+    const afterData = function (d) {
+      if (d) { CFG.INJECT_DATA = d; if (d.date) CFG.INJECT_DATE = String(d.date); }
+      boot();
+      /* CL104d：BWH 提交状态串行取（不与主取数抢并发）；拿到后重渲补提示条 */
+      const q = (typeof SUPA_CFG !== "undefined" && SUPA_CFG && SUPA_CFG.url) ? supaBwhLatest(SUPA_CFG.url, SUPA_CFG.key) : null;
+      if (q) q.then(function (qc) {
+        if (!qc) return;
+        BWH_QC_LATEST = qc;
+        try { if (state.data) renderPage(); } catch (e) {}
+      });
+    };
+    const p = supaFetchDaily();
+    if (!p) { afterData(null); return; }
+    p.then(afterData);
+  }
+
+  /* ============================================================
+     ⑨ 启动
+     ============================================================ */
+  function boot() {
+    const injected = parseInjected(
+      CFG.INJECT_DATA != null ? CFG.INJECT_DATA
+        : (CFG.INJECT_DAILY_ONE != null ? CFG.INJECT_DAILY_ONE : CFG.INJECT_DAILY_TRACKER)
+    );
+    state.injected = !!injected;
+    state.rec = injected || sampleRecord();
+    state.data = buildData(state.rec);
+    state.privacy = readPrivacy();
+    state.typeSel = readTypeSel();
+    state.fold = loadFold();
+    state.hidden = readHidden();
+    state.sortMode = readSort();
+    state.mobileCols = readCols();
+    state.activityMode = readMode();
+    state.sheetExpanded = readSheetExpand();
+    state.sheetExpandHeight = readSheetHeight();
+
+    state.list = buildMetrics(state.data);
+    state.map = {};
+    state.list.forEach(m => { state.map[m.id] = m; });
+
+    state.bodyType = bodyType(state.data.bmi, state.data.bodyfat);
+    buildDeltas();
+    applySheetUI();
+    renderPrivacy();
+    renderPage();
+    renderFresh();
+
+    const stamp = parseStamp(state.data.updatedAt);
+    $("globalNote").innerHTML =
+      "数据来自 Apple 健康与 AutoSleep 汇总，指标为目标导向的参考口径，不构成医疗建议。" +
+      (stamp.note ? "<br>" + stamp.text + " " + stamp.note : "");
+  }
+
+  /* 跨断点重排：列数变化时重新分行 */
+  let resizeTimer = null, lastCols = 0;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      const c = colCount();
+      if (c !== lastCols) { lastCols = c; renderPage(); } else { applyFold(); }
+    }, 120);
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootWithSupa);
+  } else {
+    bootWithSupa();
+  }
+})();
+</script>
+</body>
+</html>

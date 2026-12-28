@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>code-function</title>
+<style>
+/* ============================================================
+   code-function — original viewer · terminal edition
+   layout: fixed left nav · force-directed arch · icicle files
+   ============================================================ */
+:root{
+  color-scheme: dark;
+  --bg:#080b09; --surface:#0c110d; --surface2:#101711; --line:#1b2a1f;
+  --ink:#d6f7df; --ink2:#7db08c; --ink3:#486450;
+  --accent:#39ff14; --accent-ink:#08130a; --amber:#ffb000; --red:#ff5c5c;
+  --c1:#39ff14; --c2:#22d3ee; --c3:#ffb000; --c4:#a3e635; --c5:#e879f9;
+  --c6:#ff5c5c; --c7:#f472b6; --c8:#ff8c42; --c9:#5b9dff; --c10:#2dd4bf; --c-other:#5c6b60;
+  --mono: ui-monospace,"SFMono-Regular","JetBrains Mono","Cascadia Code",Menlo,Consolas,monospace;
+  --shadow: 0 1px 0 rgba(57,255,20,.04), 0 10px 30px rgba(0,0,0,.5);
+  --grid: rgba(57,255,20,.05);
+}
+:root[data-theme="light"]{
+  color-scheme: light;
+  --bg:#f4f2ea; --surface:#fffef9; --surface2:#ece9dd; --line:#d7d3c2;
+  --ink:#12160e; --ink2:#4c5540; --ink3:#8a927c;
+  --accent:#0a7d1f; --accent-ink:#f4f2ea; --amber:#a4600a; --red:#c02626;
+  --c1:#0a7d1f; --c2:#0e7490; --c3:#a4600a; --c4:#4d7c0f; --c5:#a21caf;
+  --c6:#c02626; --c7:#be185d; --c8:#c2410c; --c9:#1d4ed8; --c10:#0f766e; --c-other:#9aa093;
+  --shadow: 0 1px 0 rgba(0,0,0,.03), 0 8px 24px rgba(30,30,20,.08);
+  --grid: rgba(10,125,31,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--mono);font-size:13px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  display:grid;grid-template-columns:238px minmax(0,1fr);min-height:100vh}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+::selection{background:var(--accent);color:var(--accent-ink)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- sidebar ---------- */
+aside{position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid var(--line);background:var(--surface);
+  display:flex;flex-direction:column;padding:16px 14px 18px;gap:16px}
+.brand{font-size:15px;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+.brand .cur{color:var(--accent);animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.brand .sub{display:block;font-size:9.5px;font-weight:400;color:var(--ink3);letter-spacing:.12em;text-transform:uppercase;margin-top:4px}
+nav{display:flex;flex-direction:column;gap:1px}
+nav button{display:flex;align-items:center;gap:9px;text-align:left;padding:8px 10px;border-radius:6px;color:var(--ink2);font-size:12px;border-left:2px solid transparent}
+nav button:hover{background:var(--surface2);color:var(--ink)}
+nav button[aria-selected="true"]{background:var(--surface2);color:var(--accent);border-left-color:var(--accent)}
+nav button .idx{color:var(--ink3);font-size:10px}
+nav button[aria-selected="true"] .idx{color:var(--accent)}
+.statlist{border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);padding:12px 2px;display:flex;flex-direction:column;gap:9px}
+.statlist .row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.statlist .v{font-size:16px;font-weight:700;color:var(--ink)}
+.statlist .l{font-size:9.5px;color:var(--ink3);text-align:right}
+.sideblock h4{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin-bottom:6px}
+.sideblock select{width:100%;background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-family:var(--mono);font-size:11.5px}
+.sidefoot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.theme-btn{width:100%;text-align:center;font-size:11px;border:1px solid var(--line);border-radius:6px;padding:7px;color:var(--ink2);background:var(--surface2)}
+.theme-btn:hover{border-color:var(--accent);color:var(--accent)}
+.sidefoot .meta{font-size:9.5px;color:var(--ink3);word-break:break-all;line-height:1.5}
+
+/* ---------- main ---------- */
+main{min-width:0;padding:22px 28px 70px;position:relative}
+.crt{position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;opacity:.6}
+.view{position:relative;z-index:1;display:none}
+.view.on{display:block;animation:in .18s ease}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.vhead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.vhead h2{font-size:15px;font-weight:700;color:var(--ink)}
+.vhead h2::before{content:"// ";color:var(--accent)}
+.vhead .sub{font-size:11px;color:var(--ink3)}
+
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.toolbar input[type=search]{font-family:var(--mono);font-size:12px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 11px;min-width:240px;flex:1;max-width:420px}
+.toolbar input:focus{outline:none;border-color:var(--accent)}
+.pill{font-size:10.5px;color:var(--ink2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--surface)}
+.hint{flex-basis:100%;font-size:10px;color:var(--ink3)}
+
+/* features */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:13px;align-items:start}
+.fcard{background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow)}
+.fcard:hover{border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.fcard .head{display:flex;align-items:baseline;gap:9px;width:100%;text-align:left;padding:12px 14px;cursor:pointer}
+.fcard .head:hover{background:var(--surface2);border-radius:8px 8px 0 0}
+.fcard .caret{flex:none;color:var(--ink3);font-size:10px;transition:transform .15s}
+.fcard.expanded .caret{transform:rotate(90deg)}
+.fcard .head .hname{font-size:13.5px;font-weight:700;color:var(--ink)}
+.fcard .head .hcount{margin-left:auto;flex:none;font-size:9.5px;color:var(--ink3);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.fcard .body{display:none;padding:0 14px 15px}
+.fcard.expanded .body{display:block}
+.fcard .dom{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+.fcard .desc{font-size:12px;color:var(--ink2);margin-bottom:11px}
+.fcard .head .dom{margin:0}
+.frow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:5px 0;border-top:1px dashed var(--line)}
+.frow:first-of-type{border-top:none}
+.layer{font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;padding:1px 7px;border-radius:999px;border:1px solid var(--bc,var(--ink3));color:var(--bc,var(--ink3));white-space:nowrap}
+.frow .loc{font-size:11.5px;color:var(--ink);overflow-wrap:anywhere}
+.frow .loc .ln{color:var(--accent)}
+.frow .note{color:var(--ink3)}
+.frow a.filelink{color:inherit;text-decoration:none;border-bottom:1px dashed var(--line)}
+.frow a.filelink:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.goto{font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);border:1px solid var(--line);border-radius:999px;padding:1px 7px;white-space:nowrap}
+.goto:hover{color:var(--accent);border-color:var(--accent)}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:9px}
+.tags span{font-size:10px;color:var(--ink3);background:var(--surface2);border-radius:4px;padding:1px 7px}
+.empty{color:var(--ink3);font-size:12px;padding:22px 0}
+
+/* architecture — force graph */
+.archgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:stretch}
+@media (max-width:1100px){.archgrid{grid-template-columns:1fr}}
+.graphbox{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden;height:clamp(520px,calc(100vh - 190px),900px)}
+#graph{position:absolute;inset:0;cursor:grab}
+#graph.dragging{cursor:grabbing}
+#graph svg{position:absolute;inset:0;width:100%;height:100%}
+#graph svg line{stroke:var(--line);stroke-width:1.2;transition:stroke .15s,opacity .15s}
+#graph.hot svg line{opacity:.12}
+#graph.hot svg line.in{stroke:var(--c1);opacity:.95;stroke-width:1.8}
+#graph.hot svg line.out{stroke:var(--c8);opacity:.95;stroke-width:1.8}
+.node{position:absolute;transform:translate(-50%,-50%);cursor:grab;user-select:none;z-index:2}
+.node .dot{width:12px;height:12px;border-radius:50%;background:var(--kc,var(--c-other));margin:0 auto;box-shadow:0 0 0 3px color-mix(in srgb,var(--kc) 22%,transparent)}
+.node .cap{display:block;text-align:center;font-size:11px;font-weight:700;color:var(--ink);white-space:nowrap;margin-top:5px;text-shadow:0 1px 3px var(--bg),0 0 6px var(--bg)}
+.node .cm{display:block;text-align:center;font-size:9px;color:var(--ink3);white-space:nowrap}
+.node.sel .dot{box-shadow:0 0 0 3px var(--accent),0 0 14px var(--accent)}
+.node.hot .dot{box-shadow:0 0 0 4px var(--kc),0 0 16px var(--kc)}
+#graph.hot .node.dim{opacity:.22}
+.archpanel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:15px 16px;box-shadow:var(--shadow);overflow-y:auto;max-height:clamp(520px,calc(100vh - 190px),900px);position:sticky;top:16px}
+.archpanel h3{font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.archpanel .badges{display:flex;gap:6px;margin:8px 0 10px;flex-wrap:wrap}
+.badge{font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink2)}
+.badge.kind{border-color:var(--kc);color:var(--kc)}
+.archpanel p.purpose{font-size:12px;color:var(--ink2)}
+.pstats{display:flex;margin:12px 0;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.pstats div{flex:1;padding:7px 9px;border-left:1px solid var(--line)}
+.pstats div:first-child{border-left:none}
+.pstats .v{font-size:14px;font-weight:700}
+.pstats .l{font-size:9px;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em}
+.archpanel h4{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin:14px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips button{font-size:11px;padding:2px 9px;border:1px solid var(--line);border-radius:999px;color:var(--ink2);background:var(--surface2)}
+.chips button:hover{border-color:var(--c1);color:var(--c1)}
+.chips.out button:hover{border-color:var(--c8);color:var(--c8)}
+.areas{list-style:none}
+.areas li{font-size:11.5px;color:var(--ink2);padding:4px 0 4px 11px;border-left:2px solid var(--line);margin-bottom:4px}
+.areas li b{color:var(--ink)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;padding:9px 14px;border-top:1px solid var(--line);font-size:10.5px;color:var(--ink2);position:absolute;left:0;right:0;bottom:0;background:var(--surface)}
+.legend .li{display:inline-flex;align-items:center;gap:5px}
+.sw{width:11px;height:11px;border-radius:3px;display:inline-block}
+.sw.line{height:2px;width:14px}
+
+/* files — icicle */
+.tmbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.tmbar select{font-family:var(--mono);font-size:12px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 9px;max-width:300px}
+.crumbs{display:flex;align-items:center;gap:2px;flex-wrap:wrap;font-size:11.5px}
+.crumbs button{color:var(--accent);padding:2px 4px;border-radius:4px}
+.crumbs button:hover{background:var(--surface2)}
+.crumbs .here{color:var(--ink);font-weight:700;padding:2px 4px}
+.typel{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto;font-size:10.5px;color:var(--ink2)}
+.typel .li{display:inline-flex;align-items:center;gap:5px}
+#icicle{position:relative;width:100%;height:clamp(460px,calc(100vh - 250px),820px);background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:auto;box-shadow:var(--shadow)}
+.icell{position:absolute;overflow:hidden;border:1px solid var(--bg)}
+.icell.file{cursor:pointer}
+.icell.file:hover{outline:2px solid var(--accent);outline-offset:-2px;z-index:3}
+.icell.dir{background:var(--surface2)!important;cursor:pointer}
+.icell.dir:hover{outline:2px solid var(--ink3);outline-offset:-2px}
+.icell .lab{position:absolute;top:1px;left:4px;right:4px;font-size:10px;line-height:1.35;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;text-shadow:0 1px 2px var(--bg)}
+.tmfoot{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px;font-size:11px;color:var(--ink2)}
+.tmfoot .kv b{color:var(--ink)}
+
+/* facets */
+.fgrid2{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+.fgrid2.cols2{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+@media (max-width:1100px){.fgrid2.cols2{grid-template-columns:1fr}}
+.fcard2{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:15px 17px 17px;box-shadow:var(--shadow)}
+.fcard2>h3{font-size:12.5px;font-weight:700;margin-bottom:2px}
+.fcard2>.sub{font-size:11.5px;color:var(--ink2);margin-bottom:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.tile .v{font-size:24px;font-weight:700;color:var(--accent)}
+.tile .l{font-size:11px;color:var(--ink2)}
+.tile .s{font-size:9.5px;color:var(--ink3)}
+.clegend{display:flex;gap:13px;flex-wrap:wrap;font-size:11px;color:var(--ink2);margin-bottom:10px}
+.sortbar{display:flex;gap:4px;margin-bottom:10px}
+.sortbar button{font-size:10px;text-transform:uppercase;letter-spacing:.05em;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--ink3)}
+.sortbar button.on{border-color:var(--accent);color:var(--accent)}
+.bar{display:grid;grid-template-columns:170px minmax(0,1fr) minmax(80px,auto);gap:12px;align-items:center;padding:5px 0;border-top:1px dashed var(--line)}
+.bar:first-child{border-top:none}
+.bar:hover{background:var(--surface2)}
+.bar .bn{font-size:11.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .track{display:flex;gap:2px;height:12px}
+.bar .track div{border-radius:2px;min-width:3px}
+.bar .vals{font-size:10.5px;color:var(--ink2);text-align:right}
+.bar .vals b{color:var(--ink)}
+.gcols{columns:3 280px;column-gap:13px}
+.grp{break-inside:avoid;background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-bottom:13px}
+.grp.accent{border-left:3px solid var(--accent)}
+.grp h4{font-size:10.5px;font-weight:700;display:flex;justify-content:space-between;margin-bottom:8px}
+.grp h4 .cnt{color:var(--ink3);font-weight:400}
+.gchips{display:flex;flex-wrap:wrap;gap:4px}
+.gchips span{font-size:10px;color:var(--ink2);background:var(--surface);border-radius:4px;padding:2px 7px}
+.rtree details{margin-left:13px}
+.rtree>details{margin-left:0}
+.rtree summary{font-size:11.5px;cursor:pointer;padding:2px 0;list-style:none;display:flex;align-items:center;gap:6px}
+.rtree summary::before{content:">";color:var(--ink3);font-size:9px}
+.rtree details[open]>summary::before{content:"v"}
+.rtree .leaf{display:flex;align-items:center;gap:7px;padding:2px 0 2px 14px;margin-left:13px}
+.rtree>.leaf{margin-left:0;padding-left:0}
+.rtree .leaf .p{font-size:11.5px;color:var(--ink2)}
+.rt-badge{font-size:8.5px;letter-spacing:.06em;padding:1px 6px;border-radius:999px;border:1px solid var(--bc,var(--ink3));color:var(--bc,var(--ink3));text-transform:uppercase}
+.loclist{list-style:none}
+.loclist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:6px 0;border-top:1px dashed var(--line)}
+.loclist li:first-child{border-top:none}
+.loclist .jn{font-size:11.5px;font-weight:600;overflow-wrap:anywhere}
+.loclist .jm{font-size:10px;color:var(--ink3);white-space:nowrap}
+.loclist .jbar{grid-column:1/-1;height:4px;border-radius:2px;background:var(--surface2);overflow:hidden}
+.loclist .jbar div{height:100%;background:var(--accent);border-radius:2px}
+.loclist li.muted .jn{color:var(--ink3);font-weight:400}
+.subhead{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin:15px 0 6px}
+
+#tip{position:fixed;z-index:80;display:none;max-width:400px;background:var(--ink);color:var(--bg);font-size:11px;line-height:1.5;padding:7px 10px;border-radius:6px;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.4);overflow-wrap:anywhere}
+footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:26px;padding:16px 0 30px;font-size:10.5px;color:var(--ink3);max-width:1000px}
+@media (max-width:900px){body{grid-template-columns:1fr}aside{position:static;height:auto}}
+</style>
+</head>
+<body>
+<div class="crt"></div>
+
+<aside>
+  <div class="brand" id="brand"></div>
+  <nav id="nav" role="tablist"></nav>
+  <div class="statlist" id="statlist"></div>
+  <div class="sideblock">
+    <h4>open with</h4>
+    <select id="editorPick" title="点击代码行时用哪个编辑器打开">
+      <option value="vscode">VS Code</option>
+      <option value="cursor">Cursor</option>
+      <option value="windsurf">Windsurf</option>
+      <option value="trae">Trae</option>
+      <option value="idea">JetBrains</option>
+      <option value="sublime">Sublime Text</option>
+      <option value="system">系统默认</option>
+    </select>
+  </div>
+  <div class="sidefoot">
+    <button class="theme-btn" id="themeBtn">theme: terminal</button>
+    <div class="meta" id="sideMeta"></div>
+  </div>
+</aside>
+
+<main>
+  <section class="view" id="v-features">
+    <div class="vhead">
+      <h2>功能地图 — 功能点 → 代码</h2>
+      <div class="sub">点卡片里的任意代码行，用所选编辑器直接打开对应文件与行号</div>
+    </div>
+    <div class="toolbar">
+      <input id="featSearch" type="search" placeholder="grep 功能点 / 标签 / 文件路径…" autocomplete="off">
+      <button class="pill" id="expandAll">展开全部</button>
+      <button class="pill" id="collapseAll">折叠全部</button>
+      <span class="pill" id="featCount"></span>
+      <span class="hint" id="featHint"></span>
+    </div>
+    <div class="fgrid" id="fgrid"></div>
+    <div class="empty" id="featEmpty" style="display:none">没有匹配的功能点。</div>
+  </section>
+
+  <section class="view" id="v-arch">
+    <div class="vhead">
+      <h2>模块依赖图 — 力导向</h2>
+      <div class="sub">拖动节点可重排 · 悬停看 imports（绿）/ imported-by（橙）· 点击查看模块详情</div>
+    </div>
+    <div class="archgrid">
+      <div class="graphbox">
+        <div id="graph"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <aside class="archpanel" id="panel"></aside>
+    </div>
+  </section>
+
+  <section class="view" id="v-files">
+    <div class="vhead">
+      <h2>文件浏览器 — 冰柱图</h2>
+      <div class="sub">横向宽度=代码行数，行=目录深度 · 点目录下钻 · 面包屑返回</div>
+    </div>
+    <div class="tmbar">
+      <select id="modSelect"></select>
+      <div class="crumbs" id="crumbs"></div>
+      <div class="typel" id="typel"></div>
+    </div>
+    <div id="icicle"></div>
+    <div class="tmfoot" id="tmfoot"></div>
+  </section>
+
+  <div id="facetViews"></div>
+  <footer id="footNote"></footer>
+</main>
+
+<div id="tip"></div>
+
+<script>
+const DATA = {"schema":"codefunction/embed@1","title":"http-server.cli","subtitle":"本地静态预览 + 服务注册与页面入口 · 零依赖 Python CLI（hs）","generated":"2026-12-28","commit":"1fa1eb6","commitDate":"2026-12-25","branch":"main","repoRoot":"/Users/jadenli/CodeSpace/http-server.cli","scan":{"totals":{"files":173,"loc":55306},"languages":[{"ext":".py","lang":"Python","files":50,"loc":20506},{"ext":".md","lang":"Markdown","files":99,"loc":18533},{"ext":".html","lang":"HTML","files":14,"loc":13964},{"ext":".yaml","lang":"YAML","files":1,"loc":1330},{"ext":".sh","lang":"Shell","files":3,"loc":635},{"ext":".json","lang":"JSON","files":4,"loc":200},{"ext":".yml","lang":"YAML","files":1,"loc":75},{"ext":".toml","lang":"TOML","files":1,"loc":63}],"stacks":["python"],"modules":[{"id":"root","path":"(root)","kind":"manifest","loc":5492,"files":11,"deps":[],"dependedBy":[],"tree":{"n":"(root)","v":5492,"f":11,"c":[{"n":"AGENTS.md","v":34,"e":".md"},{"n":"CHANGELOG.md","v":425,"e":".md"},{"n":"README.md","v":263,"e":".md"},{"n":"README.zh.md","v":263,"e":".md"},{"n":"TODO-handoff.md","v":8,"e":".md"},{"n":"features.md","v":180,"e":".md"},{"n":"http-server.cli.spec.yaml","v":1330,"e":".yaml"},{"n":"index.html","v":670,"e":".html"},{"n":"index.zh.html","v":670,"e":".html"},{"n":"pyproject.toml","v":63,"e":".toml"},{"n":"review-log.md","v":1586,"e":".md"}]}},{"id":"src","path":"src/http_server_cli","kind":"cli","loc":11040,"files":21,"deps":[],"dependedBy":[],"tree":{"n":"http_server_cli","v":11040,"f":21,"c":[{"n":"__init__.py","v":29,"e":".py"},{"n":"__main__.py","v":8,"e":".py"},{"n":"bookmark.py","v":178,"e":".py"},{"n":"cli.py","v":2456,"e":".py"},{"n":"config.py","v":97,"e":".py"},{"n":"dashboard.en.html","v":820,"e":".html"},{"n":"dashboard.html","v":820,"e":".html"},{"n":"dashboard.py","v":829,"e":".py"},{"n":"dashboard.v2.en.html","v":904,"e":".html"},{"n":"dashboard.v2.html","v":904,"e":".html"},{"n":"handler.py","v":261,"e":".py"},{"n":"history.py","v":88,"e":".py"},{"n":"logtail.py","v":271,"e":".py"},{"n":"mcp.py","v":665,"e":".py"},{"n":"registry.py","v":245,"e":".py"},{"n":"registry_managed.py","v":97,"e":".py"},{"n":"runner.py","v":51,"e":".py"},{"n":"server.py","v":1216,"e":".py"},{"n":"services.py","v":353,"e":".py"},{"n":"svc_state.py","v":200,"e":".py"},{"n":"utils.py","v":548,"e":".py"}]}},{"id":"tests","path":"tests","kind":"test","loc":9982,"files":26,"deps":[],"dependedBy":[],"tree":{"n":"tests","v":9982,"f":26,"c":[{"n":"__init__.py","v":0,"e":".py"},{"n":"conftest.py","v":102,"e":".py"},{"n":"test_bookmark.py","v":322,"e":".py"},{"n":"test_cl005_hardening.py","v":675,"e":".py"},{"n":"test_cl006_status_registry.py","v":516,"e":".py"},{"n":"test_cl007_argsurface.py","v":224,"e":".py"},{"n":"test_cl008_web_domain_guard.py","v":329,"e":".py"},{"n":"test_cl019_shell_selfheal.py","v":475,"e":".py"},{"n":"test_cli.py","v":1087,"e":".py"},{"n":"test_config.py","v":124,"e":".py"},{"n":"test_dashboard.py","v":1039,"e":".py"},{"n":"test_handler.py","v":335,"e":".py"},{"n":"test_help_format.py","v":133,"e":".py"},{"n":"test_history.py","v":320,"e":".py"},{"n":"test_index_sync.py","v":191,"e":".py"},{"n":"test_mcp.py","v":316,"e":".py"},{"n":"test_packaging_metadata.py","v":63,"e":".py"},{"n":"test_port_flag.py","v":424,"e":".py"},{"n":"test_port_probe.py","v":410,"e":".py"},{"n":"test_prompt.py","v":102,"e":".py"},{"n":"test_registry.py","v":289,"e":".py"},{"n":"test_registry_managed.py","v":108,"e":".py"},{"n":"test_server.py","v":832,"e":".py"},{"n":"test_svc_state.py","v":308,"e":".py"},{"n":"test_utils.py","v":336,"e":".py"},{"n":"test_web.py","v":922,"e":".py"}]}},{"id":"scripts","path":"scripts","kind":"verify","loc":3567,"files":10,"deps":[],"dependedBy":[],"tree":{"n":"scripts","v":3567,"f":10,"c":[{"n":"cl005-verify.py","v":882,"e":".py"},{"n":"cl006-verify.py","v":193,"e":".py"},{"n":"cl007-verify.py","v":172,"e":".py"},{"n":"cl019-verify.py","v":373,"e":".py"},{"n":"hs-mcp-demo.py","v":411,"e":".py"},{"n":"port-flag-verify.py","v":371,"e":".py"},{"n":"port-residual-verify.py","v":530,"e":".py"},{"n":"release-local.sh","v":208,"e":".sh"},{"n":"release-pypi.sh","v":275,"e":".sh"},{"n":"review-dispatch.sh","v":152,"e":".sh"}]}},{"id":"skills","path":"skills","kind":"guidance","loc":475,"files":7,"deps":[],"dependedBy":[],"tree":{"n":"skills","v":475,"f":7,"c":[{"n":"README.md","v":27,"e":".md"},{"n":"ai-interchange","v":69,"f":1,"c":[{"n":"SKILL.md","v":69,"e":".md"}]},{"n":"hs-bookmark","v":58,"f":1,"c":[{"n":"SKILL.md","v":58,"e":".md"}]},{"n":"hs-cli","v":111,"f":1,"c":[{"n":"SKILL.md","v":111,"e":".md"}]},{"n":"hs-dashboard","v":53,"f":1,"c":[{"n":"SKILL.md","v":53,"e":".md"}]},{"n":"hs-mcp","v":78,"f":1,"c":[{"n":"SKILL.md","v":78,"e":".md"}]},{"n":"hs-web","v":79,"f":1,"c":[{"n":"SKILL.md","v":79,"e":".md"}]}]}},{"id":"documents","path":"documents","kind":"docs","loc":15299,"files":85,"deps":[],"dependedBy":[],"tree":{"n":"documents","v":15299,"f":85,"c":[{"n":"README.md","v":39,"e":".md"},{"n":"archive","v":764,"f":3,"c":[{"n":"root-20260908","v":764,"f":3,"c":[{"n":"github-ci-issues-v1.0-20260704.md","v":241,"e":".md"},{"n":"pypi-release-checklist-v1.0-20260623.md","v":196,"e":".md"},{"n":"pypi-release-steps-v1.0-20260624.md","v":327,"e":".md"}]}]},{"n":"bookmark-feature-design-v1.1-20250715.md","v":458,"e":".md"},{"n":"bookmark-multi-page-design-v1.1-20260819.md","v":176,"e":".md"},{"n":"cli-json-output-design-v1.1-20260819.md","v":135,"e":".md"},{"n":"github-ci-cd-design-v1.1-20260701.md","v":236,"e":".md"},{"n":"github-corner-link-design-v1.0-20260706.md","v":97,"e":".md"},{"n":"handoff","v":517,"f":7,"c":[{"n":"20261206-to-www.jaden.tech-ops-session-receipt.md","v":85,"e":".md"},{"n":"20261209-to-script-miner-hs-web-dedupe-receipt.md","v":51,"e":".md"},{"n":"20261212-to-script-miner-cl019-shell-selfheal-receipt.md","v":64,"e":".md"},{"n":"20261221-hs-history-cmd-field-receipt.md","v":121,"e":".md"},{"n":"handoff-http-server.cli-ops.md","v":72,"e":".md"},{"n":"handoff-http-server.cli-review.md","v":64,"e":".md"},{"n":"kb-onboarding-receipt-20261214.md","v":60,"e":".md"}]},{"n":"hs-ai-integration-design-v1.0-20260825.md","v":144,"e":".md"},{"n":"hs-cli-design-v1.0-20260624.md","v":622,"e":".md"},{"n":"hs-dashboard-design-v2.0-20260629.md","v":97,"e":".md"},{"n":"hs-mcp-design-v1.0-20260624.md","v":448,"e":".md"},{"n":"http-server-cl005-hardening-design-v1.0-20260923.md","v":293,"e":".md"},{"n":"http-server-cl005-hardening-design-v1.1-20260923.md","v":355,"e":".md"},{"n":"http-server-cl005-hardening-design-v1.2-20260923.md","v":548,"e":".md"},{"n":"http-server-cl006-registry-stale-design-v1.0-20261013.md","v":90,"e":".md"},{"n":"http-server-cl007-argsurface-hardening-design-v1.0-20261013.md","v":106,"e":".md"},{"n":"http-server-cl008-web-domain-guard-design-v1.0-20261015.md","v":86,"e":".md"},{"n":"http-server-cl009-svc-state-injection-design-v1.0.md","v":145,"e":".md"},{"n":"http-server-cl014-web-dedupe-design-v1.0-20261209.md","v":90,"e":".md"},{"n":"http-server-cl019-daemon-shell-selfheal-design-v1.0-20261212.md","v":129,"e":".md"},{"n":"http-server-cl020-dashboard-tabs-design-v1.0.md","v":84,"e":".md"},{"n":"http-server-cl022-dashboard-ux-design-v1.0.md","v":51,"e":".md"},{"n":"http-server-cl023-dashboard-enter-h1-design-v1.0.md","v":38,"e":".md"},{"n":"http-server-cl024-dashboard-v2-single-table-design-v1.0.md","v":114,"e":".md"},{"n":"http-server-index-redesign-v1.0-20260825.md","v":155,"e":".md"},{"n":"http-server-port-flag-design-v1.1-20260922.md","v":415,"e":".md"},{"n":"http-server-port-residual-design-v1.0-20260922.md","v":242,"e":".md"},{"n":"http-server-port-residual-design-v1.1-20260922.md","v":304,"e":".md"},{"n":"http-server-port-residual-design-v1.2-20260922.md","v":325,"e":".md"},{"n":"http-server-port-residual-design-v1.3-20260922.md","v":335,"e":".md"},{"n":"http-server-port-residual-design-v1.4-20260922.md","v":419,"e":".md"},{"n":"light-dark-theme-design-v1.0-20260706.md","v":153,"e":".md"},{"n":"perf-hot-path-optimization-design-v1.1-20260722.md","v":298,"e":".md"},{"n":"ports-detect-design-v1.1-20250716.md","v":334,"e":".md"},{"n":"references","v":556,"f":2,"c":[{"n":"english-sentences.md","v":309,"e":".md"},{"n":"knowledge.md","v":247,"e":".md"}]},{"n":"review","v":5180,"f":38,"c":[{"n":"html-gen-optimize-suggestions-20260825.md","v":66,"e":".md"},{"n":"http-server-cli-ai-integration-audit-v1.0-20260825.md","v":131,"e":".md"},{"n":"http-server-cli-ai-integration-audit-v1.1-20260826.md","v":65,"e":".md"},{"n":"http-server-cli-ai-interchange-settle-audit-v1.0-20260826.md","v":87,"e":".md"},{"n":"http-server-cli-cl002-sec023-1-domain-validation-rereview-v1.1-20260827.md","v":57,"e":".md"},{"n":"http-server-cli-cl002-web-domain-promo-audit-v1.0-20260827.md","v":73,"e":".md"},{"n":"http-server-cli-cl003-audit-v1.0-20260922.md","v":205,"e":".md"},{"n":"http-server-cli-cl003-design-rereview-v1.1-20260922.md","v":126,"e":".md"},{"n":"http-server-cli-cl003-design-review-v1.0-20260922.md","v":145,"e":".md"},{"n":"http-server-cli-cl003-ops-verify-v1.0-20260922.md","v":76,"e":".md"},{"n":"http-server-cli-cl004-audit-v1.0-20260922.md","v":213,"e":".md"},{"n":"http-server-cli-cl004-design-rereview-v1.0-20260922-round2.md","v":130,"e":".md"},{"n":"http-server-cli-cl004-design-rereview-v1.0-20260922-round3.md","v":159,"e":".md"},{"n":"http-server-cli-cl004-design-rereview-v1.0-20260922-round4.md","v":136,"e":".md"},{"n":"http-server-cli-cl004-design-rereview-v1.0-20260922.md","v":137,"e":".md"},{"n":"http-server-cli-cl004-design-review-v1.0-20260922.md","v":208,"e":".md"},{"n":"http-server-cli-cl004-ops-verify-v1.0-20260922.md","v":72,"e":".md"},{"n":"http-server-cli-cl005-audit-v1.0-20260923.md","v":164,"e":".md"},{"n":"http-server-cli-cl005-audit-v1.1-20260923.md","v":125,"e":".md"},{"n":"http-server-cli-cl005-design-rereview-v1.0-20260923.md","v":270,"e":".md"},{"n":"http-server-cli-cl005-design-rereview2-v1.0-20260923.md","v":286,"e":".md"},{"n":"http-server-cli-cl005-design-review-v1.0-20260923.md","v":299,"e":".md"},{"n":"http-server-cli-cl008-audit-v1.0-20261015.md","v":158,"e":".md"},{"n":"http-server-cli-cl008-audit-v1.1-20261015.md","v":103,"e":".md"},{"n":"http-server-cli-cl009-audit-r2-v1.0-20261129.md","v":164,"e":".md"},{"n":"http-server-cli-cl009-audit-v1.0-20261128.md","v":202,"e":".md"},{"n":"http-server-cli-cl011-audit-v1.0-20261129.md","v":246,"e":".md"},{"n":"http-server-cli-cl012-audit-v1.0-20261129.md","v":185,"e":".md"},{"n":"http-server-cli-cl021-audit-v1.0-20261221.md","v":122,"e":".md"},{"n":"http-server-cli-docs-consolidation-audit-v1.0-20260908.md","v":78,"e":".md"},{"n":"http-server-cli-docs-sync-audit-v1.0-20260824.md","v":92,"e":".md"},{"n":"http-server-cli-index-dualpage-implementation-review-v1.0-20260825.md","v":83,"e":".md"},{"n":"http-server-cli-index-page-index-audit-v1.0-20260825.md","v":93,"e":".md"},{"n":"http-server-cli-rename-fix-rereview-v1.1-20260823.md","v":72,"e":".md"},{"n":"http-server-cli-rename-implementation-review-v1.0-20260823.md","v":123,"e":".md"},{"n":"http-server-cli-spec-capabilities-review-v1.0-20260825.md","v":89,"e":".md"},{"n":"http-server-cli-spec-yaml-fix-audit-v1.0-20260823.md","v":72,"e":".md"},{"n":"http-server-cli-web-registration-audit-v1.0-20260827.md","v":68,"e":".md"}]},{"n":"test-design-spec-v1.2-20260702.md","v":447,"e":".md"},{"n":"url-flag-design-v2.0-20250715.md","v":274,"e":".md"}]}},{"id":"web","path":"web","kind":"site","loc":9376,"files":12,"deps":[],"dependedBy":[],"tree":{"n":"web","v":9376,"f":12,"c":[{"n":"knowledge","v":9376,"f":12,"c":[{"n":"data","v":74,"f":2,"c":[{"n":"groups.json","v":7,"e":".json"},{"n":"kb-data.json","v":67,"e":".json"}]},{"n":"index.html","v":1182,"e":".html"},{"n":"manifest.json","v":51,"e":".json"},{"n":"pages","v":7994,"f":7,"c":[{"n":"agents.html","v":879,"e":".html"},{"n":"features.html","v":1012,"e":".html"},{"n":"hs-cli-design.html","v":1505,"e":".html"},{"n":"http-server-cl019-daemon-shell-selfheal-design.html","v":1043,"e":".html"},{"n":"http-server-cl024-dashboard-v2-single-table-design.html","v":1019,"e":".html"},{"n":"readme-zh.html","v":1268,"e":".html"},{"n":"readme.html","v":1268,"e":".html"}]},{"n":"taxonomy.json","v":75,"e":".json"}]}]}}],"edges":[{"from":"tests","to":"src"},{"from":"scripts","to":"src"},{"from":"skills","to":"src"},{"from":"web","to":"documents"},{"from":"root","to":"src"}]},"meta":{"modules":{"root":{"purpose":"仓库根级定位与契约：AGENTS.md 三档纪律、features.md 功能清单、http-server.cli.spec.yaml OpenSpec、双语 README 与评审台账。","keyAreas":["AGENTS.md — 三档纪律","features.md — 功能清单","http-server.cli.spec.yaml — 功能契约事实源","review-log.md — append-only 评审台账"]},"src":{"purpose":"核心 Python 包 http_server_cli：零依赖标准库实现 CLI、服务生命周期、HTTP 处理器、看板、MCP 与数据存储。","keyAreas":["cli.py — 命令分发与参数面","server.py — 启动/列表/状态/关闭编排","handler.py — 智能首页与 Range","logtail.py — daemon 外壳自愈","dashboard.py / mcp.py — 看板与 AI 集成","registry.py / services.py / bookmark.py / history.py — 数据存储"]},"tests":{"purpose":"pytest 测试基线，conftest 自动隔离数据目录，按 CLI/服务/处理器/看板/MCP 分文件覆盖。","keyAreas":["conftest.py — 数据目录隔离 fixture","test_cli.py / test_server.py / test_web.py","test_handler.py / test_dashboard.py / test_mcp.py"]},"scripts":{"purpose":"定向验收 harness（HS_DATA_DIR 沙箱）与本地/PyPI 发布、评审派发脚本。","keyAreas":["port-flag-verify.py / port-residual-verify.py — 端口面验收","cl005/cl006/cl007/cl019-verify.py — CL 回归验收","release-local.sh / release-pypi.sh — 发布"]},"skills":{"purpose":"hs prompt 的提示词素材源（随包分发），6 份主题 SKILL.md 覆盖 CLI/web/bookmark/mcp/dashboard/ai-interchange。","keyAreas":["hs-cli/SKILL.md — CLI 总览","hs-web/SKILL.md — 服务注册","hs-mcp/SKILL.md — AI 集成"]},"documents":{"purpose":"设计文档与评审记录：架构总纲、各 CL 专项设计、handoff 转交件与 review 评审。","keyAreas":["hs-cli-design-v1.0-20260624.md — 架构总纲","hs-dashboard-design-v2.0-20260629.md","hs-mcp-design-v1.0-20260624.md","http-server-cl0NN-*-design — 专项决策"]},"web":{"purpose":"仓内静态知识站（html-gen knowledge 产物）：首页 + taxonomy 分类 + pages，可由 hs 直接本地预览。","keyAreas":["index.html — 单页外壳","taxonomy.json — 分类单源","pages/ — 文档渲染页"]}}},"facets":[],"features":[{"name":"CLI 入口与命令分发","domain":"CLI 入口","desc":"main() 用 argparse 解析命令名，做连字符归一、状态别名（state/show/info→status）、书签名称与路径快捷方式识别，再按 _COMMANDS 注册表分发到各 _cmd_* 处理函数；裸调用直接打印用法并 exit 2。","tags":["cli","dispatch","alias","argparse","entry"],"paths":[{"layer":"config","file":"pyproject.toml","lines":"38-39","note":"console script: hs = http_server_cli.cli:main"},{"layer":"cli","file":"src/http_server_cli/cli.py","lines":"2381-2456","note":"main(): 命令归一、书签/路径快捷方式、_COMMANDS 分发"},{"layer":"cli","file":"src/http_server_cli/cli.py","lines":"324-333","note":"_COMMANDS 注册表、_CMD_ALIASES、@_register 装饰器"},{"layer":"cli","file":"src/http_server_cli/cli.py","lines":"108-244","note":"_parse_known_args 参数面加固与未知参数检测"}]},{"name":"服务启动编排与目标校验","domain":"启动链路","desc":"ServerManager.start() 依次做路径校验、目录级启动锁、同目录幂等命中、端口区间与占用 fail-closed 校验，再在锁内调用 _start_locked() 落盘 registry/history；_prepare_start_target 归一化目录、index 与 -o 打开语义。","tags":["start","lock","port","idempotent","server-manager"],"paths":[{"layer":"backend","file":"src/http_server_cli/server.py","lines":"202-280","note":"start(): 启动顺序链与锁外层编排"},{"layer":"backend","file":"src/http_server_cli/server.py","lines":"299-347","note":"_prepare_start_target(): 路径/index 校验"},{"layer":"backend","file":"src/http_server_cli/server.py","lines":"348-685","note":"_start_locked(): 端口判定、spawn runner、登记与打开"},{"layer":"cli","file":"src/http_server_cli/cli.py","lines":"357-432","note":"_cmd_start(): hs start 参数解析与 manager.start 调用"}]},{"name":"启动锁与 runner 就绪门","domain":"启动链路","desc":"目录级文件锁 acquire_start_lock() 防止同目录并发启动残留孤儿进程；runner 侧用 _await_runner_ready() 等日志/端口就绪，配合 _is_our_runner/_terminate_runner 精确识别与回收本 CLI 进程。","tags":["start-lock","runner","readiness","concurrency"],"paths":[{"layer":"backend","file":"src/http_server_cli/utils.py","lines":"260-397","note":"锁环境变量、acquire_start_lock / release_start_lock"},{"layer":"backend","file":"src/http_server_cli/server.py","lines":"88-167","note":"_await_runner_ready、_is_our_runner、_terminate_runner"},{"layer":"backend","file":"src/http_server_cli/server.py","lines":"281-298","note":"_await_start_lock(): 等待他人启动完成"}]},{"name":"静态文件服务与智能首页","domain":"HTTP 服务","desc":"runner.py 以包裹装入口起 HTTPServer；SmartHTTPRequestHandler 在 send_head 中实现目录 301、index 候选拼装（兼容 3.11）、Range 206 分段响应；无 index.html 时用 302 重定向到最近修改的 HTML。","tags":["http","handler","range","mime","index","runner"],"paths":[{"layer":"backend","file":"src/http_server_cli/handler.py","lines":"68-166","note":"SmartHTTPRequestHandler.send_head(): 目录/index/Range"},{"layer":"backend","file":"src/http_server_cli/handler.py","lines":"191-250","note":"do_GET 智能首页跳转与访问日志"},{"layer":"backend","file":"src/http_server_cli/runner.py","lines":"21-48","note":"runner main(): 端口/目录/绑定/index 参数启动服务"}]},{"name":"服务列表、状态与清理","domain":"服务管理","desc":"ServerManager.list() 读取 registry 并补全进程 CPU/内存、存活与最近访问；status() 支持按端口/路径/web 注册名查询（含未启动时回显注册信息与动态端口）；prune_stale() 清理 pid 沉积登记。","tags":["list","status","prune","registry","process"],"paths":[{"layer":"backend","file":"src/http_server_cli/server.py","lines":"780-864","note":"list(): 列表组装与显示条目选择"},{"layer":"backend","file":"src/http_server_cli/server.py","lines":"865-1031","note":"status(): 单服务查询、web 名解析与注册态回显"},{"layer":"backend","file":"src/http_server_cli/server.py","lines":"1032-1072","note":"prune_stale(): 清理不存活登记"},{"layer":"cli","file":"src/http_server_cli/cli.py","lines":"433-568","note":"_cmd_list / _list_servers 输出与过滤选项"},{"layer":"cli","file":"src/http_server_cli/cli.py","lines":"578-639","note":"_cmd_status 与 web 名/动态端口辅助"}]},{"name":"关闭服务与一键全停","domain":"服务管理","desc":"kill() 通过 registry 定位目标进程，按 PID 精确终止并回收登记；kill_all() 遍历全部存活登记逐个关闭；CLI 层支持 hs kill <port|path|name> 与 hs kill-all，--json 输出统一信封。","tags":["kill","kill-all","pid","shutdown"],"paths":[{"layer":"backend","file":"src/http_server_cli/server.py","lines":"1073-1216","note":"kill() / kill_all() 服务关闭逻辑"},{"layer":"cli","file":"src/http_server_cli/cli.py","lines":"640-681","note":"_cmd_kill / _cmd_kill_all / _cmd_killall 别名"}]},{"name":"启动历史与模糊搜索","domain":"服务管理","desc":"HistoryStore 以项目路径为键记录端口、启动时间、来源 cmd 与关闭时间，normalize_record 兼容旧记录缺 cmd；hs history 展示时间线，hs search 按关键字模糊过滤运行实例。","tags":["history","search","cmd","timeline"],"paths":[{"layer":"backend","file":"src/http_server_cli/history.py","lines":"12-88","note":"normalize_record 与 HistoryStore 读写"},{"layer":"cli","file":"src/http_server_cli/cli.py","lines":"335-354","note":"_history_cmd_string(): 归一化启动命令行"},{"layer":"cli","file":"src/http_server_cli/cli.py","lines":"689-797","note":"_cmd_history 与 _cmd_search"}]},{"name":"配置管理（默认端口/域名）","domain":"配置","desc":"Config 读写 ~/.http-server.cli/config.json 的 port/domain 字段，set_port/set_domain 校验区间与字符集后即时落盘；hs config 查看，hs set 修改，非法输入 exit 2。","tags":["config","port","domain","validation"],"paths":[{"layer":"config","file":"src/http_server_cli/config.py","lines":"22-97","note":"Config 类与可写字段白名单"},{"layer":"cli","file":"src/http_server_cli/cli.py","lines":"252-323","note":"_handle_set(): port/domain 校验与 JSON 信封"},{"layer":"cli","file":"src/http_server_cli/cli.py","lines":"682-746","note":"_cmd_config / _cmd_set"}]},{"name":"书签系统（多页与通配符）","domain":"书签","desc":"BookmarkStore 持久化书签；(path, index_page) 组合键唯一、--force 覆盖组合键冲突；通配符 index 存原始 pattern，启动时取 mtime 最新匹配；非空文件 JSON 解析失败抛 DataCorruptionError。","tags":["bookmark","multi-page","wildcard","corruption"],"paths":[{"layer":"backend","file":"src/http_server_cli/bookmark.py","lines":"23-60","note":"DataCorruptionError 与 BookmarkStore 初始化"},{"layer":"backend","file":"src/http_server_cli/bookmark.py","lines":"62-177","note":"校验、add/update/remove/get/list/get_for_path 与落盘"},{"layer":"cli","file":"src/http_server_cli/cli.py","lines":"1252-1611","note":"_cmd_bookmark 与 add/list/show/remove/update 子命令"}]},{"name":"Web 服务注册存储与校验","domain":"Web 服务注册","desc":"ServiceStore 注册任意 CLI 启动命令（跨项目如 dk server start），含 url/open 策略/端口注入/--domain 布尔；对应模块提供命令归一化判重、近名告警、从 cmd 推断端口与 duplicates_report。","tags":["web","service-store","duplicate","domain","port"],"paths":[{"layer":"backend","file":"src/http_server_cli/services.py","lines":"36-120","note":"命令/名称归一化、判重、端口提取与 URL 推断"},{"layer":"backend","file":"src/http_server_cli/services.py","lines":"122-353","note":"ServiceStore 校验与 CRUD 持久化"},{"layer":"cli","file":"src/http_server_cli/cli.py","lines":"1715-1917","note":"_web_add(): 字段校验、判重/近名/--force/--merge-into"},{"layer":"cli","file":"src/http_server_cli/cli.py","lines":"1918-2096","note":"_web_list / _web_show / _web_remove"},{"layer":"cli","file":"src/http_server_cli/cli.py","lines":"2097-2277","note":"_web_update()"}]},{"name":"Web 服务执行与源侧防呆","domain":"Web 服务注册","desc":"hs web <name> 先做 url 可达探测（可达则幂等直开），否则执行注册 cmd，按 open 策略开浏览器并支持 --domain / --port 追加；_is_hs_cmd 对 hs 型 cmd + use_domain 做 fail-closed 防呆与存量风险标记。","tags":["web-run","probe","idempotent","guard","domain"],"paths":[{"layer":"cli","file":"src/http_server_cli/cli.py","lines":"2278-2380","note":"_web_run(): 探测-执行-打开-就绪等待"},{"layer":"cli","file":"src/http_server_cli/cli.py","lines":"1612-1714","note":"_cmd_web / _is_hs_cmd / _web_help"},{"layer":"backend","file":"src/http_server_cli/utils.py","lines":"459-480","note":"url_reachable / wait_url_reachable"}]},{"name":"Dashboard Web 仪表盘","domain":"Dashboard","desc":"DashboardHandler 提供 /api/servers、/api/status、/api/info、/api/ping、/api/log 与 kill/kill_all/restart 及 web services 管理 API；ensure_dashboard/serve 负责守护进程拉起与 CN/EN、v1/v2 资产渲染。","tags":["dashboard","rest-api","kill","restart","i18n"],"paths":[{"layer":"frontend","file":"src/http_server_cli/dashboard.py","lines":"47-108","note":"HTML/版本/标题/实例 URL/时长渲染辅助"},{"layer":"backend","file":"src/http_server_cli/dashboard.py","lines":"109-210","note":"DashboardHandler 基础、语言检测与路由/静态分发"},{"layer":"backend","file":"src/http_server_cli/dashboard.py","lines":"210-659","note":"servers/status/info/log/kill/kill_all/restart 与 web API"},{"layer":"backend","file":"src/http_server_cli/dashboard.py","lines":"660-829","note":"_spawn_dashboard_daemon / ensure_dashboard / serve"},{"layer":"cli","file":"src/http_server_cli/cli.py","lines":"818-995","note":"_cmd_dashboard / _manage_dashboard start|status|stop|restart"}]},{"name":"MCP 协议服务器","domain":"AI 集成","desc":"MCP 以 JSON-RPC 2.0 over stdio/SSE 暴露 hs 工具；MCPTool 定义工具与资源契约，_build_hs_args 把调用参数映射为 hs 命令，_execute_hs 用子进程执行 CLI；MCPServer 实现 initialize/tools/list/tools/call 与 resources 处理。","tags":["mcp","json-rpc","sse","stdio","agent"],"paths":[{"layer":"backend","file":"src/http_server_cli/mcp.py","lines":"61-188","note":"MCPTool 契约与工具/资源定义"},{"layer":"backend","file":"src/http_server_cli/mcp.py","lines":"213-334","note":"_execute_hs 子进程封装与 _build_hs_args 参数映射"},{"layer":"backend","file":"src/http_server_cli/mcp.py","lines":"335-508","note":"MCPServer 分发与各 JSON-RPC 方法"},{"layer":"backend","file":"src/http_server_cli/mcp.py","lines":"509-665","note":"_serve_sse / serve_stdio / serve_sse 入口"},{"layer":"cli","file":"src/http_server_cli/cli.py","lines":"1112-1251","note":"_cmd_mcp / _manage_mcp 生命周期"}]},{"name":"SVC_STATE 响应注入","domain":"HTTP 服务","desc":"开启 --inject-svc-state 后，handler 在 HTML 响应层注入 BOARD_SVC_STATE 内联块（不写盘），内容含运行态 pid/端口/资源指标、版本指纹与 stale 判定；块标签本体去重并转义 `<` 防截断脚本。","tags":["svc-state","inject","fingerprint","response-layer"],"paths":[{"layer":"backend","file":"src/http_server_cli/svc_state.py","lines":"45-198","note":"可注入判定、指标采集、状态构建与 HTML 注入"},{"layer":"backend","file":"src/http_server_cli/handler.py","lines":"167-250","note":"_send_injected_html 与 do_GET 注入路径"},{"layer":"backend","file":"src/http_server_cli/runner.py","lines":"26-34","note":"runner --inject-svc-state 参数透传"}]},{"name":"daemon 外壳日志跟随与自愈","domain":"启动链路","desc":"-d 分离运行的前台外壳用自有 _LogFollower 按字节增量跟日志，处理轮转与重建（≈tail -F，零 tail 子进程）；ShellWatch 看门狗检测服务退出/目录消失/父会话结束超过 grace 即退出。","tags":["daemon","tail","watchdog","self-heal","grace"],"paths":[{"layer":"worker","file":"src/http_server_cli/logtail.py","lines":"46-110","note":"ShellWatch：健康条件与逐 tick 判定"},{"layer":"worker","file":"src/http_server_cli/logtail.py","lines":"111-201","note":"_LogFollower：字节增量、inode 轮转与解码"},{"layer":"worker","file":"src/http_server_cli/logtail.py","lines":"202-271","note":"follow_log 主循环与信号处理"},{"layer":"backend","file":"src/http_server_cli/server.py","lines":"686-779","note":"_tail_log_shell / _foreground_wait / _stop_foreground"}]},{"name":"Registry 与托管注册持久化","domain":"数据层","desc":"Registry 记录 port ↔ {path, pid, domain, started_at}，带 mtime 懒加载缓存、访问 touch 合并写回与存活判定；ManagedRegistry 维护独立 managed 注册表（name/type/port/pid）供仪表盘等托管服务使用。","tags":["registry","persistence","cache","managed"],"paths":[{"layer":"database","file":"src/http_server_cli/registry.py","lines":"26-122","note":"mtime 缓存、touch 合并写回、条目选择"},{"layer":"database","file":"src/http_server_cli/registry.py","lines":"123-245","note":"Registry 类：find/add/remove/prune/touch/save"},{"layer":"database","file":"src/http_server_cli/registry_managed.py","lines":"22-97","note":"ManagedRegistry 独立注册表 CRUD"}]},{"name":"共享工具：端口、进程与 JSON 契约","domain":"基础支撑","desc":"utils.py 统一数据目录与存储迁移、JSON 读写、端口占用探测与空闲端口查找、进程存活/信息/资源统计、进程/路径解析、时长格式化，以及 --json 信封 json_output()。","tags":["utils","port","process","json-envelope","storage"],"paths":[{"layer":"backend","file":"src/http_server_cli/utils.py","lines":"54-132","note":"路径格式化、数据目录迁移与 JSON 读写"},{"layer":"backend","file":"src/http_server_cli/utils.py","lines":"133-258","note":"lsof 端口探测、端口占用与 PID 存活检查"},{"layer":"backend","file":"src/http_server_cli/utils.py","lines":"398-548","note":"进程信息/资源统计、URL 可达、json_output 信封"}]},{"name":"AI 技能提示词（hs prompt）","domain":"AI 集成","desc":"skills/ 目录是 hs prompt 的提示词素材源，按主题分 6 份 SKILL.md（hs-cli / hs-web / hs-bookmark / hs-mcp / hs-dashboard / ai-interchange），列表、详情与 --brief/--json 均由 frontmatter 驱动。","tags":["prompt","skills","frontmatter","docs-for-ai"],"paths":[{"layer":"cli","file":"src/http_server_cli/cli.py","lines":"996-1111","note":"_cmd_prompt：技能列表/详情/精简与 JSON 输出"},{"layer":"config","file":"skills/README.md","lines":"1-27","note":"skills 目录定位与覆盖表"},{"layer":"config","file":"skills/hs-cli/SKILL.md","lines":"1-30","note":"CLI 总览技能入口"},{"layer":"config","file":"skills/hs-web/SKILL.md","lines":"1-30","note":"web 注册技能入口"},{"layer":"config","file":"skills/ai-interchange/SKILL.md","lines":"1-30","note":"AI 三通道对接方法论"}]},{"name":"验证 harness 与发布脚本","domain":"工程护栏","desc":"scripts/ 承载端口面/参数面/自愈等定向验收 harness（HS_DATA_DIR 沙箱）与本地/PyPI 发布、评审派发脚本，均以退出码 0 为验收口径。","tags":["verify","harness","release","sandbox"],"paths":[{"layer":"test","file":"scripts/port-flag-verify.py","lines":"1-40","note":"端口/detach 参数面验收 harness"},{"layer":"test","file":"scripts/port-residual-verify.py","lines":"1-40","note":"端口残留与回收验收 harness"},{"layer":"test","file":"scripts/cl005-verify.py","lines":"1-40","note":"CL005 参数面/退出码加固验收"},{"layer":"test","file":"scripts/cl019-verify.py","lines":"1-40","note":"CL019 daemon 外壳自愈验收"},{"layer":"test","file":"scripts/hs-mcp-demo.py","lines":"1-40","note":"MCP 握手与工具调用演示脚本"},{"layer":"config","file":"scripts/release-local.sh","lines":"1-30","note":"本地产物发布脚本"},{"layer":"config","file":"scripts/release-pypi.sh","lines":"1-30","note":"PyPI 发布脚本"}]},{"name":"测试基线与数据目录隔离","domain":"工程护栏","desc":"pytest 通过 autouse fixture 把 DATA_DIR/CONFIG_PATH/REGISTRY_PATH/HISTORY_PATH/LOG_DIR 全部打补丁到临时目录，源模块与按值导入消费者双打，保证测试不读写真实 ~/.http-server.cli；用例按 CLI/服务/处理器/看板/MCP 分文件组织。","tags":["tests","pytest","isolation","fixture"],"paths":[{"layer":"test","file":"tests/conftest.py","lines":"1-102","note":"HS 数据目录隔离 fixture 与消费者补丁"},{"layer":"test","file":"tests/test_cli.py","lines":"1-30","note":"CLI 主流程与参数面测试"},{"layer":"test","file":"tests/test_server.py","lines":"1-30","note":"ServerManager 生命周期测试"},{"layer":"test","file":"tests/test_handler.py","lines":"1-30","note":"HTTP 处理器（Range/首页）测试"},{"layer":"test","file":"tests/test_web.py","lines":"1-30","note":"web 注册与执行测试"},{"layer":"test","file":"tests/test_dashboard.py","lines":"1-30","note":"Dashboard API 测试"},{"layer":"test","file":"tests/test_mcp.py","lines":"1-30","note":"MCP 协议测试"}]},{"name":"仓库契约与设计文档","domain":"文档体系","desc":"根文档承载定位与契约（AGENTS.md 三档纪律、features.md 功能清单、http-server.cli.spec.yaml OpenSpec、README 双语）；documents/ 按设计件版本化留存架构与各 CL 决策，review-log 为 append-only 评审台账。","tags":["agents","features","spec","documents","governance"],"paths":[{"layer":"config","file":"AGENTS.md","lines":"1-34","note":"三档纪律与治理约定"},{"layer":"config","file":"features.md","lines":"1-30","note":"功能契约清单"},{"layer":"config","file":"http-server.cli.spec.yaml","lines":"1-30","note":"OpenSpec 功能契约事实源"},{"layer":"config","file":"README.md","lines":"1-60","note":"双语 README：定位与快速上手"},{"layer":"config","file":"documents/hs-cli-design-v1.0-20260624.md","lines":"1-40","note":"CLI 架构总纲"},{"layer":"config","file":"documents/hs-dashboard-design-v2.0-20260629.md","lines":"1-40","note":"Dashboard 设计"},{"layer":"config","file":"documents/hs-mcp-design-v1.0-20260624.md","lines":"1-40","note":"MCP 集成设计"}]},{"name":"仓内知识站（web/knowledge）","domain":"文档体系","desc":"web/knowledge/ 是由文档渲染的静态知识站（首页 + taxonomy 分类单源 + pages/），承载 hs-cli-design、README、features 与各 CL 设计页，可由 hs 本地静态服务直接预览。","tags":["knowledge","site","taxonomy","static"],"paths":[{"layer":"frontend","file":"web/knowledge/index.html","lines":"1-40","note":"知识站单页入口外壳"},{"layer":"config","file":"web/knowledge/taxonomy.json","lines":"1-40","note":"页面分类与顺序单源"}]}]};
+
+/* ---------- helpers ---------- */
+const $ = (s, el) => (el || document).querySelector(s);
+const esc = (s) => String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const nfmt = (n) => (n || 0).toLocaleString("en-US");
+const lfmt = (n) => n >= 1e6 ? (n/1e6).toFixed(1)+"M" : n >= 1e4 ? Math.round(n/1e3)+"k" : n >= 1e3 ? (n/1e3).toFixed(1)+"k" : String(n);
+const MODS = (DATA.scan && DATA.scan.modules) || [];
+const MODMAP = new Map(MODS.map(m => [m.id, m]));
+const META = (DATA.meta && DATA.meta.modules) || {};
+const SLOTS = ["--c1","--c2","--c3","--c4","--c5","--c6","--c7","--c8","--c9","--c10"];
+
+const tipEl = $("#tip");
+function tipOn(el, html){ el.onmouseenter=(e)=>{ tipEl.innerHTML=html; tipEl.style.display="block"; tipMove(e); }; el.onmousemove=tipMove; el.onmouseleave=()=>{ tipEl.style.display="none"; }; }
+function tipMove(e){ const p=14; let x=e.clientX+p,y=e.clientY+p; const r=tipEl.getBoundingClientRect(); if(x+r.width>innerWidth-8)x=e.clientX-r.width-p; if(y+r.height>innerHeight-8)y=e.clientY-r.height-p; tipEl.style.left=x+"px"; tipEl.style.top=y+"px"; }
+
+/* ---------- theme ---------- */
+const THEMES=[{id:"dark",label:"terminal"},{id:"light",label:"paper"}];
+let theme=localStorage.getItem("cm-theme")||"dark";
+function applyTheme(){ document.documentElement.setAttribute("data-theme",theme); $("#themeBtn").textContent="theme: "+((THEMES.find(t=>t.id===theme)||{}).label||theme); localStorage.setItem("cm-theme",theme); if($("#v-arch").classList.contains("on")) renderGraph(); }
+$("#themeBtn").onclick=()=>{ theme=theme==="dark"?"light":"dark"; applyTheme(); }; applyTheme();
+
+/* ---------- sidebar header ---------- */
+document.title = DATA.title + " · code-function";
+$("#brand").innerHTML = `${esc(DATA.title)}<span class="cur">_</span><span class="sub">${esc(DATA.subtitle||"code map")}</span>`;
+const T = (DATA.scan && DATA.scan.totals) || {files:0,loc:0};
+$("#sideMeta").textContent = `snapshot ${DATA.generated}${DATA.commit?`\n${DATA.branch?DATA.branch+" @ ":""}${DATA.commit}`:""}` + (DATA.repoRoot?`\n${DATA.repoRoot}`:"");
+$("#statlist").innerHTML = [
+  [lfmt(T.loc),"lines of code"],[nfmt(T.files),"source files"],
+  [MODS.length,"modules"],[(DATA.features||[]).length||(DATA.scan?.languages||[]).length,(DATA.features||[]).length?"功能点 / features":"languages"],
+].map(([v,l])=>`<div class="row"><span class="v">${esc(v)}</span><span class="l">${esc(l)}</span></div>`).join("");
+$("#footNote").textContent = `Generated ${DATA.generated} by code-function from a static scan${DATA.commit?` @ ${DATA.commit} (${DATA.commitDate})`:""}. Line counts cover source files only; dependency dirs, build output and configured generated paths are excluded.`;
+
+/* ---------- nav / tabs ---------- */
+const hasFeatures=(DATA.features||[]).length>0;
+const tabDefs=[
+  ...(hasFeatures?[{id:"features",label:"功能 / Features"}]:[]),
+  {id:"arch",label:"架构 / Architecture"},
+  {id:"files",label:"文件 / Explorer"},
+  ...((DATA.facets||[]).map(f=>({id:"facet-"+f.id,label:f.nav||f.title}))),
+];
+$("#nav").innerHTML=tabDefs.map((t,i)=>`<button role="tab" data-v="${t.id}" aria-selected="${i===0}"><span class="idx">${String(i).padStart(2,"0")}</span>${esc(t.label)}</button>`).join("");
+function switchTab(v){
+  for(const b of $("#nav").querySelectorAll("button")) b.setAttribute("aria-selected",String(b.dataset.v===v));
+  const ids=["features","arch","files",...((DATA.facets||[]).map(f=>"facet-"+f.id))];
+  for(const id of ids){ const el=$("#v-"+id); if(el) el.classList.toggle("on", id===v); }
+  if(v==="arch") renderGraph();
+  if(v==="files") renderIcicle();
+}
+$("#nav").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) switchTab(b.dataset.v); });
+
+/* ============================================================
+   FEATURES
+   ============================================================ */
+const LAYER_COLOR={frontend:"--c1",ui:"--c1",web:"--c1",component:"--c1",
+  backend:"--c2",api:"--c2",server:"--c2",service:"--c2",
+  database:"--c5",db:"--c5",model:"--c5",schema:"--c5",migration:"--c5",
+  worker:"--c3",job:"--c3",queue:"--c3",event:"--c3",cron:"--c3",
+  cli:"--c7",test:"--c6",config:"--c8"};
+const layerColor=(l)=>LAYER_COLOR[String(l||"").toLowerCase()]||"--c-other";
+const REPO_ROOT=DATA.repoRoot||"";
+const absPath=(rel)=>{ const base=REPO_ROOT.replace(/[\\/]+$/,""); return ((base?base+"/":"")+rel).replace(/\\/g,"/"); };
+const startLine=(lines)=>{ const m=String(lines||"").match(/\d+/); return m?Number(m[0]):1; };
+const EDITORS={
+  vscode:(p,l)=>`vscode://file/${p}:${l}:1`, cursor:(p,l)=>`cursor://file/${p}:${l}:1`,
+  windsurf:(p,l)=>`windsurf://file/${p}:${l}:1`, trae:(p,l)=>`trae://file/${p}:${l}:1`,
+  idea:(p,l)=>`idea://open?file=${encodeURIComponent(p)}&line=${l}`,
+  sublime:(p,l)=>`subl://open?url=file:///${p}&line=${l}`,
+};
+const curEditor=()=>localStorage.getItem("cm-editor")||"vscode";
+function openAt(rel,lines){ const p=absPath(rel),l=startLine(lines),kind=curEditor(); if(kind==="system"){location.href="file:///"+p;return;} const b=EDITORS[kind]; if(b)location.href=b(p,l); }
+
+const FEATURES=DATA.features||[];
+const fgrid=$("#fgrid"),featSearch=$("#featSearch"),featCount=$("#featCount"),featHint=$("#featHint"),featEmpty=$("#featEmpty"),editorPick=$("#editorPick");
+function featureCard(f){
+  const rows=(f.paths||[]).map(pa=>{ const ln=pa.lines?`<span class="ln">:${esc(pa.lines)}</span>`:"";
+    return `<div class="frow"><span class="layer" style="--bc:var(${layerColor(pa.layer)})">${esc(pa.layer||"code")}</span>
+      <span class="loc"><a class="filelink" data-file="${esc(pa.file)}" data-lines="${esc(pa.lines||"")}" title="打开 ${esc(pa.file)}">${esc(pa.file)}${ln}</a>${pa.note?` <span class="note">— ${esc(pa.note)}</span>`:""}</span>
+      <button class="goto" data-file="${esc(pa.file)}" data-lines="${esc(pa.lines||"")}">open</button></div>`; }).join("");
+  const tags=(f.tags||[]).map(t=>`<span>${esc(t)}</span>`).join("");
+  const count=(f.paths||[]).length;
+  const c=document.createElement("div"); c.className="fcard";
+  c.innerHTML=`<button class="head" aria-expanded="false">
+      <span class="caret">▶</span>
+      <span class="hname">${esc(f.name)}</span>
+      ${f.domain?`<span class="dom">${esc(f.domain)}</span>`:""}
+      <span class="hcount">${count} 处</span>
+    </button>
+    <div class="body">${f.desc?`<div class="desc">${esc(f.desc)}</div>`:""}${rows||`<div class="desc" style="color:var(--ink3)">未映射到具体文件</div>`}${tags?`<div class="tags">${tags}</div>`:""}</div>`;
+  c.querySelector(".head").addEventListener("click",()=>{
+    const open=c.classList.toggle("expanded");
+    c.querySelector(".head").setAttribute("aria-expanded",String(open));
+  });
+  return c;
+}
+function setOpen(card,open){ card.classList.toggle("expanded",open); const h=card.querySelector(".head"); if(h) h.setAttribute("aria-expanded",String(open)); }
+function filterFeatures(){ const q=(featSearch.value||"").trim().toLowerCase(); let n=0; for(const c of fgrid.children){ const hit=!q||(c.dataset.hay||"").includes(q); c.style.display=hit?"":"none"; if(hit){ n++; if(q) setOpen(c,true); } } featCount.textContent=q?`${n} / ${FEATURES.length} 个功能点`:`共 ${FEATURES.length} 个功能点`; featEmpty.style.display=n===0?"":"none"; }
+function editorHint(){ const sel=$("#editorPick"); const name=sel.options[sel.selectedIndex].text; featHint.textContent=REPO_ROOT?`open with「${name}」· repo: ${REPO_ROOT}`:"未提供仓库根路径，无法直接打开文件"; }
+if(hasFeatures){
+  for(const f of FEATURES){ const c=featureCard(f); c.dataset.hay=[f.name,f.domain,f.desc,...(f.tags||[]),...(f.paths||[]).map(p=>p.file)].filter(Boolean).join(" ").toLowerCase(); fgrid.appendChild(c); }
+  editorPick.value=curEditor(); editorHint();
+  editorPick.addEventListener("change",()=>{ localStorage.setItem("cm-editor",editorPick.value); editorHint(); });
+  featSearch.addEventListener("input",filterFeatures); filterFeatures();
+  $("#expandAll").addEventListener("click",()=>{ for(const c of fgrid.children) if(c.style.display!=="none") setOpen(c,true); });
+  $("#collapseAll").addEventListener("click",()=>{ for(const c of fgrid.children) setOpen(c,false); });
+  fgrid.addEventListener("click",e=>{ const el=e.target.closest(".filelink,.goto"); if(!el)return; if(!REPO_ROOT){alert("本图未记录仓库根路径，无法打开文件。");return;} openAt(el.dataset.file,el.dataset.lines); });
+}
+window.__codefunction={absPath,startLine,openAt,REPO_ROOT,MODS};
+
+/* ============================================================
+   ARCHITECTURE — force-directed network
+   ============================================================ */
+const graphEl=$("#graph"),panelEl=$("#panel");
+function kindColors(){ const cnt={}; for(const m of MODS) cnt[m.kind]=(cnt[m.kind]||0)+1; const order=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]); return new Map(order.map((k,i)=>[k,SLOTS[i%SLOTS.length]])); }
+let layout={pos:new Map(),W:0,H:0};
+function computeForce(){
+  const W=graphEl.clientWidth||760, H=(graphEl.clientHeight||560)-46; // leave room for legend
+  const nodes=MODS.map(m=>({id:m.id,x:W/2+(Math.random()-.5)*W*.85,y:H/2+(Math.random()-.5)*H*.85}));
+  const idx=new Map(nodes.map((n,i)=>[n.id,i]));
+  const links=(DATA.scan.edges||[]).map(e=>[idx.get(e.from),idx.get(e.to)]).filter(([a,b])=>a!=null&&b!=null);
+  // Fruchterman–Reingold. Scale k to the usable area so isolated nodes spread
+  // across the canvas instead of collapsing into the centre.
+  const k=Math.sqrt((W*H)/Math.max(1,nodes.length))*1.9, iters=520;
+  const maxDeg=(()=>{const d=new Array(nodes.length).fill(0);for(const[a,b]of links){d[a]++;d[b]++;}return d;})();
+  for(let it=0; it<iters; it++){
+    const t=1-it/iters;
+    const fx=new Array(nodes.length).fill(0), fy=new Array(nodes.length).fill(0);
+    for(let i=0;i<nodes.length;i++) for(let j=i+1;j<nodes.length;j++){
+      let dx=nodes[i].x-nodes[j].x, dy=nodes[i].y-nodes[j].y; let d2=dx*dx+dy*dy||.01, d=Math.sqrt(d2); const f=k*k/d2;
+      fx[i]+=dx/d*f; fy[i]+=dy/d*f; fx[j]-=dx/d*f; fy[j]-=dy/d*f;
+    }
+    for(const[a,b] of links){ let dx=nodes[b].x-nodes[a].x, dy=nodes[b].y-nodes[a].y; let d=Math.sqrt(dx*dx+dy*dy)||.01; const f=(d*d)/k*.14;
+      fx[a]+=dx/d*f; fy[a]+=dy/d*f; fx[b]-=dx/d*f; fy[b]-=dy/d*f; }
+    for(let i=0;i<nodes.length;i++){
+      const pull=maxDeg[i]>0?1:2.2;
+      fx[i]+=(W/2-nodes[i].x)*0.02*pull; fy[i]+=(H/2-nodes[i].y)*0.02*pull;
+      nodes[i].x+=fx[i]*t*0.6; nodes[i].y+=fy[i]*t*0.6;
+      nodes[i].x=Math.max(56,Math.min(W-56,nodes[i].x)); nodes[i].y=Math.max(38,Math.min(H-38,nodes[i].y));
+    }
+  }
+  layout={pos:new Map(nodes.map(n=>[n.id,{x:n.x,y:n.y}])),W,H};
+  return layout;
+}
+function drawEdges(){
+  const svg=$("#graph").querySelector("svg");
+  const lines=(DATA.scan.edges||[]).map(e=>{ const a=layout.pos.get(e.from),b=layout.pos.get(e.to); if(!a||!b)return ""; return `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" data-from="${esc(e.from)}" data-to="${esc(e.to)}"/>`; }).join("");
+  svg.innerHTML=lines;
+}
+function renderGraph(){
+  if(!MODS.length){ graphEl.innerHTML="<div style='padding:20px;color:var(--ink3)'>未检测到模块</div>"; return; }
+  const kColor=kindColors();
+  computeForce();
+  let nodes="";
+  for(const m of MODS){ const p=layout.pos.get(m.id);
+    nodes+=`<div class="node" data-id="${esc(m.id)}" style="left:${p.x}px;top:${p.y}px;--kc:var(${kColor.get(m.kind)||"--c-other"})">
+      <span class="dot"></span><span class="cap">${esc(m.id)}</span><span class="cm">${m.files}f · ${lfmt(m.loc)}</span></div>`; }
+  graphEl.innerHTML=`<svg></svg>${nodes}`;
+  drawEdges();
+  const kOrder=[...new Set(MODS.map(m=>m.kind))];
+  $("#legend").innerHTML=kOrder.map(k=>`<span class="li"><span class="sw" style="background:var(${kColor.get(k)||"--c-other"})"></span>${esc(k)}</span>`).join("")
+    +`<span class="li"><span class="sw line" style="background:var(--c1)"></span>imports</span><span class="li"><span class="sw line" style="background:var(--c8)"></span>imported by</span>`;
+  graphEl.querySelectorAll(".node").forEach(node=>{
+    const id=node.dataset.id;
+    node.onclick=()=>selectModule(id);
+    node.onmouseenter=()=>{ graphEl.classList.add("hot"); graphEl.querySelectorAll(".node").forEach(n=>n.classList.toggle("dim",n.dataset.id!==id)); graphEl.querySelectorAll("svg line").forEach(l=>{ l.classList.toggle("in",l.dataset.from===id); l.classList.toggle("out",l.dataset.to===id); }); };
+    node.onmouseleave=()=>{ graphEl.classList.remove("hot"); graphEl.querySelectorAll(".node").forEach(n=>n.classList.remove("dim")); graphEl.querySelectorAll("svg line").forEach(l=>l.classList.remove("in","out")); };
+    makeDraggable(node,id);
+  });
+  selectModule((MODS.slice().sort((a,b)=>b.loc-a.loc)[0]||{}).id);
+}
+function makeDraggable(node,id){
+  let dragging=false, moved=false, sx=0, sy=0, ox=0, oy=0;
+  node.addEventListener("pointerdown",e=>{ dragging=true; moved=false; sx=e.clientX; sy=e.clientY; const p=layout.pos.get(id); ox=p.x; oy=p.y; node.setPointerCapture(e.pointerId); graphEl.classList.add("dragging"); e.preventDefault(); });
+  node.addEventListener("pointermove",e=>{ if(!dragging)return; const dx=e.clientX-sx, dy=e.clientY-sy; if(Math.abs(dx)+Math.abs(dy)>3)moved=true; const p=layout.pos.get(id); p.x=ox+dx; p.y=oy+dy; node.style.left=p.x+"px"; node.style.top=p.y+"px"; drawEdges(); });
+  const stop=()=>{ if(!dragging)return; dragging=false; graphEl.classList.remove("dragging"); if(!moved) selectModule(id); };
+  node.addEventListener("pointerup",stop); node.addEventListener("pointercancel",stop);
+}
+function selectModule(id){
+  const m=MODMAP.get(id); if(!m)return;
+  graphEl.classList.remove("hot");
+  graphEl.querySelectorAll(".node").forEach(n=>{ const on=n.dataset.id===id; n.classList.toggle("sel",on); n.classList.toggle("dim",false); n.classList.remove("hot"); });
+  graphEl.querySelectorAll("svg line").forEach(l=>l.classList.remove("in","out"));
+  const meta=META[id]||{};
+  const kColor=kindColors();
+  const dep=(m.deps||[]).filter(d=>MODMAP.has(d)), rev=(m.dependedBy||[]).filter(d=>MODMAP.has(d));
+  panelEl.innerHTML=`<h3>${esc(m.id)}</h3>
+    <div class="badges"><span class="badge kind" style="--kc:var(${kColor.get(m.kind)||"--c-other"})">${esc(m.kind)}</span><span class="badge">${esc(m.path)}</span></div>
+    ${meta.purpose?`<p class="purpose">${esc(meta.purpose)}</p>`:""}
+    <div class="pstats"><div><div class="v">${nfmt(m.files)}</div><div class="l">files</div></div><div><div class="v">${lfmt(m.loc)}</div><div class="l">lines</div></div><div><div class="v">${dep.length}</div><div class="l">deps</div></div><div><div class="v">${rev.length}</div><div class="l">used by</div></div></div>
+    ${meta.keyAreas?`<h4>key areas</h4><ul class="areas">${meta.keyAreas.map(a=>{const [d,...r]=String(a).split(" — ");return `<li><b>${esc(d)}</b>${r.length?" — "+esc(r.join(" — ")):""}</li>`;}).join("")}</ul>`:""}
+    ${dep.length?`<h4>depends on</h4><div class="chips">${dep.map(d=>`<button data-go="${esc(d)}">${esc(d)}</button>`).join("")}</div>`:""}
+    ${rev.length?`<h4>used by</h4><div class="chips out">${rev.map(d=>`<button data-go="${esc(d)}">${esc(d)}</button>`).join("")}</div>`:""}`;
+  panelEl.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>selectModule(b.dataset.go));
+}
+addEventListener("resize",()=>{ clearTimeout(window.__rt); window.__rt=setTimeout(()=>{ if($("#v-arch").classList.contains("on")) renderGraph(); if($("#v-files").classList.contains("on")) renderIcicle(); },180); });
+
+/* ============================================================
+   FILES — icicle / partition
+   ============================================================ */
+function typeColor(ext){
+  const map={".ts":"--c1",".tsx":"--c1",".js":"--c3",".jsx":"--c3",".mjs":"--c3",".cjs":"--c3",".vue":"--c2",".svelte":"--c2",".py":"--c4",".go":"--c5",".rs":"--c8",".java":"--c6",".kt":"--c6",".cs":"--c7",".css":"--c9",".scss":"--c9",".less":"--c9",".json":"--c-other",".md":"--c10",".mdx":"--c10",".sql":"--c3",".html":"--c8",".wxss":"--c9",".wxml":"--c2"};
+  return map[ext]||"--c-other";
+}
+const modSelect=$("#modSelect"),crumbsEl=$("#crumbs"),icicleEl=$("#icicle"),typel=$("#typel"),tmfoot=$("#tmfoot");
+const RAW=DATA.scan||{};
+let icMod=(MODS.slice().sort((a,b)=>b.loc-a.loc)[0]||{}).id||null, icPath=[];
+if(MODS.length){ modSelect.innerHTML=MODS.slice().sort((a,b)=>b.loc-a.loc).map(m=>`<option value="${esc(m.id)}">${esc(m.id)}</option>`).join(""); modSelect.value=icMod; modSelect.onchange=()=>{ icMod=modSelect.value; icPath=[]; renderIcicle(); }; }
+function nodeAt(root,segs){ let n=root; for(const s of segs){ n=(n.c||[]).find(c=>c.n===s); if(!n)return null; } return n; }
+function collectFiles(node,prefix,out){ for(const ch of node.c||[]){ if(ch.c) collectFiles(ch,prefix?prefix+"/"+ch.n:ch.n,out); else out.push({path:prefix?prefix+"/"+ch.n:ch.n,v:ch.v,e:ch.e}); } return out; }
+function renderIcicle(){
+  const m=MODMAP.get(icMod); if(!m||!m.tree){ icicleEl.innerHTML="<div style='padding:20px;color:var(--ink3)'>该模块无可显示文件</div>"; return; }
+  const root=nodeAt(m.tree,icPath); if(!root){ icPath=[]; return renderIcicle(); }
+  crumbsEl.innerHTML=`<button data-crumb="-1">${esc(m.id)}</button>`+icPath.map((s,i)=>`<span style="color:var(--ink3)">/</span><button data-crumb="${i}">${esc(s)}</button>`).join("");
+  crumbsEl.querySelectorAll("button").forEach(b=>b.onclick=()=>{ const i=+b.dataset.crumb; icPath=i<0?[]:icPath.slice(0,i+1); renderIcicle(); });
+  const W=Math.max(640,icicleEl.clientWidth-2);
+  const rowH=22, gap=1;
+  const cells=[];
+  (function layout(node,x0,x1,depth){
+    cells.push({node,x0,x1,depth});
+    const kids=(node.c||[]).filter(k=>k.v>0);
+    if(!kids.length)return;
+    const total=kids.reduce((s,k)=>s+k.v,0)||1;
+    let cx=x0;
+    for(const k of kids.sort((a,b)=>b.v-a.v)){ const w=(k.v/total)*(x1-x0); layout(k,cx,cx+w,depth+1); cx+=w; }
+  })(root,0,W,0);
+  const maxDepth=Math.max(...cells.map(c=>c.depth));
+  const H=(maxDepth+1)*(rowH+gap)+2;
+  icicleEl.style.height=Math.max(icicleEl.clientHeight, H+4)+"px";
+  icicleEl.innerHTML=cells.map(c=>{
+    const x=c.x0, w=Math.max(0,c.x1-c.x0-gap), y=c.depth*(rowH+gap)+1, h=rowH;
+    if(w<1.5)return "";
+    const isDir=!!(c.node.c&&c.node.c.length);
+    const col=isDir?"--c-other":typeColor(c.node.e);
+    const lab = w>56 ? `<span class="lab">${esc(c.node.n)}${isDir?"/":""}</span>` : "";
+    if(isDir) return `<div class="icell dir" data-dir="${esc(c.node.n)}" title="${esc(c.node.n)}/ · ${lfmt(c.node.v)} loc" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:color-mix(in srgb,var(${col}) 16%,var(--surface2))">${lab}</div>`;
+    return `<div class="icell file" data-file="${esc(c.node.n)}" title="${esc(c.node.n)} · ${lfmt(c.node.v)} loc" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:var(${col})">${lab}</div>`;
+  }).join("");
+  icicleEl.querySelectorAll(".icell.dir").forEach(d=>d.onclick=()=>{ icPath=[...icPath,d.dataset.dir]; renderIcicle(); });
+  icicleEl.querySelectorAll(".icell.file").forEach(f=>{ const full=[...icPath,f.dataset.file].join("/"); f.onclick=()=>{ if(REPO_ROOT) openAt((m.path==="(root)"?"":m.path+"/")+full,""); }; });
+  const files=collectFiles(root,"",[]); const byType={}; for(const f of files) byType[f.e]=(byType[f.e]||0)+f.v;
+  const exts=Object.keys(byType).sort((a,b)=>byType[b]-byType[a]).slice(0,8);
+  tmfoot.innerHTML=`<div class="kv">path <b>${esc([m.path,...icPath].join("/"))}/</b></div>
+    <div class="kv">lines <b>${nfmt(root.v||0)}</b></div>
+    <div class="kv">files <b>${nfmt(root.f||0)}</b></div>
+    <div class="kv">占模块 <b>${((root.v/(m.loc||1))*100).toFixed(1)}%</b></div>`;
+  typel.innerHTML=exts.map(e=>`<span class="li"><span class="sw" style="background:var(${typeColor(e)})"></span>${esc(e||"其他")}</span>`).join("");
+}
+
+/* ============================================================
+   FACETS
+   ============================================================ */
+const BADGE_SLOTS=["--c1","--c8","--c2","--c5","--c3"];
+function badgeColor(sec){ const seen=new Map(); (function walk(items){ for(const it of items||[]){ if(it.badge&&!seen.has(it.badge))seen.set(it.badge,BADGE_SLOTS[seen.size%BADGE_SLOTS.length]); walk(it.children); } })(sec.items); return b=>seen.get(b)||"--c-other"; }
+function renderSection(sec,host){
+  const card=document.createElement("div"); const bare=sec.kind==="tiles"; card.className=bare?"":"fcard2";
+  if(!bare&&sec.title) card.innerHTML=`<h3>${esc(sec.title)}</h3>${sec.sub?`<div class="sub">${esc(sec.sub)}</div>`:""}`;
+  host.appendChild(card); const body=document.createElement("div"); card.appendChild(body);
+  if(sec.kind==="tiles"){ body.className="tiles"; body.innerHTML=(sec.tiles||[]).map(t=>`<div class="tile"><div class="v">${esc(t.v)}</div><div class="l">${esc(t.l)}</div><div class="s">${esc(t.s||"")}</div></div>`).join(""); }
+  else if(sec.kind==="barlist"){ renderBars(sec,body); }
+  else if(sec.kind==="groups"){ body.className="gcols"; body.innerHTML=(sec.groups||[]).map(g=>`<div class="grp${g.accent?" accent":""}"><h4>${esc(g.title)} <span class="cnt">${(g.chips||[]).length}</span></h4><div class="gchips">${(g.chips||[]).map(c=>`<span>${esc(c)}</span>`).join("")}</div></div>`).join(""); }
+  else if(sec.kind==="tree"){ body.className="rtree"; const bc=badgeColor(sec); const node=(it,d)=>{ const bd=it.badge?`<span class="rt-badge" style="--bc:var(${bc(it.badge)})">${esc(it.badge)}</span>`:""; if(!it.children?.length)return `<div class="leaf"><span class="p">${esc(it.label)}</span>${bd}</div>`; return `<details${d<1?" open":""}><summary>${esc(it.label)}${bd?" "+bd:""}</summary>${it.children.map(c=>node(c,d+1)).join("")}</details>`; }; body.innerHTML=(sec.items||[]).map(i=>node(i,0)).join(""); }
+  else if(sec.kind==="loclist"){ const max=Math.max(1,...(sec.rows||[]).map(r=>r.bar??0)); let html=""; for(const r of sec.rows||[]){ if(r.section){ html+=`</ul><h5 class="subhead">${esc(r.section)}</h5><ul class="loclist">`; continue; } html+=`<li${r.muted?' class="muted"':""}><span class="jn">${esc(r.label)}</span><span class="jm">${esc(r.meta||"")}</span>${r.bar!=null?`<span class="jbar"><div style="width:${(r.bar/max*100).toFixed(1)}%"></div></span>`:""}</li>`; } body.innerHTML=`<ul class="loclist">${html}</ul>`; }
+}
+function renderBars(sec,body){
+  const series=sec.series||[];
+  body.innerHTML=`<div class="clegend">${series.map((s,i)=>`<span class="li"><span class="sw" style="background:var(${SLOTS[i%SLOTS.length]})"></span>${esc(s.label)}</span>`).join("")}${sec.note?`<span class="li" style="color:var(--ink3)">${esc(sec.note)}</span>`:""}</div><div class="sortbar"><button data-k="value" class="on">按数值</button><button data-k="name">a–z</button></div><div class="bars"></div>`;
+  const list=body.querySelector(".bars"); const total=r=>series.reduce((s,sr)=>s+(r.values?.[sr.k]||0),0); let key="value";
+  const draw=()=>{ const rows=[...(sec.rows||[])]; rows.sort(key==="value"?(a,b)=>total(b)-total(a):(a,b)=>String(a.label).localeCompare(String(b.label))); const max=Math.max(1,...rows.map(total));
+    list.innerHTML=rows.map(r=>{ const segs=series.map((sr,i)=>{ const v=r.values?.[sr.k]||0; return v?`<div style="width:${(v/max*100).toFixed(2)}%;background:var(${SLOTS[i%SLOTS.length]})"></div>`:""; }).join("");
+      return `<div class="bar" data-l="${esc(r.label)}"><div class="bn">${esc(r.label)}</div><div class="track">${segs}</div><div class="vals"><b>${total(r)}</b>${r.meta?` · ${esc(r.meta)}`:""}</div></div>`; }).join("");
+    list.querySelectorAll(".bar").forEach(el=>{ const r=(sec.rows||[]).find(x=>x.label===el.dataset.l); if(r?.tip)tipOn(el,esc(r.tip)); }); };
+  body.querySelector(".sortbar").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b)return; key=b.dataset.k; body.querySelectorAll(".sortbar button").forEach(x=>x.classList.toggle("on",x===b)); draw(); }); draw();
+}
+const facetHost=$("#facetViews");
+for(const f of DATA.facets||[]){ const sec=document.createElement("section"); sec.className="view"; sec.id="v-facet-"+f.id;
+  sec.innerHTML=`<div class="vhead"><h2>${esc(f.title)}${f.headline?` — <span style="font-weight:400;color:var(--ink3)">${esc(f.headline)}</span>`:""}</h2>${f.sub?`<div class="sub">${esc(f.sub)}</div>`:""}</div>`;
+  const grid=document.createElement("div"); grid.className="fgrid2"+(f.columns===2?" cols2":""); sec.appendChild(grid);
+  for(const s of f.sections||[]) renderSection(s,grid); facetHost.appendChild(sec); }
+
+/* ---------- boot ---------- */
+const init=location.hash.replace("#","");
+switchTab(tabDefs.some(t=>t.id===init)?init:(hasFeatures?"features":"arch"));
+</script>
+</body>
+</html>

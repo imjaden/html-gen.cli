@@ -1,0 +1,2449 @@
+{
+  "schema": "codefunction/summary@1",
+  "root": "/Users/jadenli/CodeSpace/git-cloner/tt-a1i-archify",
+  "git": {
+    "commit": "bca5338f",
+    "date": "2026-12-22",
+    "branch": "git-cloner"
+  },
+  "totals": {
+    "files": 2087,
+    "loc": 1919991
+  },
+  "languages": [
+    {
+      "ext": ".html",
+      "lang": "HTML",
+      "files": 93,
+      "loc": 1325271
+    },
+    {
+      "ext": ".mjs",
+      "lang": "JavaScript",
+      "files": 1044,
+      "loc": 360704
+    },
+    {
+      "ext": ".json",
+      "lang": "JSON",
+      "files": 388,
+      "loc": 113995
+    },
+    {
+      "ext": ".md",
+      "lang": "Markdown",
+      "files": 267,
+      "loc": 44280
+    },
+    {
+      "ext": ".js",
+      "lang": "JavaScript",
+      "files": 48,
+      "loc": 24976
+    },
+    {
+      "ext": ".ts",
+      "lang": "TypeScript",
+      "files": 38,
+      "loc": 18463
+    },
+    {
+      "ext": ".css",
+      "lang": "CSS",
+      "files": 47,
+      "loc": 12630
+    },
+    {
+      "ext": ".yaml",
+      "lang": "YAML",
+      "files": 5,
+      "loc": 5092
+    },
+    {
+      "ext": ".rs",
+      "lang": "Rust",
+      "files": 27,
+      "loc": 4706
+    },
+    {
+      "ext": ".astro",
+      "lang": "Astro",
+      "files": 57,
+      "loc": 4089
+    },
+    {
+      "ext": ".yml",
+      "lang": "YAML",
+      "files": 15,
+      "loc": 1989
+    },
+    {
+      "ext": ".go",
+      "lang": "Go",
+      "files": 1,
+      "loc": 1184
+    }
+  ],
+  "stacks": [
+    "node",
+    "react",
+    "python"
+  ],
+  "modules": [
+    {
+      "id": "root",
+      "path": "(root)",
+      "kind": "manifest",
+      "loc": 5585,
+      "files": 18,
+      "deps": []
+    },
+    {
+      "id": "cli",
+      "path": "archify/bin",
+      "kind": "cli",
+      "loc": 20665,
+      "files": 64,
+      "deps": []
+    },
+    {
+      "id": "renderers",
+      "path": "archify/renderers",
+      "kind": "renderer",
+      "loc": 76035,
+      "files": 163,
+      "deps": []
+    },
+    {
+      "id": "code-analysis",
+      "path": "archify/modules/code-analysis",
+      "kind": "analyzer",
+      "loc": 99023,
+      "files": 358,
+      "deps": []
+    },
+    {
+      "id": "explainer",
+      "path": "archify/explainer",
+      "kind": "renderer",
+      "loc": 9470,
+      "files": 21,
+      "deps": []
+    },
+    {
+      "id": "story",
+      "path": "archify/story",
+      "kind": "renderer",
+      "loc": 8630,
+      "files": 23,
+      "deps": []
+    },
+    {
+      "id": "pr",
+      "path": "archify/pr",
+      "kind": "integration",
+      "loc": 3433,
+      "files": 11,
+      "deps": []
+    },
+    {
+      "id": "delta",
+      "path": "archify/delta",
+      "kind": "renderer",
+      "loc": 1416,
+      "files": 1,
+      "deps": []
+    },
+    {
+      "id": "viewer",
+      "path": "archify/assets",
+      "kind": "viewer",
+      "loc": 21242,
+      "files": 1,
+      "deps": []
+    },
+    {
+      "id": "schemas",
+      "path": "archify/schemas",
+      "kind": "contract",
+      "loc": 5610,
+      "files": 15,
+      "deps": []
+    },
+    {
+      "id": "references",
+      "path": "archify/references",
+      "kind": "guidance",
+      "loc": 2879,
+      "files": 12,
+      "deps": []
+    },
+    {
+      "id": "scripts",
+      "path": "scripts",
+      "kind": "build-test",
+      "loc": 8978,
+      "files": 36,
+      "deps": []
+    },
+    {
+      "id": "integrations",
+      "path": "integrations",
+      "kind": "integration",
+      "loc": 3895,
+      "files": 34,
+      "deps": []
+    },
+    {
+      "id": "tests",
+      "path": "test",
+      "kind": "test",
+      "loc": 174834,
+      "files": 535,
+      "deps": []
+    },
+    {
+      "id": "examples",
+      "path": "examples",
+      "kind": "example",
+      "loc": 604886,
+      "files": 35,
+      "deps": []
+    },
+    {
+      "id": "docs",
+      "path": "docs",
+      "kind": "docs",
+      "loc": 698305,
+      "files": 170,
+      "deps": []
+    }
+  ],
+  "purposeCounts": {
+    "database": 78,
+    "config": 8,
+    "app": 956,
+    "frontend": 151,
+    "worker": 11,
+    "shared-util": 128,
+    "test": 755
+  },
+  "entryPointsByKind": {
+    "cli": 42,
+    "job": 226,
+    "entry-file": 3,
+    "http": 5,
+    "page": 41
+  },
+  "entryPoints": [
+    {
+      "kind": "cli",
+      "file": "archify/bin/cli/artifact-commands.mjs",
+      "name": "// out.html, exiting 0. Every sibling subcommand already guards ",
+      "line": 50
+    },
+    {
+      "kind": "job",
+      "file": "archify/bin/investigation/architecture-query.mjs",
+      "name": "[/调度|定时|\\b(?:scheduler|scheduled|cron)\\b/i, 'scheduler schedule ",
+      "line": 12
+    },
+    {
+      "kind": "job",
+      "file": "archify/bin/investigation/assembly.mjs",
+      "name": "['Worker boot',",
+      "line": 22
+    },
+    {
+      "kind": "job",
+      "file": "archify/bin/investigation/assembly.mjs",
+      "name": "'Worker boot': /\\b(?:AddHostedService|BackgroundService|start_li",
+      "line": 73
+    },
+    {
+      "kind": "job",
+      "file": "archify/bin/preview.mjs",
+      "name": "pollTimer = setInterval(() => observeSource(), pollMs);",
+      "line": 921
+    },
+    {
+      "kind": "job",
+      "file": "archify/examples/async-job-roundtrip.sequence.json",
+      "name": "{ \"id\": \"worker\", \"type\": \"backend\", \"label\": \"Worker\", \"sublabe",
+      "line": 16
+    },
+    {
+      "kind": "job",
+      "file": "archify/examples/locales/it.json",
+      "name": "\"legend.sequence.dashed\": \"traccia asincrona\",",
+      "line": 33
+    },
+    {
+      "kind": "job",
+      "file": "archify/examples/locales/it.json",
+      "name": "\"legend.dataflow.dashed\": \"batch asincrono\",",
+      "line": 37
+    },
+    {
+      "kind": "job",
+      "file": "archify/examples/locales/it.json",
+      "name": "\"diagram.description.timeline\": \"Una cronologia di eventi genera",
+      "line": 497
+    },
+    {
+      "kind": "job",
+      "file": "archify/examples/locales/pt.json",
+      "name": "\"legend.sequence.dashed\": \"rastreamento assíncrono\",",
+      "line": 33
+    },
+    {
+      "kind": "job",
+      "file": "archify/examples/locales/pt.json",
+      "name": "\"legend.dataflow.dashed\": \"lote assíncrono\",",
+      "line": 37
+    },
+    {
+      "kind": "job",
+      "file": "archify/examples/web-app.architecture.json",
+      "name": "{ \"id\": \"worker\", \"type\": \"backend\", \"label\": \"Worker\", \"sublabe",
+      "line": 19
+    },
+    {
+      "kind": "job",
+      "file": "archify/explainer/charts.mjs",
+      "name": "+ 'Epsilon:917,Zeta:918,Eta:919,Theta:920,Iota:921,Kappa:922,Lam",
+      "line": 56
+    },
+    {
+      "kind": "job",
+      "file": "archify/explainer/charts.mjs",
+      "name": "+ 'epsilon:949,zeta:950,eta:951,theta:952,iota:953,kappa:954,lam",
+      "line": 58
+    },
+    {
+      "kind": "job",
+      "file": "archify/explainer/diagrams.mjs",
+      "name": "import { Worker } from 'node:worker_threads';",
+      "line": 5
+    },
+    {
+      "kind": "job",
+      "file": "archify/explainer/diagrams.mjs",
+      "name": "async function runDiagramWorker(renderer, input, output, options",
+      "line": 828
+    },
+    {
+      "kind": "job",
+      "file": "archify/explainer/diagrams.mjs",
+      "name": "const worker = new Worker(new URL('./diagram-worker.mjs', import",
+      "line": 829
+    },
+    {
+      "kind": "job",
+      "file": "archify/explainer/diagrams.mjs",
+      "name": "const result = await runDiagramWorker(renderer, input, output, o",
+      "line": 876
+    },
+    {
+      "kind": "job",
+      "file": "archify/locales/es.json",
+      "name": "\"legend.sequence.dashed\": \"traza asíncrona\",",
+      "line": 35
+    },
+    {
+      "kind": "job",
+      "file": "archify/locales/pt-BR.json",
+      "name": "\"legend.sequence.dashed\": \"rastreamento assíncrono\",",
+      "line": 33
+    },
+    {
+      "kind": "job",
+      "file": "archify/modules/code-analysis/bin/serve.mjs",
+      "name": "export function runWorker(options, { offline = false } = {}) {",
+      "line": 40
+    },
+    {
+      "kind": "job",
+      "file": "archify/modules/code-analysis/bin/serve.mjs",
+      "name": "await runWorker({ root: capture.roots.base, out: path.join(next,",
+      "line": 215
+    },
+    {
+      "kind": "job",
+      "file": "archify/modules/code-analysis/bin/serve.mjs",
+      "name": "await runWorker({",
+      "line": 218
+    },
+    {
+      "kind": "job",
+      "file": "archify/modules/code-analysis/overlay/client/atlas.js",
+      "name": "if (busy) schedule();",
+      "line": 403
+    },
+    {
+      "kind": "job",
+      "file": "archify/modules/code-analysis/overlay/client/atlas.js",
+      "name": "function schedule() {",
+      "line": 412
+    },
+    {
+      "kind": "job",
+      "file": "archify/modules/code-analysis/overlay/client/atlas.js",
+      "name": "if (busy) schedule();",
+      "line": 425
+    },
+    {
+      "kind": "job",
+      "file": "archify/modules/code-analysis/overlay/client/atlas.js",
+      "name": "if (!same) { state.hover = h; schedule(); }",
+      "line": 631
+    },
+    {
+      "kind": "job",
+      "file": "archify/modules/code-analysis/overlay/client/atlas.js",
+      "name": "canvas.addEventListener('mouseleave', function () { tip.hidden =",
+      "line": 640
+    },
+    {
+      "kind": "job",
+      "file": "archify/modules/code-analysis/overlay/client/atlas.js",
+      "name": "if (motion.matches) draw('focus'); else { markMotion(); schedule",
+      "line": 659
+    },
+    {
+      "kind": "job",
+      "file": "archify/modules/code-analysis/overlay/client/atlas.js",
+      "name": "state.hover = next; schedule();",
+      "line": 1110
+    },
+    {
+      "kind": "cli",
+      "file": "archify/modules/code-analysis/test/artifact-binding.test.mjs",
+      "name": "success(await command('check', root, '--language', 'ts', '--out'",
+      "line": 56
+    },
+    {
+      "kind": "cli",
+      "file": "archify/modules/code-analysis/test/artifact-binding.test.mjs",
+      "name": "success(await command('check', root, '--language', 'ts', '--base",
+      "line": 65
+    },
+    {
+      "kind": "cli",
+      "file": "archify/modules/code-analysis/test/artifact-binding.test.mjs",
+      "name": "const task = (input, ...options) => command('task', input, '--fi",
+      "line": 69
+    },
+    {
+      "kind": "cli",
+      "file": "archify/modules/code-analysis/test/artifact-binding.test.mjs",
+      "name": "success(await command('task', before, '--finding', id, '--format",
+      "line": 95
+    },
+    {
+      "kind": "cli",
+      "file": "archify/modules/code-analysis/test/artifact-binding.test.mjs",
+      "name": "const verify = () => command('verify-change', after, '--task', t",
+      "line": 102
+    },
+    {
+      "kind": "cli",
+      "file": "archify/modules/code-analysis/test/artifact-binding.test.mjs",
+      "name": "failure(await command('task', after, '--finding', id, '--json'),",
+      "line": 114
+    },
+    {
+      "kind": "cli",
+      "file": "archify/modules/code-analysis/test/artifact-binding.test.mjs",
+      "name": "const task = () => command('task', analysis, '--finding', id, '-",
+      "line": 126
+    },
+    {
+      "kind": "job",
+      "file": "archify/modules/code-analysis/test/duplicates.test.mjs",
+      "name": "const hung = faultTool(input.dir, 'hung', 'setInterval(() => {},",
+      "line": 168
+    },
+    {
+      "kind": "entry-file",
+      "file": "archify/modules/code-analysis/test/fixtures/jsx-project/src/main.jsx",
+      "name": "archify/modules/code-analysis/test/fixtures/jsx-project/src/main.jsx",
+      "line": null
+    },
+    {
+      "kind": "job",
+      "file": "archify/modules/code-analysis/test/interactive.test.mjs",
+      "name": "import { startAnalysisView, parseArgs, runWorker } from '../bin/",
+      "line": 9
+    },
+    {
+      "kind": "job",
+      "file": "archify/modules/code-analysis/test/interactive.test.mjs",
+      "name": "await assert.rejects(runWorker({ out: path.join(dir, 'view') }),",
+      "line": 80
+    },
+    {
+      "kind": "job",
+      "file": "archify/modules/code-analysis/test/interactive.test.mjs",
+      "name": "await assert.rejects(runWorker({ root, out: path.join(dir, code.",
+      "line": 110
+    },
+    {
+      "kind": "job",
+      "file": "archify/modules/code-analysis/test/python-source.test.mjs",
+      "name": "class Worker:",
+      "line": 143
+    },
+    {
+      "kind": "job",
+      "file": "archify/modules/code-analysis/test/python-source.test.mjs",
+      "name": "receiver = checked(Worker, value)",
+      "line": 148
+    },
+    {
+      "kind": "job",
+      "file": "archify/modules/code-analysis/test/python-source.test.mjs",
+      "name": "receiver = checked(Worker, value)",
+      "line": 153
+    },
+    {
+      "kind": "job",
+      "file": "archify/modules/code-analysis/test/python-source.test.mjs",
+      "name": "cast: 'Worker.run', 'imported-cache': 'work', 'local-cache': 'lo",
+      "line": 159
+    },
+    {
+      "kind": "job",
+      "file": "archify/modules/code-analysis/test/python-source.test.mjs",
+      "name": "cast: 'Worker.run', 'imported-cache': null, 'local-cache': null,",
+      "line": 164
+    },
+    {
+      "kind": "job",
+      "file": "archify/modules/code-analysis/test/rust-calls.test.mjs",
+      "name": "const root = fixture(t, {'src/main.rs': `struct Worker;",
+      "line": 61
+    },
+    {
+      "kind": "job",
+      "file": "archify/modules/code-analysis/test/rust-calls.test.mjs",
+      "name": "pub trait Hidden { fn default() -> super::Worker; fn run(&self);",
+      "line": 63
+    },
+    {
+      "kind": "job",
+      "file": "archify/modules/code-analysis/test/rust-calls.test.mjs",
+      "name": "impl Hidden for super::Worker { fn default() -> super::Worker { ",
+      "line": 64
+    },
+    {
+      "kind": "job",
+      "file": "archify/modules/code-analysis/test/rust-calls.test.mjs",
+      "name": "impl Default for Worker { fn default() -> Worker { Worker } }",
+      "line": 66
+    },
+    {
+      "kind": "job",
+      "file": "archify/modules/code-analysis/test/rust-calls.test.mjs",
+      "name": "fn main() { let _: Worker = Worker::default(); }",
+      "line": 67
+    },
+    {
+      "kind": "job",
+      "file": "archify/modules/code-analysis/test/rust-calls.test.mjs",
+      "name": "fn explicit() { use hidden::Hidden as Alias; let _: Worker = <Wo",
+      "line": 68
+    },
+    {
+      "kind": "job",
+      "file": "archify/modules/code-analysis/test/rust-calls.test.mjs",
+      "name": "fn run(worker: &super::Worker) { worker.run(); }",
+      "line": 80
+    },
+    {
+      "kind": "job",
+      "file": "archify/modules/code-analysis/test/rust-calls.test.mjs",
+      "name": "fn anonymous_block(worker: &Worker) {",
+      "line": 82
+    },
+    {
+      "kind": "cli",
+      "file": "archify/pr/cli.mjs",
+      "name": "function parseOptions(args, { flags = [], values = [] }, subcomm",
+      "line": 10
+    },
+    {
+      "kind": "cli",
+      "file": "archify/pr/cli.mjs",
+      "name": "rejectCliArgument(`${name} requires a value.`, { code: 'cli/miss",
+      "line": 26
+    },
+    {
+      "kind": "cli",
+      "file": "archify/pr/cli.mjs",
+      "name": "rejectCliArgument(`Unknown pr ${subcommand} option \"${arg}\".`, {",
+      "line": 32
+    },
+    {
+      "kind": "cli",
+      "file": "archify/pr/cli.mjs",
+      "name": "function report({ subcommand, json, error, input }) {",
+      "line": 46
+    },
+    {
+      "kind": "cli",
+      "file": "archify/pr/cli.mjs",
+      "name": "command: `pr ${subcommand}`,",
+      "line": 50
+    },
+    {
+      "kind": "cli",
+      "file": "archify/pr/cli.mjs",
+      "name": "const [subcommand, ...rest] = args;",
+      "line": 63
+    },
+    {
+      "kind": "cli",
+      "file": "archify/pr/cli.mjs",
+      "name": "if (!SUBCOMMANDS.includes(subcommand)) {",
+      "line": 64
+    },
+    {
+      "kind": "cli",
+      "file": "archify/pr/cli.mjs",
+      "name": "rejectCliArgument(`archify pr expects one of: ${SUBCOMMANDS.join",
+      "line": 65
+    },
+    {
+      "kind": "cli",
+      "file": "archify/pr/cli.mjs",
+      "name": "if (subcommand === 'preflight') {",
+      "line": 70
+    },
+    {
+      "kind": "cli",
+      "file": "archify/pr/cli.mjs",
+      "name": "const { positional, values } = parseOptions(rest, { flags: ['--j",
+      "line": 71
+    },
+    {
+      "kind": "cli",
+      "file": "archify/pr/cli.mjs",
+      "name": "if (subcommand === 'validate') {",
+      "line": 88
+    },
+    {
+      "kind": "cli",
+      "file": "archify/pr/cli.mjs",
+      "name": "const options = parseOptions(rest, { flags: ['--json'], values: ",
+      "line": 89
+    },
+    {
+      "kind": "cli",
+      "file": "archify/pr/cli.mjs",
+      "name": "if (subcommand === 'build') {",
+      "line": 99
+    },
+    {
+      "kind": "cli",
+      "file": "archify/pr/cli.mjs",
+      "name": "const options = parseOptions(rest, { flags: ['--json', '--html',",
+      "line": 100
+    },
+    {
+      "kind": "cli",
+      "file": "archify/pr/cli.mjs",
+      "name": "const options = parseOptions(rest, { flags: ['--json', '--dry-ru",
+      "line": 122
+    },
+    {
+      "kind": "cli",
+      "file": "archify/pr/cli.mjs",
+      "name": "report({ subcommand, json, error, input });",
+      "line": 143
+    },
+    {
+      "kind": "job",
+      "file": "archify/story/story-pptx.mjs",
+      "name": "// glyph-aware advances, especially for uppercase acronyms such ",
+      "line": 231
+    },
+    {
+      "kind": "job",
+      "file": "archify/story/story.js",
+      "name": "source.onended=()=>{audioSources.delete(source);source.disconnec",
+      "line": 473
+    },
+    {
+      "kind": "job",
+      "file": "archify/story/story.js",
+      "name": "schedule();schedule();",
+      "line": 477
+    },
+    {
+      "kind": "cli",
+      "file": "benchmarks/code-analysis-go-rust/freeze.py",
+      "name": "import subprocess,json,hashlib,pathlib,argparse",
+      "line": 1
+    },
+    {
+      "kind": "cli",
+      "file": "benchmarks/code-analysis-go-rust/freeze.py",
+      "name": "args=argparse.ArgumentParser(description='Recreate the source-on",
+      "line": 2
+    },
+    {
+      "kind": "cli",
+      "file": "benchmarks/code-analysis-go-rust/run-go.py",
+      "name": "import argparse",
+      "line": 8
+    },
+    {
+      "kind": "cli",
+      "file": "benchmarks/code-analysis-go-rust/run-go.py",
+      "name": "parser = argparse.ArgumentParser()",
+      "line": 15
+    },
+    {
+      "kind": "cli",
+      "file": "benchmarks/code-analysis-go-rust/run-rust.py",
+      "name": "import argparse, hashlib, json, pathlib, subprocess, time",
+      "line": 6
+    },
+    {
+      "kind": "cli",
+      "file": "benchmarks/code-analysis-go-rust/run-rust.py",
+      "name": "p=argparse.ArgumentParser()",
+      "line": 7
+    },
+    {
+      "kind": "cli",
+      "file": "benchmarks/code-analysis-labs-review/smoke.py",
+      "name": "import argparse",
+      "line": 2
+    },
+    {
+      "kind": "cli",
+      "file": "benchmarks/code-analysis-labs-review/smoke.py",
+      "name": "parser = argparse.ArgumentParser(description=__doc__)",
+      "line": 45
+    },
+    {
+      "kind": "job",
+      "file": "benchmarks/ordinary-model-floor/results/2026-07-26-pi-three-models-postfix.json",
+      "name": "\"label\": \"Worker\",",
+      "line": 361
+    },
+    {
+      "kind": "job",
+      "file": "benchmarks/ordinary-model-floor/results/2026-07-26-pi-three-models-postfix.json",
+      "name": "\"transcript\": \"The candidate has been written to `benchmark-cand",
+      "line": 546
+    },
+    {
+      "kind": "job",
+      "file": "benchmarks/ordinary-model-floor/results/2026-07-26-pi-three-models-postfix.json",
+      "name": "\"label\": \"Background Worker\",",
+      "line": 2143
+    },
+    {
+      "kind": "job",
+      "file": "benchmarks/ordinary-model-floor/results/2026-07-26-pi-three-models-postfix.json",
+      "name": "\"label\": \"Background Worker\",",
+      "line": 3960
+    },
+    {
+      "kind": "job",
+      "file": "benchmarks/ordinary-model-floor/results/2026-07-26-pi-three-models-quality-first.json",
+      "name": "\"label\": \"Worker\",",
+      "line": 440
+    },
+    {
+      "kind": "job",
+      "file": "benchmarks/ordinary-model-floor/results/2026-07-26-pi-three-models-quality-first.json",
+      "name": "\"transcript\": \"The candidate is complete and validated. Here's a",
+      "line": 632
+    },
+    {
+      "kind": "job",
+      "file": "benchmarks/ordinary-model-floor/results/2026-07-26-pi-three-models-quality-first.json",
+      "name": "\"label\": \"Background Worker\",",
+      "line": 2247
+    },
+    {
+      "kind": "job",
+      "file": "benchmarks/ordinary-model-floor/results/2026-07-26-pi-three-models-quality-first.json",
+      "name": "\"Background jobs drained asynchronously by Worker\"",
+      "line": 2387
+    },
+    {
+      "kind": "job",
+      "file": "benchmarks/ordinary-model-floor/results/2026-07-26-pi-three-models-quality-first.json",
+      "name": "\"transcript\": \"The `benchmark-candidate.json` has been written a",
+      "line": 2447
+    },
+    {
+      "kind": "job",
+      "file": "benchmarks/ordinary-model-floor/results/2026-07-26-pi-three-models-quality-first.json",
+      "name": "\"label\": \"Background Worker\",",
+      "line": 3966
+    },
+    {
+      "kind": "job",
+      "file": "benchmarks/ordinary-model-floor/results/2026-07-26-pi-three-models.json",
+      "name": "\"label\": \"Worker\",",
+      "line": 254
+    },
+    {
+      "kind": "job",
+      "file": "benchmarks/ordinary-model-floor/results/2026-07-26-pi-three-models.json",
+      "name": "\"transcript\": \"The candidate file has been written and validated",
+      "line": 447
+    },
+    {
+      "kind": "job",
+      "file": "benchmarks/ordinary-model-floor/results/2026-07-26-pi-three-models.json",
+      "name": "\"label\": \"Worker\",",
+      "line": 2104
+    },
+    {
+      "kind": "job",
+      "file": "benchmarks/ordinary-model-floor/results/2026-07-26-pi-three-models.json",
+      "name": "\"transcript\": \"Validation passed. The architecture diagram speci",
+      "line": 2305
+    },
+    {
+      "kind": "job",
+      "file": "benchmarks/ordinary-model-floor/results/2026-07-26-pi-three-models.json",
+      "name": "\"label\": \"Worker\",",
+      "line": 3802
+    },
+    {
+      "kind": "job",
+      "file": "docs/cases/browser-use-repl-guard.architecture.json",
+      "name": "\"label\": \"REPL Worker Subprocess\",",
+      "line": 44
+    },
+    {
+      "kind": "job",
+      "file": "docs/cases/browser-use-repl-guard.architecture.json",
+      "name": "\"label\": \"Worker subprocess (unrestricted Python networking)\",",
+      "line": 103
+    },
+    {
+      "kind": "job",
+      "file": "docs/cases/cline-plugin-hook-sandbox.architecture.json",
+      "name": "\"title\": \"Cline SDK & CLI: Plugin Worker Sandbox, Hook Runner & ",
+      "line": 5
+    },
+    {
+      "kind": "cli",
+      "file": "docs/cases/opencode-permission-policy-auth.architecture.json",
+      "name": "{ \"path\": \"packages/core/src/shell/permissions.ts\", \"line\": 28, ",
+      "line": 39
+    },
+    {
+      "kind": "job",
+      "file": "docs/gallery/sources/async-job-roundtrip.sequence.json",
+      "name": "{ \"id\": \"worker\", \"type\": \"backend\", \"label\": \"Worker\", \"sublabe",
+      "line": 16
+    },
+    {
+      "kind": "job",
+      "file": "docs/gallery/sources/web-app.architecture.json",
+      "name": "{ \"id\": \"worker\", \"type\": \"backend\", \"label\": \"Worker\", \"sublabe",
+      "line": 19
+    },
+    {
+      "kind": "job",
+      "file": "experiments/atlas-3d/data-archify.js",
+      "name": "(window.ATLAS_DATASETS = window.ATLAS_DATASETS || {})[\"archify\"]",
+      "line": 2
+    },
+    {
+      "kind": "entry-file",
+      "file": "integrations/deepseek-harness/lib/index.js",
+      "name": "integrations/deepseek-harness/lib/index.js",
+      "line": null
+    },
+    {
+      "kind": "job",
+      "file": "integrations/deepseek-harness/scripts/distribution-acceptance.mjs",
+      "name": "const timer = setInterval(() => {",
+      "line": 138
+    },
+    {
+      "kind": "job",
+      "file": "integrations/deepseek-harness/test/adapter-security.test.mjs",
+      "name": "assert.doesNotMatch(source, /setInterval|setTimeout|Worker|clust",
+      "line": 20
+    },
+    {
+      "kind": "cli",
+      "file": "test/archify-tuning.test.mjs",
+      "name": "{ role: 'assistant', content: '', tool_calls: [{ id: 'finalize-1",
+      "line": 242
+    },
+    {
+      "kind": "cli",
+      "file": "test/archify-tuning.test.mjs",
+      "name": "{ role: 'assistant', content: '', tool_calls: [{ id: 'finalize-2",
+      "line": 244
+    },
+    {
+      "kind": "job",
+      "file": "test/architecture-automatic-labels.test.mjs",
+      "name": "diagram.components.push({ id: 'worker', type: 'backend', label: ",
+      "line": 171
+    },
+    {
+      "kind": "job",
+      "file": "test/architecture-dense-crossings.test.mjs",
+      "name": "{ id: 'worker', type: 'backend', label: 'Worker', sublabel: 'Asy",
+      "line": 417
+    },
+    {
+      "kind": "job",
+      "file": "test/architecture-dense-crossings.test.mjs",
+      "name": "meta: { title: 'Worker retry loop', output: 'chart.html', viewBo",
+      "line": 631
+    },
+    {
+      "kind": "job",
+      "file": "test/architecture-dense-crossings.test.mjs",
+      "name": "['worker', 'Worker', [240, 240], [92, 60]],",
+      "line": 634
+    },
+    {
+      "kind": "job",
+      "file": "test/architecture-frame-attachment-placement.test.mjs",
+      "name": "{ label: 'Worker process', wraps: ['agent', 'reply'] },",
+      "line": 143
+    },
+    {
+      "kind": "job",
+      "file": "test/architecture-frame-order.test.mjs",
+      "name": "kind: 'region', label: id === 'host' ? '宿主进程 · App Sandbox（可写共享域",
+      "line": 28
+    },
+    {
+      "kind": "job",
+      "file": "test/architecture-placement-contract.test.mjs",
+      "name": "['worker', 'Worker', '独立 CLI 进程：执行任务'],",
+      "line": 92
+    },
+    {
+      "kind": "job",
+      "file": "test/architecture-reading-size-browser.test.mjs",
+      "name": "{ id: 'worker', type: 'backend', label: 'Worker', pos: [350, 200",
+      "line": 359
+    },
+    {
+      "kind": "job",
+      "file": "test/architecture-reading-size-browser.test.mjs",
+      "name": "boundaries: [{ kind: 'region', label: 'Worker cluster', wraps: [",
+      "line": 362
+    },
+    {
+      "kind": "job",
+      "file": "test/architecture-route-regressions.test.mjs",
+      "name": "const components = ['Source', 'Sink', 'Worker', 'Store'].map((la",
+      "line": 392
+    },
+    {
+      "kind": "job",
+      "file": "test/architecture-route-regressions.test.mjs",
+      "name": "const components = ['Source', 'Dispatcher', 'Worker', 'Archive']",
+      "line": 1045
+    },
+    {
+      "kind": "job",
+      "file": "test/bottom-node-index-browser.test.mjs",
+      "name": "const baseWorker = wrappedInput.components.find(node => node.id ",
+      "line": 169
+    },
+    {
+      "kind": "job",
+      "file": "test/bottom-node-index-browser.test.mjs",
+      "name": "{ ...baseWorker, id: 'worker', pos: [1200, 160] },",
+      "line": 185
+    },
+    {
+      "kind": "job",
+      "file": "test/class-first-draft-layout.test.mjs",
+      "name": "const names = ['Port', 'Service', 'Cache', 'Worker', 'Registry',",
+      "line": 258
+    },
+    {
+      "kind": "job",
+      "file": "test/class-first-draft-layout.test.mjs",
+      "name": "const inheritance = [['Service', 'Port'], ['Cache', 'Port'], ['R",
+      "line": 260
+    },
+    {
+      "kind": "job",
+      "file": "test/class-first-draft-layout.test.mjs",
+      "name": "['Worker', 'Service'], ['Cache', 'History'], ['History', 'Client",
+      "line": 262
+    },
+    {
+      "kind": "job",
+      "file": "test/class-first-draft-layout.test.mjs",
+      "name": "['History', 'Worker'], ['Client', 'Registry'],",
+      "line": 264
+    },
+    {
+      "kind": "job",
+      "file": "test/class-first-draft-layout.test.mjs",
+      "name": "const names = ['Scheduler', 'Runner', 'Worker', 'Local', 'Reques",
+      "line": 280
+    },
+    {
+      "kind": "job",
+      "file": "test/class-first-draft-layout.test.mjs",
+      "name": "['implements', 'Worker', 'Runner', 'realization'],",
+      "line": 289
+    },
+    {
+      "kind": "job",
+      "file": "test/class-first-draft-layout.test.mjs",
+      "name": "['extends', 'Local', 'Worker', 'inheritance'],",
+      "line": 290
+    },
+    {
+      "kind": "job",
+      "file": "test/class-first-draft-layout.test.mjs",
+      "name": "['calls', 'Worker', 'Endpoint', 'dependency'],",
+      "line": 291
+    },
+    {
+      "kind": "job",
+      "file": "test/class-first-draft-layout.test.mjs",
+      "name": "assert.ok(boxes.get('Runner').y < boxes.get('Worker').y && boxes",
+      "line": 303
+    },
+    {
+      "kind": "job",
+      "file": "test/class-first-draft-layout.test.mjs",
+      "name": "['invoice', 'InvoiceService', 0, 0], ['archive', 'ArchiveSnapsho",
+      "line": 455
+    },
+    {
+      "kind": "cli",
+      "file": "test/cli.test.mjs",
+      "name": "test('cli: sole subcommand --help returns canonical usage withou",
+      "line": 68
+    },
+    {
+      "kind": "cli",
+      "file": "test/cli.test.mjs",
+      "name": "test('cli: subcommand help keeps unknown and mixed arguments fai",
+      "line": 85
+    },
+    {
+      "kind": "job",
+      "file": "test/cloudflare-output.test.mjs",
+      "name": "test('Cloudflare output rejects a Worker accidentally bundled in",
+      "line": 47
+    },
+    {
+      "kind": "cli",
+      "file": "test/code-analysis-workbench-browser.test.mjs",
+      "name": "const task = command('task', analysisDir, '--finding', cycleId, ",
+      "line": 115
+    },
+    {
+      "kind": "cli",
+      "file": "test/code-analysis-workbench-browser.test.mjs",
+      "name": "const template = command('verify-change', analysisDir, '--task',",
+      "line": 237
+    },
+    {
+      "kind": "cli",
+      "file": "test/code-analysis-workbench-browser.test.mjs",
+      "name": "const expectedReceipt = command('verify-change', analysisDir, '-",
+      "line": 243
+    },
+    {
+      "kind": "job",
+      "file": "test/compatibility-gate.test.mjs",
+      "name": "assert.deepEqual(nightly.on.schedule, [{ cron: '0 19 * * *' }]);",
+      "line": 128
+    },
+    {
+      "kind": "job",
+      "file": "test/contributors-svg.test.mjs",
+      "name": "assert.match(workflow, /cron: '15 5 \\* \\* 1'/);",
+      "line": 273
+    },
+    {
+      "kind": "job",
+      "file": "test/dataflow-first-draft-crossing.test.mjs",
+      "name": "stages: ['Input', 'Worker', 'Output'].map(label => ({ label })),",
+      "line": 1897
+    },
+    {
+      "kind": "job",
+      "file": "test/dataflow-label-visibility.test.mjs",
+      "name": "{ id: 'w0', stage: 2, row: 0, label: 'Worker 0', type: 'service'",
+      "line": 394
+    },
+    {
+      "kind": "job",
+      "file": "test/dataflow-label-visibility.test.mjs",
+      "name": "{ id: 'w1', stage: 2, row: 1, label: 'Worker 1', type: 'service'",
+      "line": 395
+    },
+    {
+      "kind": "job",
+      "file": "test/dataflow-label-visibility.test.mjs",
+      "name": "{ id: 'w2', stage: 2, row: 2, label: 'Worker 2', type: 'service'",
+      "line": 396
+    },
+    {
+      "kind": "job",
+      "file": "test/dataflow-label-visibility.test.mjs",
+      "name": "{ id: 'w3', stage: 2, row: 3, label: 'Worker 3', type: 'service'",
+      "line": 397
+    },
+    {
+      "kind": "job",
+      "file": "test/dataflow-label-visibility.test.mjs",
+      "name": "{ id: 'w4', stage: 2, row: 4, label: 'Worker 4', type: 'service'",
+      "line": 398
+    },
+    {
+      "kind": "job",
+      "file": "test/dataflow-label-visibility.test.mjs",
+      "name": "...workers.map((id, row) => ({ id, stage: 1, row, label: `Worker",
+      "line": 431
+    },
+    {
+      "kind": "job",
+      "file": "test/delivery-update.test.mjs",
+      "name": "const keepAlive = setInterval(() => {}, 1_000);",
+      "line": 54
+    },
+    {
+      "kind": "job",
+      "file": "test/delivery-update.test.mjs",
+      "name": "fs.writeFileSync(blocker, 'setInterval(() => {}, 1000);\\n');",
+      "line": 89
+    },
+    {
+      "kind": "job",
+      "file": "test/direct-edit-browser.test.mjs",
+      "name": "label: 'Worker 核验读取请求', sublabel: 'Updated by the review team', ",
+      "line": 802
+    },
+    {
+      "kind": "job",
+      "file": "test/endpoint-side-repair.test.mjs",
+      "name": "components: [{ id: 'worker', type: 'backend', label: 'Worker', p",
+      "line": 109
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/architecture-first-draft/audit-luna.architecture.json",
+      "name": "\"label\": \"schedule(job) → queued\"",
+      "line": 206
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/architecture-first-draft/audit-terra.architecture.json",
+      "name": "\"label\": \"schedule({ tenantId, range })\",",
+      "line": 203
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/architecture-first-draft/queue-luna.architecture.json",
+      "name": "\"label\": \"Worker Runtime\",",
+      "line": 56
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/architecture-first-draft/queue-luna.architecture.json",
+      "name": "\"sublabel\": \"runWorker · async attempts\",",
+      "line": 57
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/architecture-first-draft/queue-luna.architecture.json",
+      "name": "\"title\": \"Worker contract\",",
+      "line": 240
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/architecture-first-draft/queue-sol.architecture.json",
+      "name": "\"label\": \"Worker attempt loop\",",
+      "line": 71
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/architecture-frame-recovery/label-fixed-074-frame-16.json",
+      "name": "\"label\": \"Worker region\",",
+      "line": 152
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/architecture-frame-recovery/review8-frame-recovery-second.json",
+      "name": "\"label\": \"Worker 3\",",
+      "line": 43
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/architecture-frame-recovery/review8-load-inventory-detour.json",
+      "name": "\"label\": \"Worker 5\",",
+      "line": 54
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/architecture-frame-recovery/review9-fixed-096.json",
+      "name": "\"label\": \"Worker region\",",
+      "line": 128
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/architecture-label-repair/worldscope.json",
+      "name": "{ \"id\": \"worker\", \"type\": \"backend\", \"label\": \"采集 Worker\", \"subl",
+      "line": 16
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/architecture-label-repair/worldscope.json",
+      "name": "{ \"dot\": \"emerald\", \"title\": \"采集路径\", \"items\": [\"Worker 定时从公开数据源采",
+      "line": 36
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/architecture-route-regressions/B-straight-waypoint-crossing-control.json",
+      "name": "\"label\": \"Worker\",",
+      "line": 36
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/architecture-route-regressions/B-straight-waypoint-crossing.json",
+      "name": "{\"id\":\"work\",\"type\":\"backend\",\"label\":\"Worker\",\"pos\":[516,132],\"",
+      "line": 8
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/architecture-route-regressions/C-pinned-card-arrowhead-mask.json",
+      "name": "\"label\": \"Worker 1\",",
+      "line": 18
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/architecture-route-regressions/C-showcase-label-wrong-owner.json",
+      "name": "\"label\": \"Worker 3\",",
+      "line": 36
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/architecture-route-regressions/C-showcase-label-wrong-owner.json",
+      "name": "\"label\": \"Worker 5\",",
+      "line": 50
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/architecture-route-regressions/label-fixed-005.json",
+      "name": "\"label\": \"Worker 5\",",
+      "line": 54
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/architecture-route-regressions/label-fixed-125-frame-29.json",
+      "name": "\"label\": \"Worker region\",",
+      "line": 138
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/architecture-route-regressions/shared-frame-attachment.json",
+      "name": "\"label\": \"采集 Worker\",",
+      "line": 61
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/architecture-route-regressions/skip-layer-branch.json",
+      "name": "\"label\": \"Worker 路由\",",
+      "line": 21
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/architecture-viewport/readable-scroll-worldscope.architecture.json",
+      "name": "\"label\": \"采集 Worker\",",
+      "line": 84
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/architecture-viewport/readable-scroll-worldscope.architecture.json",
+      "name": "\"Worker 定时从公开数据源采集证据\",",
+      "line": 231
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/architecture-viewport/route-expanded-worldscope.architecture.json",
+      "name": "\"label\": \"采集 Worker\",",
+      "line": 54
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/architecture-viewport/route-expanded-worldscope.architecture.json",
+      "name": "\"Worker 定时从公开数据源采集证据\",",
+      "line": 116
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/automatic-routing-node-border-clearance.workflow.json",
+      "name": "\"sublabel\": \"选择目标 Worker\"",
+      "line": 21
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/lifecycle-dense-exit-notes.json",
+      "name": "\"sublabel\": \"Worker assigned\"",
+      "line": 28
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/reader-readability/compact-roundtrip.sequence.json",
+      "name": "\"label\": \"Worker\",",
+      "line": 26
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/semantic-temporal.workflow.json",
+      "name": "\"subtitle\": \"运行中工作流的下一个 Workflow Task：从调度、Matching 投递、Worker 领取到",
+      "line": 6
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/semantic-temporal.workflow.json",
+      "name": "\"label\": \"Worker\"",
+      "line": 25
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/semantic-temporal.workflow.json",
+      "name": "\"label\": \"Worker（轮询 · 执行 · 上报）\"",
+      "line": 44
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/semantic-temporal.workflow.json",
+      "name": "\"explanation\": \"Matching.AddWorkflowTask 解析任务队列分区：普通队列不做 Worker ",
+      "line": 207
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/semantic-temporal.workflow.json",
+      "name": "\"explanation\": \"当 Matching 返回 StickyWorkerUnavailable 且不是会话绑定（单/",
+      "line": 263
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/semantic-temporal.workflow.json",
+      "name": "\"label\": \"Worker 领取并执行\",",
+      "line": 277
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/semantic-temporal.workflow.json",
+      "name": "\"explanation\": \"Worker 轮询 sticky 或 normal 队列（Matching.PollWorkfl",
+      "line": 279
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/semantic-temporal.workflow.json",
+      "name": "\"label\": \"Worker 轮询进入 pollTask\"",
+      "line": 285
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/semantic-temporal.workflow.json",
+      "name": "\"explanation\": \"RespondWorkflowTaskCompleted：请求不带 StickyAttribut",
+      "line": 307
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/semantic-temporal.workflow.json",
+      "name": "\"原 Worker 不在线：粘性分区 10 秒内无 poller → Matching 返回 StickyWorkerUnava",
+      "line": 477
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/semantic-temporal.workflow.json",
+      "name": "\"被别的 Worker 领走：普通队列 poller 领取时 History 清粘性（StartedOffStickyQueue",
+      "line": 479
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/semantic-temporal.workflow.json",
+      "name": "\"带 StickyAttributes.WorkerTaskQueue（且 build / deployment 条件满足）→ ",
+      "line": 486
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/semantic-temporal.workflow.json",
+      "name": "\"内联：ReturnNewWorkflowTask=true 且无失败（当前 SDK 总是设置 true）→ 新 WFT 直接调",
+      "line": 495
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/semantic-temporal.workflow.json",
+      "name": "\"普通队列不校验 Worker 在线；普通 WFT 任务过期时间取 WorkflowRunTimeout，粘性任务以及被改推普通",
+      "line": 504
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/semantic-temporal.workflow.json",
+      "name": "\"Matching 用 10 秒轮询窗口判断粘性 Worker 可用性（源码注释：默认粘性 S2S 超时为 5 秒）\",",
+      "line": 505
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/semantic-temporal.workflow.json",
+      "name": "\"本图聚焦运行中工作流；未展开 Worker Session 绑定（单/多会话解绑）、Worker 版本化、推测式（specul",
+      "line": 506
+    },
+    {
+      "kind": "job",
+      "file": "test/fixtures/v1-baseline/web-app.architecture.json",
+      "name": "{ \"id\": \"worker\", \"type\": \"backend\", \"label\": \"Worker\", \"sublabe",
+      "line": 19
+    },
+    {
+      "kind": "cli",
+      "file": "test/helpers/cli.mjs",
+      "name": "// Keep the existing parser-only fast path, including subcommand",
+      "line": 85
+    },
+    {
+      "kind": "job",
+      "file": "test/joint-layout-contract.test.mjs",
+      "name": "reader: { schedule() { scheduled.push('reader'); }, pending: () ",
+      "line": 31
+    },
+    {
+      "kind": "job",
+      "file": "test/joint-layout-contract.test.mjs",
+      "name": "viewerChrome: { schedule() { scheduled.push('chrome'); }, pendin",
+      "line": 32
+    },
+    {
+      "kind": "job",
+      "file": "test/label-clearance.test.mjs",
+      "name": "const labels = ['S3', '网页收藏', '切换个人星标', 'Worker 核验读取请求'];",
+      "line": 103
+    },
+    {
+      "kind": "job",
+      "file": "test/motion-governor-browser.test.mjs",
+      "name": "window.setTimeout=function(callback,delay,...args){ delays.push(",
+      "line": 784
+    },
+    {
+      "kind": "job",
+      "file": "test/motion-governor-browser.test.mjs",
+      "name": "await new Promise(resolve=>schedule(resolve,180));",
+      "line": 786
+    },
+    {
+      "kind": "job",
+      "file": "test/preview-force-stop.test.mjs",
+      "name": "fs.writeFileSync(deliveryCli, `import fs from 'node:fs';\\nproces",
+      "line": 126
+    },
+    {
+      "kind": "job",
+      "file": "test/preview-force-stop.test.mjs",
+      "name": "setInterval(() => {}, 1000);",
+      "line": 202
+    },
+    {
+      "kind": "job",
+      "file": "test/preview.test.mjs",
+      "name": "setInterval(() => {}, 1000);",
+      "line": 1218
+    },
+    {
+      "kind": "job",
+      "file": "test/reader-layout-browser.test.mjs",
+      "name": "const participants = ['Client', 'Queue', 'Worker', 'Store'].map(",
+      "line": 710
+    },
+    {
+      "kind": "job",
+      "file": "test/reader-layout-browser.test.mjs",
+      "name": "for (var i = 0; i < 30; i += 1) { dispatchEvent(new Event('resiz",
+      "line": 1132
+    },
+    {
+      "kind": "job",
+      "file": "test/repair-receipt.test.mjs",
+      "name": "meta: { title: 'Worker pools', viewBox: [1200, 400] },",
+      "line": 185
+    },
+    {
+      "kind": "job",
+      "file": "test/repair-receipt.test.mjs",
+      "name": "id, type: 'backend', label: 'Worker', sublabel: 'Processes queue",
+      "line": 187
+    },
+    {
+      "kind": "http",
+      "file": "test/repository-dispatch.test.mjs",
+      "name": "GET /orders/42",
+      "line": 19
+    },
+    {
+      "kind": "http",
+      "file": "test/repository-dispatch.test.mjs",
+      "name": "GET /orders/42",
+      "line": 33
+    },
+    {
+      "kind": "http",
+      "file": "test/repository-dispatch.test.mjs",
+      "name": "POST /orders/42",
+      "line": 34
+    },
+    {
+      "kind": "http",
+      "file": "test/repository-investigation.test.mjs",
+      "name": "POST /v1/purchase",
+      "line": 1103
+    },
+    {
+      "kind": "http",
+      "file": "test/repository-investigation.test.mjs",
+      "name": "POST /v1/purchase",
+      "line": 1104
+    },
+    {
+      "kind": "job",
+      "file": "test/repository-investigation.test.mjs",
+      "name": "'  if (cluster.isWorker) ctx.serverError(\"unavailable\");',",
+      "line": 1557
+    },
+    {
+      "kind": "job",
+      "file": "test/repository-investigation.test.mjs",
+      "name": "for (const name of ['Process entry', 'Worker boot', 'Registratio",
+      "line": 1568
+    },
+    {
+      "kind": "job",
+      "file": "test/sequence-column-fit.test.mjs",
+      "name": "participants: ['Client', 'Gateway', 'Cache', 'Store', 'Audit', '",
+      "line": 498
+    },
+    {
+      "kind": "job",
+      "file": "test/sequence-column-fit.test.mjs",
+      "name": "participant('e', 'Team operations'), participant('f', 'SQLite'),",
+      "line": 564
+    },
+    {
+      "kind": "job",
+      "file": "test/sequence-column-fit.test.mjs",
+      "name": "participant('e', 'Team operations'), participant('f', 'SQLite'),",
+      "line": 693
+    },
+    {
+      "kind": "job",
+      "file": "test/sequence-segment-contrast-browser.test.mjs",
+      "name": "{ id: 'worker', type: 'cloud', label: 'Worker' },",
+      "line": 29
+    },
+    {
+      "kind": "job",
+      "file": "test/sequence-self-message.test.mjs",
+      "name": "{ id: 'worker', type: 'backend', label: 'Worker' },",
+      "line": 22
+    },
+    {
+      "kind": "job",
+      "file": "test/sequence-width-default-browser.test.mjs",
+      "name": "participants: ['Client', 'Gateway', 'Auth', 'API', 'Cache', 'Sto",
+      "line": 107
+    },
+    {
+      "kind": "job",
+      "file": "test/sequence-width-review.test.mjs",
+      "name": "participants: ['Caller', 'Session', 'Host', 'Sandbox', 'Worker',",
+      "line": 18
+    },
+    {
+      "kind": "job",
+      "file": "test/sequence-width-review.test.mjs",
+      "name": "spec.segments = [{ label: 'Worker phase', from: 170, to: 260 }];",
+      "line": 214
+    },
+    {
+      "kind": "job",
+      "file": "test/story-choreography.test.mjs",
+      "name": "meta: { title: 'Async Worker Flow', output: 'seq2.html' },",
+      "line": 95
+    },
+    {
+      "kind": "job",
+      "file": "test/story-choreography.test.mjs",
+      "name": "{ id: 'worker', label: 'Worker', type: 'backend' },",
+      "line": 99
+    },
+    {
+      "kind": "job",
+      "file": "test/story-choreography.test.mjs",
+      "name": "title: 'Gateway to Worker Component Walkthrough',",
+      "line": 163
+    },
+    {
+      "kind": "job",
+      "file": "test/story-choreography.test.mjs",
+      "name": "{ node: 'client', label: 'Worker 核验读取请求状态', subtitle: 'Client-si",
+      "line": 183
+    },
+    {
+      "kind": "job",
+      "file": "test/story-choreography.test.mjs",
+      "name": "body: 'Gateway 组件平滑延续到时序阶段，依次动态展示 Queue 消息队列、Worker 消费节点与 m_pub/",
+      "line": 191
+    },
+    {
+      "kind": "job",
+      "file": "test/story-choreography.test.mjs",
+      "name": "const title = row('Worker 核验读取请求状态'), sub = row('Client-side ses",
+      "line": 253
+    },
+    {
+      "kind": "job",
+      "file": "test/story-choreography.test.mjs",
+      "name": "meta: { title: 'Worker Sequence', output: 'seq.html', visual_pre",
+      "line": 629
+    },
+    {
+      "kind": "job",
+      "file": "test/story-choreography.test.mjs",
+      "name": "{ id: 'worker', label: 'Worker', type: 'backend', sources: [{ pa",
+      "line": 632
+    },
+    {
+      "kind": "job",
+      "file": "test/story-choreography.test.mjs",
+      "name": "title: 'Worker sources',",
+      "line": 694
+    },
+    {
+      "kind": "job",
+      "file": "test/story-choreography.test.mjs",
+      "name": "{ id: 'worker', type: 'backend', label: 'Worker', pos: [2620, 12",
+      "line": 1216
+    },
+    {
+      "kind": "job",
+      "file": "test/story-pptx.test.mjs",
+      "name": "assert.equal(Boolean(shapeFor(slide, 'Worker')), i === 1);",
+      "line": 339
+    },
+    {
+      "kind": "job",
+      "file": "test/story-pptx.test.mjs",
+      "name": "assert.ok(+stroke(shapeFor(first, 'API Server')).attrs.w > +stro",
+      "line": 451
+    },
+    {
+      "kind": "job",
+      "file": "test/story-presenter-browser.test.mjs",
+      "name": "{ at: 11, title: 'Worker', body: 'A worker reads the job.', focu",
+      "line": 27
+    },
+    {
+      "kind": "job",
+      "file": "test/viewer-chrome-layout.test.mjs",
+      "name": "await run(`for (let i = 0; i < 20; i++) { Archify.viewerChromeLa",
+      "line": 1313
+    },
+    {
+      "kind": "job",
+      "file": "test/workflow-automatic-width.test.mjs",
+      "name": "workflow.nodes[1].label = '创建派单并确保 Worker';",
+      "line": 370
+    },
+    {
+      "kind": "job",
+      "file": "test/workflow-automatic-width.test.mjs",
+      "name": "workflow.nodes[3].label = 'Worker 处理任务';",
+      "line": 372
+    },
+    {
+      "kind": "job",
+      "file": "test/workflow-automatic-width.test.mjs",
+      "name": "workflow.nodes[3].label = '运行多个 Worker';",
+      "line": 1163
+    },
+    {
+      "kind": "job",
+      "file": "test/workflow-automatic-width.test.mjs",
+      "name": "workflow.nodes[1].label = '创建派单并确保 Worker';",
+      "line": 2046
+    },
+    {
+      "kind": "job",
+      "file": "test/workflow-automatic-width.test.mjs",
+      "name": "{ id: 'worker', label: 'Worker' },",
+      "line": 2200
+    },
+    {
+      "kind": "job",
+      "file": "test/workflow-compiler.test.mjs",
+      "name": "...(includeWorkerLane ? [{ id: 'worker', label: 'Worker' }] : []",
+      "line": 522
+    },
+    {
+      "kind": "job",
+      "file": "test/workflow-compiler.test.mjs",
+      "name": "id: 'worker', lane: 'worker', col: 2, type: 'backend', label: 'W",
+      "line": 542
+    },
+    {
+      "kind": "job",
+      "file": "test/workflow-routing.test.mjs",
+      "name": "['work', 'backend', 'Worker 执行', '在队列内处理任务'],",
+      "line": 142
+    },
+    {
+      "kind": "job",
+      "file": "test/workflow-routing.test.mjs",
+      "name": "['work', 'report', 'Worker 汇报'], ['gate', 'unknown', '未知成员', 'er",
+      "line": 162
+    },
+    {
+      "kind": "job",
+      "file": "viewer/intent-trace.js",
+      "name": "function schedule(node) {",
+      "line": 163
+    },
+    {
+      "kind": "job",
+      "file": "viewer/intent-trace.js",
+      "name": "schedule(node);",
+      "line": 184
+    },
+    {
+      "kind": "job",
+      "file": "viewer/node-outline.js",
+      "name": "if (Archify.readerLayout && typeof Archify.readerLayout.schedule",
+      "line": 140
+    },
+    {
+      "kind": "job",
+      "file": "viewer/reader-layout.js",
+      "name": "function schedule() {",
+      "line": 452
+    },
+    {
+      "kind": "job",
+      "file": "viewer/reader-layout.js",
+      "name": "schedule();",
+      "line": 487
+    },
+    {
+      "kind": "job",
+      "file": "viewer/reader-layout.js",
+      "name": "schedule();",
+      "line": 507
+    },
+    {
+      "kind": "job",
+      "file": "viewer/reader-layout.js",
+      "name": "schedule();",
+      "line": 529
+    },
+    {
+      "kind": "job",
+      "file": "viewer/viewer-camera.js",
+      "name": "Archify.viewerChromeLayout.schedule();",
+      "line": 211
+    },
+    {
+      "kind": "job",
+      "file": "viewer/viewer-chrome-layout.js",
+      "name": "Archify.readerLayout.schedule();",
+      "line": 149
+    },
+    {
+      "kind": "job",
+      "file": "viewer/viewer-chrome-layout.js",
+      "name": "schedule();",
+      "line": 155
+    },
+    {
+      "kind": "job",
+      "file": "viewer/viewer-chrome-layout.js",
+      "name": "schedule();",
+      "line": 361
+    },
+    {
+      "kind": "job",
+      "file": "viewer/viewer-chrome-layout.js",
+      "name": "schedule();",
+      "line": 365
+    },
+    {
+      "kind": "job",
+      "file": "viewer/viewer-chrome-layout.js",
+      "name": "schedule();",
+      "line": 385
+    },
+    {
+      "kind": "job",
+      "file": "viewer/viewer-chrome-layout.js",
+      "name": "function schedule() {",
+      "line": 390
+    },
+    {
+      "kind": "job",
+      "file": "viewer/viewer-chrome-layout.js",
+      "name": "else schedule();",
+      "line": 444
+    },
+    {
+      "kind": "job",
+      "file": "viewer/viewer-chrome-layout.js",
+      "name": "schedule();",
+      "line": 452
+    },
+    {
+      "kind": "job",
+      "file": "website/src/data/published-cases.mjs",
+      "name": "title: 'Cline SDK & CLI: Plugin Worker Sandbox, Hook Runner & To",
+      "line": 73
+    },
+    {
+      "kind": "job",
+      "file": "website/src/data/source-cases.mjs",
+      "name": "'先查发起请求的客户端。在 Dify 固定提交 8394eb1 中，API 和 Worker 调用 Plugin Daemon ",
+      "line": 220
+    },
+    {
+      "kind": "job",
+      "file": "website/src/data/source-cases.mjs",
+      "name": "{ heading: '2. API/Worker 内部两个 httpx 客户端对代理的处理并不对称', paragraphs:",
+      "line": 225
+    },
+    {
+      "kind": "job",
+      "file": "website/src/data/source-cases.mjs",
+      "name": "'7 条证据边聚焦 Nginx、API/Worker、Plugin Daemon、Code Sandbox、Local Sand",
+      "line": 244
+    },
+    {
+      "kind": "job",
+      "file": "website/src/data/source-cases.mjs",
+      "name": "{ heading: '2. Worker IPC and the shared browser-harness event b",
+      "line": 271
+    },
+    {
+      "kind": "job",
+      "file": "website/src/data/source-cases.mjs",
+      "name": "{ heading: '2. Worker IPC 与共享的 browser-harness 事件缓冲', paragraphs",
+      "line": 304
+    },
+    {
+      "kind": "job",
+      "file": "website/src/data/source-cases.mjs",
+      "name": "'Three boundaries are easy to misread from naming alone: WorkerS",
+      "line": 345
+    },
+    {
+      "kind": "job",
+      "file": "website/src/data/source-cases.mjs",
+      "name": "title: 'Cline 架构图：插件 Worker 沙箱与 Hook 策略 — Archify',",
+      "line": 373
+    },
+    {
+      "kind": "cli",
+      "file": "website/src/data/source-cases.mjs",
+      "name": "{ heading: '2. Portable shell scanning fails closed on opaque co",
+      "line": 427
+    },
+    {
+      "kind": "job",
+      "file": "website/src/data/task-cases.mjs",
+      "name": "'SQS and Worker are present for asynchronous jobs, but no edge i",
+      "line": 36
+    },
+    {
+      "kind": "job",
+      "file": "website/src/data/task-cases.mjs",
+      "name": "'SQS 与 Worker 确实存在，但源文件没有把它们连入缓存未命中的响应路径。',",
+      "line": 57
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/agent-diagrams.astro",
+      "name": "website/src/pages/agent-diagrams.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/benchmark.astro",
+      "name": "website/src/pages/benchmark.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/c/[slug].astro",
+      "name": "website/src/pages/c/[slug].astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/cases/[slug].astro",
+      "name": "website/src/pages/cases/[slug].astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/cases/git-architecture-review.astro",
+      "name": "website/src/pages/cases/git-architecture-review.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/cases/mco-runtime.astro",
+      "name": "website/src/pages/cases/mco-runtime.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/cases.astro",
+      "name": "website/src/pages/cases.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/claude-code-codex-diagrams.astro",
+      "name": "website/src/pages/claude-code-codex-diagrams.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/community.astro",
+      "name": "website/src/pages/community.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/compare.astro",
+      "name": "website/src/pages/compare.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/contributors.astro",
+      "name": "website/src/pages/contributors.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/gallery.astro",
+      "name": "website/src/pages/gallery.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/guide.astro",
+      "name": "website/src/pages/guide.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/index.astro",
+      "name": "website/src/pages/index.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/llms-full.txt.ts",
+      "name": "website/src/pages/llms-full.txt.ts",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/local-offline-private-codebase.astro",
+      "name": "website/src/pages/local-offline-private-codebase.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/mermaid-alternative.astro",
+      "name": "website/src/pages/mermaid-alternative.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/mermaid-editor.astro",
+      "name": "website/src/pages/mermaid-editor.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/offline-edit-excalidraw-pptx.astro",
+      "name": "website/src/pages/offline-edit-excalidraw-pptx.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/pr-diff-ci-drift.astro",
+      "name": "website/src/pages/pr-diff-ci-drift.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/start.astro",
+      "name": "website/src/pages/start.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/zh/agent-diagrams.astro",
+      "name": "website/src/pages/zh/agent-diagrams.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/zh/benchmark.astro",
+      "name": "website/src/pages/zh/benchmark.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/zh/c/[slug].astro",
+      "name": "website/src/pages/zh/c/[slug].astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/zh/cases/[slug].astro",
+      "name": "website/src/pages/zh/cases/[slug].astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/zh/cases/git-architecture-review.astro",
+      "name": "website/src/pages/zh/cases/git-architecture-review.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/zh/cases/mco-runtime.astro",
+      "name": "website/src/pages/zh/cases/mco-runtime.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/zh/cases.astro",
+      "name": "website/src/pages/zh/cases.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/zh/claude-code-codex-diagrams.astro",
+      "name": "website/src/pages/zh/claude-code-codex-diagrams.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/zh/community.astro",
+      "name": "website/src/pages/zh/community.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/zh/compare.astro",
+      "name": "website/src/pages/zh/compare.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/zh/contributors.astro",
+      "name": "website/src/pages/zh/contributors.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/zh/gallery.astro",
+      "name": "website/src/pages/zh/gallery.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/zh/guide.astro",
+      "name": "website/src/pages/zh/guide.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/zh/index.astro",
+      "name": "website/src/pages/zh/index.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/zh/local-offline-private-codebase.astro",
+      "name": "website/src/pages/zh/local-offline-private-codebase.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/zh/mermaid-alternative.astro",
+      "name": "website/src/pages/zh/mermaid-alternative.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/zh/mermaid-editor.astro",
+      "name": "website/src/pages/zh/mermaid-editor.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/zh/offline-edit-excalidraw-pptx.astro",
+      "name": "website/src/pages/zh/offline-edit-excalidraw-pptx.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/zh/pr-diff-ci-drift.astro",
+      "name": "website/src/pages/zh/pr-diff-ci-drift.astro",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "website/src/pages/zh/start.astro",
+      "name": "website/src/pages/zh/start.astro",
+      "line": null
+    },
+    {
+      "kind": "entry-file",
+      "file": "website/src/scripts/index.js",
+      "name": "website/src/scripts/index.js",
+      "line": null
+    },
+    {
+      "kind": "job",
+      "file": "website/test/cloudflare-output.test.mjs",
+      "name": "test('Cloudflare output rejects a Worker accidentally bundled in",
+      "line": 47
+    }
+  ],
+  "coverage": {
+    "source": "/Users/jadenli/CodeSpace/archify-funmap/reports/tt-a1i-archify/features.json",
+    "claimedFiles": 41,
+    "uncoveredNonTestFiles": 1292,
+    "uncovered": [
+      ".github/ISSUE_TEMPLATE/bug-report.yml",
+      ".github/ISSUE_TEMPLATE/config.yml",
+      ".github/ISSUE_TEMPLATE/improvement.yml",
+      ".github/ISSUE_TEMPLATE/showcase.yml",
+      ".github/PULL_REQUEST_TEMPLATE.md",
+      ".github/actions/setup-chrome/action.yml",
+      ".github/actions/setup-pnpm/action.yml",
+      ".github/workflows/ci.yml",
+      ".github/workflows/contributor-cards.yml",
+      ".github/workflows/contributors.yml",
+      ".github/workflows/dsh.yml",
+      ".github/workflows/nightly.yml",
+      ".github/workflows/release.yml",
+      ".github/workflows/star-history.yml",
+      "AGENTS.md",
+      "CHANGELOG.md",
+      "CLAUDE.md",
+      "CONTRIBUTING.md",
+      "DESIGN.md",
+      "PRODUCT.md",
+      "README.md",
+      "README_EN.md",
+      "README_JA.md",
+      "README_KO.md",
+      "README_ZH.md",
+      "REVIEWING.md",
+      "ROADMAP.md",
+      "SECURITY.md",
+      "THIRD_PARTY_NOTICES.md",
+      "archify/SKILL.md",
+      "archify/THIRD_PARTY_NOTICES.md",
+      "archify/bin/cli/artifact-commands.mjs",
+      "archify/bin/cli/browser-evidence.mjs",
+      "archify/bin/cli/delivery-command.mjs",
+      "archify/bin/cli/delivery-journal.mjs",
+      "archify/bin/cli/delivery-ownership.mjs",
+      "archify/bin/cli/delivery-paths.mjs",
+      "archify/bin/cli/delivery-target-state.mjs",
+      "archify/bin/cli/delivery-transaction.mjs",
+      "archify/bin/cli/draft-guide.mjs",
+      "archify/bin/cli/maintenance-commands.mjs",
+      "archify/bin/cli/staging.mjs",
+      "archify/bin/cli/text-budgets.mjs",
+      "archify/bin/delivery-update.mjs",
+      "archify/bin/investigation/anchors.mjs",
+      "archify/bin/investigation/answers.mjs",
+      "archify/bin/investigation/architecture-query.mjs",
+      "archify/bin/investigation/assembly.mjs",
+      "archify/bin/investigation/bindings.mjs",
+      "archify/bin/investigation/boundaries.mjs",
+      "archify/bin/investigation/breadth.mjs",
+      "archify/bin/investigation/compact.mjs",
+      "archify/bin/investigation/dispatch.mjs",
+      "archify/bin/investigation/draft.mjs",
+      "archify/bin/investigation/evidence-book.mjs",
+      "archify/bin/investigation/expand.mjs",
+      "archify/bin/investigation/followups.mjs",
+      "archify/bin/investigation/graph-defaults.mjs",
+      "archify/bin/investigation/graph-draft.mjs",
+      "archify/bin/investigation/inspect.mjs",
+      "archify/bin/investigation/inventory.mjs",
+      "archify/bin/investigation/locality.mjs",
+      "archify/bin/investigation/models.mjs",
+      "archify/bin/investigation/patch.mjs",
+      "archify/bin/investigation/preview.mjs",
+      "archify/bin/investigation/repository-index.mjs",
+      "archify/bin/investigation/search.mjs",
+      "archify/bin/investigation/snapshot.mjs",
+      "archify/bin/investigation/tables.mjs",
+      "archify/bin/investigation/traces.mjs",
+      "archify/bin/investigation/tree-pack.mjs",
+      "archify/bin/open-artifact.mjs",
+      "archify/bin/recover-output.mjs",
+      "archify/bin/update-notice.mjs",
+      "archify/bin/visual-check-browser.mjs",
+      "archify/bin/visual-check-constants.mjs",
+      "archify/bin/visual-check-diagnostics.mjs",
+      "archify/bin/visual-check-failure.mjs",
+      "archify/bin/visual-check-metrics.mjs",
+      "archify/bin/visual-check-observation.mjs",
+      "archify/bin/visual-check-paths.mjs",
+      "archify/bin/visual-check-run.mjs",
+      "archify/bin/visual-check-state.mjs",
+      "archify/bin/visual-check-transaction.mjs",
+      "archify/bin/visual-check.mjs",
+      "archify/brand-marks/README.md",
+      "archify/brand-marks/catalog.json",
+      "archify/examples/agent-run.lifecycle.json",
+      "archify/examples/agent-tool-call.workflow.json",
+      "archify/examples/archify-dev-activity.timeline.json",
+      "archify/examples/archify-repository.tree.json",
+      "archify/examples/async-job-roundtrip.sequence.json",
+      "archify/examples/brand-aware-delivery.architecture.json",
+      "archify/examples/cache-miss-request.sequence.json",
+      "archify/examples/checkout-ledger.architecture.json",
+      "archify/examples/checkout-ledger.erd.json",
+      "archify/examples/checkout-ledger.pr-pack.json",
+      "archify/examples/checkout-ledger.sequence.json",
+      "archify/examples/checkout-platform.base.architecture.json",
+      "archify/examples/checkout-platform.head.architecture.json",
+      "archify/examples/checkout-request.waterfall.json",
+      "archify/examples/delivery.explainer.json",
+      "archify/examples/deployment-auto.architecture.json",
+      "archify/examples/deployment-release.lifecycle.json",
+      "archify/examples/drilldown-api.dataflow.json",
+      "archify/examples/drilldown-api.sequence.json",
+      "archify/examples/drilldown-integrations.architecture.json",
+      "archify/examples/drilldown-overview.architecture.json",
+      "archify/examples/drilldown-platform.architecture.json",
+      "archify/examples/event-stream.dataflow.json",
+      "archify/examples/example-rebuild.waterfall.json",
+      "archify/examples/holiday-planning.workflow.json",
+      "archify/examples/incident-response.workflow.json",
+      "archify/examples/locales/de.json",
+      "archify/examples/locales/fr.json",
+      "archify/examples/locales/fr.partial.json",
+      "archify/examples/locales/it.json",
+      "archify/examples/locales/pt.json",
+      "archify/examples/orders.erd.json",
+      "archify/examples/payment-incident.timeline.json",
+      "archify/examples/payment-platform.tree.json",
+      "archify/examples/payment-processors.class.json",
+      "archify/examples/payments.class.json",
+      "archify/examples/product-analytics.dataflow.json",
+      "archify/examples/production-deployment.architecture.json",
+      "archify/examples/release-delivery.workflow.json",
+      "archify/examples/subscription-billing.erd.json",
+      "archify/examples/web-app-auto.architecture.json",
+      "archify/examples/web-app.architecture.json",
+      "archify/explainer/browser-check.mjs",
+      "archify/explainer/chart-series.mjs",
+      "archify/explainer/charts.mjs",
+      "archify/explainer/check.mjs",
+      "archify/explainer/diagram-worker.mjs",
+      "archify/explainer/diagrams.mjs",
+      "archify/explainer/diff.mjs",
+      "archify/explainer/image.css",
+      "archify/explainer/inline.mjs",
+      "archify/explainer/layout.mjs",
+      "archify/explainer/page-bundle.mjs",
+      "archify/explainer/parse.mjs",
+      "archify/explainer/patch.mjs",
+      "archify/explainer/reader.css",
+      "archify/explainer/reader.js",
+      "archify/explainer/revision.mjs",
+      "archify/explainer/sources.mjs",
+      "archify/explainer/validate.mjs",
+      "archify/explainer/writing.mjs",
+      "archify/locales/README.md",
+      "archify/locales/ar.json",
+      "archify/locales/en.json",
+      "archify/locales/es.json",
+      "archify/locales/ja.json",
+      "archify/locales/ko.json",
+      "archify/locales/manifest.json",
+      "archify/locales/pt-BR.json",
+      "archify/locales/ru.json",
+      "archify/locales/th.json",
+      "archify/locales/zh-CN.json",
+      "archify/locales/zh-TW.json",
+      "archify/migrations/workflow-v2.mjs",
+      "archify/modules/code-analysis/ARCHITECTURE.md",
+      "archify/modules/code-analysis/README.md",
+      "archify/modules/code-analysis/bin/analyze-run.mjs",
+      "archify/modules/code-analysis/bin/check.mjs",
+      "archify/modules/code-analysis/bin/drift.mjs",
+      "archify/modules/code-analysis/bin/import-review.mjs",
+      "archify/modules/code-analysis/bin/task.mjs",
+      "archify/modules/code-analysis/bin/verify-change.mjs",
+      "archify/modules/code-analysis/bin/verify-drift.mjs",
+      "archify/modules/code-analysis/config/defaults.json",
+      "archify/modules/code-analysis/core/diagnostics.mjs",
+      "archify/modules/code-analysis/core/glob.mjs",
+      "archify/modules/code-analysis/core/line-ranges.mjs",
+      "archify/modules/code-analysis/core/source-decoding.mjs",
+      "archify/modules/code-analysis/core/source-range.mjs",
+      "archify/modules/code-analysis/core/typescript-text.mjs",
+      "archify/modules/code-analysis/docs/C_CPP.md",
+      "archify/modules/code-analysis/docs/EXTERNAL-DIAGNOSTICS.md",
+      "archify/modules/code-analysis/docs/FUNCTION-ANALYSIS.md",
+      "archify/modules/code-analysis/docs/GO.md",
+      "archify/modules/code-analysis/docs/JAVA.md",
+      "archify/modules/code-analysis/docs/KOTLIN.md",
+      "archify/modules/code-analysis/docs/LANGUAGE-REFERENCE.md",
+      "archify/modules/code-analysis/docs/PYTHON.md",
+      "archify/modules/code-analysis/docs/RUST-RA-PARITY.md",
+      "archify/modules/code-analysis/docs/RUST.md",
+      "archify/modules/code-analysis/docs/TECH-GUIDE.md",
+      "archify/modules/code-analysis/docs/TS-REAL-PROJECT-ACCEPTANCE.json",
+      "archify/modules/code-analysis/docs/TS-REAL-PROJECT-ACCEPTANCE.md",
+      "archify/modules/code-analysis/docs/TS-SDK-PROBE.md",
+      "archify/modules/code-analysis/docs/TS-UPSTREAM-LEDGER.md",
+      "archify/modules/code-analysis/docs/USAGE.md",
+      "archify/modules/code-analysis/evaluate/index.mjs",
+      "archify/modules/code-analysis/evaluate/rules/architecture/boundary.mjs",
+      "archify/modules/code-analysis/evaluate/rules/complexity/function.mjs",
+      "archify/modules/code-analysis/evaluate/rules/coupling/concentration.mjs",
+      "archify/modules/code-analysis/evaluate/rules/coupling/cycle-graph.mjs",
+      "archify/modules/code-analysis/evaluate/rules/coupling/cycle.mjs",
+      "archify/modules/code-analysis/evaluate/rules/coupling/hub.mjs",
+      "archify/modules/code-analysis/evaluate/rules/coupling/import-cycle.mjs",
+      "archify/modules/code-analysis/evaluate/rules/coupling/internal-leak.mjs",
+      "archify/modules/code-analysis/evaluate/rules/coupling/scc.mjs",
+      "archify/modules/code-analysis/evaluate/rules/index.mjs",
+      "archify/modules/code-analysis/evaluate/rules/redundancy/duplicate-block.mjs",
+      "archify/modules/code-analysis/evaluate/rules/redundancy/jscpd.mjs",
+      "archify/modules/code-analysis/extract/c/index.mjs",
+      "archify/modules/code-analysis/extract/cpp/extract.py",
+      "archify/modules/code-analysis/extract/cpp/index.mjs",
+      "archify/modules/code-analysis/extract/go/extract.go",
+      "archify/modules/code-analysis/extract/go/index.mjs",
+      "archify/modules/code-analysis/extract/index.mjs",
+      "archify/modules/code-analysis/extract/java/SourceBindings.java",
+      "archify/modules/code-analysis/extract/java/calls.mjs",
+      "archify/modules/code-analysis/extract/java/functions.mjs",
+      "archify/modules/code-analysis/extract/java/imports.mjs",
+      "archify/modules/code-analysis/extract/java/index.mjs",
+      "archify/modules/code-analysis/extract/java/parse.mjs",
+      "archify/modules/code-analysis/extract/java/projects.mjs",
+      "archify/modules/code-analysis/extract/java/semantic.mjs",
+      "archify/modules/code-analysis/extract/kotlin/bodies.mjs",
+      "archify/modules/code-analysis/extract/kotlin/calls.mjs",
+      "archify/modules/code-analysis/extract/kotlin/describe.mjs",
+      "archify/modules/code-analysis/extract/kotlin/functions.mjs",
+      "archify/modules/code-analysis/extract/kotlin/imports.mjs",
+      "archify/modules/code-analysis/extract/kotlin/index.mjs",
+      "archify/modules/code-analysis/extract/kotlin/lexer.mjs",
+      "archify/modules/code-analysis/extract/kotlin/parse.mjs",
+      "archify/modules/code-analysis/extract/kotlin/projects.mjs",
+      "archify/modules/code-analysis/extract/kotlin/syntax.mjs",
+      "archify/modules/code-analysis/extract/py/analyze.mjs",
+      "archify/modules/code-analysis/extract/py/analyze.ts",
+      "archify/modules/code-analysis/extract/py/bindings.ts",
+      "archify/modules/code-analysis/extract/py/collect.ts",
+      "archify/modules/code-analysis/extract/py/declarations.mjs",
+      "archify/modules/code-analysis/extract/py/facts.ts",
+      "archify/modules/code-analysis/extract/py/flow.ts",
+      "archify/modules/code-analysis/extract/py/index.mjs",
+      "archify/modules/code-analysis/extract/py/source.ts",
+      "archify/modules/code-analysis/extract/py/syntax.ts",
+      "archify/modules/code-analysis/extract/py/tsconfig.json",
+      "archify/modules/code-analysis/extract/py/upstream/UPSTREAM.json",
+      "archify/modules/code-analysis/extract/py/upstream/common/charCodes.ts",
+      "archify/modules/code-analysis/extract/py/upstream/common/collectionUtils.ts",
+      "archify/modules/code-analysis/extract/py/upstream/common/core.ts",
+      "archify/modules/code-analysis/extract/py/upstream/common/debug.ts",
+      "archify/modules/code-analysis/extract/py/upstream/common/diagnostic.ts",
+      "archify/modules/code-analysis/extract/py/upstream/common/diagnosticSink.ts",
+      "archify/modules/code-analysis/extract/py/upstream/common/positionUtils.ts",
+      "archify/modules/code-analysis/extract/py/upstream/common/pythonVersion.ts",
+      "archify/modules/code-analysis/extract/py/upstream/common/textRange.ts",
+      "archify/modules/code-analysis/extract/py/upstream/common/textRangeCollection.ts",
+      "archify/modules/code-analysis/extract/py/upstream/localization/localize.ts",
+      "archify/modules/code-analysis/extract/py/upstream/localization/strings.ts",
+      "archify/modules/code-analysis/extract/py/upstream/parser/characterStream.ts",
+      "archify/modules/code-analysis/extract/py/upstream/parser/characters.ts",
+      "archify/modules/code-analysis/extract/py/upstream/parser/parseNodes.ts",
+      "archify/modules/code-analysis/extract/py/upstream/parser/parser.ts",
+      "archify/modules/code-analysis/extract/py/upstream/parser/stringTokenUtils.ts",
+      "archify/modules/code-analysis/extract/py/upstream/parser/stringVersionChecks.ts",
+      "archify/modules/code-analysis/extract/py/upstream/parser/tokenizer.ts",
+      "archify/modules/code-analysis/extract/py/upstream/parser/tokenizerTypes.ts",
+      "archify/modules/code-analysis/extract/py/upstream/parser/unicode.ts",
+      "archify/modules/code-analysis/extract/rust/Cargo.toml",
+      "archify/modules/code-analysis/extract/rust/index.mjs",
+      "archify/modules/code-analysis/extract/rust/src/main.rs",
+      "archify/modules/code-analysis/extract/shared/diagnostics.mjs",
+      "archify/modules/code-analysis/extract/shared/files.mjs",
+      "archify/modules/code-analysis/extract/shared/git.mjs",
+      "archify/modules/code-analysis/extract/shared/glob.mjs",
+      "archify/modules/code-analysis/extract/shared/schema.mjs",
+      "archify/modules/code-analysis/extract/shared/semantics.mjs",
+      "archify/modules/code-analysis/extract/shared/source-range.mjs",
+      "archify/modules/code-analysis/extract/ts/calls.mjs",
+      "archify/modules/code-analysis/extract/ts/functions.mjs",
+      "archify/modules/code-analysis/extract/ts/imported-calls.mjs",
+      "archify/modules/code-analysis/extract/ts/index.mjs",
+      "archify/modules/code-analysis/extract/ts/runtime-package-target.mjs",
+      "archify/modules/code-analysis/extract/ts/sdk.mjs",
+      "archify/modules/code-analysis/extract/ts/snapshot-host.mjs",
+      "archify/modules/code-analysis/extract/ts/syntax-walk.mjs",
+      "archify/modules/code-analysis/graphs/module.mjs",
+      "archify/modules/code-analysis/import/common.mjs",
+      "archify/modules/code-analysis/import/eslint.mjs",
+      "archify/modules/code-analysis/import/fingerprints.mjs",
+      "archify/modules/code-analysis/import/github-review.mjs",
+      "archify/modules/code-analysis/import/ruff.mjs",
+      "archify/modules/code-analysis/import/sarif.mjs",
+      "archify/modules/code-analysis/lib/analysis.mjs",
+      "archify/modules/code-analysis/lib/architecture-brief.mjs",
+      "archify/modules/code-analysis/lib/architecture-drift.mjs",
+      "archify/modules/code-analysis/lib/change-question.mjs",
+      "archify/modules/code-analysis/lib/diagram-mapping.mjs",
+      "archify/modules/code-analysis/lib/drift-capture.mjs",
+      "archify/modules/code-analysis/lib/drift-input.mjs",
+      "archify/modules/code-analysis/lib/drift-verification.mjs",
+      "archify/modules/code-analysis/lib/duplicates.mjs",
+      "archify/modules/code-analysis/lib/evidence.mjs",
+      "archify/modules/code-analysis/lib/explain.mjs",
+      "archify/modules/code-analysis/lib/external.mjs"
+    ]
+  }
+}

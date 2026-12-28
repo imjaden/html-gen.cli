@@ -1,0 +1,21 @@
+{
+  "repo": "/Users/jadenli/CodeSpace/git-cloner/lyp1278471473-code-function",
+  "title": "lyp1278471473/code-function",
+  "subtitle": "扫描项目并将功能点、模块依赖、文件体量与扩展 Facet 渲染为单文件离线 HTML 地图",
+  "out": "function-map.html",
+  "analysis": "analysis.json",
+  "features": "features.json",
+  "modules": [
+    { "id": "root", "path": "(root)", "kind": "manifest" },
+    { "id": "scripts", "path": "scripts", "kind": "cli" },
+    { "id": "viewer", "path": "assets", "kind": "viewer" },
+    { "id": "references", "path": "references", "kind": "guidance" },
+    { "id": "examples", "path": "examples", "kind": "example" }
+  ],
+  "edges": [
+    ["root", "scripts"],
+    ["scripts", "viewer"],
+    ["references", "scripts"],
+    ["examples", "scripts"]
+  ]
+}

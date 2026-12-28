@@ -1,0 +1,9 @@
+{
+  "modules": {
+    "root": { "purpose": "Skill 入口、项目说明、设计文档与许可证。", "keyAreas": ["SKILL.md — Agent 工作流", "DESIGN.md — 数据模型与模块边界"] },
+    "scripts": { "purpose": "零依赖 Node.js 扫描与渲染管线。", "keyAreas": ["analyze.mjs — 仓库扫描和覆盖核对", "render.mjs — 数据裁剪和模板注入"] },
+    "viewer": { "purpose": "无 CDN 的单文件交互查看器。", "keyAreas": ["Features — 功能卡与编辑器跳转", "Architecture — 力导向模块图", "Explorer — LOC 冰柱图", "Facets — 声明式扩展页"] },
+    "references": { "purpose": "features.json 与 facets.json 的编写契约和提取配方。" },
+    "examples": { "purpose": "跨栈 demo-app、功能归因样例与渲染配置。" }
+  }
+}

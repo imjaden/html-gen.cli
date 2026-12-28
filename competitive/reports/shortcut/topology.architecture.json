@@ -1,0 +1,540 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Shortcut 视图导航 · 拓扑 IR",
+    "subtitle": "Shortcut 实例 → HTML 模板 → HTML 产出；左栏拓扑由本 IR 驱动，右栏 iframe 预览。",
+    "locale": "zh-CN",
+    "output": "shortcut-topology.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://gitee.com/imjaden/daily-tracker",
+      "provider": "gitee",
+      "revision": "b089af2d0efc0e21a911444478752ee6f0964206"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "sc-daily-report",
+      "type": "external",
+      "label": "Daily Report",
+      "sublabel": "健康报告入口",
+      "icon": "bookmark",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 97,
+          "label": "NODES"
+        }
+      ],
+      "href": "daily-report.html"
+    },
+    {
+      "id": "sc-daily-tracker",
+      "type": "external",
+      "label": "Daily Tracker",
+      "sublabel": "依赖 体脂秤 · iWatch",
+      "icon": "bookmark",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 98,
+          "label": "NODES"
+        }
+      ],
+      "href": "daily-report.html"
+    },
+    {
+      "id": "sc-body-record",
+      "type": "external",
+      "label": "Body Record",
+      "sublabel": "身体数据记录",
+      "icon": "bookmark",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 99,
+          "label": "NODES"
+        }
+      ]
+    },
+    {
+      "id": "sc-daily-checkin",
+      "type": "external",
+      "label": "Daily Checkin",
+      "sublabel": "每日打卡",
+      "icon": "bookmark",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 100,
+          "label": "NODES"
+        }
+      ],
+      "href": "checkin-report.html"
+    },
+    {
+      "id": "sc-bwh",
+      "type": "external",
+      "label": "BWH Tracker",
+      "sublabel": "围度记录",
+      "icon": "bookmark",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 101,
+          "label": "NODES"
+        }
+      ],
+      "href": "bwh-report.html"
+    },
+    {
+      "id": "sc-weight",
+      "type": "external",
+      "label": "Weight Tracker",
+      "sublabel": "依赖 体脂秤",
+      "icon": "bookmark",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 102,
+          "label": "NODES"
+        }
+      ],
+      "href": "weight-report.html"
+    },
+    {
+      "id": "sc-sleep",
+      "type": "external",
+      "label": "Sleep Tracker",
+      "sublabel": "依赖 iWatch",
+      "icon": "bookmark",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 103,
+          "label": "NODES"
+        }
+      ],
+      "href": "sleep-report.html"
+    },
+    {
+      "id": "sc-gather",
+      "type": "external",
+      "label": "Gather View",
+      "sublabel": "汇总入口",
+      "icon": "bookmark",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 104,
+          "label": "NODES"
+        }
+      ],
+      "href": "gather-view.html"
+    },
+    {
+      "id": "tpl-multi",
+      "type": "backend",
+      "label": "多视图报告模板",
+      "sublabel": "templates/shortcut-multi-viewer-v3.2-20261213.html",
+      "icon": "doc",
+      "href": "shortcut-multi-viewer-v3.2-20261213.html",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 107,
+          "label": "NODES"
+        }
+      ]
+    },
+    {
+      "id": "tpl-daily-tracker",
+      "type": "backend",
+      "label": "日常追踪模板",
+      "sublabel": "templates/shortcut-daily-tracker-v1.9-20261213.html",
+      "icon": "doc",
+      "href": "shortcut-daily-tracker-v1.9-20261213.html",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 108,
+          "label": "NODES"
+        }
+      ]
+    },
+    {
+      "id": "tpl-body-male",
+      "type": "backend",
+      "label": "身体记录模板 · 男",
+      "sublabel": "templates/shortcut-body-record-male-v2.4-20261213.html",
+      "icon": "doc",
+      "href": "shortcut-body-record-male-v2.4-20261213.html",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 109,
+          "label": "NODES"
+        }
+      ]
+    },
+    {
+      "id": "tpl-body-female",
+      "type": "backend",
+      "label": "身体记录模板 · 女",
+      "sublabel": "templates/shortcut-body-record-female-v2.4-20261213.html",
+      "icon": "doc",
+      "href": "shortcut-body-record-female-v2.4-20261213.html",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 110,
+          "label": "NODES"
+        }
+      ]
+    },
+    {
+      "id": "tpl-body-figure",
+      "type": "backend",
+      "label": "体脂率形象图模板",
+      "sublabel": "templates/body-fat-percentage-figure-v1.4-20261213.html",
+      "icon": "doc",
+      "href": "body-fat-percentage-figure-v1.4-20261213.html",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 111,
+          "label": "NODES"
+        }
+      ]
+    },
+    {
+      "id": "tpl-gather",
+      "type": "backend",
+      "label": "汇总视图模板（本页上一版）",
+      "sublabel": "templates/shortcut-gather-view-v1.1-20261209.html",
+      "icon": "doc",
+      "href": "shortcut-gather-view-v1.1-20261209.html",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 112,
+          "label": "NODES"
+        }
+      ]
+    },
+    {
+      "id": "out-daily",
+      "type": "database",
+      "label": "身体健康报告",
+      "sublabel": "render/daily-report.html",
+      "icon": "download",
+      "href": "daily-report.html",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 115,
+          "label": "NODES"
+        }
+      ]
+    },
+    {
+      "id": "out-checkin",
+      "type": "database",
+      "label": "每日打卡",
+      "sublabel": "render/checkin-report.html",
+      "icon": "download",
+      "href": "checkin-report.html",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 116,
+          "label": "NODES"
+        }
+      ]
+    },
+    {
+      "id": "out-bwh",
+      "type": "database",
+      "label": "BWH 记录卡",
+      "sublabel": "render/bwh-report.html",
+      "icon": "download",
+      "href": "bwh-report.html",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 117,
+          "label": "NODES"
+        }
+      ]
+    },
+    {
+      "id": "out-weight",
+      "type": "database",
+      "label": "体重报告",
+      "sublabel": "render/weight-report.html",
+      "icon": "download",
+      "href": "weight-report.html",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 118,
+          "label": "NODES"
+        }
+      ]
+    },
+    {
+      "id": "out-sleep",
+      "type": "database",
+      "label": "睡眠报告",
+      "sublabel": "render/sleep-report.html",
+      "icon": "download",
+      "href": "sleep-report.html",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 119,
+          "label": "NODES"
+        }
+      ]
+    },
+    {
+      "id": "out-gather",
+      "type": "database",
+      "label": "汇总视图",
+      "sublabel": "render/gather-view.html",
+      "icon": "download",
+      "href": "gather-view.html",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 120,
+          "label": "NODES"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "c1",
+      "from": "sc-daily-tracker",
+      "to": "tpl-daily-tracker",
+      "label": "加载",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 128
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "from": "tpl-daily-tracker",
+      "to": "out-daily",
+      "label": "生成",
+      "variant": "dashed",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 129
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "from": "sc-daily-report",
+      "to": "out-daily",
+      "label": "加载",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 130
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "from": "sc-body-record",
+      "to": "tpl-body-male",
+      "label": "加载",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 133
+        }
+      ]
+    },
+    {
+      "id": "c5",
+      "from": "sc-body-record",
+      "to": "tpl-body-female",
+      "label": "加载",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 134
+        }
+      ]
+    },
+    {
+      "id": "c6",
+      "from": "sc-body-record",
+      "to": "tpl-body-figure",
+      "label": "加载",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 135
+        }
+      ]
+    },
+    {
+      "id": "c7",
+      "from": "sc-daily-checkin",
+      "to": "tpl-multi",
+      "label": "加载",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 138
+        }
+      ]
+    },
+    {
+      "id": "c8",
+      "from": "sc-bwh",
+      "to": "tpl-multi",
+      "label": "加载",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 139
+        }
+      ]
+    },
+    {
+      "id": "c9",
+      "from": "sc-weight",
+      "to": "tpl-multi",
+      "label": "加载",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 140
+        }
+      ]
+    },
+    {
+      "id": "c10",
+      "from": "sc-sleep",
+      "to": "tpl-multi",
+      "label": "加载",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 141
+        }
+      ]
+    },
+    {
+      "id": "c11",
+      "from": "tpl-multi",
+      "to": "out-checkin",
+      "label": "生成",
+      "variant": "dashed",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 142
+        }
+      ]
+    },
+    {
+      "id": "c12",
+      "from": "tpl-multi",
+      "to": "out-bwh",
+      "label": "生成",
+      "variant": "dashed",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 143
+        }
+      ]
+    },
+    {
+      "id": "c13",
+      "from": "tpl-multi",
+      "to": "out-weight",
+      "label": "生成",
+      "variant": "dashed",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 144
+        }
+      ]
+    },
+    {
+      "id": "c14",
+      "from": "tpl-multi",
+      "to": "out-sleep",
+      "label": "生成",
+      "variant": "dashed",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 145
+        }
+      ]
+    },
+    {
+      "id": "c15",
+      "from": "sc-gather",
+      "to": "tpl-gather",
+      "label": "加载",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 148
+        }
+      ]
+    },
+    {
+      "id": "c16",
+      "from": "tpl-gather",
+      "to": "out-gather",
+      "label": "生成",
+      "variant": "dashed",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 149
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "拓扑驱动",
+      "items": [
+        "components 按 external / backend / database 三类映射到左栏三列。",
+        "connections 的 dashed 变体表示“生成”，其余表示“加载”。"
+      ]
+    }
+  ]
+}

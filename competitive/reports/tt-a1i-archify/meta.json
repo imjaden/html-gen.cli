@@ -1,0 +1,20 @@
+{
+  "modules": {
+    "root": { "purpose": "仓库级 manifest、产品/设计说明与测试编排。", "keyAreas": ["package.json — pnpm 测试矩阵", "README.md — 产品与使用入口"] },
+    "cli": { "purpose": "统一 CLI、仓库调查、finalize、preview 与浏览器证据。", "keyAreas": ["archify.mjs — 进程入口", "cli/dispatch.mjs — 命令路由", "finalize.mjs — 交付门"] },
+    "renderers": { "purpose": "10 类原生图的 Schema 驱动渲染、布局、路由与共享输出。", "keyAreas": ["architecture — 自动布局", "shared — 校验、i18n、原子输出"] },
+    "code-analysis": { "purpose": "多语言静态代码诊断、Atlas、任务与漂移分析。", "keyAreas": ["bin — prepare/serve/check", "extract — 语言适配", "overlay — 分析工作台"] },
+    "explainer": { "purpose": "结论优先的一页解答、图表嵌入与便携资源包。", "keyAreas": ["prepare.mjs — 资源与依赖", "render.mjs — 页面渲染"] },
+    "story": { "purpose": "Story 编排、Stage、视频、SVG 与 PPTX 输出。", "keyAreas": ["cli.mjs — 动作路由", "story-plan.mjs — 播放计划"] },
+    "pr": { "purpose": "PR/MR 图包的预检、构建、验证与附着。", "keyAreas": ["build.mjs — 图包", "attach.mjs — 平台发布"] },
+    "delta": { "purpose": "Architecture Base/Delta/Head 三态差异比较。" },
+    "viewer": { "purpose": "由 viewer/ 源片段生成的自包含交互模板。" },
+    "schemas": { "purpose": "原生图与 Explainer 的 JSON Schema 契约。" },
+    "references": { "purpose": "面向 Agent 的渐进式 authoring 与交付规范。" },
+    "scripts": { "purpose": "Viewer 生成、测试调度、站点构建与发布打包。" },
+    "integrations": { "purpose": "GitHub Action、DeepSeek Harness 与 Hermes 集成。" },
+    "tests": { "purpose": "核心、浏览器、交付、导出与回归测试。" },
+    "examples": { "purpose": "可复建的原生图输入与已渲染示例。" },
+    "docs": { "purpose": "项目站点、案例、图库与展示资产。" }
+  }
+}

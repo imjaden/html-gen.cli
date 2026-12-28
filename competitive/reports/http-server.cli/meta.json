@@ -1,0 +1,32 @@
+{
+  "modules": {
+    "root": {
+      "purpose": "仓库根级定位与契约：AGENTS.md 三档纪律、features.md 功能清单、http-server.cli.spec.yaml OpenSpec、双语 README 与评审台账。",
+      "keyAreas": ["AGENTS.md — 三档纪律", "features.md — 功能清单", "http-server.cli.spec.yaml — 功能契约事实源", "review-log.md — append-only 评审台账"]
+    },
+    "src": {
+      "purpose": "核心 Python 包 http_server_cli：零依赖标准库实现 CLI、服务生命周期、HTTP 处理器、看板、MCP 与数据存储。",
+      "keyAreas": ["cli.py — 命令分发与参数面", "server.py — 启动/列表/状态/关闭编排", "handler.py — 智能首页与 Range", "logtail.py — daemon 外壳自愈", "dashboard.py / mcp.py — 看板与 AI 集成", "registry.py / services.py / bookmark.py / history.py — 数据存储"]
+    },
+    "tests": {
+      "purpose": "pytest 测试基线，conftest 自动隔离数据目录，按 CLI/服务/处理器/看板/MCP 分文件覆盖。",
+      "keyAreas": ["conftest.py — 数据目录隔离 fixture", "test_cli.py / test_server.py / test_web.py", "test_handler.py / test_dashboard.py / test_mcp.py"]
+    },
+    "scripts": {
+      "purpose": "定向验收 harness（HS_DATA_DIR 沙箱）与本地/PyPI 发布、评审派发脚本。",
+      "keyAreas": ["port-flag-verify.py / port-residual-verify.py — 端口面验收", "cl005/cl006/cl007/cl019-verify.py — CL 回归验收", "release-local.sh / release-pypi.sh — 发布"]
+    },
+    "skills": {
+      "purpose": "hs prompt 的提示词素材源（随包分发），6 份主题 SKILL.md 覆盖 CLI/web/bookmark/mcp/dashboard/ai-interchange。",
+      "keyAreas": ["hs-cli/SKILL.md — CLI 总览", "hs-web/SKILL.md — 服务注册", "hs-mcp/SKILL.md — AI 集成"]
+    },
+    "documents": {
+      "purpose": "设计文档与评审记录：架构总纲、各 CL 专项设计、handoff 转交件与 review 评审。",
+      "keyAreas": ["hs-cli-design-v1.0-20260624.md — 架构总纲", "hs-dashboard-design-v2.0-20260629.md", "hs-mcp-design-v1.0-20260624.md", "http-server-cl0NN-*-design — 专项决策"]
+    },
+    "web": {
+      "purpose": "仓内静态知识站（html-gen knowledge 产物）：首页 + taxonomy 分类 + pages，可由 hs 直接本地预览。",
+      "keyAreas": ["index.html — 单页外壳", "taxonomy.json — 分类单源", "pages/ — 文档渲染页"]
+    }
+  }
+}

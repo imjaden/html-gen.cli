@@ -1,0 +1,169 @@
+{
+  "features": [
+    {
+      "name": "Analyze CLI 参数与配置加载",
+      "domain": "扫描入口",
+      "desc": "analyze.mjs 从位置参数、--out 与 --config 解析目标仓库和配置；目标目录不存在时以状态码 2 退出。",
+      "tags": ["cli", "config", "analyze", "args"],
+      "paths": [
+        { "layer": "cli", "file": "scripts/analyze.mjs", "lines": "16-27", "note": "argv、ROOT、OUT 与 CONFIG 解析" },
+        { "layer": "config", "file": "SKILL.md", "lines": "47-64", "note": "map workspace 与调用契约" }
+      ]
+    },
+    {
+      "name": "递归文件扫描与过滤",
+      "domain": "扫描入口",
+      "desc": "扫描器合并默认忽略目录、配置和简单 .gitignore 规则，按扩展名收集文本源码并统计实际行数，跳过二进制样文件。",
+      "tags": ["walk", "gitignore", "extensions", "loc"],
+      "paths": [
+        { "layer": "backend", "file": "scripts/analyze.mjs", "lines": "29-63", "note": "忽略目录、源码与文本扩展名" },
+        { "layer": "backend", "file": "scripts/analyze.mjs", "lines": "79-107", "note": "行数统计与递归 walk" }
+      ]
+    },
+    {
+      "name": "语言、LOC 与技术栈统计",
+      "domain": "仓库画像",
+      "desc": "按扩展名聚合文件数和 LOC，并依据 manifest、框架文件和源码扩展名识别 Node、React、Vue、Go、Rust、Python 等技术栈。",
+      "tags": ["languages", "stacks", "statistics"],
+      "paths": [
+        { "layer": "backend", "file": "scripts/analyze.mjs", "lines": "65-77", "note": "扩展名到语言名称映射" },
+        { "layer": "backend", "file": "scripts/analyze.mjs", "lines": "109-137", "note": "语言汇总与 stack 探测" }
+      ]
+    },
+    {
+      "name": "模块识别与 LOC 目录树",
+      "domain": "仓库画像",
+      "desc": "模块可显式配置，也可从 workspace 或顶层目录推导；每个模块生成带文件数、行数和层级子节点的 LOC 树。",
+      "tags": ["modules", "workspace", "tree", "icicle-data"],
+      "paths": [
+        { "layer": "backend", "file": "scripts/analyze.mjs", "lines": "138-170", "note": "模块配置、workspace 与顶层目录回退" },
+        { "layer": "backend", "file": "scripts/analyze.mjs", "lines": "172-215", "note": "LOC 树与模块摘要构造" }
+      ]
+    },
+    {
+      "name": "模块依赖图",
+      "domain": "架构分析",
+      "desc": "依赖边可显式输入；自动模式在至多 60 个模块时扫描源码文本中的跨模块路径引用，并维护 deps/dependedBy 双向索引。",
+      "tags": ["dependencies", "imports", "edges", "graph"],
+      "paths": [
+        { "layer": "backend", "file": "scripts/analyze.mjs", "lines": "217-251", "note": "模块引用识别、去重与反向索引" },
+        { "layer": "frontend", "file": "assets/viewer.html", "lines": "449-499", "note": "依赖边绘制与模块面板" }
+      ]
+    },
+    {
+      "name": "页面、HTTP、CLI 与 Job 入口挖掘",
+      "domain": "架构分析",
+      "desc": "通过文件名和框架注册惯用法识别页面、路由、Spring Bean、GraphQL、Server Function、CLI 与后台任务候选入口。",
+      "tags": ["entry-points", "routes", "http", "cli", "jobs"],
+      "paths": [
+        { "layer": "backend", "file": "scripts/analyze.mjs", "lines": "253-270", "note": "入口类型与正则规则" },
+        { "layer": "backend", "file": "scripts/analyze.mjs", "lines": "271-300", "note": "逐文件逐行提取入口" }
+      ]
+    },
+    {
+      "name": "文件用途分类与 Git 快照",
+      "domain": "仓库画像",
+      "desc": "purpose 按路径和扩展名将文件归为 frontend/backend/database/worker/test 等用途；Git 元数据记录短 commit、日期和分支。",
+      "tags": ["purpose", "coverage", "git", "snapshot"],
+      "paths": [
+        { "layer": "backend", "file": "scripts/analyze.mjs", "lines": "302-315", "note": "用途分类规则" },
+        { "layer": "backend", "file": "scripts/analyze.mjs", "lines": "317-322", "note": "只读 Git 元数据采集" }
+      ]
+    },
+    {
+      "name": "功能覆盖核对",
+      "domain": "功能归因",
+      "desc": "发现 features.json 后，将功能卡引用的文件与全仓非测试文件比较，输出已认领数量和未覆盖文件清单，辅助补全功能地图。",
+      "tags": ["features", "coverage", "uncovered"],
+      "paths": [
+        { "layer": "backend", "file": "scripts/analyze.mjs", "lines": "324-342", "note": "功能文件集合与 uncovered 计算" },
+        { "layer": "config", "file": "references/features-schema.md", "lines": "43-52", "note": "功能追踪与覆盖写作规则" }
+      ]
+    },
+    {
+      "name": "全量分析与紧凑摘要输出",
+      "domain": "数据产物",
+      "desc": "analysis.json 保存完整文件、模块、依赖、入口和覆盖数据；analysis-summary.json 保留 AI 阅读所需的紧凑摘要。",
+      "tags": ["analysis-json", "summary", "schema"],
+      "paths": [
+        { "layer": "backend", "file": "scripts/analyze.mjs", "lines": "344-362", "note": "analysis@1 数据模型" },
+        { "layer": "backend", "file": "scripts/analyze.mjs", "lines": "364-384", "note": "紧凑全量 JSON 与 summary@1 输出" }
+      ]
+    },
+    {
+      "name": "Render 合并与离线 HTML 生成",
+      "domain": "渲染交付",
+      "desc": "render.mjs 在缺少 analysis 时自动调用扫描器，裁剪嵌入数据，合并 features/facets/meta，并安全替换 Viewer 占位符生成单文件 HTML。",
+      "tags": ["render", "offline", "template", "embed"],
+      "paths": [
+        { "layer": "cli", "file": "scripts/render.mjs", "lines": "20-42", "note": "配置、分析补跑与理解层输入" },
+        { "layer": "backend", "file": "scripts/render.mjs", "lines": "44-78", "note": "Git 标记、嵌入裁剪与统一 payload" },
+        { "layer": "backend", "file": "scripts/render.mjs", "lines": "80-87", "note": "模板校验、script 转义与 HTML 写出" }
+      ]
+    },
+    {
+      "name": "功能卡、搜索与编辑器跳转",
+      "domain": "交互查看器",
+      "desc": "功能卡默认折叠，搜索自动展开命中项；文件和 open 按钮根据仓库绝对路径、起始行与编辑器选择构造跳转 URI。",
+      "tags": ["features-ui", "search", "editor", "vscode", "trae"],
+      "paths": [
+        { "layer": "frontend", "file": "assets/viewer.html", "lines": "357-376", "note": "层颜色、路径与编辑器 URI" },
+        { "layer": "frontend", "file": "assets/viewer.html", "lines": "378-413", "note": "功能卡、搜索、展开和 open 事件" }
+      ]
+    },
+    {
+      "name": "力导向架构图与模块下钻",
+      "domain": "交互查看器",
+      "desc": "Viewer 使用 Fruchterman–Reingold 迭代布局，支持节点拖动、imports/imported-by 悬停高亮、依赖跳转和模块统计面板。",
+      "tags": ["force-graph", "architecture-ui", "drag", "module-panel"],
+      "paths": [
+        { "layer": "frontend", "file": "assets/viewer.html", "lines": "415-448", "note": "力导向布局" },
+        { "layer": "frontend", "file": "assets/viewer.html", "lines": "449-500", "note": "边、节点、交互与模块详情" }
+      ]
+    },
+    {
+      "name": "文件冰柱图与目录下钻",
+      "domain": "交互查看器",
+      "desc": "Explorer 根据 LOC 树生成按深度排列的 icicle，支持模块切换、目录点击、面包屑回退、类型着色和文件打开。",
+      "tags": ["explorer", "icicle", "loc", "breadcrumbs"],
+      "paths": [
+        { "layer": "frontend", "file": "assets/viewer.html", "lines": "502-514", "note": "类型颜色、模块选择与树查找" },
+        { "layer": "frontend", "file": "assets/viewer.html", "lines": "515-552", "note": "冰柱布局、下钻与统计" }
+      ]
+    },
+    {
+      "name": "主题、Tab 与声明式 Facet",
+      "domain": "交互查看器",
+      "desc": "Viewer 提供明暗主题与动态 Tab；Facet 通过 tiles、barlist、groups、tree、loclist 五种通用 section 渲染，启动时按 hash 选择视图。",
+      "tags": ["theme", "tabs", "facets", "tiles", "barlist"],
+      "paths": [
+        { "layer": "frontend", "file": "assets/viewer.html", "lines": "322-355", "note": "主题、动态导航与 Tab 切换" },
+        { "layer": "frontend", "file": "assets/viewer.html", "lines": "554-583", "note": "Facet 通用渲染器" },
+        { "layer": "frontend", "file": "assets/viewer.html", "lines": "585-587", "note": "hash 与默认视图启动" },
+        { "layer": "config", "file": "references/facets.md", "lines": "14-69", "note": "Facet 与 section 数据契约" }
+      ]
+    },
+    {
+      "name": "跨栈 Demo 与功能数据示例",
+      "domain": "示例与验证",
+      "desc": "demo-app 提供登录、购物车结算和订单清理三个跨前端、后端、数据库与 worker 的功能归因样例，用于验证地图表达。",
+      "tags": ["demo", "example", "cross-stack", "fixture"],
+      "paths": [
+        { "layer": "config", "file": "examples/demo-app/features.json", "lines": "1-39", "note": "三条跨栈功能示例" },
+        { "layer": "config", "file": "examples/map-config.json", "note": "示例渲染配置" },
+        { "layer": "config", "file": "examples/demo-app/README.md", "note": "示例项目说明" },
+        { "layer": "frontend", "file": "examples/demo-app/client/src/pages/Login.tsx", "lines": "1-27", "note": "登录页面样例" },
+        { "layer": "frontend", "file": "examples/demo-app/client/src/pages/Cart.tsx", "note": "购物车与结算页面样例" },
+        { "layer": "frontend", "file": "examples/demo-app/client/src/api/auth.ts", "note": "登录 API 客户端样例" },
+        { "layer": "backend", "file": "examples/demo-app/server/routes/auth.ts", "note": "登录路由样例" },
+        { "layer": "backend", "file": "examples/demo-app/server/services/auth.ts", "note": "密码校验与 JWT 样例" },
+        { "layer": "backend", "file": "examples/demo-app/server/routes/orders.ts", "lines": "1-13", "note": "订单 API 样例" },
+        { "layer": "backend", "file": "examples/demo-app/server/services/orders.ts", "note": "订单创建与计价样例" },
+        { "layer": "backend", "file": "examples/demo-app/server/services/inventory.ts", "note": "库存扣减样例" },
+        { "layer": "database", "file": "examples/demo-app/db/index.ts", "note": "演示数据访问层" },
+        { "layer": "database", "file": "examples/demo-app/db/migrations/001_orders.sql", "note": "订单表迁移样例" },
+        { "layer": "worker", "file": "examples/demo-app/server/jobs/order-cleanup.ts", "lines": "1-10", "note": "定时清理样例" }
+      ]
+    }
+  ]
+}

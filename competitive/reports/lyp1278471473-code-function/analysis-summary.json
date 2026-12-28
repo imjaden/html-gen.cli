@@ -1,0 +1,219 @@
+{
+  "schema": "codefunction/summary@1",
+  "root": "/Users/jadenli/CodeSpace/git-cloner/lyp1278471473-code-function",
+  "git": {
+    "commit": "50f21c2",
+    "date": "2026-10-09",
+    "branch": "git-cloner"
+  },
+  "totals": {
+    "files": 23,
+    "loc": 1875
+  },
+  "languages": [
+    {
+      "ext": ".md",
+      "lang": "Markdown",
+      "files": 7,
+      "loc": 599
+    },
+    {
+      "ext": ".html",
+      "lang": "HTML",
+      "files": 1,
+      "loc": 590
+    },
+    {
+      "ext": ".mjs",
+      "lang": "JavaScript",
+      "files": 2,
+      "loc": 471
+    },
+    {
+      "ext": ".ts",
+      "lang": "TypeScript",
+      "files": 8,
+      "loc": 109
+    },
+    {
+      "ext": ".tsx",
+      "lang": "TypeScript/React",
+      "files": 2,
+      "loc": 51
+    },
+    {
+      "ext": ".json",
+      "lang": "JSON",
+      "files": 2,
+      "loc": 47
+    },
+    {
+      "ext": ".sql",
+      "lang": "SQL",
+      "files": 1,
+      "loc": 8
+    }
+  ],
+  "stacks": [
+    "react"
+  ],
+  "modules": [
+    {
+      "id": "root",
+      "path": "(root)",
+      "kind": "manifest",
+      "loc": 443,
+      "files": 4,
+      "deps": []
+    },
+    {
+      "id": "scripts",
+      "path": "scripts",
+      "kind": "cli",
+      "loc": 471,
+      "files": 2,
+      "deps": []
+    },
+    {
+      "id": "viewer",
+      "path": "assets",
+      "kind": "viewer",
+      "loc": 590,
+      "files": 1,
+      "deps": []
+    },
+    {
+      "id": "references",
+      "path": "references",
+      "kind": "guidance",
+      "loc": 152,
+      "files": 2,
+      "deps": []
+    },
+    {
+      "id": "examples",
+      "path": "examples",
+      "kind": "example",
+      "loc": 219,
+      "files": 14,
+      "deps": []
+    }
+  ],
+  "purposeCounts": {
+    "app": 12,
+    "frontend": 3,
+    "database": 3,
+    "worker": 1,
+    "backend": 3,
+    "config": 1
+  },
+  "entryPointsByKind": {
+    "page": 4,
+    "entry-file": 1,
+    "job": 6,
+    "http": 3,
+    "cli": 1
+  },
+  "entryPoints": [
+    {
+      "kind": "page",
+      "file": "examples/demo-app/client/src/pages/Cart.tsx",
+      "name": "examples/demo-app/client/src/pages/Cart.tsx",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "examples/demo-app/client/src/pages/Login.tsx",
+      "name": "examples/demo-app/client/src/pages/Login.tsx",
+      "line": null
+    },
+    {
+      "kind": "entry-file",
+      "file": "examples/demo-app/db/index.ts",
+      "name": "examples/demo-app/db/index.ts",
+      "line": null
+    },
+    {
+      "kind": "job",
+      "file": "examples/demo-app/features.json",
+      "name": "\"tags\": [\"cron\", \"job\", \"cleanup\"],",
+      "line": 33
+    },
+    {
+      "kind": "job",
+      "file": "examples/demo-app/features.json",
+      "name": "{ \"layer\": \"worker\", \"file\": \"server/jobs/order-cleanup.ts\", \"li",
+      "line": 35
+    },
+    {
+      "kind": "job",
+      "file": "examples/demo-app/server/jobs/order-cleanup.ts",
+      "name": "import cron from \"node-cron\";",
+      "line": 1
+    },
+    {
+      "kind": "job",
+      "file": "examples/demo-app/server/jobs/order-cleanup.ts",
+      "name": "cron.schedule(\"0 * * * *\", async () => {",
+      "line": 5
+    },
+    {
+      "kind": "page",
+      "file": "examples/demo-app/server/routes/auth.ts",
+      "name": "examples/demo-app/server/routes/auth.ts",
+      "line": null
+    },
+    {
+      "kind": "http",
+      "file": "examples/demo-app/server/routes/auth.ts",
+      "name": "POST /login",
+      "line": 6
+    },
+    {
+      "kind": "page",
+      "file": "examples/demo-app/server/routes/orders.ts",
+      "name": "examples/demo-app/server/routes/orders.ts",
+      "line": null
+    },
+    {
+      "kind": "http",
+      "file": "examples/demo-app/server/routes/orders.ts",
+      "name": "POST /orders",
+      "line": 6
+    },
+    {
+      "kind": "http",
+      "file": "examples/demo-app/server/routes/orders.ts",
+      "name": "GET /orders",
+      "line": 11
+    },
+    {
+      "kind": "cli",
+      "file": "scripts/analyze.mjs",
+      "name": "const CLI_HINT = /\\.command\\(\\s*[`\"']|subcommand|argparse|click\\",
+      "line": 268
+    },
+    {
+      "kind": "job",
+      "file": "scripts/analyze.mjs",
+      "name": "const JOB_HINT = /(cron|@task\\b|perform\\(|runStep\\(|Worker\\b|sch",
+      "line": 269
+    },
+    {
+      "kind": "job",
+      "file": "scripts/analyze.mjs",
+      "name": "if (/(jobs?|workers?|queues?|tasks?|cron|schedulers?)/i.test(p))",
+      "line": 310
+    }
+  ],
+  "coverage": {
+    "source": "/Users/jadenli/CodeSpace/archify-funmap/reports/lyp1278471473-code-function/features.json",
+    "claimedFiles": 20,
+    "uncoveredNonTestFiles": 3,
+    "uncovered": [
+      "DESIGN.md",
+      "README.en.md",
+      "README.md"
+    ]
+  }
+}

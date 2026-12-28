@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!--
+  ============================================================
+  shortcut-body-record v2.4 · 20261213
+  身体数据记录卡（融合体重 + BWH 围度 + 体脂率身材对照，含 BMI / WHR 状态区间）
+  ============================================================
+-->
+<script>
+/* ============================================================
+   【配置区 · 最前置】iPhone Shortcut 配置时优先修改本块 CONFIG
+   ------------------------------------------------------------
+   版本：v2.4  ·  更新日期：20261213
+   功能清单：
+     1. 核心指标：体重 / BMI / 体脂率 / 腰臀比 WHR 自动计算
+     2. BMI / WHR 分段标尺，当前值落点标记；WHR 按男女独立阈值
+     3. 体脂率分析：仅展示女性不同体脂率档位身材，方框标注现状 / 目标身材
+     4. 围度历史记录：部位 / 当前 / 目标 / 近三次历史对照（移植自 daily-report）
+     5. 目标对比：当前 → 目标体重、腰围差值（留空显示「未设定」）
+     6. 隐私模式：点右上角圆球隐藏「基础信息」「目标对比」，状态本地缓存
+     7. 一键导出：右下角按钮将本卡保存为 PNG，文件名含 性别/BMI/WHR/日期
+     8. 跨模块概览：可选注入 window.__CROSS__（sleep/daily），展示睡眠时长与打卡完成度，无数据自动隐藏
+     9. v2.4 用户行为（隐私开关、体脂档位选择）全部写入本地缓存，刷新后保持设置逻辑不变
+   字段说明：
+     sex 性别(男/女) · age 年龄(留空显示 --) · heightCm 身高cm
+     weight 体重kg · bodyFat 体脂率%(留空 --)
+     chest/waist/hip 胸/腰/臀 cm · armRelax/armFlex 放松/发力臂 cm
+     thigh/calf 大腿/小腿 cm · targetWeight/targetWaist 目标值(留空未设定)
+     recordDate 记录日期(YYYY/MM/DD，留空取当天)
+   ============================================================ */
+const CONFIG = {
+  // ---- 基础个人数据（Shortcut 注入 / 手工调整） ----
+  "client": "本人",
+  "sex": "女",
+  "age": 38,
+  "heightCm": 162,
+  "weight": 71.5,
+  "bodyFat": "37.9",
+  "chest": 97.5,
+  "waist": 86.5,
+  "hip": 102,
+  "armRelax": 30,
+  "armFlex": 30,
+  "thigh": 61,
+  "calf": 38,
+  "targetWeight": "",
+  "targetWaist": "",
+  "recordDate": "2026/12/15",
+
+  // ---- 体脂率身材对照（仅女性） ----
+  "fatFigure": {
+    "femaleImg": "../img/body-fat-percentage-figure-female-v1.2.png",
+    "columns": 6,                    // 条形图档位数量
+    "femaleAspect": "405 / 896",     // 单格宽高比
+    "targetLevel": 2,                // 目标身材档位（2=薄肌型）
+    "targetName": "薄肌型",
+    "targetRange": "18%-21%",
+    // 各档位体脂率区间（女），顺序由低到高
+    "levels": [
+      { "label": "L1", "range": "16%-19%" },
+      { "label": "L2", "range": "20%-23%" },
+      { "label": "L3", "range": "24%-27%" },
+      { "label": "L4", "range": "28%-32%" },
+      { "label": "L5", "range": "33%-38%" },
+      { "label": "L6", "range": "39%-45%" }
+    ],
+    // 体脂率 → 档位映射区间（与 levels 一一对应，用于现状身材定位）
+    "femaleRanges": [[16, 19], [20, 23], [24, 27], [28, 32], [33, 38], [39, 45]]
+  },
+
+  // ---- 围度历史记录（手工维护：date YYYYMMDD，数值 cm；近三次进入对照表） ----
+  // 目标留空（null）→ 表格「目标」列显示 --；历史待积累（新记录按 { date, waist, chest, hip, armRelax, armFlex, thigh, calf } 追加）
+  "bwhTarget": { "waist": null, "chest": null, "hip": null, "armRelax": null, "armFlex": null, "thigh": null, "calf": null, "whr": null },
+  "bwhHistory": []
+};
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>♀ 身体记录卡</title>
+<link rel="icon" href="https://www.jaden.tech/static/img/favicon-64.png?t=1794890228">
+<script src="https://fastly.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    background: #f2f4f7;
+    color: #1d2129;
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 12px auto;
+    background: #fff;
+    border-radius: 16px;
+    padding: 14px 5px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 10px; }
+  .title { font-size: 17px; font-weight: 700; }
+  .sub { font-size: 12px; color: #86909c; margin-top: 2px; }
+
+  /* 整体状态圆球（含隐私眼睛，整个圆球点击切换） */
+  .badge {
+    width: 56px; height: 56px; border-radius: 50%;
+    display: inline-flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: #fff; text-align: center;
+    line-height: 1.1; gap: 2px; flex-shrink: 0; cursor: pointer;
+  }
+  .badge .eye { font-size: 13px; font-weight: 400; opacity: .95; line-height: 1; }
+  .badge.danger { background: #e74c3c; }
+  .badge.normal { background: #27ae60; }
+  .badge.great  { background: #d4a017; }
+  .badge.warn   { background: #f08c1e; }
+
+  .card {
+    background: #f7f8fa;
+    border-radius: 12px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 10px;
+  }
+  .card.hidden { display: none; }
+  .card h3 { font-size: 13px; font-weight: 600; color: #4e5969; }
+
+  .stats4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 10px; }
+  .stat { background: #fff; border-radius: 10px; padding: 9px 2px; text-align: center; }
+  .stat .k { font-size: 11px; color: #86909c; }
+  .stat .v { font-size: 15px; font-weight: 700; margin-top: 3px; }
+
+  .row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+  .row .label { color: #4e5969; }
+  .row .value { font-weight: 600; }
+
+  /* 跨模块今日概览 */
+  .ov-card.hidden { display: none; }
+  .ov-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+  .ov-row .label { color: #4e5969; }
+  .ov-row .value { font-weight: 600; }
+
+  /* 区间条 */
+  .gauge { position: relative; margin: 4px 0 2px; }
+  .gauge-bar { position: relative; height: 26px; border-radius: 6px; display: flex; overflow: hidden; }
+  .gauge-bar .seg {
+    height: 100%; display: flex; align-items: center; justify-content: center;
+    font-size: 10.5px; font-weight: 600; white-space: nowrap; overflow: hidden;
+  }
+  /* 标记：相对色条绝对定位，top:0% 贴上边界；仅水平居中，不做垂直居中 */
+  .gauge-marker {
+    position: absolute; top: 0%; transform: translateX(-50%);
+    display: flex; align-items: center; pointer-events: none;
+  }
+  .gauge-marker .flag {
+    width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.15);
+  }
+  .gauge-scale { display: flex; justify-content: space-between; font-size: 10px; color: #86909c; margin-top: 4px; }
+
+  /* ---------- 体脂率分析（仅女性，现状 / 目标双框） ---------- */
+  .fat-strip-wrap { margin-top: 6px; }
+  .fat-strip {
+    position: relative; overflow: hidden; border-radius: 12px;
+    background: #fafbfc; border: 1px solid #eef0f4;
+  }
+  .fat-strip img { width: 100%; height: auto; display: block; }
+  .fat-strip .box { position: absolute; top: 0; bottom: 0; border-radius: 10px; pointer-events: none; }
+  .fat-strip .box .current-badge, .fat-strip .box .target-badge {
+    position: absolute; right: 2px; top: 2px;  /* CL109: 默认右上角 */
+    color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 8px; white-space: nowrap;
+    opacity: .7;  /* CL108: 徽章 70% 透明度 */
+  }
+  /* 现状身材：蓝色，仅圈本排 */
+  .box-current-f { border: 2.5px solid #2f7cf6; box-shadow: 0 0 0 4px rgba(47,124,246,.15); }
+  .box-current-f .current-badge { background: #2f7cf6; }
+  .box-current-f.same .current-badge { top: auto; right: auto; bottom: 2px; left: 2px; }  /* CL109: 同档 → 左下角 */
+  /* 目标身材：绿色；徽章置于框内顶部（与当前徽章顶/底错开，同档位不重叠） */
+  .box-target { border: 2.5px solid #35c759; box-shadow: 0 0 0 4px rgba(53,199,89,.18); }
+  .box-target .target-badge { background: #35c759; }
+  .fat-level-bar { display: flex; gap: 8px; overflow-x: auto; margin-top: 12px; padding-bottom: 2px; }
+  .fat-level-btn {
+    flex: none; border: 1px solid #dde1e8; background: #fafbfc; border-radius: 10px;
+    padding: 8px 12px; font-size: 13px; color: #555b66; cursor: pointer;
+    font-family: inherit; white-space: nowrap;
+  }
+  .fat-level-btn.active { border-color: #35c759; background: #eaf9ef; color: #1f2430; font-weight: 600; }
+  .fat-meta { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 13px; color: #4e5969; }
+  .fat-meta b { color: #1d2129; }
+
+  /* ---------- 围度历史记录（移植自 daily-report） ---------- */
+  .hist-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #eef0f3; border-radius: 12px; margin-top: 8px; }
+  .hist-tb { border-collapse: separate; border-spacing: 0; font-size: 11.5px; min-width: 100%; }
+  .hist-tb th, .hist-tb td { padding: 7px 9px; text-align: right; white-space: nowrap; border-bottom: 1px solid #f2f3f5; }
+  .hist-tb thead th { background: #f7f8fa; color: #4e5969; font-weight: 700; font-size: 11px; text-align: center; }
+  .hist-tb thead th:first-child, .hist-tb tbody th { text-align: left; }
+  .hist-tb tbody th { color: #86909c; font-weight: 600; font-size: 11px; }
+  .hist-tb tbody tr:last-child th, .hist-tb tbody tr:last-child td { border-bottom: none; }
+  .hist-tb td.cur { font-weight: 700; }
+  .hist-tb td.cur.ok   { background: #eaf7ee; color: #1e8e4a; }
+  .hist-tb td.cur.warn { background: #fdf3e7; color: #c97412; }
+  .hist-tb td.cur.bad  { background: #fdecea; color: #d0342b; }
+  .hist-tb td.tgt { color: #8b5cf6; font-weight: 600; }
+  .hist-tb td.old { color: #86909c; }
+
+  .ref-imgs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ref-imgs img { width: 100%; border-radius: 10px; border: 1px solid #e5e6eb; }
+
+  .note { font-size: 11px; color: #86909c; line-height: 1.5; margin: 0 10px; }
+
+  /* 右下角分享悬浮按钮（截图时隐藏，不进入画面） */
+  .share-btn {
+    position: fixed; right: 16px; bottom: 20px; z-index: 50;
+    width: 46px; height: 46px; border-radius: 50%; border: none;
+    background: #007aff; color: #fff; font-size: 20px; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 122, 255, .35);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .share-btn.hidden { display: none; }
+
+  /* ===================== 移动端适配 ===================== */
+  @media (max-width: 768px) {
+    .wrap { max-width: 95vw; padding: 12px 4px 13px; }
+    .stats4 { gap: 6px; }
+    .stat .v { font-size: 14px; }
+    .fat-meta { flex-direction: column; gap: 4px; }
+  }
+  /* ===================== PC 端适配 ===================== */
+  @media (min-width: 769px) {
+    .wrap { box-shadow: 0 4px 18px rgba(30, 40, 60, .06); }
+  }
+  /* ---------- CL104 BWH 添加按钮 + 底部抽屉录入 ---------- */
+  #histCard h3 { display: flex; align-items: center; justify-content: space-between; }
+  .hist-add-btn { border: 1.5px solid #16a34a; background: #f0fdf4; color: #15803d; font-size: 15px; font-weight: 700;
+    line-height: 1; padding: 5px 11px; border-radius: 999px; cursor: pointer; }
+  .hist-add-btn:active { opacity: .7; }
+  .br-sheet-mask { position: fixed; inset: 0; background: rgba(0,0,0,.42); z-index: 60; display: none; align-items: flex-end; }
+  .br-sheet-mask.show { display: flex; }
+  .br-sheet { width: 100%; background: #fff; border-radius: 18px 18px 0 0; padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    max-height: 88vh; overflow-y: auto; box-sizing: border-box; }
+  .bwhf { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .bwhf label { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: #4e5969; }
+  .bwhf input { width: 55%; font-size: 16px; padding: 8px 10px; border: 1px solid #e5e6eb; border-radius: 10px; background: #f7f8fa; color: #1d2129; outline: none; }
+  .bwhf input:focus { border-color: #16a34a; background: #fff; }
+  .bwhf-actions { display: flex; gap: 10px; margin-top: 14px; }
+  .br-btn { flex: 1; border: none; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 600;
+    background: #f2f3f5; color: #1d2129; cursor: pointer; }
+  .br-btn.primary { background: #16a34a; color: #fff; }
+  .br-btn:active { opacity: .8; }
+
+  /* ---------- CL104：BWH 待核实提示条 ---------- */
+  .bwhqc { margin: 8px 0; padding: 9px 12px; border-radius: 10px; font-size: 12.5px; line-height: 1.55;
+    border-left: 3px solid transparent; word-break: break-word; }
+  .bwhqc b { font-weight: 700; }
+  .bwhqc.pending { background: #fff7e6; border-left-color: #f59e0b; color: #8a5a00; }
+  .bwhqc.flagged { background: #fdecea; border-left-color: #d0342b; color: #8f1d14; }
+  .bwhqc.approved { background: #eaf7ee; border-left-color: #27ae60; color: #1c6b3c; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div>
+      <div class="title" id="titleText"></div>
+      <div class="sub">与时间为友 · 记录自己 记录美好</div>
+    </div>
+    <span id="statusBadge" class="badge" onclick="togglePrivacy()" title="切换隐私模式">
+      <span id="badgeText"></span>
+      <span class="eye" id="eyeBtn">👁</span>
+    </span>
+  </div>
+
+  <!-- 四格核心指标 -->
+  <div class="stats4">
+    <div class="stat"><div class="k">体重</div><div class="v" id="weightVal"></div></div>
+    <div class="stat"><div class="k">BMI</div><div class="v" id="bmiVal"></div></div>
+    <div class="stat"><div class="k">体脂率</div><div class="v" id="bfVal"></div></div>
+    <div class="stat"><div class="k">腰臀比</div><div class="v" id="whrVal"></div></div>
+  </div>
+
+  <!-- 基础信息（隐私模式整体隐藏） -->
+  <div class="card" id="basicCard">
+    <h3>基础信息</h3>
+    <div class="row"><span class="label">性别 / 年龄</span><span class="value" id="sexAge"></span></div>
+    <div class="row"><span class="label">身高</span><span class="value" id="heightVal"></span></div>
+  </div>
+
+  <!-- BMI 区间 -->
+  <div class="card">
+    <h3>BMI 身体基数</h3>
+    <div class="gauge">
+      <div class="gauge-bar" id="bmiBar"></div>
+      <div class="gauge-marker" id="bmiMarker"></div>
+      <div class="gauge-scale"><span>15</span><span>18.4</span><span>23.9</span><span>27.9</span><span>32</span></div>
+    </div>
+  </div>
+
+  <!-- 体脂率分析（仅女性，现状 / 目标双框） -->
+  <div class="card" id="fatCard">
+    <h3>体脂率分析</h3>
+    <div class="fat-strip-wrap">
+      <div class="fat-strip" id="fatStrip">
+        <img id="fatFemaleImg" alt="女性体脂率身材" loading="lazy" decoding="async">
+        <div class="box box-current-f" id="fatCurrent"><span class="current-badge">当前</span></div>
+        <div class="box box-target" id="fatTarget"><span class="target-badge" id="fatTargetBadge">目标</span></div>
+      </div>
+    </div>
+    <div class="fat-level-bar" id="fatLevelBar"></div>
+    <div class="fat-meta">
+      <span>当前：<b id="fatCurText"></b></span>
+      <span>目标：<b id="fatTgtText"></b></span>
+    </div>
+  </div>
+
+  <!-- WHR 区间 -->
+  <div class="card">
+    <h3>腰臀比 WHR（<span id="whrSex"></span>性标准）</h3>
+    <div class="gauge">
+      <div class="gauge-bar" id="whrBar"></div>
+      <div class="gauge-marker" id="whrMarker"></div>
+      <div class="gauge-scale" id="whrScale"></div>
+    </div>
+  </div>
+
+  <!-- 围度历史记录（替代原围度记录表） -->
+  <div class="card" id="histCard">
+    <h3><span>围度历史记录（cm）</span><button class="hist-add-btn" type="button" onclick="openBwhAdd()" title="添加 BWH 记录">＋</button></h3>
+    <div id="histBody"></div>
+  </div>
+
+  <!-- 目标对比（隐私模式整体隐藏） -->
+  <div class="card" id="targetCard">
+    <h3>目标对比</h3>
+    <div class="row"><span class="label">体重（当前 → 目标）</span><span class="value" id="weightGoal"></span></div>
+    <div class="row"><span class="label">腰围（当前 → 目标）</span><span class="value" id="waistGoal"></span></div>
+  </div>
+
+  <!-- 今日跨模块概览（睡眠 / 打卡；无跨模块数据时隐藏） -->
+  <div class="card hidden" id="crossCard">
+    <h3>今日概览</h3>
+    <div class="ov-row"><span class="label">睡眠时长</span><span class="value" id="crossSleep"></span></div>
+    <div class="ov-row"><span class="label">日常打卡</span><span class="value" id="crossDaily"></span></div>
+  </div>
+
+  <!-- 标准参考图 -->
+  <div class="card">
+    <h3>标准参考图</h3>
+    <div class="ref-imgs">
+      <img src="https://www.jaden.tech/static/img/BMI-info.png" alt="BMI 标准" loading="lazy" decoding="async">
+      <img src="https://www.jaden.tech/static/img/WHR-info.png" alt="WHR 标准" loading="lazy" decoding="async">
+    </div>
+  </div>
+
+  <p class="note">BMI = 体重 ÷ 身高²(m)；WHR = 腰围 ÷ 臀围。<br>区间标准参考国标与图示，数据仅供记录参考。</p>
+
+</div>
+
+<!-- 右下角分享：导出 wrap 为 PNG -->
+<button id="shareBtn" class="share-btn" onclick="exportImage()" title="保存为图片">📤</button>
+
+<script>
+/* lazyImgSrc：本仓线上版图片懒加载——src 推迟到「距视口 400px 内 且 元素真正可见」再赋值。
+   体型 sprite 单张 2MB+；visibility:hidden 抽屉里的图（IntersectionObserver 对隐藏元素也会相交）
+   等展开时由下面的 MutationObserver 补拉。无 IntersectionObserver 时立即赋值。 */
+var _lazyQueue = [], _lazyMW = null;
+function _lazyShown(el) {
+  try {
+    if (el.checkVisibility) return el.checkVisibility({ visibilityProperty: true, opacityProperty: false });
+  } catch (e) {}
+  return el.offsetParent !== null;
+}
+function _lazyFlush() {
+  for (var i = _lazyQueue.length - 1; i >= 0; i--) {
+    var it = _lazyQueue[i];
+    if (it.el.isConnected && _lazyShown(it.el)) { it.el.src = it.url; _lazyQueue.splice(i, 1); }
+  }
+}
+function lazyImgSrc(el, url) {
+  if (!el) return;
+  if (el._lazyUrl === url && (el._lazySeen || el.getAttribute('src'))) return;
+  if (!('IntersectionObserver' in window)) { el.src = url; return; }
+  if (el._lazyObs) el._lazyObs.disconnect();
+  el._lazyUrl = url; el._lazySeen = false;
+  el._lazyObs = new IntersectionObserver(function (entries, obs) {
+    for (var i = 0; i < entries.length; i++) {
+      if (!entries[i].isIntersecting) continue;
+      el._lazySeen = true; obs.disconnect();
+      if (_lazyShown(el)) el.src = url; else _lazyQueue.push({ el: el, url: url });
+      return;
+    }
+  }, { rootMargin: '400px' });
+  el._lazyObs.observe(el);
+  if (!_lazyMW) {
+    _lazyMW = new MutationObserver(function () { _lazyFlush(); setTimeout(_lazyFlush, 300); });
+    _lazyMW.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['class', 'style'] });
+  }
+}
+
+/* 配置区 CONFIG 已前置到 <head> 最顶部，本脚本仅做计算与渲染 */
+
+// ---- 本地缓存：隐私开关 / 体脂档位选择（file:// 沙盒可能禁用 localStorage，静默降级为默认） ----
+const STATE_KEY = "bodyRecordV24StateFemale";
+function defaultState() { return { privacy: false, fatLevel: 0 }; }
+function loadState() {
+  const fallback = defaultState();
+  try {
+    const raw = localStorage.getItem(STATE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return {
+      privacy: !!parsed.privacy,
+      fatLevel: Number(parsed.fatLevel) || 0
+    };
+  } catch (e) { return fallback; }
+}
+const state = loadState();
+function saveState() { try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+const $ = id => document.getElementById(id);
+const num = v => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
+const cm = v => num(v).toFixed(1) + " cm";
+function parseCross(v) { if (v == null) return null; if (typeof v === "object") return v; if (typeof v === "string") { try { return JSON.parse(v); } catch (e) { return null; } } return null; }
+
+// BMI 分段：[起, 止, 标签, 颜色, 档位权重, 文字色]
+const BMI_SEGS = [
+  [15, 18.4,  "偏瘦", "#7fb3d9", 1, "#fff"],
+  [18.5, 23.9,"正常", "#9cc66b", 2, "#23401a"],
+  [24.0, 27.9,"过重", "#f0a04b", 3, "#fff"],
+  [28.0, 32.0,"肥胖", "#e7746b", 4, "#fff"]
+];
+// WHR 分段（按性别）
+const WHR_SEGS = {
+  "男": [
+    [0.75, 0.849, "优秀", "#9cc66b", 0, "#23401a"],
+    [0.85, 0.899, "良好", "#c8d96b", 1, "#3a4a1a"],
+    [0.90, 0.950, "正常", "#f0a04b", 2, "#fff"],
+    [0.95, 1.00,  "不健康", "#e7746b", 4, "#fff"]
+  ],
+  "女": [
+    [0.65, 0.749, "优秀", "#9cc66b", 0, "#23401a"],
+    [0.75, 0.799, "良好", "#c8d96b", 1, "#3a4a1a"],
+    [0.80, 0.860, "正常", "#f0a04b", 2, "#fff"],
+    [0.86, 0.95,  "不健康", "#e7746b", 4, "#fff"]
+  ]
+};
+
+function todayStr() {
+  const d = new Date();
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return d.getFullYear() + "/" + mm + "/" + dd;
+}
+
+function segOf(segs, v) {
+  for (const s of segs) { if (v >= s[0] && v <= s[1]) return s; }
+  return v < segs[0][0] ? segs[0] : segs[segs.length - 1];
+}
+
+function renderGauge(barId, markerId, segs, v, lo, hi) {
+  const bar = $(barId), marker = $(markerId);
+  const total = hi - lo;
+  bar.innerHTML = "";
+  segs.forEach(s => {
+    const pct = (s[1] - s[0]) / total * 100;
+    const el = document.createElement("div");
+    el.className = "seg";
+    el.style.background = s[3];
+    el.style.width = pct + "%";
+    el.style.flex = "0 0 auto";
+    // 窄区间自动隐藏文字，避免挤压重叠
+    if (pct >= 16) el.textContent = s[2];
+    el.style.color = s[5];
+    bar.appendChild(el);
+  });
+  // 定位标记：圆点颜色 = 当前所在阶段颜色
+  const p = Math.min(1, Math.max(0, (v - lo) / (hi - lo)));
+  const seg = segOf(segs, v);
+  marker.style.left = (p * 100) + "%";
+  marker.innerHTML = "<div class='flag' style='background:" + seg[3] + "'></div>";
+}
+
+function togglePrivacy() {
+  state.privacy = !state.privacy;
+  saveState();
+  $("basicCard").classList.toggle("hidden", state.privacy);
+  $("targetCard").classList.toggle("hidden", state.privacy);
+  $("eyeBtn").innerText = state.privacy ? "🙈" : "👁";
+}
+
+// ---- 体脂率 → 档位（1-6），区间外取最近档位 ----
+function fatToLevel(fat, ranges) {
+  const v = parseFloat(fat);
+  if (isNaN(v)) return 1;
+  for (let i = 0; i < ranges.length; i++) {
+    if (v >= ranges[i][0] && v <= ranges[i][1]) return i + 1;
+  }
+  let best = 1, bestDist = Infinity;
+  ranges.forEach((r, i) => {
+    const mid = (r[0] + r[1]) / 2;
+    const d = Math.abs(v - mid);
+    if (d < bestDist) { bestDist = d; best = i + 1; }
+  });
+  return best;
+}
+function boxLeft(level, cols) { return ((level - 1) / cols) * 100; }
+
+// 渲染体脂率分析：整条女性六档身材对照 + 现状/目标双框 + 档位选择条
+function renderFatFigure() {
+  const F = CONFIG.fatFigure;
+  const cols = F.columns;
+  const curLevel = fatToLevel(CONFIG.bodyFat, F.femaleRanges);
+  // 缓存的所选档位；0 表示跟随现状档位
+  const viewLevel = state.fatLevel >= 1 && state.fatLevel <= cols ? state.fatLevel : curLevel;
+
+  lazyImgSrc($("fatFemaleImg"), F.femaleImg);
+
+  // 现状框（橙）
+  $("fatCurrent").style.left = boxLeft(curLevel, cols) + "%";
+  $("fatCurrent").style.width = (1 / cols) * 100 + "%";
+  $("fatCurrent").classList.toggle("same", curLevel === F.targetLevel);  /* CL109: 同档 → 当前徽章到左下角 */
+  // 目标框（绿）
+  $("fatTarget").style.left = boxLeft(F.targetLevel, cols) + "%";
+  $("fatTarget").style.width = (1 / cols) * 100 + "%";
+  $("fatTargetBadge").textContent = "目标"; // F.targetName + " · 目标";
+
+  // 现状 / 目标文案
+  const curLv = F.levels[curLevel - 1];
+  $("fatCurText").innerText = (CONFIG.bodyFat === "" || CONFIG.bodyFat == null ? "--" : num(CONFIG.bodyFat).toFixed(1) + "%") +
+    "（" + curLv.label + " " + curLv.range + "）";
+  $("fatTgtText").innerText = F.targetName + "（" + F.targetRange + "）";
+
+  // 档位选择条（仅高亮，选择状态本地缓存）
+  const bar = $("fatLevelBar");
+  bar.innerHTML = "";
+  F.levels.forEach((lv, i) => {
+    const levelNo = i + 1;
+    const btn = document.createElement("button");
+    btn.className = "fat-level-btn" + (levelNo === viewLevel ? " active" : "");
+    btn.dataset.level = levelNo;
+    btn.textContent = lv.label;
+    btn.title = "体脂率 " + lv.range;
+    btn.addEventListener("click", () => {
+      state.fatLevel = levelNo;
+      saveState();
+      renderFatFigure();
+    });
+    bar.appendChild(btn);
+  });
+}
+
+// ---- 围度历史记录（部位 / 当前 / 目标 / 近三次） ----
+function histDate(ds) {
+  const m = String(ds).match(/^(\d{4})(\d{2})(\d{2})/);
+  return m ? m[2] + "-" + m[3] : String(ds);
+}
+function histVal(rec, k) {
+  if (k === "whr") {
+    const w = parseFloat(rec.waist), h = parseFloat(rec.hip);
+    return isFinite(w) && isFinite(h) && h ? w / h : null;
+  }
+  const v = parseFloat(rec[k]);
+  return isNaN(v) ? null : v;
+}
+function histFmt(v, k) {
+  if (v == null) return "--";
+  return k === "whr" ? v.toFixed(2) : v.toFixed(1);
+}
+function renderHist() {
+  const d = CONFIG;
+  const t = CONFIG.bwhTarget;
+  const whr = d.hip > 0 ? d.waist / d.hip : 0;
+  // 当前值（注入数据）；腰臀比由腰围 / 臀围计算
+  const current = {
+    waist: d.waist, chest: d.chest, hip: d.hip, whr: whr,
+    armRelax: d.armRelax, armFlex: d.armFlex, thigh: d.thigh, calf: d.calf
+  };
+  const defs = [
+    { n: "腰围",     k: "waist",     t: t.waist },
+    { n: "胸围",     k: "chest",     t: t.chest },
+    { n: "臀围",     k: "hip",       t: t.hip },
+    { n: "腰臀比",   k: "whr",       t: t.whr },
+    { n: "臂围·放松", k: "armRelax", t: t.armRelax },
+    { n: "臂围·发力", k: "armFlex",  t: t.armFlex },
+    { n: "大腿围",   k: "thigh",     t: t.thigh },
+    { n: "小腿围",   k: "calf",      t: t.calf }
+  ];
+  // 历史按日期倒序，取近三次
+  const rows = CONFIG.bwhHistory.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  /* CL104d：daily_bwh_records 最新提交行并入历史表（bwhHistory 未含该日时；待核实/已核实都展示） */
+  (function () {
+    var q = BWH_QC_LATEST;
+    if (!q || !q.date) return;
+    var qd = String(q.date);
+    if (rows.some(function (r) { return String(r.date) === qd; })) return;
+    rows.push({ date: qd, waist: q.waist, hip: q.hip, chest: q.chest,
+      armRelax: q.arm_relax, armFlex: q.arm_flex, thigh: q.thigh, calf: q.calf, _qc: q.qc_status });
+    rows.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+  })();
+  const prev3 = rows.slice(0, 3);
+
+  let h = bwhQcNoteHtml(function (row) {
+    return ["waist", "hip", "chest"].every(function (k) {
+      return row[k] != null && d[k] != null && Number(row[k]) === Number(d[k]);
+    });
+  });
+  h += '<div class="hist-scroll"><table class="hist-tb"><thead><tr><th>部位</th><th>当前</th><th>目标</th>';
+  prev3.forEach(r => {
+    const mk = r._qc === "pending" ? "⏳" : (r._qc === "flagged" || r._qc === "rejected") ? "⚠️" : "";
+    h += "<th>" + mk + histDate(r.date) + "</th>";
+  });
+  h += "</tr></thead><tbody>";
+  defs.forEach(df => {
+    const cur = current[df.k];
+    let cls = "";
+    // 腰围：当前 vs 目标做时效色阶；其余部位中性显示
+    if (df.k === "waist" && cur != null && df.t != null) {
+      const gap = cur - df.t;
+      cls = gap <= 0.05 ? "ok" : gap <= 2 ? "warn" : "bad";
+    }
+    const curTxt = cur == null ? "--" : histFmt(cur, df.k);
+    h += "<tr><th>" + df.n + "</th>" +
+      '<td class="cur ' + cls + '">' + curTxt + "</td>" +
+      '<td class="tgt">' + histFmt(df.t, df.k) + "</td>";
+    prev3.forEach(r => {
+      h += '<td class="old">' + histFmt(histVal(r, df.k), df.k) + "</td>";
+    });
+    h += "</tr>";
+  });
+  h += "</tbody></table></div>";
+  $("histBody").innerHTML = h;
+}
+
+// 紧凑日期 YYYYMMDD（文件名用）
+function compactDate() {
+  let d = CONFIG.recordDate ? new Date(CONFIG.recordDate.replace(/-/g, "/")) : new Date();
+  if (isNaN(d)) d = new Date();
+  const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, "0"), dd = String(d.getDate()).padStart(2, "0");
+  return "" + y + m + dd;
+}
+
+// 导出 wrap 为 PNG：先隐藏分享按钮，截图完成后恢复
+async function exportImage() {
+  const btn = $("shareBtn");
+  if (typeof html2canvas === "undefined") { alert("生成图片需联网，请检查网络后重试"); return; }
+  btn.classList.add("hidden");
+  try {
+    const h = CONFIG.heightCm / 100;
+    const bmi = CONFIG.weight / (h * h);
+    const whr = CONFIG.hip > 0 ? CONFIG.waist / CONFIG.hip : 0;
+    const fname = "身体记录片-" + CONFIG.sex + "-" + bmi.toFixed(2) + "-" + whr.toFixed(2) + "-" + compactDate() + ".png";
+    const canvas = await html2canvas(document.querySelector(".wrap"), {
+      backgroundColor: "#fff", scale: 2, useCORS: true, logging: false
+    });
+    const link = document.createElement("a");
+    link.download = fname;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  } catch (e) {
+    alert("图片生成失败，请重试");
+  } finally {
+    btn.classList.remove("hidden");
+  }
+}
+
+function render() {
+  const d = CONFIG;
+  const h = d.heightCm / 100;
+  const bmi = d.weight / (h * h);
+  const whr = d.hip > 0 ? d.waist / d.hip : 0;
+  const dateStr = d.recordDate || todayStr();
+
+  const bmiSeg = segOf(BMI_SEGS, bmi);
+  const whrSeg = segOf(WHR_SEGS[d.sex], whr);
+  const worst = Math.max(bmiSeg[4], whrSeg[4]);
+
+  let status, badgeText;
+  if (worst <= 1) { status = "great"; badgeText = "优秀"; }
+  else if (worst === 2) { status = "normal"; badgeText = "正常"; }
+  else if (worst === 3) { status = "warn"; badgeText = "偏高"; }
+  else { status = "danger"; badgeText = "风险"; }
+  const STATUS_COLOR = { great: "#d4a017", normal: "#27ae60", warn: "#f08c1e", danger: "#e74c3c" };
+  const statusColor = STATUS_COLOR[status];
+
+  // 标题
+  const pageTitle = "♀ 身体记录卡 · " + dateStr;
+  $("titleText").innerText = pageTitle;
+  document.title = pageTitle;
+
+  // 四格
+  $("weightVal").innerText = num(d.weight).toFixed(2) + " kg";
+  $("bmiVal").innerText = bmi.toFixed(2);
+  $("bfVal").innerText = (d.bodyFat === "" || d.bodyFat == null) ? "--" : num(d.bodyFat).toFixed(1) + "%";
+  $("whrVal").innerText = whr.toFixed(2);
+
+  // 基础信息
+  $("sexAge").innerText = d.sex + (d.age ? " · " + num(d.age) + " 岁" : "");
+  $("heightVal").innerText = cm(d.heightCm);
+
+  // 区间条
+  renderGauge("bmiBar", "bmiMarker", BMI_SEGS, bmi, 15, 32);
+  const wLo = d.sex === "女" ? 0.65 : 0.75;
+  const wHi = d.sex === "女" ? 0.95 : 1.00;
+  renderGauge("whrBar", "whrMarker", WHR_SEGS[d.sex], whr, wLo, wHi);
+  $("whrSex").innerText = d.sex;
+  $("whrScale").innerHTML = "<span>" + wLo.toFixed(2) + "</span><span>" + wHi.toFixed(2) + "</span>";
+
+  // 体脂率分析 + 围度历史记录
+  renderFatFigure();
+  renderHist();
+
+  // 目标对比（目标留空则显示未设定）
+  const wGoalSet = d.targetWeight !== "" && d.targetWeight != null;
+  if (wGoalSet) {
+    const wGap = d.weight - d.targetWeight;
+    $("weightGoal").innerText = num(d.weight).toFixed(1) + " → " + num(d.targetWeight).toFixed(1) +
+      "（" + (wGap > 0.05 ? "−" + wGap.toFixed(1) : "已达标") + "）";
+  } else { $("weightGoal").innerText = num(d.weight).toFixed(1) + " → 未设定"; }
+  const waistGoalSet = d.targetWaist !== "" && d.targetWaist != null;
+  if (waistGoalSet) {
+    const waistGap = d.waist - d.targetWaist;
+    $("waistGoal").innerText = cm(d.waist) + " → " + cm(d.targetWaist) +
+      "（" + (waistGap > 0.05 ? "−" + waistGap.toFixed(1) : "已达标") + "）";
+  } else { $("waistGoal").innerText = cm(d.waist) + " → 未设定"; }
+
+  // 跨模块今日概览（可选注入 window.__CROSS__，无数据则隐藏本卡）
+  const cross = parseCross(window.__CROSS__) || {};
+  const cs = parseCross(cross.sleep), cd = parseCross(cross.daily);
+  let hasCross = false;
+  if (cs && !isNaN(parseFloat(cs["睡眠时长"]))) {
+    $("crossSleep").innerText = parseFloat(cs["睡眠时长"]).toFixed(2) + " h";
+    hasCross = true;
+  } else { $("crossSleep").innerText = "--"; }
+  if (cd) {
+    const done = ["AntForest", "EnglishPractice", "UniCourse"].filter(k => String(cd[k] || "").trim() === "Done").length;
+    const ex = cd.Exercise != null && String(cd.Exercise).trim() !== "" ? " · " + String(cd.Exercise) : "";
+    $("crossDaily").innerText = done + "/3" + ex;
+    hasCross = true;
+  } else { $("crossDaily").innerText = "--"; }
+  $("crossCard").classList.toggle("hidden", !hasCross);
+
+  // 徽章
+  $("statusBadge").className = "badge " + status;
+  $("badgeText").innerText = badgeText;
+  $("eyeBtn").innerText = state.privacy ? "🙈" : "👁";
+  // 按缓存状态初始化卡片显隐
+  $("basicCard").classList.toggle("hidden", state.privacy);
+  $("targetCard").classList.toggle("hidden", state.privacy);
+
+  // 关键指标数值颜色与徽章状态色一致（围度当前值在历史表内，独立色阶）
+  ["bmiVal", "whrVal"].forEach(id => { $(id).style.color = statusColor; });
+}
+
+render();
+  /* ===== CL104：BWH 录入（底部抽屉 → Supabase daily_bwh_records / RPC submit_bwh） ===== */
+  const SUPA_CFG_BWH = {
+    url: "https://wbbjgpsxkhomvwxgjfov.supabase.co",
+    key: "sb_publishable_oP1j0C1fG8W7ViQXI9TMwQ_EW19ClVS"  // gitleaks:allow
+  };
+  /* CL104：BWH 待核实提示条（daily_bwh_records 最新一行；pending/flagged 必显，approved 且已并入则不显） */
+  var _BWH_QC_FIELDS = [["waist", "腰"], ["hip", "臀"], ["chest", "胸"], ["arm_relax", "臂松"],
+    ["arm_flex", "臂紧"], ["thigh", "腿"], ["calf", "小腿"]];
+  var BWH_QC_LATEST = null;
+  function bwhQcValsText(row) {
+    return _BWH_QC_FIELDS.filter(function (f) { return row[f[0]] != null; })
+      .map(function (f) { return f[1] + " " + Number(row[f[0]]).toFixed(1); }).join(" · ");
+  }
+  function bwhQcNoteHtml(isSame) {
+    var row = BWH_QC_LATEST;
+    if (!row || typeof row !== "object") return "";
+    var st = String(row.qc_status || "");
+    var d0 = String(row.date || "");
+    var dtxt = d0.length === 8 ? d0.slice(0, 4) + "-" + d0.slice(4, 6) + "-" + d0.slice(6) : d0;
+    var vals = bwhQcValsText(row);
+    var same = false;
+    try { same = !!(isSame && isSame(row)); } catch (e) {}
+    if (st === "pending")
+      return '<div class="bwhqc pending"><b>⏳ 待核实</b> · ' + dtxt + ' 提交：' + vals + '（AI 复核中，核实前不并入当前数据）</div>';
+    if (st === "flagged" || st === "rejected")
+      return '<div class="bwhqc flagged"><b>' + (st === "rejected" ? "⛔ 已驳回" : "⚠️ 待人工核实") + '</b> · ' + dtxt + ' 提交：' + vals +
+        (row.qc_note ? '（' + row.qc_note + '）' : '') + '</div>';
+    if (st === "approved" && !same)
+      return '<div class="bwhqc approved"><b>✅ 已核实</b> · ' + dtxt + ' 提交：' + vals + '（已复核，待流水线并入当前数据）</div>';
+    return "";
+  }
+  function supaBwhLatest(url, key) {
+    try {
+      if (!url || !key) return null;
+      if (!/^https?:$/.test(location.protocol)) return null;
+      var u = url + "/rest/v1/daily_bwh_records?select=*&order=updated_at.desc&limit=1";
+      return fetch(u, { headers: { apikey: key } }).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      }).then(function (rows) {
+        return (Array.isArray(rows) && rows.length) ? rows[0] : null;
+      }).catch(function () { return null; });
+    } catch (e) { return null; }
+  }
+
+  function brToast(msg) {
+    let el = document.getElementById("brToastEl");
+    if (!el) {
+      el = document.createElement("div"); el.id = "brToastEl";
+      el.style.cssText = "position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:rgba(29,33,41,.92);color:#fff;font-size:13px;padding:9px 16px;border-radius:999px;z-index:99;max-width:86vw;text-align:center;opacity:0;transition:opacity .18s;";
+      document.body.appendChild(el);
+    }
+    el.textContent = msg; el.style.opacity = "1";
+    clearTimeout(window._brToastTimer);
+    window._brToastTimer = setTimeout(function () { el.style.opacity = "0"; }, 2600);
+  }
+  window.openBwhAdd = function () {
+    const t = new Date();
+    $("bafDate").value = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+    ["bafWaist", "bafHip", "bafChest", "bafArmRelax", "bafArmFlex", "bafThigh", "bafCalf"].forEach(function (id) { $(id).value = ""; });
+    $("bwhAddMask").classList.add("show");
+  };
+  window.closeBwhAdd = function () { $("bwhAddMask").classList.remove("show"); };
+  function supaBwhSubmit(payload) {
+    const hdr = { "Content-Type": "application/json", apikey: SUPA_CFG_BWH.key, Authorization: "Bearer " + SUPA_CFG_BWH.key };
+    return fetch(SUPA_CFG_BWH.url + "/rest/v1/rpc/submit_bwh", { method: "POST", headers: hdr, body: JSON.stringify(payload) })
+      .then(function (r) {
+        return r.text().then(function (t) {
+          let j = null; try { j = JSON.parse(t); } catch (e) {}
+          if (!r.ok) throw new Error((j && (j.message || j.hint)) || ("HTTP " + r.status));
+          return j;
+        });
+      });
+  }
+  window.submitBwhAdd = function () {
+    const TOAST = brToast;
+    const d = String($("bafDate").value || "").replace(/-/g, "");
+    const nv = function (id) { const v = parseFloat($(id).value); return isNaN(v) ? null : +v.toFixed(1); };
+    if (!/^\d{8}$/.test(d)) { TOAST("请先选择日期"); return; }
+    const rec = { date: d, waist: nv("bafWaist"), hip: nv("bafHip"), chest: nv("bafChest"),
+      armRelax: nv("bafArmRelax"), armFlex: nv("bafArmFlex"), thigh: nv("bafThigh"), calf: nv("bafCalf") };
+    if (rec.waist == null || rec.hip == null || rec.chest == null) { TOAST("腰围 / 臀围 / 胸围 必填"); return; }
+    const rng = [["腰围", rec.waist, 60, 120], ["臀围", rec.hip, 70, 130], ["胸围", rec.chest, 70, 130],
+      ["臂围松", rec.armRelax, 18, 40], ["臂围紧", rec.armFlex, 20, 45], ["大腿围", rec.thigh, 40, 65], ["小腿围", rec.calf, 25, 50]];
+    for (let i = 0; i < rng.length; i++) {
+      const nm = rng[i][0], v = rng[i][1], lo = rng[i][2], hi = rng[i][3];
+      if (v != null && (v < lo || v > hi)) { TOAST(nm + " 超出合理范围 " + lo + "–" + hi); return; }
+    }
+    const payload = { p_date: d, p_waist: rec.waist, p_hip: rec.hip, p_chest: rec.chest,
+      p_arm_relax: rec.armRelax, p_arm_flex: rec.armFlex, p_thigh: rec.thigh, p_calf: rec.calf, p_force: false };
+    TOAST("提交中…");
+    supaBwhSubmit(payload).then(function (res) {
+      if (res && res.code === 409 && res.state === "duplicate_diff") {
+        const ex = res.row || {};
+        const ok = window.confirm("该日期已有不同数据（腰 " + ex.waist + " / 臀 " + ex.hip + " / 胸 " + ex.chest + "），是否覆盖？");
+        if (!ok) { TOAST("已取消（保留原记录）"); return null; }
+        payload.p_force = true;
+        return supaBwhSubmit(payload);
+      }
+      return res;
+    }).then(function (res) {
+      if (!res) return;
+      if (res.code === 200 && (res.state === "created" || res.state === "updated")) {
+        window.closeBwhAdd();
+        if (res.row) BWH_QC_LATEST = res.row;   /* CL104：提交后立刻显示待核实条 */
+        try { renderHist(); } catch (e) {}
+        const notes = res.notes || [];
+        TOAST(notes.length ? ("已提交（" + notes.join("；") + "），待 AI 复核") : "已提交，待 AI 复核");
+      } else if (res.code === 200 && res.state === "duplicate_same") {
+        TOAST("该日期已存在相同数据（未变更）");
+      } else {
+        TOAST(res.message || "提交失败");
+      }
+    }).catch(function (e) {
+      try { console.warn("BWH 提交失败:", e); } catch (_) {}
+      TOAST("提交失败：" + (e && e.message ? e.message : e));
+    });
+  };
+
+  (function () {
+    var q = supaBwhLatest(SUPA_CFG_BWH.url, SUPA_CFG_BWH.key) || Promise.resolve(null);
+    q.then(function (row) { if (row) { BWH_QC_LATEST = row; try { renderHist(); } catch (e) {} } });
+  })();
+</script>
+  <!-- BWH 录入抽屉（CL104） -->
+  <div class="br-sheet-mask" id="bwhAddMask" onclick="closeBwhAdd()">
+    <div class="br-sheet" onclick="event.stopPropagation()">
+      <div class="modal-head">📏 添加 BWH 记录</div>
+      <div class="bwhf">
+        <label>日期<input id="bafDate" type="date"></label>
+        <label>腰围 cm<input id="bafWaist" type="number" step="0.1" inputmode="decimal" placeholder="80.5"></label>
+        <label>臀围 cm<input id="bafHip" type="number" step="0.1" inputmode="decimal" placeholder="84.5"></label>
+        <label>胸围 cm<input id="bafChest" type="number" step="0.1" inputmode="decimal" placeholder="91.5"></label>
+        <label>臂围松 cm<input id="bafArmRelax" type="number" step="0.1" inputmode="decimal" placeholder="27.5"></label>
+        <label>臂围紧 cm<input id="bafArmFlex" type="number" step="0.1" inputmode="decimal" placeholder="29.5"></label>
+        <label>大腿围 cm<input id="bafThigh" type="number" step="0.1" inputmode="decimal" placeholder="51.0"></label>
+        <label>小腿围 cm<input id="bafCalf" type="number" step="0.1" inputmode="decimal" placeholder="34.5"></label>
+      </div>
+      <div class="bwhf-actions">
+        <button class="br-btn" onclick="closeBwhAdd()">取消</button>
+        <button class="br-btn primary" onclick="submitBwhAdd()">提交</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,269 @@
+{
+  "features": [
+    {
+      "name": "CLI 入口与命令分发",
+      "domain": "CLI 入口",
+      "desc": "main() 用 argparse 解析命令名，做连字符归一、状态别名（state/show/info→status）、书签名称与路径快捷方式识别，再按 _COMMANDS 注册表分发到各 _cmd_* 处理函数；裸调用直接打印用法并 exit 2。",
+      "tags": ["cli", "dispatch", "alias", "argparse", "entry"],
+      "paths": [
+        { "layer": "config", "file": "pyproject.toml", "lines": "38-39", "note": "console script: hs = http_server_cli.cli:main" },
+        { "layer": "cli", "file": "src/http_server_cli/cli.py", "lines": "2381-2456", "note": "main(): 命令归一、书签/路径快捷方式、_COMMANDS 分发" },
+        { "layer": "cli", "file": "src/http_server_cli/cli.py", "lines": "324-333", "note": "_COMMANDS 注册表、_CMD_ALIASES、@_register 装饰器" },
+        { "layer": "cli", "file": "src/http_server_cli/cli.py", "lines": "108-244", "note": "_parse_known_args 参数面加固与未知参数检测" }
+      ]
+    },
+    {
+      "name": "服务启动编排与目标校验",
+      "domain": "启动链路",
+      "desc": "ServerManager.start() 依次做路径校验、目录级启动锁、同目录幂等命中、端口区间与占用 fail-closed 校验，再在锁内调用 _start_locked() 落盘 registry/history；_prepare_start_target 归一化目录、index 与 -o 打开语义。",
+      "tags": ["start", "lock", "port", "idempotent", "server-manager"],
+      "paths": [
+        { "layer": "backend", "file": "src/http_server_cli/server.py", "lines": "202-280", "note": "start(): 启动顺序链与锁外层编排" },
+        { "layer": "backend", "file": "src/http_server_cli/server.py", "lines": "299-347", "note": "_prepare_start_target(): 路径/index 校验" },
+        { "layer": "backend", "file": "src/http_server_cli/server.py", "lines": "348-685", "note": "_start_locked(): 端口判定、spawn runner、登记与打开" },
+        { "layer": "cli", "file": "src/http_server_cli/cli.py", "lines": "357-432", "note": "_cmd_start(): hs start 参数解析与 manager.start 调用" }
+      ]
+    },
+    {
+      "name": "启动锁与 runner 就绪门",
+      "domain": "启动链路",
+      "desc": "目录级文件锁 acquire_start_lock() 防止同目录并发启动残留孤儿进程；runner 侧用 _await_runner_ready() 等日志/端口就绪，配合 _is_our_runner/_terminate_runner 精确识别与回收本 CLI 进程。",
+      "tags": ["start-lock", "runner", "readiness", "concurrency"],
+      "paths": [
+        { "layer": "backend", "file": "src/http_server_cli/utils.py", "lines": "260-397", "note": "锁环境变量、acquire_start_lock / release_start_lock" },
+        { "layer": "backend", "file": "src/http_server_cli/server.py", "lines": "88-167", "note": "_await_runner_ready、_is_our_runner、_terminate_runner" },
+        { "layer": "backend", "file": "src/http_server_cli/server.py", "lines": "281-298", "note": "_await_start_lock(): 等待他人启动完成" }
+      ]
+    },
+    {
+      "name": "静态文件服务与智能首页",
+      "domain": "HTTP 服务",
+      "desc": "runner.py 以包裹装入口起 HTTPServer；SmartHTTPRequestHandler 在 send_head 中实现目录 301、index 候选拼装（兼容 3.11）、Range 206 分段响应；无 index.html 时用 302 重定向到最近修改的 HTML。",
+      "tags": ["http", "handler", "range", "mime", "index", "runner"],
+      "paths": [
+        { "layer": "backend", "file": "src/http_server_cli/handler.py", "lines": "68-166", "note": "SmartHTTPRequestHandler.send_head(): 目录/index/Range" },
+        { "layer": "backend", "file": "src/http_server_cli/handler.py", "lines": "191-250", "note": "do_GET 智能首页跳转与访问日志" },
+        { "layer": "backend", "file": "src/http_server_cli/runner.py", "lines": "21-48", "note": "runner main(): 端口/目录/绑定/index 参数启动服务" }
+      ]
+    },
+    {
+      "name": "服务列表、状态与清理",
+      "domain": "服务管理",
+      "desc": "ServerManager.list() 读取 registry 并补全进程 CPU/内存、存活与最近访问；status() 支持按端口/路径/web 注册名查询（含未启动时回显注册信息与动态端口）；prune_stale() 清理 pid 沉积登记。",
+      "tags": ["list", "status", "prune", "registry", "process"],
+      "paths": [
+        { "layer": "backend", "file": "src/http_server_cli/server.py", "lines": "780-864", "note": "list(): 列表组装与显示条目选择" },
+        { "layer": "backend", "file": "src/http_server_cli/server.py", "lines": "865-1031", "note": "status(): 单服务查询、web 名解析与注册态回显" },
+        { "layer": "backend", "file": "src/http_server_cli/server.py", "lines": "1032-1072", "note": "prune_stale(): 清理不存活登记" },
+        { "layer": "cli", "file": "src/http_server_cli/cli.py", "lines": "433-568", "note": "_cmd_list / _list_servers 输出与过滤选项" },
+        { "layer": "cli", "file": "src/http_server_cli/cli.py", "lines": "578-639", "note": "_cmd_status 与 web 名/动态端口辅助" }
+      ]
+    },
+    {
+      "name": "关闭服务与一键全停",
+      "domain": "服务管理",
+      "desc": "kill() 通过 registry 定位目标进程，按 PID 精确终止并回收登记；kill_all() 遍历全部存活登记逐个关闭；CLI 层支持 hs kill <port|path|name> 与 hs kill-all，--json 输出统一信封。",
+      "tags": ["kill", "kill-all", "pid", "shutdown"],
+      "paths": [
+        { "layer": "backend", "file": "src/http_server_cli/server.py", "lines": "1073-1216", "note": "kill() / kill_all() 服务关闭逻辑" },
+        { "layer": "cli", "file": "src/http_server_cli/cli.py", "lines": "640-681", "note": "_cmd_kill / _cmd_kill_all / _cmd_killall 别名" }
+      ]
+    },
+    {
+      "name": "启动历史与模糊搜索",
+      "domain": "服务管理",
+      "desc": "HistoryStore 以项目路径为键记录端口、启动时间、来源 cmd 与关闭时间，normalize_record 兼容旧记录缺 cmd；hs history 展示时间线，hs search 按关键字模糊过滤运行实例。",
+      "tags": ["history", "search", "cmd", "timeline"],
+      "paths": [
+        { "layer": "backend", "file": "src/http_server_cli/history.py", "lines": "12-88", "note": "normalize_record 与 HistoryStore 读写" },
+        { "layer": "cli", "file": "src/http_server_cli/cli.py", "lines": "335-354", "note": "_history_cmd_string(): 归一化启动命令行" },
+        { "layer": "cli", "file": "src/http_server_cli/cli.py", "lines": "689-797", "note": "_cmd_history 与 _cmd_search" }
+      ]
+    },
+    {
+      "name": "配置管理（默认端口/域名）",
+      "domain": "配置",
+      "desc": "Config 读写 ~/.http-server.cli/config.json 的 port/domain 字段，set_port/set_domain 校验区间与字符集后即时落盘；hs config 查看，hs set 修改，非法输入 exit 2。",
+      "tags": ["config", "port", "domain", "validation"],
+      "paths": [
+        { "layer": "config", "file": "src/http_server_cli/config.py", "lines": "22-97", "note": "Config 类与可写字段白名单" },
+        { "layer": "cli", "file": "src/http_server_cli/cli.py", "lines": "252-323", "note": "_handle_set(): port/domain 校验与 JSON 信封" },
+        { "layer": "cli", "file": "src/http_server_cli/cli.py", "lines": "682-746", "note": "_cmd_config / _cmd_set" }
+      ]
+    },
+    {
+      "name": "书签系统（多页与通配符）",
+      "domain": "书签",
+      "desc": "BookmarkStore 持久化书签；(path, index_page) 组合键唯一、--force 覆盖组合键冲突；通配符 index 存原始 pattern，启动时取 mtime 最新匹配；非空文件 JSON 解析失败抛 DataCorruptionError。",
+      "tags": ["bookmark", "multi-page", "wildcard", "corruption"],
+      "paths": [
+        { "layer": "backend", "file": "src/http_server_cli/bookmark.py", "lines": "23-60", "note": "DataCorruptionError 与 BookmarkStore 初始化" },
+        { "layer": "backend", "file": "src/http_server_cli/bookmark.py", "lines": "62-177", "note": "校验、add/update/remove/get/list/get_for_path 与落盘" },
+        { "layer": "cli", "file": "src/http_server_cli/cli.py", "lines": "1252-1611", "note": "_cmd_bookmark 与 add/list/show/remove/update 子命令" }
+      ]
+    },
+    {
+      "name": "Web 服务注册存储与校验",
+      "domain": "Web 服务注册",
+      "desc": "ServiceStore 注册任意 CLI 启动命令（跨项目如 dk server start），含 url/open 策略/端口注入/--domain 布尔；对应模块提供命令归一化判重、近名告警、从 cmd 推断端口与 duplicates_report。",
+      "tags": ["web", "service-store", "duplicate", "domain", "port"],
+      "paths": [
+        { "layer": "backend", "file": "src/http_server_cli/services.py", "lines": "36-120", "note": "命令/名称归一化、判重、端口提取与 URL 推断" },
+        { "layer": "backend", "file": "src/http_server_cli/services.py", "lines": "122-353", "note": "ServiceStore 校验与 CRUD 持久化" },
+        { "layer": "cli", "file": "src/http_server_cli/cli.py", "lines": "1715-1917", "note": "_web_add(): 字段校验、判重/近名/--force/--merge-into" },
+        { "layer": "cli", "file": "src/http_server_cli/cli.py", "lines": "1918-2096", "note": "_web_list / _web_show / _web_remove" },
+        { "layer": "cli", "file": "src/http_server_cli/cli.py", "lines": "2097-2277", "note": "_web_update()" }
+      ]
+    },
+    {
+      "name": "Web 服务执行与源侧防呆",
+      "domain": "Web 服务注册",
+      "desc": "hs web <name> 先做 url 可达探测（可达则幂等直开），否则执行注册 cmd，按 open 策略开浏览器并支持 --domain / --port 追加；_is_hs_cmd 对 hs 型 cmd + use_domain 做 fail-closed 防呆与存量风险标记。",
+      "tags": ["web-run", "probe", "idempotent", "guard", "domain"],
+      "paths": [
+        { "layer": "cli", "file": "src/http_server_cli/cli.py", "lines": "2278-2380", "note": "_web_run(): 探测-执行-打开-就绪等待" },
+        { "layer": "cli", "file": "src/http_server_cli/cli.py", "lines": "1612-1714", "note": "_cmd_web / _is_hs_cmd / _web_help" },
+        { "layer": "backend", "file": "src/http_server_cli/utils.py", "lines": "459-480", "note": "url_reachable / wait_url_reachable" }
+      ]
+    },
+    {
+      "name": "Dashboard Web 仪表盘",
+      "domain": "Dashboard",
+      "desc": "DashboardHandler 提供 /api/servers、/api/status、/api/info、/api/ping、/api/log 与 kill/kill_all/restart 及 web services 管理 API；ensure_dashboard/serve 负责守护进程拉起与 CN/EN、v1/v2 资产渲染。",
+      "tags": ["dashboard", "rest-api", "kill", "restart", "i18n"],
+      "paths": [
+        { "layer": "frontend", "file": "src/http_server_cli/dashboard.py", "lines": "47-108", "note": "HTML/版本/标题/实例 URL/时长渲染辅助" },
+        { "layer": "backend", "file": "src/http_server_cli/dashboard.py", "lines": "109-210", "note": "DashboardHandler 基础、语言检测与路由/静态分发" },
+        { "layer": "backend", "file": "src/http_server_cli/dashboard.py", "lines": "210-659", "note": "servers/status/info/log/kill/kill_all/restart 与 web API" },
+        { "layer": "backend", "file": "src/http_server_cli/dashboard.py", "lines": "660-829", "note": "_spawn_dashboard_daemon / ensure_dashboard / serve" },
+        { "layer": "cli", "file": "src/http_server_cli/cli.py", "lines": "818-995", "note": "_cmd_dashboard / _manage_dashboard start|status|stop|restart" }
+      ]
+    },
+    {
+      "name": "MCP 协议服务器",
+      "domain": "AI 集成",
+      "desc": "MCP 以 JSON-RPC 2.0 over stdio/SSE 暴露 hs 工具；MCPTool 定义工具与资源契约，_build_hs_args 把调用参数映射为 hs 命令，_execute_hs 用子进程执行 CLI；MCPServer 实现 initialize/tools/list/tools/call 与 resources 处理。",
+      "tags": ["mcp", "json-rpc", "sse", "stdio", "agent"],
+      "paths": [
+        { "layer": "backend", "file": "src/http_server_cli/mcp.py", "lines": "61-188", "note": "MCPTool 契约与工具/资源定义" },
+        { "layer": "backend", "file": "src/http_server_cli/mcp.py", "lines": "213-334", "note": "_execute_hs 子进程封装与 _build_hs_args 参数映射" },
+        { "layer": "backend", "file": "src/http_server_cli/mcp.py", "lines": "335-508", "note": "MCPServer 分发与各 JSON-RPC 方法" },
+        { "layer": "backend", "file": "src/http_server_cli/mcp.py", "lines": "509-665", "note": "_serve_sse / serve_stdio / serve_sse 入口" },
+        { "layer": "cli", "file": "src/http_server_cli/cli.py", "lines": "1112-1251", "note": "_cmd_mcp / _manage_mcp 生命周期" }
+      ]
+    },
+    {
+      "name": "SVC_STATE 响应注入",
+      "domain": "HTTP 服务",
+      "desc": "开启 --inject-svc-state 后，handler 在 HTML 响应层注入 BOARD_SVC_STATE 内联块（不写盘），内容含运行态 pid/端口/资源指标、版本指纹与 stale 判定；块标签本体去重并转义 `<` 防截断脚本。",
+      "tags": ["svc-state", "inject", "fingerprint", "response-layer"],
+      "paths": [
+        { "layer": "backend", "file": "src/http_server_cli/svc_state.py", "lines": "45-198", "note": "可注入判定、指标采集、状态构建与 HTML 注入" },
+        { "layer": "backend", "file": "src/http_server_cli/handler.py", "lines": "167-250", "note": "_send_injected_html 与 do_GET 注入路径" },
+        { "layer": "backend", "file": "src/http_server_cli/runner.py", "lines": "26-34", "note": "runner --inject-svc-state 参数透传" }
+      ]
+    },
+    {
+      "name": "daemon 外壳日志跟随与自愈",
+      "domain": "启动链路",
+      "desc": "-d 分离运行的前台外壳用自有 _LogFollower 按字节增量跟日志，处理轮转与重建（≈tail -F，零 tail 子进程）；ShellWatch 看门狗检测服务退出/目录消失/父会话结束超过 grace 即退出。",
+      "tags": ["daemon", "tail", "watchdog", "self-heal", "grace"],
+      "paths": [
+        { "layer": "worker", "file": "src/http_server_cli/logtail.py", "lines": "46-110", "note": "ShellWatch：健康条件与逐 tick 判定" },
+        { "layer": "worker", "file": "src/http_server_cli/logtail.py", "lines": "111-201", "note": "_LogFollower：字节增量、inode 轮转与解码" },
+        { "layer": "worker", "file": "src/http_server_cli/logtail.py", "lines": "202-271", "note": "follow_log 主循环与信号处理" },
+        { "layer": "backend", "file": "src/http_server_cli/server.py", "lines": "686-779", "note": "_tail_log_shell / _foreground_wait / _stop_foreground" }
+      ]
+    },
+    {
+      "name": "Registry 与托管注册持久化",
+      "domain": "数据层",
+      "desc": "Registry 记录 port ↔ {path, pid, domain, started_at}，带 mtime 懒加载缓存、访问 touch 合并写回与存活判定；ManagedRegistry 维护独立 managed 注册表（name/type/port/pid）供仪表盘等托管服务使用。",
+      "tags": ["registry", "persistence", "cache", "managed"],
+      "paths": [
+        { "layer": "database", "file": "src/http_server_cli/registry.py", "lines": "26-122", "note": "mtime 缓存、touch 合并写回、条目选择" },
+        { "layer": "database", "file": "src/http_server_cli/registry.py", "lines": "123-245", "note": "Registry 类：find/add/remove/prune/touch/save" },
+        { "layer": "database", "file": "src/http_server_cli/registry_managed.py", "lines": "22-97", "note": "ManagedRegistry 独立注册表 CRUD" }
+      ]
+    },
+    {
+      "name": "共享工具：端口、进程与 JSON 契约",
+      "domain": "基础支撑",
+      "desc": "utils.py 统一数据目录与存储迁移、JSON 读写、端口占用探测与空闲端口查找、进程存活/信息/资源统计、进程/路径解析、时长格式化，以及 --json 信封 json_output()。",
+      "tags": ["utils", "port", "process", "json-envelope", "storage"],
+      "paths": [
+        { "layer": "backend", "file": "src/http_server_cli/utils.py", "lines": "54-132", "note": "路径格式化、数据目录迁移与 JSON 读写" },
+        { "layer": "backend", "file": "src/http_server_cli/utils.py", "lines": "133-258", "note": "lsof 端口探测、端口占用与 PID 存活检查" },
+        { "layer": "backend", "file": "src/http_server_cli/utils.py", "lines": "398-548", "note": "进程信息/资源统计、URL 可达、json_output 信封" }
+      ]
+    },
+    {
+      "name": "AI 技能提示词（hs prompt）",
+      "domain": "AI 集成",
+      "desc": "skills/ 目录是 hs prompt 的提示词素材源，按主题分 6 份 SKILL.md（hs-cli / hs-web / hs-bookmark / hs-mcp / hs-dashboard / ai-interchange），列表、详情与 --brief/--json 均由 frontmatter 驱动。",
+      "tags": ["prompt", "skills", "frontmatter", "docs-for-ai"],
+      "paths": [
+        { "layer": "cli", "file": "src/http_server_cli/cli.py", "lines": "996-1111", "note": "_cmd_prompt：技能列表/详情/精简与 JSON 输出" },
+        { "layer": "config", "file": "skills/README.md", "lines": "1-27", "note": "skills 目录定位与覆盖表" },
+        { "layer": "config", "file": "skills/hs-cli/SKILL.md", "lines": "1-30", "note": "CLI 总览技能入口" },
+        { "layer": "config", "file": "skills/hs-web/SKILL.md", "lines": "1-30", "note": "web 注册技能入口" },
+        { "layer": "config", "file": "skills/ai-interchange/SKILL.md", "lines": "1-30", "note": "AI 三通道对接方法论" }
+      ]
+    },
+    {
+      "name": "验证 harness 与发布脚本",
+      "domain": "工程护栏",
+      "desc": "scripts/ 承载端口面/参数面/自愈等定向验收 harness（HS_DATA_DIR 沙箱）与本地/PyPI 发布、评审派发脚本，均以退出码 0 为验收口径。",
+      "tags": ["verify", "harness", "release", "sandbox"],
+      "paths": [
+        { "layer": "test", "file": "scripts/port-flag-verify.py", "lines": "1-40", "note": "端口/detach 参数面验收 harness" },
+        { "layer": "test", "file": "scripts/port-residual-verify.py", "lines": "1-40", "note": "端口残留与回收验收 harness" },
+        { "layer": "test", "file": "scripts/cl005-verify.py", "lines": "1-40", "note": "CL005 参数面/退出码加固验收" },
+        { "layer": "test", "file": "scripts/cl019-verify.py", "lines": "1-40", "note": "CL019 daemon 外壳自愈验收" },
+        { "layer": "test", "file": "scripts/hs-mcp-demo.py", "lines": "1-40", "note": "MCP 握手与工具调用演示脚本" },
+        { "layer": "config", "file": "scripts/release-local.sh", "lines": "1-30", "note": "本地产物发布脚本" },
+        { "layer": "config", "file": "scripts/release-pypi.sh", "lines": "1-30", "note": "PyPI 发布脚本" }
+      ]
+    },
+    {
+      "name": "测试基线与数据目录隔离",
+      "domain": "工程护栏",
+      "desc": "pytest 通过 autouse fixture 把 DATA_DIR/CONFIG_PATH/REGISTRY_PATH/HISTORY_PATH/LOG_DIR 全部打补丁到临时目录，源模块与按值导入消费者双打，保证测试不读写真实 ~/.http-server.cli；用例按 CLI/服务/处理器/看板/MCP 分文件组织。",
+      "tags": ["tests", "pytest", "isolation", "fixture"],
+      "paths": [
+        { "layer": "test", "file": "tests/conftest.py", "lines": "1-102", "note": "HS 数据目录隔离 fixture 与消费者补丁" },
+        { "layer": "test", "file": "tests/test_cli.py", "lines": "1-30", "note": "CLI 主流程与参数面测试" },
+        { "layer": "test", "file": "tests/test_server.py", "lines": "1-30", "note": "ServerManager 生命周期测试" },
+        { "layer": "test", "file": "tests/test_handler.py", "lines": "1-30", "note": "HTTP 处理器（Range/首页）测试" },
+        { "layer": "test", "file": "tests/test_web.py", "lines": "1-30", "note": "web 注册与执行测试" },
+        { "layer": "test", "file": "tests/test_dashboard.py", "lines": "1-30", "note": "Dashboard API 测试" },
+        { "layer": "test", "file": "tests/test_mcp.py", "lines": "1-30", "note": "MCP 协议测试" }
+      ]
+    },
+    {
+      "name": "仓库契约与设计文档",
+      "domain": "文档体系",
+      "desc": "根文档承载定位与契约（AGENTS.md 三档纪律、features.md 功能清单、http-server.cli.spec.yaml OpenSpec、README 双语）；documents/ 按设计件版本化留存架构与各 CL 决策，review-log 为 append-only 评审台账。",
+      "tags": ["agents", "features", "spec", "documents", "governance"],
+      "paths": [
+        { "layer": "config", "file": "AGENTS.md", "lines": "1-34", "note": "三档纪律与治理约定" },
+        { "layer": "config", "file": "features.md", "lines": "1-30", "note": "功能契约清单" },
+        { "layer": "config", "file": "http-server.cli.spec.yaml", "lines": "1-30", "note": "OpenSpec 功能契约事实源" },
+        { "layer": "config", "file": "README.md", "lines": "1-60", "note": "双语 README：定位与快速上手" },
+        { "layer": "config", "file": "documents/hs-cli-design-v1.0-20260624.md", "lines": "1-40", "note": "CLI 架构总纲" },
+        { "layer": "config", "file": "documents/hs-dashboard-design-v2.0-20260629.md", "lines": "1-40", "note": "Dashboard 设计" },
+        { "layer": "config", "file": "documents/hs-mcp-design-v1.0-20260624.md", "lines": "1-40", "note": "MCP 集成设计" }
+      ]
+    },
+    {
+      "name": "仓内知识站（web/knowledge）",
+      "domain": "文档体系",
+      "desc": "web/knowledge/ 是由文档渲染的静态知识站（首页 + taxonomy 分类单源 + pages/），承载 hs-cli-design、README、features 与各 CL 设计页，可由 hs 本地静态服务直接预览。",
+      "tags": ["knowledge", "site", "taxonomy", "static"],
+      "paths": [
+        { "layer": "frontend", "file": "web/knowledge/index.html", "lines": "1-40", "note": "知识站单页入口外壳" },
+        { "layer": "config", "file": "web/knowledge/taxonomy.json", "lines": "1-40", "note": "页面分类与顺序单源" }
+      ]
+    }
+  ]
+}

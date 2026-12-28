@@ -1,0 +1,532 @@
+{
+  "schema": "codefunction/summary@1",
+  "root": "/Users/jadenli/CodeSpace/http-server.cli",
+  "git": {
+    "commit": "1fa1eb6",
+    "date": "2026-12-25",
+    "branch": "main"
+  },
+  "totals": {
+    "files": 173,
+    "loc": 55306
+  },
+  "languages": [
+    {
+      "ext": ".py",
+      "lang": "Python",
+      "files": 50,
+      "loc": 20506
+    },
+    {
+      "ext": ".md",
+      "lang": "Markdown",
+      "files": 99,
+      "loc": 18533
+    },
+    {
+      "ext": ".html",
+      "lang": "HTML",
+      "files": 14,
+      "loc": 13964
+    },
+    {
+      "ext": ".yaml",
+      "lang": "YAML",
+      "files": 1,
+      "loc": 1330
+    },
+    {
+      "ext": ".sh",
+      "lang": "Shell",
+      "files": 3,
+      "loc": 635
+    },
+    {
+      "ext": ".json",
+      "lang": "JSON",
+      "files": 4,
+      "loc": 200
+    },
+    {
+      "ext": ".yml",
+      "lang": "YAML",
+      "files": 1,
+      "loc": 75
+    },
+    {
+      "ext": ".toml",
+      "lang": "TOML",
+      "files": 1,
+      "loc": 63
+    }
+  ],
+  "stacks": [
+    "python"
+  ],
+  "modules": [
+    {
+      "id": "root",
+      "path": "(root)",
+      "kind": "manifest",
+      "loc": 5492,
+      "files": 11,
+      "deps": []
+    },
+    {
+      "id": "src",
+      "path": "src/http_server_cli",
+      "kind": "cli",
+      "loc": 11040,
+      "files": 21,
+      "deps": []
+    },
+    {
+      "id": "tests",
+      "path": "tests",
+      "kind": "test",
+      "loc": 9982,
+      "files": 26,
+      "deps": []
+    },
+    {
+      "id": "scripts",
+      "path": "scripts",
+      "kind": "verify",
+      "loc": 3567,
+      "files": 10,
+      "deps": []
+    },
+    {
+      "id": "skills",
+      "path": "skills",
+      "kind": "guidance",
+      "loc": 475,
+      "files": 7,
+      "deps": []
+    },
+    {
+      "id": "documents",
+      "path": "documents",
+      "kind": "docs",
+      "loc": 15299,
+      "files": 85,
+      "deps": []
+    },
+    {
+      "id": "web",
+      "path": "web",
+      "kind": "site",
+      "loc": 9376,
+      "files": 12,
+      "deps": []
+    }
+  ],
+  "purposeCounts": {
+    "app": 130,
+    "test": 27,
+    "frontend": 14,
+    "config": 1,
+    "shared-util": 1
+  },
+  "entryPointsByKind": {
+    "cli": 38,
+    "job": 1,
+    "page": 7
+  },
+  "entryPoints": [
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/cli.py",
+      "name": "CLI 入口：argparse 解析 + 命令分派。",
+      "line": 4
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/cli.py",
+      "name": "import argparse",
+      "line": 7
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/cli.py",
+      "name": "except SystemExit as e:  # argparse 的报错路径（argparse 已打印具体错误）",
+      "line": 118
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/cli.py",
+      "name": "parser = argparse.ArgumentParser(prog='hs start', add_help=False",
+      "line": 361
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/cli.py",
+      "name": "parser = argparse.ArgumentParser(prog='hs list', add_help=False)",
+      "line": 435
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/cli.py",
+      "name": "parser = argparse.ArgumentParser(prog='hs prune', add_help=False",
+      "line": 572
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/cli.py",
+      "name": "parser = argparse.ArgumentParser(prog='hs status', add_help=Fals",
+      "line": 580
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/cli.py",
+      "name": "parser = argparse.ArgumentParser(prog='hs kill', add_help=False)",
+      "line": 642
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/cli.py",
+      "name": "parser = argparse.ArgumentParser(prog='hs kill-all', add_help=Fa",
+      "line": 670
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/cli.py",
+      "name": "parser = argparse.ArgumentParser(prog='hs config', add_help=Fals",
+      "line": 684
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/cli.py",
+      "name": "parser = argparse.ArgumentParser(prog='hs history', add_help=Fal",
+      "line": 692
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/cli.py",
+      "name": "parser = argparse.ArgumentParser(prog='hs search', add_help=Fals",
+      "line": 750
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/cli.py",
+      "name": "sp = argparse.ArgumentParser(prog=f'hs dashboard {sub}', add_hel",
+      "line": 825
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/cli.py",
+      "name": "parser = argparse.ArgumentParser(prog='hs dashboard', add_help=F",
+      "line": 836
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/cli.py",
+      "name": "parser = argparse.ArgumentParser(prog='hs mcp', add_help=False)",
+      "line": 1124
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/cli.py",
+      "name": "parser = argparse.ArgumentParser(prog='hs bookmark add', add_hel",
+      "line": 1303
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/cli.py",
+      "name": "parser = argparse.ArgumentParser(prog='hs bookmark list', add_he",
+      "line": 1388
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/cli.py",
+      "name": "parser = argparse.ArgumentParser(prog='hs bookmark show', add_he",
+      "line": 1427
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/cli.py",
+      "name": "parser = argparse.ArgumentParser(prog='hs bookmark remove', add_",
+      "line": 1479
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/cli.py",
+      "name": "parser = argparse.ArgumentParser(prog='hs bookmark update', add_",
+      "line": 1520
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/cli.py",
+      "name": "parser = argparse.ArgumentParser(prog='hs web add', add_help=Fal",
+      "line": 1716
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/cli.py",
+      "name": "parser = argparse.ArgumentParser(prog='hs web list', add_help=Fa",
+      "line": 1919
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/cli.py",
+      "name": "parser = argparse.ArgumentParser(prog='hs web show', add_help=Fa",
+      "line": 1999
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/cli.py",
+      "name": "parser = argparse.ArgumentParser(prog='hs web remove', add_help=",
+      "line": 2056
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/cli.py",
+      "name": "parser = argparse.ArgumentParser(prog='hs web update', add_help=",
+      "line": 2098
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/cli.py",
+      "name": "parser = argparse.ArgumentParser(prog='hs web', add_help=False)",
+      "line": 2279
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/cli.py",
+      "name": "parser = argparse.ArgumentParser(add_help=False, allow_abbrev=Fa",
+      "line": 2382
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/cli.py",
+      "name": "parser.add_argument('args', nargs=argparse.REMAINDER)",
+      "line": 2384
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/cli.py",
+      "name": "# ➋ 取值型 flag 的值被 argparse 误判为 positional（D8 / CL004 D2）：",
+      "line": 2429
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/runner.py",
+      "name": "import argparse",
+      "line": 9
+    },
+    {
+      "kind": "cli",
+      "file": "src/http_server_cli/runner.py",
+      "name": "parser = argparse.ArgumentParser(description='启动智能 HTTP 服务')",
+      "line": 22
+    },
+    {
+      "kind": "cli",
+      "file": "tests/test_cl005_hardening.py",
+      "name": "def test_t15_web_without_subcommand_is_help(self, capsys):",
+      "line": 228
+    },
+    {
+      "kind": "cli",
+      "file": "tests/test_cl007_argsurface.py",
+      "name": "import argparse",
+      "line": 13
+    },
+    {
+      "kind": "cli",
+      "file": "tests/test_cli.py",
+      "name": "不测试 main() 完整流程（argparse + sys.exit），而是直接测试 _cmd_* 分派函数",
+      "line": 6
+    },
+    {
+      "kind": "cli",
+      "file": "tests/test_cli.py",
+      "name": "# argparse 后面的值会覆盖前面的",
+      "line": 586
+    },
+    {
+      "kind": "job",
+      "file": "tests/test_dashboard.py",
+      "name": "\"document.addEventListener('keydown'\", 'setInterval(',",
+      "line": 1000
+    },
+    {
+      "kind": "cli",
+      "file": "tests/test_web.py",
+      "name": "# D9e / P4：参数错误不再静默成功 → exit 2（argparse 错误只走 stderr，stdout 保持干净）",
+      "line": 354
+    },
+    {
+      "kind": "cli",
+      "file": "tests/test_web.py",
+      "name": "def test_add_subcommand_name_conflict(self, capsys):",
+      "line": 618
+    },
+    {
+      "kind": "cli",
+      "file": "tests/test_web.py",
+      "name": "def test_add_help_subcommand_name_conflict(self, capsys):",
+      "line": 626
+    },
+    {
+      "kind": "page",
+      "file": "web/knowledge/pages/agents.html",
+      "name": "web/knowledge/pages/agents.html",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "web/knowledge/pages/features.html",
+      "name": "web/knowledge/pages/features.html",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "web/knowledge/pages/hs-cli-design.html",
+      "name": "web/knowledge/pages/hs-cli-design.html",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "web/knowledge/pages/http-server-cl019-daemon-shell-selfheal-design.html",
+      "name": "web/knowledge/pages/http-server-cl019-daemon-shell-selfheal-design.html",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "web/knowledge/pages/http-server-cl024-dashboard-v2-single-table-design.html",
+      "name": "web/knowledge/pages/http-server-cl024-dashboard-v2-single-table-design.html",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "web/knowledge/pages/readme-zh.html",
+      "name": "web/knowledge/pages/readme-zh.html",
+      "line": null
+    },
+    {
+      "kind": "page",
+      "file": "web/knowledge/pages/readme.html",
+      "name": "web/knowledge/pages/readme.html",
+      "line": null
+    }
+  ],
+  "coverage": {
+    "source": "/Users/jadenli/CodeSpace/archify-funmap/reports/http-server.cli/features.json",
+    "claimedFiles": 43,
+    "uncoveredNonTestFiles": 111,
+    "uncovered": [
+      ".github/workflows/release.yml",
+      "CHANGELOG.md",
+      "README.zh.md",
+      "TODO-handoff.md",
+      "documents/README.md",
+      "documents/archive/root-20260908/github-ci-issues-v1.0-20260704.md",
+      "documents/archive/root-20260908/pypi-release-checklist-v1.0-20260623.md",
+      "documents/archive/root-20260908/pypi-release-steps-v1.0-20260624.md",
+      "documents/bookmark-feature-design-v1.1-20250715.md",
+      "documents/bookmark-multi-page-design-v1.1-20260819.md",
+      "documents/cli-json-output-design-v1.1-20260819.md",
+      "documents/github-ci-cd-design-v1.1-20260701.md",
+      "documents/github-corner-link-design-v1.0-20260706.md",
+      "documents/handoff/20261206-to-www.jaden.tech-ops-session-receipt.md",
+      "documents/handoff/20261209-to-script-miner-hs-web-dedupe-receipt.md",
+      "documents/handoff/20261212-to-script-miner-cl019-shell-selfheal-receipt.md",
+      "documents/handoff/20261221-hs-history-cmd-field-receipt.md",
+      "documents/handoff/handoff-http-server.cli-ops.md",
+      "documents/handoff/handoff-http-server.cli-review.md",
+      "documents/handoff/kb-onboarding-receipt-20261214.md",
+      "documents/hs-ai-integration-design-v1.0-20260825.md",
+      "documents/http-server-cl005-hardening-design-v1.0-20260923.md",
+      "documents/http-server-cl005-hardening-design-v1.1-20260923.md",
+      "documents/http-server-cl005-hardening-design-v1.2-20260923.md",
+      "documents/http-server-cl006-registry-stale-design-v1.0-20261013.md",
+      "documents/http-server-cl007-argsurface-hardening-design-v1.0-20261013.md",
+      "documents/http-server-cl008-web-domain-guard-design-v1.0-20261015.md",
+      "documents/http-server-cl009-svc-state-injection-design-v1.0.md",
+      "documents/http-server-cl014-web-dedupe-design-v1.0-20261209.md",
+      "documents/http-server-cl019-daemon-shell-selfheal-design-v1.0-20261212.md",
+      "documents/http-server-cl020-dashboard-tabs-design-v1.0.md",
+      "documents/http-server-cl022-dashboard-ux-design-v1.0.md",
+      "documents/http-server-cl023-dashboard-enter-h1-design-v1.0.md",
+      "documents/http-server-cl024-dashboard-v2-single-table-design-v1.0.md",
+      "documents/http-server-index-redesign-v1.0-20260825.md",
+      "documents/http-server-port-flag-design-v1.1-20260922.md",
+      "documents/http-server-port-residual-design-v1.0-20260922.md",
+      "documents/http-server-port-residual-design-v1.1-20260922.md",
+      "documents/http-server-port-residual-design-v1.2-20260922.md",
+      "documents/http-server-port-residual-design-v1.3-20260922.md",
+      "documents/http-server-port-residual-design-v1.4-20260922.md",
+      "documents/light-dark-theme-design-v1.0-20260706.md",
+      "documents/perf-hot-path-optimization-design-v1.1-20260722.md",
+      "documents/ports-detect-design-v1.1-20250716.md",
+      "documents/references/english-sentences.md",
+      "documents/references/knowledge.md",
+      "documents/review/html-gen-optimize-suggestions-20260825.md",
+      "documents/review/http-server-cli-ai-integration-audit-v1.0-20260825.md",
+      "documents/review/http-server-cli-ai-integration-audit-v1.1-20260826.md",
+      "documents/review/http-server-cli-ai-interchange-settle-audit-v1.0-20260826.md",
+      "documents/review/http-server-cli-cl002-sec023-1-domain-validation-rereview-v1.1-20260827.md",
+      "documents/review/http-server-cli-cl002-web-domain-promo-audit-v1.0-20260827.md",
+      "documents/review/http-server-cli-cl003-audit-v1.0-20260922.md",
+      "documents/review/http-server-cli-cl003-design-rereview-v1.1-20260922.md",
+      "documents/review/http-server-cli-cl003-design-review-v1.0-20260922.md",
+      "documents/review/http-server-cli-cl003-ops-verify-v1.0-20260922.md",
+      "documents/review/http-server-cli-cl004-audit-v1.0-20260922.md",
+      "documents/review/http-server-cli-cl004-design-rereview-v1.0-20260922-round2.md",
+      "documents/review/http-server-cli-cl004-design-rereview-v1.0-20260922-round3.md",
+      "documents/review/http-server-cli-cl004-design-rereview-v1.0-20260922-round4.md",
+      "documents/review/http-server-cli-cl004-design-rereview-v1.0-20260922.md",
+      "documents/review/http-server-cli-cl004-design-review-v1.0-20260922.md",
+      "documents/review/http-server-cli-cl004-ops-verify-v1.0-20260922.md",
+      "documents/review/http-server-cli-cl005-audit-v1.0-20260923.md",
+      "documents/review/http-server-cli-cl005-audit-v1.1-20260923.md",
+      "documents/review/http-server-cli-cl005-design-rereview-v1.0-20260923.md",
+      "documents/review/http-server-cli-cl005-design-rereview2-v1.0-20260923.md",
+      "documents/review/http-server-cli-cl005-design-review-v1.0-20260923.md",
+      "documents/review/http-server-cli-cl008-audit-v1.0-20261015.md",
+      "documents/review/http-server-cli-cl008-audit-v1.1-20261015.md",
+      "documents/review/http-server-cli-cl009-audit-r2-v1.0-20261129.md",
+      "documents/review/http-server-cli-cl009-audit-v1.0-20261128.md",
+      "documents/review/http-server-cli-cl011-audit-v1.0-20261129.md",
+      "documents/review/http-server-cli-cl012-audit-v1.0-20261129.md",
+      "documents/review/http-server-cli-cl021-audit-v1.0-20261221.md",
+      "documents/review/http-server-cli-docs-consolidation-audit-v1.0-20260908.md",
+      "documents/review/http-server-cli-docs-sync-audit-v1.0-20260824.md",
+      "documents/review/http-server-cli-index-dualpage-implementation-review-v1.0-20260825.md",
+      "documents/review/http-server-cli-index-page-index-audit-v1.0-20260825.md",
+      "documents/review/http-server-cli-rename-fix-rereview-v1.1-20260823.md",
+      "documents/review/http-server-cli-rename-implementation-review-v1.0-20260823.md",
+      "documents/review/http-server-cli-spec-capabilities-review-v1.0-20260825.md",
+      "documents/review/http-server-cli-spec-yaml-fix-audit-v1.0-20260823.md",
+      "documents/review/http-server-cli-web-registration-audit-v1.0-20260827.md",
+      "documents/test-design-spec-v1.2-20260702.md",
+      "documents/url-flag-design-v2.0-20250715.md",
+      "index.html",
+      "index.zh.html",
+      "review-log.md",
+      "scripts/cl006-verify.py",
+      "scripts/cl007-verify.py",
+      "scripts/review-dispatch.sh",
+      "skills/hs-bookmark/SKILL.md",
+      "skills/hs-dashboard/SKILL.md",
+      "skills/hs-mcp/SKILL.md",
+      "src/http_server_cli/__init__.py",
+      "src/http_server_cli/__main__.py",
+      "src/http_server_cli/dashboard.en.html",
+      "src/http_server_cli/dashboard.html",
+      "src/http_server_cli/dashboard.v2.en.html",
+      "src/http_server_cli/dashboard.v2.html",
+      "web/knowledge/data/groups.json",
+      "web/knowledge/data/kb-data.json",
+      "web/knowledge/manifest.json",
+      "web/knowledge/pages/agents.html",
+      "web/knowledge/pages/features.html",
+      "web/knowledge/pages/hs-cli-design.html",
+      "web/knowledge/pages/http-server-cl019-daemon-shell-selfheal-design.html",
+      "web/knowledge/pages/http-server-cl024-dashboard-v2-single-table-design.html",
+      "web/knowledge/pages/readme-zh.html",
+      "web/knowledge/pages/readme.html"
+    ]
+  }
+}

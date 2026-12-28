@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>身体类型与体脂率形象化视图</title>
+<link rel="icon" href="https://www.jaden.tech/static/img/favicon-64.png?t=1794890228">
+<style>
+  /* ===================== 基础样式 ===================== */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    background: #f5f6f8; color: #333; min-height: 100vh;
+  }
+  .page { max-width: 1280px; margin: 0 auto; }
+
+  /* ===================== 页头 ===================== */
+  .page-header { margin-bottom: 18px; display: none;}
+  .page-header h1 { font-size: 24px; font-weight: 700; color: #1f2430; letter-spacing: 1px; }
+  .page-header p { margin-top: 6px; font-size: 13px; color: #8a90a8; }
+
+  /* ===================== 主布局（PC 端：左右分栏） ===================== */
+  .main { display: flex; gap: 20px; align-items: stretch; }
+
+  /* ---------- 左侧：矩阵图（仅 PC 展示） ---------- */
+  .matrix-panel {
+    flex: 1.15; background: #fff; border-radius: 18px;
+    padding: 20px 22px 18px; box-shadow: 0 4px 18px rgba(30, 40, 60, .06);
+    display: flex; flex-direction: column;
+  }
+  .matrix-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .matrix-head .title { font-size: 20px; font-weight: 600; }
+  .head-btns { display: flex; gap: 10px; align-items: center; }
+  .icon-btn {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 2px solid #555b66; color: #555b66; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; font-style: italic; background: #fff;
+    transition: background .18s, color .18s;
+  }
+  .icon-btn.gear { font-style: normal; font-size: 15px; }
+  .icon-btn:hover { background: #555b66; color: #fff; }
+
+  .matrix-wrap { position: relative; flex: 1; }
+  .matrix-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, minmax(120px, 1fr));
+    gap: 10px; height: 100%; padding-left: 56px; padding-bottom: 34px;
+  }
+  .axis-y-label { position: absolute; left: 0; bottom: 34px; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 16px; font-weight: 700; color: #1f2430; }
+  .axis-x-label { position: absolute; left: 56px; bottom: 6px; font-size: 16px; font-weight: 700; color: #1f2430; }
+  .axis-y-tick { position: absolute; left: 8px; font-size: 15px; color: #9aa0ad; }
+  .axis-x-tick { position: absolute; bottom: 8px; font-size: 15px; color: #9aa0ad; }
+  .axis-line-y { position: absolute; left: 56px; top: 0; bottom: 34px; width: 2px; background: #9aa0b4; }
+  .axis-line-x { position: absolute; left: 56px; right: 0; bottom: 34px; height: 2px; background: #9aa0b4; }
+
+  .cell {
+    border: none; border-radius: 4px; background: #f2f3f7; color: #b9bdc9;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; cursor: pointer; padding: 8px; font-family: inherit;
+    transition: background .18s, color .18s, transform .12s;
+  }
+  .cell:hover { background: #e9ebf1; }
+  .cell .name { font-size: 18px; font-weight: 600; }
+  .cell .range { font-size: 12px; color: #c4c8d2; line-height: 1.4; text-align: center; }
+  .cell.active { background: #35c759; color: #fff; }
+  .cell.active .range { color: rgba(255,255,255,.88); }
+
+  /* ---------- 左侧：类型列表（仅移动端展示） ---------- */
+  .list-panel { display: none; background: #fff; border-radius: 18px; padding: 14px 16px; box-shadow: 0 4px 18px rgba(30, 40, 60, .06); }
+  .list-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .list-head .title { font-size: 16px; font-weight: 600; color: #1f2430; }
+  .type-list { display: none; flex-direction: column; gap: 8px; max-height: 42vh; overflow-y: auto; }
+  .list-row {
+    border: 1px solid #eef0f4; background: #fafbfc; border-radius: 10px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px; cursor: pointer; font-family: inherit;
+  }
+  .list-row .lr-name { font-size: 15px; font-weight: 600; color: #1f2430; }
+  .list-row .lr-range { font-size: 12px; color: #8a90a8; }
+  .list-row.active { border-color: #35c759; background: #eaf9ef; }
+
+  /* ---------- 右侧：身材形象（sprite 位移） ---------- */
+  .detail-panel {
+    flex: 1; background: #fff; border-radius: 18px; padding: 20px 22px;
+    box-shadow: 0 4px 18px rgba(30, 40, 60, .06); display: flex; flex-direction: column;
+  }
+  .detail-head { margin-bottom: 14px; }
+  .detail-head .type-name { font-size: 22px; font-weight: 700; color: #1f2430; }
+  .detail-head .type-desc { margin-top: 6px; font-size: 13px; color: #8a90a8; line-height: 1.6; }
+
+  .portraits { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; flex: 1; }
+  .portrait-card { border: 1px solid #eef0f4; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; background: #fafbfc; }
+  .portrait-card .gender { padding: 10px 12px; font-size: 15px; font-weight: 600; color: #1f2430; display: flex; justify-content: space-between; align-items: baseline; }
+  .portrait-card .gender .tag { font-size: 13px; font-weight: 500; color: #8a90a8; }
+  .portrait-card .img-box { flex: 1; display: flex; align-items: center; justify-content: center; padding: 6px 10px; }
+
+  /* sprite 窗口：内部图片按列位移（位移百分比相对图片自身宽度） */
+  .sprite { position: relative; overflow: hidden; width: 100%; }
+  .sprite img { position: absolute; top: 0; left: 0; height: 100%; width: 600%; max-width: none; object-fit: fill; }
+
+  .portrait-card .foot { padding: 10px 12px; font-size: 13px; color: #555b66; text-align: center; }
+  .panel-tip { margin-top: 16px; font-size: 12px; color: #9aa0ad; text-align: center; line-height: 1.6; }
+
+  /* 移动端 Level 横向切换条（PC 隐藏） */
+  .level-bar { display: none; }
+  .level-btn {
+    flex: none; border: 1px solid #dde1e8; background: #fafbfc; border-radius: 10px;
+    padding: 8px 14px; font-size: 13px; color: #555b66; cursor: pointer; font-family: inherit;
+    white-space: nowrap;
+  }
+  .level-btn.active { border-color: #35c759; background: #eaf9ef; color: #1f2430; font-weight: 600; }
+
+  /* ===================== 底部抽屉：全档位对照 ===================== */
+  .drawer-mask {
+    position: fixed; inset: 0; background: rgba(20, 26, 38, .45);
+    opacity: 0; visibility: hidden; transition: opacity .22s, visibility .22s;
+    z-index: 50; display: flex; align-items: flex-end; justify-content: center;
+  }
+  .drawer-mask.open { opacity: 1; visibility: visible; }
+  .drawer {
+    width: 100%; max-width: 960px; background: #fff; border-radius: 20px 20px 0 0;
+    padding: 18px 22px 24px; transform: translateY(30px); transition: transform .22s;
+    max-height: 100vh; overflow-y: auto;
+  }
+  .drawer-mask.open .drawer { transform: translateY(0); }
+  .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .drawer-head .title { font-size: 18px; font-weight: 700; color: #1f2430; }
+  .drawer-head .close { border: none; background: #f2f3f7; width: 30px; height: 30px; border-radius: 50%; font-size: 16px; cursor: pointer; color: #555b66; }
+
+  .drawer-stage { display: flex; gap: 10px; }
+  .drawer-stage .row-label { width: 56px; flex: none; font-size: 14px; font-weight: 600; color: #555b66; display: flex; align-items: center; }
+  .strip-stack { position: relative; flex: 1; }
+  .strip-row { position: relative; margin-bottom: 10px; }
+  .drawer-strip { overflow: hidden; border-radius: 10px; background: #fafbfc; }
+  .drawer-strip img { width: 100%; height: auto; display: block; }
+
+  /* 方框通用样式 */
+  .box { position: absolute; top: 0; bottom: 0; border-radius: 10px; pointer-events: none; }
+  .box .badge {
+    position: absolute; right: 2px; top: 2px;  /* CL109: 默认右上角 */
+    color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 8px; white-space: nowrap;
+    opacity: .7;  /* CL108: 徽章 70% 透明度 */
+  }
+  /* 目标身材：绿色，跨男女两排 */
+  .box-target { border: 2.5px solid #35c759; box-shadow: 0 0 0 4px rgba(53,199,89,.18); }
+  .box-target .badge { background: #35c759; }
+  /* 现状身材：女蓝 / 男橙，各自只圈本排 */
+  .box-current-f { border: 2.5px solid #2f7cf6; box-shadow: 0 0 0 4px rgba(47,124,246,.15); }
+  .box-current-f .badge { background: #2f7cf6; }
+  .box-current-f.same .badge { top: auto; right: auto; bottom: 2px; left: 2px; }  /* CL109: 同档 → 左下角 */
+  .box-current-m { border: 2.5px solid #f59e0b; box-shadow: 0 0 0 4px rgba(245,158,11,.15); }
+  .box-current-m .badge { background: #f59e0b; }
+  .box-current-m.same .badge { top: auto; right: auto; bottom: 2px; left: 2px; }  /* CL109: 同档 → 左下角 */
+
+  .drawer-labels { display: flex; gap: 10px; margin-top: 4px; }
+  .drawer-labels .row-label { width: 56px; flex: none; }
+  .label-grid { flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); }
+  .label-grid span { font-size: 12px; color: #8a90a8; text-align: center; }
+
+  /* ===================== 设置抽屉（与信息抽屉同一样式） ===================== */
+  .settings-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .settings-col h3 { font-size: 15px; font-weight: 600; margin-bottom: 12px; color: #1f2430; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: #8a90a8; margin-bottom: 4px; }
+  .field input {
+    width: 100%; border: 1px solid #dde1e8; border-radius: 8px; padding: 9px 10px;
+    font-size: 14px; font-family: inherit; color: #1f2430; background: #fafbfc;
+  }
+  .field input:focus { outline: none; border-color: #35c759; }
+  .settings-tip { margin-top: 12px; font-size: 12px; color: #9aa0ad; line-height: 1.6; }
+  .drawer-actions { margin-top: 16px; display: flex; justify-content: flex-end; gap: 10px; }
+  .btn-primary {
+    border: none; background: #35c759; color: #fff; border-radius: 10px;
+    padding: 10px 24px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit;
+  }
+  .btn-primary:hover { background: #2da84d; }
+
+  /* ===================== 移动端适配 ===================== */
+  @media (max-width: 768px) {
+    .page { padding: 14px 12px 0px; }
+    .main { flex-direction: column; gap: 14px; }
+    .matrix-panel { display: none; }
+    .list-panel { display: block; }
+    .detail-panel { padding: 16px 14px; }
+    .detail-head .type-name { font-size: 19px; }
+    .portraits { gap: 10px; }
+    .portrait-card .gender { font-size: 13px; padding: 8px 10px; }
+    .settings-cols { grid-template-columns: 1fr; gap: 12px; }
+    /* Level 横向切换条 */
+    .level-bar { display: flex; gap: 8px; overflow-x: auto; margin-top: 12px; padding-bottom: 2px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="page-header">
+    <h1 id="pageTitle"></h1>
+    <p>点击身体类型查看对应体脂率的男女身材；点击「i」查看全档位对照，点击齿轮设置当前身高、体重与体脂率。选择自动保存在本地。</p>
+  </header>
+
+  <div class="main">
+    <!-- 左侧：矩阵图（PC） -->
+    <section class="matrix-panel">
+      <div class="matrix-head">
+        <span class="title">身体类型</span>
+        <span class="head-btns">
+          <span class="icon-btn gear" id="settingsBtn" title="身体数据设置">⚙</span>
+          <span class="icon-btn" id="infoBtn" title="查看全档位体脂率对照">i</span>
+        </span>
+      </div>
+      <div class="matrix-wrap">
+        <div class="axis-line-y"></div>
+        <div class="axis-line-x"></div>
+        <span class="axis-y-label">BMI</span>
+        <span class="axis-x-label">体脂率</span>
+        <span class="axis-y-tick" style="top:26%">24.0</span>
+        <span class="axis-y-tick" style="top:66%">18.5</span>
+        <span class="axis-x-tick" style="left:38%">10%</span>
+        <span class="axis-x-tick" style="left:72%">20%</span>
+        <div class="matrix-grid" id="matrixGrid"></div>
+      </div>
+    </section>
+
+    <!-- 左侧：类型列表（移动端，体脂率由低到高） -->
+    <section class="list-panel">
+      <div class="list-head">
+        <span class="title">身体类型（体脂率由低到高）</span>
+        <span class="head-btns">
+          <span class="icon-btn gear" id="settingsBtnM" title="身体数据设置">⚙</span>
+          <span class="icon-btn" id="infoBtnM" title="查看全档位体脂率对照">i</span>
+        </span>
+      </div>
+      <div class="type-list" id="typeList"></div>
+    </section>
+
+    <!-- 右侧：身材形象 -->
+    <section class="detail-panel">
+      <div class="detail-head">
+        <div class="type-name" id="typeName"></div>
+        <div class="type-desc" id="typeDesc"></div>
+      </div>
+      <div class="portraits">
+        <div class="portrait-card">
+          <div class="gender"><span>女性</span><span class="tag" id="femaleTag"></span></div>
+          <div class="img-box">
+            <div class="sprite" id="femaleSprite" style="aspect-ratio: var(--female-aspect)"><img id="femaleImg" alt="女性身材" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="foot" id="femaleRange"></div>
+        </div>
+        <div class="portrait-card">
+          <div class="gender"><span>男性</span><span class="tag" id="maleTag"></span></div>
+          <div class="img-box">
+            <div class="sprite" id="maleSprite" style="aspect-ratio: var(--male-aspect)"><img id="maleImg" alt="男性身材" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="foot" id="maleRange"></div>
+        </div>
+      </div>
+      <!-- 移动端 Level 横向切换条 -->
+      <div class="level-bar" id="levelBar"></div>
+      <div class="panel-tip">提示：体脂率只是参考，受肌肉量、体型和年龄等影响，具体情况因人而异。</div>
+    </section>
+  </div>
+</div>
+
+<!-- 底部抽屉：全档位对照（目标 + 现状双框） -->
+<div class="drawer-mask" id="drawerMask">
+  <div class="drawer">
+    <div class="drawer-head">
+      <span class="title" id="drawerTitle">男女各体脂率档位对照</span>
+      <button class="close" id="drawerClose" aria-label="关闭">×</button>
+    </div>
+    <div class="drawer-stage">
+      <!-- <span class="row-label">女性</span> -->
+      <div class="strip-stack">
+        <div class="strip-row">
+          <div class="drawer-strip"><img id="drawerFemale" alt="女性全档位" loading="lazy" decoding="async"></div>
+          <div class="box box-current-f" id="femaleCurrent"><span class="badge">当前·女</span></div>
+        </div>
+        <div class="strip-row">
+          <div class="drawer-strip"><img id="drawerMale" alt="男性全档位" loading="lazy" decoding="async"></div>
+          <div class="box box-current-m" id="maleCurrent"><span class="badge">当前·男</span></div>
+        </div>
+        <div class="box box-target" id="targetBox"><span class="badge" id="targetBadge">目标</span></div>
+      </div>
+    </div>
+    <div class="drawer-labels">
+      <!-- <span class="row-label"></span> -->
+      <div class="label-grid" id="femaleLabels"></div>
+    </div>
+    <div class="drawer-labels">
+      <!-- <span class="row-label"></span> -->
+      <div class="label-grid" id="maleLabels"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 设置抽屉：男女身高 / 体重 / 体脂率 -->
+<div class="drawer-mask" id="settingsMask">
+  <div class="drawer">
+    <div class="drawer-head">
+      <span class="title">身体数据设置</span>
+      <button class="close" id="settingsClose" aria-label="关闭">×</button>
+    </div>
+    <div class="settings-cols">
+      <div class="settings-col">
+        <h3>女性</h3>
+        <div class="field"><label>身高（cm）</label><input id="fHeight" type="number" step="0.1"></div>
+        <div class="field"><label>体重（kg）</label><input id="fWeight" type="number" step="0.01"></div>
+        <div class="field"><label>体脂率（%）</label><input id="fFat" type="number" step="0.1"></div>
+      </div>
+      <div class="settings-col">
+        <h3>男性</h3>
+        <div class="field"><label>身高（cm）</label><input id="mHeight" type="number" step="0.1"></div>
+        <div class="field"><label>体重（kg）</label><input id="mWeight" type="number" step="0.01"></div>
+        <div class="field"><label>体脂率（%）</label><input id="mFat" type="number" step="0.1"></div>
+      </div>
+    </div>
+    <div class="settings-tip">保存后同步到本地；抽屉中蓝色框为女性当前身材，橙色框为男性当前身材，绿色框为目标身材。</div>
+    <div class="drawer-actions">
+      <button class="btn-primary" id="settingsSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* lazyImgSrc：本仓线上版图片懒加载——src 推迟到「距视口 400px 内 且 元素真正可见」再赋值。
+   体型 sprite 单张 2MB+；visibility:hidden 抽屉里的图（IntersectionObserver 对隐藏元素也会相交）
+   等展开时由下面的 MutationObserver 补拉。无 IntersectionObserver 时立即赋值。 */
+var _lazyQueue = [], _lazyMW = null;
+function _lazyShown(el) {
+  try {
+    if (el.checkVisibility) return el.checkVisibility({ visibilityProperty: true, opacityProperty: false });
+  } catch (e) {}
+  return el.offsetParent !== null;
+}
+function _lazyFlush() {
+  for (var i = _lazyQueue.length - 1; i >= 0; i--) {
+    var it = _lazyQueue[i];
+    if (it.el.isConnected && _lazyShown(it.el)) { it.el.src = it.url; _lazyQueue.splice(i, 1); }
+  }
+}
+function lazyImgSrc(el, url) {
+  if (!el) return;
+  if (el._lazyUrl === url && (el._lazySeen || el.getAttribute('src'))) return;
+  if (!('IntersectionObserver' in window)) { el.src = url; return; }
+  if (el._lazyObs) el._lazyObs.disconnect();
+  el._lazyUrl = url; el._lazySeen = false;
+  el._lazyObs = new IntersectionObserver(function (entries, obs) {
+    for (var i = 0; i < entries.length; i++) {
+      if (!entries[i].isIntersecting) continue;
+      el._lazySeen = true; obs.disconnect();
+      if (_lazyShown(el)) el.src = url; else _lazyQueue.push({ el: el, url: url });
+      return;
+    }
+  }, { rootMargin: '400px' });
+  el._lazyObs.observe(el);
+  if (!_lazyMW) {
+    _lazyMW = new MutationObserver(function () { _lazyFlush(); setTimeout(_lazyFlush, 300); });
+    _lazyMW.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['class', 'style'] });
+  }
+}
+
+/* =====================================================================
+ * 顶部配置区：所有可调整变量集中在此，方便手工修改
+ * =================================================================== */
+const CONFIG = {
+  // 本地缓存键名（刷新后保留选择、抽屉、设置状态）
+  storageKey: 'body-fat-figure-v1.4',  // gitleaks:allow
+
+  // 页面标题候选（简洁明了、见题知义），默认取第一项
+  titleOptions: [
+    '身体类型与体脂率形象化视图',
+    '体脂率身材对照图鉴',
+    '不同体脂率下的男女身材一览',
+    '身体类型 × 体脂率对照图'
+  ],
+  titleIndex: 0,
+
+  // favicon
+  favicon: 'https://www.jaden.tech/static/img/favicon-64.png?t=1794890228',
+
+  // sprite 条形图（本地相对路径，与本 HTML 同目录）；男女两张图尺寸一致
+  sprite: {
+    femaleImg: '../img/body-fat-percentage-figure-female-v1.2.png',
+    maleImg: '../img/body-fat-percentage-figure-male-v1.2.png',
+    columns: 6,                       // 每张条形图包含的档位数量
+    femaleAspect: '405 / 896',        // 单格宽高比（女）
+    maleAspect: '405 / 896'           // 单格宽高比（男）
+  },
+
+  // 目标身材（薄肌型）对应矩阵单元格 id，抽屉中绿色框高亮
+  targetType: 'leanMuscle',
+
+  // 各档位体脂率区间标签（女 / 男），顺序由低到高；levelLabel 为移动端 Level 按钮文案
+  levels: [
+    { levelLabel: 'L1', female: '16%-19%', male: '8%-11%' },
+    { levelLabel: 'L2', female: '20%-23%', male: '12%-15%' },
+    { levelLabel: 'L3', female: '24%-27%', male: '16%-19%' },
+    { levelLabel: 'L4', female: '28%-32%', male: '20%-24%' },
+    { levelLabel: 'L5', female: '33%-38%', male: '25%-29%' },
+    { levelLabel: 'L6', female: '39%-45%', male: '30%-35%' }
+  ],
+
+  // 体脂率 → 档位映射区间（与 levels 一一对应，用于现状身材定位）
+  fatRanges: {
+    female: [[16,19],[20,23],[24,27],[28,32],[33,38],[39,45]],
+    male:   [[8,11],[12,16],[16,19],[20,24],[25,29],[30,35]]
+  },
+
+  // 设置抽屉默认值（女 / 男）
+  defaultProfile: {
+    female: { sex: '女', heightCm: 162, weight: 71.28, bodyFat: 29.6 },
+    male:   { sex: '男', heightCm: 170, weight: 61.0,  bodyFat: 15.8 }
+  },
+
+  // 矩阵单元格布局
+  // col: [起始列, 结束列]，row: [起始行, 结束行]（4 列 × 4 行）
+  // level: 对应 levels 下标（1-6）；cssFixLeft: 方框左移手工纠正（百分比，默认 0）
+  cells: [
+    { id: 'athlete',    name: '运动员型', col: [1,2], row: [1,1], level: 1, cssFixLeft: 0,
+      fRange: '女 16%-19%', mRange: '男 8%-11%',
+      desc: '体脂率低、肌肉线条分明，通常为长期规律训练者。' },
+    { id: 'overfatTop', name: '偏胖',     col: [3,3], row: [1,1], level: 5, cssFixLeft: 0,
+      fRange: '女 33%-38%', mRange: '男 25%-29%',
+      desc: 'BMI 偏高、脂肪量明显增加，需控制饮食并增加运动。' },
+    { id: 'obese',      name: '肥胖',     col: [4,4], row: [1,1], level: 6, cssFixLeft: 0,
+      fRange: '女 39%-45%', mRange: '男 30%-35%',
+      desc: '脂肪堆积较多，BMI 与体脂率均处于较高区间，建议专业干预。' },
+
+    { id: 'muscular',   name: '肌肉型',   col: [1,2], row: [2,2], level: 2, cssFixLeft: 1.2,
+      fRange: '女 20%-23%', mRange: '男 12%-15%',
+      desc: '肌肉量较高、皮脂适中，体型结实有力量感。' },
+    { id: 'healthy',    name: '健康型',   col: [3,3], row: [2,3], level: 3, cssFixLeft: 0,
+      fRange: '女 24%-28%', mRange: '男 16%-20%',
+      desc: 'BMI 与体脂率均处于健康区间，体态匀称、状态良好。' },
+    { id: 'overfatMid', name: '偏胖',     col: [4,4], row: [2,2], level: 5, cssFixLeft: 0,
+      fRange: '女 33%-38%', mRange: '男 25%-29%',
+      desc: '体重正常但脂肪占比偏高，腰腹部位脂肪较易堆积。' },
+
+    { id: 'leanMuscle', name: '薄肌型',   col: [1,1], row: [3,3], level: 2, cssFixLeft: 1.2,
+      fRange: '女 18%-21%', mRange: '男 10%-13%',
+      desc: '骨架偏瘦、带有少量肌肉线条，整体纤细紧致，即薄肌身材。' },
+    { id: 'slim',       name: '苗条型',   col: [2,2], row: [3,3], level: 3, cssFixLeft: 1.2,
+      fRange: '女 22%-26%', mRange: '男 15%-19%',
+      desc: '体重偏低、脂肪与肌肉量都不多，身形纤细。' },
+    { id: 'skinnyFat',  name: '隐形肥胖', col: [4,4], row: [3,4], level: 4, cssFixLeft: 0,
+      fRange: '女 28%-32%', mRange: '男 20%-24%',
+      desc: '体重不高但体脂率偏高、肌肉量不足，俗称“瘦胖子”。' },
+
+    { id: 'underweight',name: '消瘦型',   col: [1,1], row: [4,4], level: 1, cssFixLeft: 0,
+      fRange: '女 16%-19%', mRange: '男 8%-11%',
+      desc: 'BMI 低于正常范围，肌肉与脂肪量均偏少，需注意营养。' },
+    { id: 'lean',       name: '偏瘦型',   col: [2,2], row: [4,4], level: 2, cssFixLeft: 0,
+      fRange: '女 18%-22%', mRange: '男 12%-15%',
+      desc: '体重略低于标准，整体偏单薄，可通过力量训练增肌塑形。' }
+  ]
+};
+
+/* =====================================================================
+ * 状态与渲染逻辑（一般无需修改）
+ * =================================================================== */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const grid = $('matrixGrid');
+  const list = $('typeList');
+  const levelBar = $('levelBar');
+  const cols = CONFIG.sprite.columns;
+
+  // 标题
+  document.title = CONFIG.titleOptions[CONFIG.titleIndex];
+  $('pageTitle').textContent = CONFIG.titleOptions[CONFIG.titleIndex];
+  document.querySelector('link[rel="icon"]').href = CONFIG.favicon;
+
+  // 全局样式变量：sprite 宽高比
+  document.documentElement.style.setProperty('--female-aspect', CONFIG.sprite.femaleAspect);
+  document.documentElement.style.setProperty('--male-aspect', CONFIG.sprite.maleAspect);
+
+  // ---- 本地缓存 ----
+  function defaultState() {
+    return {
+      typeId: 'healthy',
+      drawerOpen: false,
+      settingsOpen: false,
+      profile: {
+        female: { ...CONFIG.defaultProfile.female },
+        male: { ...CONFIG.defaultProfile.male }
+      }
+    };
+  }
+  function loadState() {
+    const fallback = defaultState();
+    try {
+      const raw = localStorage.getItem(CONFIG.storageKey);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      const exists = CONFIG.cells.some(c => c.id === parsed.typeId);
+      return {
+        typeId: exists ? parsed.typeId : fallback.typeId,
+        drawerOpen: !!parsed.drawerOpen,
+        settingsOpen: !!parsed.settingsOpen,
+        profile: {
+          female: { ...fallback.profile.female, ...(parsed.profile && parsed.profile.female) },
+          male:   { ...fallback.profile.male,   ...(parsed.profile && parsed.profile.male) }
+        }
+      };
+    } catch (e) { return fallback; }
+  }
+  function saveState() {
+    try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(state)); } catch (e) {}
+  }
+
+  const state = loadState();
+
+  // ---- 工具：体脂率 → 档位（1-6），区间外取最近档位 ----
+  function fatToLevel(fat, ranges) {
+    const v = parseFloat(fat);
+    if (isNaN(v)) return 1;
+    for (let i = 0; i < ranges.length; i++) {
+      if (v >= ranges[i][0] && v <= ranges[i][1]) return i + 1;
+    }
+    let best = 1, bestDist = Infinity;
+    ranges.forEach((r, i) => {
+      const mid = (r[0] + r[1]) / 2;
+      const d = Math.abs(v - mid);
+      if (d < bestDist) { bestDist = d; best = i + 1; }
+    });
+    return best;
+  }
+  function boxLeft(level, fix) { return ((level - 1) / cols) * 100 + (fix || 0); }
+  const boxWidth = (1 / cols) * 100;
+
+  // ---- 渲染矩阵（PC） ----
+  CONFIG.cells.forEach(cell => {
+    const btn = document.createElement('button');
+    btn.className = 'cell' + (cell.id === state.typeId ? ' active' : '');
+    btn.dataset.id = cell.id;
+    btn.style.gridColumn = `${cell.col[0]} / ${cell.col[1] + 1}`;
+    btn.style.gridRow = `${cell.row[0]} / ${cell.row[1] + 1}`;
+    btn.innerHTML = `<span class="name">${cell.name}</span><span class="range">${cell.fRange}<br>${cell.mRange}</span>`;
+    btn.addEventListener('click', () => select(cell.id));
+    grid.appendChild(btn);
+  });
+
+  // ---- 渲染列表（移动端，体脂率由低到高） ----
+  [...CONFIG.cells].sort((a, b) => a.level - b.level).forEach(cell => {
+    const row = document.createElement('button');
+    row.className = 'list-row' + (cell.id === state.typeId ? ' active' : '');
+    row.dataset.id = cell.id;
+    row.innerHTML = `<span class="lr-name">${cell.name}</span><span class="lr-range">${cell.fRange} · ${cell.mRange}</span>`;
+    row.addEventListener('click', () => select(cell.id));
+    list.appendChild(row);
+  });
+
+  // ---- 渲染 Level 横向切换条（移动端） ----
+  CONFIG.levels.forEach((lv, i) => {
+    const levelNo = i + 1;
+    const btn = document.createElement('button');
+    btn.className = 'level-btn';
+    btn.dataset.level = levelNo;
+    btn.textContent = lv.levelLabel;
+    btn.title = `女 ${lv.female} · 男 ${lv.male}`;
+    btn.addEventListener('click', () => {
+      const cell = CONFIG.cells.find(c => c.level === levelNo);
+      if (cell) select(cell.id);
+    });
+    levelBar.appendChild(btn);
+  });
+
+  function syncActive() {
+    const cell = CONFIG.cells.find(c => c.id === state.typeId) || CONFIG.cells[0];
+    grid.querySelectorAll('.cell').forEach(el => el.classList.toggle('active', el.dataset.id === state.typeId));
+    list.querySelectorAll('.list-row').forEach(el => el.classList.toggle('active', el.dataset.id === state.typeId));
+    levelBar.querySelectorAll('.level-btn').forEach(el => el.classList.toggle('active', Number(el.dataset.level) === cell.level));
+  }
+
+  function select(id) {
+    state.typeId = id;
+    saveState();
+    syncActive();
+    renderDetail();
+  }
+
+  // ---- 右侧 sprite 位移展示 ----
+  function renderDetail() {
+    const cell = CONFIG.cells.find(c => c.id === state.typeId) || CONFIG.cells[0];
+    const step = 100 / cols;
+    const shift = `translateX(-${(cell.level - 1) * step}%)`;
+    $('typeName').textContent = cell.name;
+    $('typeDesc').textContent = cell.desc;
+    lazyImgSrc($('femaleImg'), CONFIG.sprite.femaleImg);
+    lazyImgSrc($('maleImg'), CONFIG.sprite.maleImg);
+    $('femaleImg').style.transform = shift;
+    $('maleImg').style.transform = shift;
+    $('femaleTag').textContent = cell.fRange;
+    $('maleTag').textContent = cell.mRange;
+    $('femaleRange').textContent = cell.fRange;
+    $('maleRange').textContent = cell.mRange;
+  }
+
+  // ---- 抽屉：图片、标签、目标框、现状框 ----
+  const target = CONFIG.cells.find(c => c.id === CONFIG.targetType) || CONFIG.cells[0];
+  lazyImgSrc($('drawerFemale'), CONFIG.sprite.femaleImg);
+  lazyImgSrc($('drawerMale'), CONFIG.sprite.maleImg);
+  $('femaleLabels').innerHTML = CONFIG.levels.map(l => `<span>${l.female}</span>`).join('');
+  $('maleLabels').innerHTML = CONFIG.levels.map(l => `<span>${l.male}</span>`).join('');
+
+  function renderBoxes() {
+    // 目标身材（绿色，跨男女两排）
+    $('targetBox').style.left = boxLeft(target.level, target.cssFixLeft) + '%';
+    $('targetBox').style.width = boxWidth + '%';
+    $('targetBadge').textContent = target.name + ' · 目标';
+
+    // 现状身材（女蓝 / 男橙，按设置中的体脂率定位档位）
+    const fLevel = fatToLevel(state.profile.female.bodyFat, CONFIG.fatRanges.female);
+    const mLevel = fatToLevel(state.profile.male.bodyFat, CONFIG.fatRanges.male);
+    const fCell = CONFIG.cells.find(c => c.level === fLevel);
+    const mCell = CONFIG.cells.find(c => c.level === mLevel);
+    $('femaleCurrent').style.left = boxLeft(fLevel, fCell ? fCell.cssFixLeft : 0) + '%';
+    $('femaleCurrent').style.width = boxWidth + '%';
+    $('femaleCurrent').classList.toggle('same', fLevel === target.level);  /* CL109: 同档 → 当前徽章左下角 */
+    $('maleCurrent').style.left = boxLeft(mLevel, mCell ? mCell.cssFixLeft : 0) + '%';
+    $('maleCurrent').style.width = boxWidth + '%';
+    $('maleCurrent').classList.toggle('same', mLevel === target.level);  /* CL109: 同档 → 当前徽章左下角 */
+  }
+
+  // ---- 抽屉开合 ----
+  function openDrawer() { state.drawerOpen = true; saveState(); $('drawerMask').classList.add('open'); }
+  function closeDrawer() { state.drawerOpen = false; saveState(); $('drawerMask').classList.remove('open'); }
+  $('infoBtn').addEventListener('click', openDrawer);
+  $('infoBtnM').addEventListener('click', openDrawer);
+  $('drawerClose').addEventListener('click', closeDrawer);
+  $('drawerMask').addEventListener('click', (e) => { if (e.target === $('drawerMask')) closeDrawer(); });
+
+  // ---- 设置抽屉 ----
+  function fillSettings() {
+    $('fHeight').value = state.profile.female.heightCm;
+    $('fWeight').value = state.profile.female.weight;
+    $('fFat').value = state.profile.female.bodyFat;
+    $('mHeight').value = state.profile.male.heightCm;
+    $('mWeight').value = state.profile.male.weight;
+    $('mFat').value = state.profile.male.bodyFat;
+  }
+  function openSettings() { state.settingsOpen = true; saveState(); $('settingsMask').classList.add('open'); }
+  function closeSettings() { state.settingsOpen = false; saveState(); $('settingsMask').classList.remove('open'); }
+  $('settingsBtn').addEventListener('click', openSettings);
+  $('settingsBtnM').addEventListener('click', openSettings);
+  $('settingsClose').addEventListener('click', closeSettings);
+  $('settingsSave').addEventListener('click', closeSettings);
+  $('settingsMask').addEventListener('click', (e) => { if (e.target === $('settingsMask')) closeSettings(); });
+
+  // 设置项输入即缓存
+  const bindField = (inputId, group, key) => {
+    $(inputId).addEventListener('input', (e) => {
+      state.profile[group][key] = e.target.value;
+      saveState(); renderBoxes();
+    });
+  };
+  bindField('fHeight', 'female', 'heightCm');
+  bindField('fWeight', 'female', 'weight');
+  bindField('fFat', 'female', 'bodyFat');
+  bindField('mHeight', 'male', 'heightCm');
+  bindField('mWeight', 'male', 'weight');
+  bindField('mFat', 'male', 'bodyFat');
+
+  // 恢复上次状态
+  fillSettings();
+  if (state.drawerOpen) $('drawerMask').classList.add('open');
+  if (state.settingsOpen) $('settingsMask').classList.add('open');
+
+  syncActive();
+  renderDetail();
+  renderBoxes();
+})();
+</script>
+</body>
+</html>

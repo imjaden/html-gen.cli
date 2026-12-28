@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!--
+  ============================================================
+  Shortcut 视图导航 · Archify IR 驱动重实现 · 20261225
+  对齐目标：web/shortcut/index.html（gather-view v1.4 · 20261217）
+  ------------------------------------------------------------
+  数据层：本页内嵌 Archify architecture IR（topology.architecture.json，
+          已通过 `archify validate architecture --repo-root`）。
+          external → 第 1 列 Shortcut 实例
+          backend  → 第 2 列 HTML 模板
+          database → 第 3 列 HTML 产出
+          connections.variant = dashed → “生成”，其余 → “加载”
+  外壳层：左栏拓扑 + 右栏 iframe 预览、选中链路、平移缩放、分栏、
+          折叠、localStorage、加载看门狗与错误兜底，均按原页行为实现。
+  ------------------------------------------------------------
+  目录：render/ 预览产出；templates/ 模板；img/ 体型图资源。
+  ============================================================
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shortcut 视图导航</title>
+<script type="application/json" id="archify-ir">{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Shortcut 视图导航 · 拓扑 IR",
+    "subtitle": "Shortcut 实例 → HTML 模板 → HTML 产出；左栏拓扑由本 IR 驱动，右栏 iframe 预览。",
+    "locale": "zh-CN",
+    "output": "shortcut-topology.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://gitee.com/imjaden/daily-tracker",
+      "provider": "gitee",
+      "revision": "b089af2d0efc0e21a911444478752ee6f0964206"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "sc-daily-report",
+      "type": "external",
+      "label": "Daily Report",
+      "sublabel": "健康报告入口",
+      "icon": "bookmark",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 97,
+          "label": "NODES"
+        }
+      ],
+      "href": "daily-report.html"
+    },
+    {
+      "id": "sc-daily-tracker",
+      "type": "external",
+      "label": "Daily Tracker",
+      "sublabel": "依赖 体脂秤 · iWatch",
+      "icon": "bookmark",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 98,
+          "label": "NODES"
+        }
+      ],
+      "href": "daily-report.html"
+    },
+    {
+      "id": "sc-body-record",
+      "type": "external",
+      "label": "Body Record",
+      "sublabel": "身体数据记录",
+      "icon": "bookmark",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 99,
+          "label": "NODES"
+        }
+      ]
+    },
+    {
+      "id": "sc-daily-checkin",
+      "type": "external",
+      "label": "Daily Checkin",
+      "sublabel": "每日打卡",
+      "icon": "bookmark",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 100,
+          "label": "NODES"
+        }
+      ],
+      "href": "checkin-report.html"
+    },
+    {
+      "id": "sc-bwh",
+      "type": "external",
+      "label": "BWH Tracker",
+      "sublabel": "围度记录",
+      "icon": "bookmark",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 101,
+          "label": "NODES"
+        }
+      ],
+      "href": "bwh-report.html"
+    },
+    {
+      "id": "sc-weight",
+      "type": "external",
+      "label": "Weight Tracker",
+      "sublabel": "依赖 体脂秤",
+      "icon": "bookmark",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 102,
+          "label": "NODES"
+        }
+      ],
+      "href": "weight-report.html"
+    },
+    {
+      "id": "sc-sleep",
+      "type": "external",
+      "label": "Sleep Tracker",
+      "sublabel": "依赖 iWatch",
+      "icon": "bookmark",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 103,
+          "label": "NODES"
+        }
+      ],
+      "href": "sleep-report.html"
+    },
+    {
+      "id": "sc-gather",
+      "type": "external",
+      "label": "Gather View",
+      "sublabel": "汇总入口",
+      "icon": "bookmark",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 104,
+          "label": "NODES"
+        }
+      ],
+      "href": "gather-view.html"
+    },
+    {
+      "id": "tpl-multi",
+      "type": "backend",
+      "label": "多视图报告模板",
+      "sublabel": "templates/shortcut-multi-viewer-v3.2-20261213.html",
+      "icon": "doc",
+      "href": "shortcut-multi-viewer-v3.2-20261213.html",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 107,
+          "label": "NODES"
+        }
+      ]
+    },
+    {
+      "id": "tpl-daily-tracker",
+      "type": "backend",
+      "label": "日常追踪模板",
+      "sublabel": "templates/shortcut-daily-tracker-v1.9-20261213.html",
+      "icon": "doc",
+      "href": "shortcut-daily-tracker-v1.9-20261213.html",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 108,
+          "label": "NODES"
+        }
+      ]
+    },
+    {
+      "id": "tpl-body-male",
+      "type": "backend",
+      "label": "身体记录模板 · 男",
+      "sublabel": "templates/shortcut-body-record-male-v2.4-20261213.html",
+      "icon": "doc",
+      "href": "shortcut-body-record-male-v2.4-20261213.html",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 109,
+          "label": "NODES"
+        }
+      ]
+    },
+    {
+      "id": "tpl-body-female",
+      "type": "backend",
+      "label": "身体记录模板 · 女",
+      "sublabel": "templates/shortcut-body-record-female-v2.4-20261213.html",
+      "icon": "doc",
+      "href": "shortcut-body-record-female-v2.4-20261213.html",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 110,
+          "label": "NODES"
+        }
+      ]
+    },
+    {
+      "id": "tpl-body-figure",
+      "type": "backend",
+      "label": "体脂率形象图模板",
+      "sublabel": "templates/body-fat-percentage-figure-v1.4-20261213.html",
+      "icon": "doc",
+      "href": "body-fat-percentage-figure-v1.4-20261213.html",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 111,
+          "label": "NODES"
+        }
+      ]
+    },
+    {
+      "id": "tpl-gather",
+      "type": "backend",
+      "label": "汇总视图模板（本页上一版）",
+      "sublabel": "templates/shortcut-gather-view-v1.1-20261209.html",
+      "icon": "doc",
+      "href": "shortcut-gather-view-v1.1-20261209.html",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 112,
+          "label": "NODES"
+        }
+      ]
+    },
+    {
+      "id": "out-daily",
+      "type": "database",
+      "label": "身体健康报告",
+      "sublabel": "render/daily-report.html",
+      "icon": "download",
+      "href": "daily-report.html",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 115,
+          "label": "NODES"
+        }
+      ]
+    },
+    {
+      "id": "out-checkin",
+      "type": "database",
+      "label": "每日打卡",
+      "sublabel": "render/checkin-report.html",
+      "icon": "download",
+      "href": "checkin-report.html",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 116,
+          "label": "NODES"
+        }
+      ]
+    },
+    {
+      "id": "out-bwh",
+      "type": "database",
+      "label": "BWH 记录卡",
+      "sublabel": "render/bwh-report.html",
+      "icon": "download",
+      "href": "bwh-report.html",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 117,
+          "label": "NODES"
+        }
+      ]
+    },
+    {
+      "id": "out-weight",
+      "type": "database",
+      "label": "体重报告",
+      "sublabel": "render/weight-report.html",
+      "icon": "download",
+      "href": "weight-report.html",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 118,
+          "label": "NODES"
+        }
+      ]
+    },
+    {
+      "id": "out-sleep",
+      "type": "database",
+      "label": "睡眠报告",
+      "sublabel": "render/sleep-report.html",
+      "icon": "download",
+      "href": "sleep-report.html",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 119,
+          "label": "NODES"
+        }
+      ]
+    },
+    {
+      "id": "out-gather",
+      "type": "database",
+      "label": "汇总视图",
+      "sublabel": "render/gather-view.html",
+      "icon": "download",
+      "href": "gather-view.html",
+      "sources": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 120,
+          "label": "NODES"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "c1",
+      "from": "sc-daily-tracker",
+      "to": "tpl-daily-tracker",
+      "label": "加载",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 128
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "from": "tpl-daily-tracker",
+      "to": "out-daily",
+      "label": "生成",
+      "variant": "dashed",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 129
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "from": "sc-daily-report",
+      "to": "out-daily",
+      "label": "加载",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 130
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "from": "sc-body-record",
+      "to": "tpl-body-male",
+      "label": "加载",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 133
+        }
+      ]
+    },
+    {
+      "id": "c5",
+      "from": "sc-body-record",
+      "to": "tpl-body-female",
+      "label": "加载",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 134
+        }
+      ]
+    },
+    {
+      "id": "c6",
+      "from": "sc-body-record",
+      "to": "tpl-body-figure",
+      "label": "加载",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 135
+        }
+      ]
+    },
+    {
+      "id": "c7",
+      "from": "sc-daily-checkin",
+      "to": "tpl-multi",
+      "label": "加载",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 138
+        }
+      ]
+    },
+    {
+      "id": "c8",
+      "from": "sc-bwh",
+      "to": "tpl-multi",
+      "label": "加载",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 139
+        }
+      ]
+    },
+    {
+      "id": "c9",
+      "from": "sc-weight",
+      "to": "tpl-multi",
+      "label": "加载",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 140
+        }
+      ]
+    },
+    {
+      "id": "c10",
+      "from": "sc-sleep",
+      "to": "tpl-multi",
+      "label": "加载",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 141
+        }
+      ]
+    },
+    {
+      "id": "c11",
+      "from": "tpl-multi",
+      "to": "out-checkin",
+      "label": "生成",
+      "variant": "dashed",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 142
+        }
+      ]
+    },
+    {
+      "id": "c12",
+      "from": "tpl-multi",
+      "to": "out-bwh",
+      "label": "生成",
+      "variant": "dashed",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 143
+        }
+      ]
+    },
+    {
+      "id": "c13",
+      "from": "tpl-multi",
+      "to": "out-weight",
+      "label": "生成",
+      "variant": "dashed",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 144
+        }
+      ]
+    },
+    {
+      "id": "c14",
+      "from": "tpl-multi",
+      "to": "out-sleep",
+      "label": "生成",
+      "variant": "dashed",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 145
+        }
+      ]
+    },
+    {
+      "id": "c15",
+      "from": "sc-gather",
+      "to": "tpl-gather",
+      "label": "加载",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 148
+        }
+      ]
+    },
+    {
+      "id": "c16",
+      "from": "tpl-gather",
+      "to": "out-gather",
+      "label": "生成",
+      "variant": "dashed",
+      "citations": [
+        {
+          "path": "web/shortcut/index.html",
+          "line": 149
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "拓扑驱动",
+      "items": [
+        "components 按 external / backend / database 三类映射到左栏三列。",
+        "connections 的 dashed 变体表示“生成”，其余表示“加载”。"
+      ]
+    }
+  ]
+}</script>
+<style>
+  :root {
+    --bg: #0b0e1a; --bg2: #111827; --bg3: #1a1f35;
+    --text: #e0e6f0; --muted: #5a6380; --sub: #8b95b5; --border: #2a3050;
+    --sc: #fb923c; --tpl: #93c5fd; --out: #34d399;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== 顶部栏（吸顶） ===== */
+  .hdr {
+    position: sticky; top: 0; z-index: 30; flex: 0 0 auto;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 10px 14px;
+    background: rgba(11,14,26,.88); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .hdr h1 {
+    font-size: 15px; font-weight: 700; letter-spacing: .3px;
+    background: linear-gradient(90deg, #60a5fa, #a78bfa);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hdr .ver {
+    font-family: "SF Mono", "JetBrains Mono", monospace;
+    font-size: 10px; color: var(--muted); border: 1px solid var(--border);
+    border-radius: 5px; padding: 2px 6px; white-space: nowrap;
+  }
+  .hdr .spacer { flex: 1 1 auto; }
+  .is-hidden { display: none !important; }
+  .btn {
+    font-family: inherit; font-size: 11.5px; font-weight: 600; color: var(--sub);
+    background: var(--bg3); border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 10px; cursor: pointer; white-space: nowrap;
+    transition: all .18s;
+  }
+  .btn:hover { color: var(--text); border-color: #3d4a75; background: #222949; }
+  .btn:active { transform: scale(.96); }
+  .btn:disabled { opacity: .38; cursor: not-allowed; }
+  .btn.ghost { background: transparent; }
+  .btn.icon { padding: 6px 7px; display: inline-flex; align-items: center; justify-content: center; line-height: 0; }
+  .btn.icon svg { display: block; }
+  #btnToggle svg { transition: transform .18s; }
+  #btnToggle.is-collapsed svg { transform: rotate(180deg); }
+
+  /* ===== 主区：左右分栏 ===== */
+  main {
+    flex: 1 1 auto; min-height: 0; display: flex; gap: 0; padding: 10px;
+  }
+  .left {
+    flex: 0 0 auto; width: 46%; min-width: 260px;
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 14px;
+  }
+  .right {
+    flex: 1 1 auto; min-width: 0; margin-left: 10px;
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 14px;
+  }
+  .splitter {
+    flex: 0 0 10px; cursor: col-resize; position: relative;
+    background: transparent;
+  }
+  .splitter::after {
+    content: ""; position: absolute; top: 12%; bottom: 12%; left: 4px; width: 2px;
+    background: var(--border); border-radius: 2px; transition: background .18s;
+  }
+  .splitter:hover::after { background: #4b5a8e; }
+  main.collapsed .left, main.collapsed .splitter { display: none; }
+  main.collapsed .right { margin-left: 0; }
+
+  /* ===== 左：工具栏 + 图例 ===== */
+  .lbar {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 8px 10px; border-bottom: 1px solid var(--border);
+  }
+  .legend { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .lg {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10.5px; color: var(--sub); white-space: nowrap;
+  }
+  .lg i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .lg i.i-sc { background: var(--sc); }
+  .lg i.i-tpl { background: var(--tpl); }
+  .lg i.i-out { background: var(--out); }
+  .zoombox { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+  .zb {
+    width: 24px; height: 24px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--bg3); color: var(--sub); font-size: 13px; line-height: 1;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .zb:hover { color: var(--text); border-color: #3d4a75; }
+  .zb.on { color: #f0f6fc; border-color: #4b5a8e; background: #222949; }
+  .zb .lk-open { display: none; }
+  .zb.on .lk-open { display: none; }
+  .zb:not(.on) .lk-closed { display: none; }
+  .zb:not(.on) .lk-open { display: block; }
+  .zk {
+    font-family: "SF Mono", "JetBrains Mono", monospace;
+    font-size: 10px; color: var(--muted); min-width: 34px; text-align: center;
+  }
+
+  /* ===== 左：画布视口 ===== */
+  .viewport {
+    flex: 1 1 auto; position: relative; overflow: hidden; min-height: 0;
+    background-color: #0d1120;
+    background-image: radial-gradient(rgba(147,197,253,.10) 1px, transparent 1px);
+    background-size: 18px 18px;
+    cursor: grab; touch-action: none;
+  }
+  .viewport.grabbing { cursor: grabbing; }
+  .canvas {
+    position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform;
+  }
+  #edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+
+  /* 列标题 */
+  .col-head {
+    position: absolute; font-family: "SF Mono", "JetBrains Mono", monospace;
+    font-size: 9.5px; letter-spacing: 1px; color: var(--muted); white-space: nowrap;
+  }
+  .col-head b { font-weight: 600; letter-spacing: 1px; }
+  .col-head span { color: #46506f; margin-left: 5px; }
+
+  /* 节点卡片 */
+  .node {
+    position: absolute; display: flex; flex-direction: column; justify-content: center; gap: 3px;
+    border-radius: 11px; padding: 7px 10px 7px 12px; cursor: pointer; overflow: hidden;
+    border: 1px solid transparent; user-select: none;
+    background: linear-gradient(135deg, rgba(255,255,255,.05), rgba(255,255,255,.012));
+    transition: opacity .18s, box-shadow .18s, border-color .18s, transform .18s;
+  }
+  .node::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: var(--muted); opacity: .9;
+  }
+  .node:hover { transform: translateY(-1px); }
+  .node.t-shortcut {
+    border-color: rgba(251,146,60,.22);
+    background: linear-gradient(135deg, rgba(251,146,60,.09), rgba(251,146,60,.015));
+  }
+  .node.t-shortcut::before { background: var(--sc); }
+  .node.t-template {
+    border-color: rgba(147,197,253,.22);
+    background: linear-gradient(135deg, rgba(147,197,253,.09), rgba(147,197,253,.015));
+  }
+  .node.t-template::before { background: var(--tpl); }
+  .node.t-output {
+    border-color: rgba(52,211,153,.22);
+    background: linear-gradient(135deg, rgba(52,211,153,.09), rgba(52,211,153,.015));
+  }
+  .node.t-output::before { background: var(--out); }
+
+  .node-name { font-size: 12.5px; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .node-sub {
+    font-size: 10px; color: var(--sub); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .node-sub.mono { font-family: "SF Mono", "JetBrains Mono", monospace; letter-spacing: -.2px; }
+
+  .node.on { transform: translateY(-1px) scale(1.02); }
+  .node.on.t-shortcut  { border-color: rgba(251,146,60,.85); box-shadow: 0 0 0 1px rgba(251,146,60,.35), 0 0 20px rgba(251,146,60,.28); }
+  .node.on.t-template  { border-color: rgba(147,197,253,.85); box-shadow: 0 0 0 1px rgba(147,197,253,.35), 0 0 20px rgba(147,197,253,.28); }
+  .node.on.t-output    { border-color: rgba(52,211,153,.85); box-shadow: 0 0 0 1px rgba(52,211,153,.35), 0 0 20px rgba(52,211,153,.28); }
+  .node.near { opacity: 1; }
+  .node.off { opacity: .26; }
+
+  /* 连线 */
+  .edge { stroke: rgba(148,163,184,.22); stroke-width: 1.1; fill: none; transition: stroke .18s, stroke-width .18s; }
+  .edge.k-gen { stroke-dasharray: 5 4; }
+  .edge.on { stroke-width: 1.8; }
+  .edge.on.k-load.k-sc   { stroke: var(--sc); }
+  .edge.on.k-load.k-tpl  { stroke: var(--tpl); }
+  .edge.on.k-gen.k-tpl   { stroke: var(--tpl); }
+  .edge.on.k-gen.k-other { stroke: var(--out); }
+  .edge.off { stroke: rgba(148,163,184,.06); }
+  .elabel {
+    font-family: "SF Mono", "JetBrains Mono", monospace;
+    font-size: 9px; fill: #6b7799; text-anchor: middle; opacity: 0; transition: opacity .18s;
+    pointer-events: none;
+  }
+  .elabel.on { opacity: 1; }
+
+  /* ===== 右：预览面板 ===== */
+  .pv-bar {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px; border-bottom: 1px solid var(--border); min-height: 42px;
+  }
+  .chip {
+    flex: 0 0 auto; font-family: "SF Mono", "JetBrains Mono", monospace;
+    font-size: 9px; font-weight: 700; letter-spacing: .6px; padding: 2px 6px;
+    border-radius: 4px; background: #2a3050; color: var(--muted);
+  }
+  .chip.c-shortcut { background: rgba(251,146,60,.16); color: var(--sc); }
+  .chip.c-template { background: rgba(147,197,253,.16); color: var(--tpl); }
+  .chip.c-output   { background: rgba(52,211,153,.16); color: var(--out); }
+  .pv-name {
+    flex: 0 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px;
+    cursor: pointer;
+  }
+  .pv-name:hover b { color: var(--accent, #58a6ff); }
+  .pv-name b { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pv-name span {
+    font-family: "SF Mono", "JetBrains Mono", monospace; font-size: 9.5px; color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .pv-actions { flex: 0 0 auto; display: flex; gap: 5px; margin-left: auto; }
+  .pv-actions .btn { padding: 5px 8px; font-size: 11px; }
+  .pv-actions .btn.icon { padding: 5px 6px; }
+
+  .pv-body { flex: 1 1 auto; position: relative; min-height: 0; background: #0d1120; }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; border: none; background: #0d1120; display: none; opacity: 0; transition: opacity .18s; }
+  #stage.ready { opacity: 1; }
+  .pv-loading {
+    position: absolute; inset: 0; z-index: 2; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(13,17,32,.82); backdrop-filter: blur(2px);
+  }
+  .pv-loading.on { display: flex; }
+  .pv-loading .spinner {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid rgba(147,197,253,.22); border-top-color: #93c5fd;
+    animation: pv-spin .7s linear infinite;
+  }
+  @keyframes pv-spin { to { transform: rotate(360deg); } }
+
+  .pv-empty, .pv-err {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 10px; padding: 22px; text-align: center;
+  }
+  .pv-empty .ico {
+    width: 46px; height: 46px; border-radius: 14px; border: 1px dashed #2f3a60;
+    display: flex; align-items: center; justify-content: center;
+    color: #3f4a72; font-size: 20px;
+  }
+  .pv-empty b { font-size: 13px; }
+  .pv-empty p, .pv-err p { font-size: 11.5px; color: var(--muted); line-height: 1.7; max-width: 360px; }
+  .pv-err { display: none; background: rgba(11,14,26,.92); }
+  .pv-err .ico { color: #f87171; border-color: rgba(248,113,113,.35); }
+  .pv-err b { font-size: 13px; color: #fca5a5; }
+  .pv-err code {
+    font-family: "SF Mono", "JetBrains Mono", monospace; font-size: 10.5px;
+    color: var(--sub); background: #161c31; border: 1px solid var(--border);
+    border-radius: 6px; padding: 5px 8px; max-width: 100%; word-break: break-all;
+  }
+  .pv-err .row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 12px);
+    background: #1a2338; border: 1px solid #31406b; color: var(--text);
+    font-size: 11.5px; padding: 7px 12px; border-radius: 8px; opacity: 0;
+    pointer-events: none; transition: all .22s; z-index: 60;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  .vp-hint {
+    position: absolute; left: 8px; bottom: 8px; z-index: 5; pointer-events: none;
+    font-size: 10px; color: #6b7799; letter-spacing: .3px;
+    background: rgba(13,17,32,.82); border: 1px solid #232b47;
+    border-radius: 6px; padding: 2px 7px; transition: opacity .3s;
+  }
+  .vp-hint.fade { opacity: 0; }
+
+  #btnGoPreview, #btnGoTopo { display: none; }
+  @media (max-width: 900px) {
+    body { overflow-y: auto; }
+    .hdr { padding: 8px 10px; gap: 8px; }
+    .hdr h1 { font-size: 13.5px; }
+    .hdr .ver { display: none; }
+    main { flex-direction: column; gap: 8px; padding: 8px; flex: 0 0 auto; height: auto; }
+    .left { width: auto !important; flex: 0 0 auto; height: calc(100vh - var(--hdr-h, 0px)); height: calc(100dvh - var(--hdr-h, 0px)); min-height: 210px; }
+    .right { margin-left: 0; flex: 0 0 auto; height: calc(100vh - var(--hdr-h, 0px)); height: calc(100dvh - var(--hdr-h, 0px)); min-height: 0; }
+    .splitter { display: none; }
+    .lbar { padding: 6px 8px; gap: 6px; }
+    .zoombox { margin-left: auto; }
+    #btnGoPreview, #btnGoTopo { display: inline-flex; align-items: center; }
+  }
+  @media (max-width: 480px) {
+    .legend { gap: 6px; }
+    .legend .lg { font-size: 0; gap: 0; }
+    .legend .lg i { width: 8px; height: 8px; }
+    .pv-bar { padding: 6px 8px; gap: 6px; }
+    .pv-actions { gap: 4px; }
+    .pv-actions .btn.icon { padding: 5px 5px; }
+  }
+</style>
+</head>
+
+<body>
+<div class="hdr">
+  <h1>Shortcut 视图导航</h1>
+  <span class="ver" id="verTag">v1.4 · 20261217</span>
+  <span class="spacer"></span>
+  <button class="btn icon" type="button" id="btnHdrHide" title="收起标题栏" aria-label="收起标题栏"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M9 14l3-3 3 3"/></svg></button>
+  <button class="btn icon" type="button" id="btnToggle" title="收起图谱" aria-label="收起图谱"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+  <button class="btn icon ghost" type="button" id="btnReset" title="重置视图" aria-label="重置视图"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
+  <button class="btn is-hidden" type="button" id="btnToPortal" title="返回 Daily Tracker 首页">Shortcut</button>
+</div>
+
+<main id="main">
+  <section class="left" id="leftPanel">
+    <div class="lbar">
+      <div class="legend">
+        <span class="lg"><i class="i-sc"></i>Shortcut</span>
+        <span class="lg"><i class="i-tpl"></i>模板</span>
+        <span class="lg"><i class="i-out"></i>产出</span>
+      </div>
+      <div class="zoombox">
+        <button class="zb is-hidden" type="button" id="btnTopTab" title="新页签" aria-label="新页签"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></button>
+        <button class="zb on" type="button" id="btnZoomLock" title="锁定缩放（禁用滚轮缩放）" aria-label="锁定缩放" aria-pressed="true">
+          <svg class="lk-closed" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <svg class="lk-open" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>
+        </button>
+        <button class="zb" type="button" id="btnZoomOut" title="缩小" aria-label="缩小">−</button>
+        <span class="zk" id="zkVal">100%</span>
+        <button class="zb" type="button" id="btnZoomIn" title="放大" aria-label="放大">+</button>
+      </div>
+      <button class="btn icon" type="button" id="btnGoPreview" title="看预览" aria-label="看预览"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></button>
+    </div>
+    <div class="viewport" id="viewport">
+      <div class="canvas" id="canvas">
+        <svg id="edges" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="nodes"></div>
+      </div>
+      <span class="vp-hint">拖拽平移 · 滚轮 / 双指缩放</span>
+    </div>
+  </section>
+
+  <div class="splitter" id="splitter" role="separator" aria-label="调整左右宽度"></div>
+
+  <section class="right">
+    <div class="pv-bar">
+      <span class="chip" id="pvChip">—</span>
+      <div class="pv-name" role="button" tabindex="0" title="点击复制数据视图文件名">
+        <b id="pvTitle">未选择预览对象</b>
+        <span id="pvPath">点击左侧模板 / 产出节点加载 html</span>
+      </div>
+      <div class="pv-actions">
+        <button class="btn icon is-hidden" type="button" id="btnHdrShow" title="展示标题栏" aria-label="展示标题栏"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M9 12l3 3 3-3"/></svg></button>
+        <button class="btn icon" type="button" id="btnOpen" title="预览页签" aria-label="预览页签" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        <button class="btn icon" type="button" id="btnReload" title="刷新" aria-label="刷新" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+        <button class="btn icon" type="button" id="btnGoTopo" title="看拓扑" aria-label="看拓扑"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></button>
+      </div>
+    </div>
+    <div class="pv-body">
+      <div class="pv-empty" id="pvEmpty">
+        <div class="ico">◧</div>
+        <b>暂无预览</b>
+        <p>从左侧拓扑点击 Shortcut 实例 / HTML 模板 / 产出节点，右侧加载对应 HTML（Shortcut 实例加载其匹配到的第 1 个产出）。<br>本页不内嵌任何子模板源码。</p>
+      </div>
+      <iframe id="stage" title="html 预览" src="about:blank" referrerpolicy="no-referrer"></iframe>
+      <div class="pv-loading" id="pvLoading" aria-hidden="true"><span class="spinner"></span></div>
+      <div class="pv-err" id="pvErr">
+        <div class="ico">!</div>
+        <b id="errTitle">未能加载该页面</b>
+        <p id="errMsg">请确认目标 html 与本页放在同一目录，或修改配置区中的 BASE / 节点 file 路径。</p>
+        <code id="errPath"></code>
+        <div class="row">
+          <button class="btn" type="button" id="btnErrCopy">复制路径</button>
+          <button class="btn" type="button" id="btnErrRetry">重试</button>
+          <button class="btn ghost" type="button" id="btnErrShow">忽略并显示</button>
+          <button class="btn ghost" type="button" id="btnErrOpen">新页签打开</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var IR = JSON.parse(document.getElementById("archify-ir").textContent);
+
+  var CFG = {
+    VERSION: "v1.4",
+    BUILD: "20261217",
+    STORAGE_KEY: "gather-view:v1.3",
+    BASE: "./",
+    CHECK_SAME_ORIGIN: false,
+    LOAD_TIMEOUT: 8000,
+    DEFAULT_SPLIT: 0.46,
+    MOBILE_MAX: 900,
+    MOBILE_MIN_ZOOM: 0.72,
+    COLLAPSE_MOBILE: false,
+    LAYOUT: { NODE_W: 176, NODE_H: 56, GAP_Y: 27, COL_GAP: 74, PAD: 22, HEAD_H: 34 },
+    ZOOM: { MIN: 0.35, MAX: 2.2, FIT_MAX: 1.0, STEP: 1.18, WHEEL: 0.0016 },
+    TYPE_COLOR: { shortcut: "#fb923c", template: "#93c5fd", output: "#34d399" },
+    TYPE_LABEL: { shortcut: "SHORTCUT 实例", template: "HTML 模板", output: "HTML 产出" },
+    TYPE_TAG: { shortcut: "SC", template: "TPL", output: "OUT" }
+  };
+
+  /* Archify component.type → 页面三列语义 */
+  var COLUMN = {
+    external: { type: "shortcut", col: 0, dir: "" },
+    backend:  { type: "template", col: 1, dir: "templates/" },
+    database: { type: "output",   col: 2, dir: "render/" }
+  };
+
+  var NODES = IR.components.map(function (c) {
+    var m = COLUMN[c.type];
+    if (!m) throw new Error("Unsupported Archify component type: " + c.type);
+    var isShortcut = m.type === "shortcut";
+    return {
+      id: c.id,
+      type: m.type,
+      col: m.col,
+      name: c.label,
+      sub: c.sublabel || "",
+      file: !isShortcut && c.href ? m.dir + c.href : null,
+      target: isShortcut && c.href ? c.href : null,
+      outs: []
+    };
+  });
+
+  var EDGES = (IR.connections || []).map(function (c) {
+    return { from: c.from, to: c.to, kind: c.variant === "dashed" ? "gen" : "load" };
+  });
+
+  var NODE_MAP = {};
+  NODES.forEach(function (n) { NODE_MAP[n.id] = n; });
+  NODES.forEach(function (n) {
+    if (n.type !== "shortcut" || !n.target) return;
+    var hit = NODES.filter(function (o) {
+      return o.type === "output" && o.file && o.file.split("/").pop() === n.target;
+    })[0];
+    n.outs = hit ? [hit.id] : [];
+  });
+
+  var L = CFG.LAYOUT;
+  var PITCH = L.NODE_H + L.GAP_Y;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var mainEl = $("main"), leftEl = $("leftPanel"), viewport = $("viewport"),
+      canvas = $("canvas"), nodesEl = $("nodes"), svg = $("edges"),
+      splitter = $("splitter"), stage = $("stage"),
+      pvChip = $("pvChip"), pvTitle = $("pvTitle"), pvPath = $("pvPath"),
+      pvEmpty = $("pvEmpty"), pvErr = $("pvErr"), pvLoading = $("pvLoading"),
+      errPath = $("errPath"), errTitle = $("errTitle"), errMsg = $("errMsg"),
+      toastEl = $("toast");
+
+  var state = { sel: null, split: CFG.DEFAULT_SPLIT, collapsed: false, view: null,
+                hdrHidden: false, zoomLocked: true };
+  var view = { x: 0, y: 0, k: 1 };
+  var userView = false;
+  var hintEl = document.querySelector(".vp-hint");
+  var isMobile = window.matchMedia("(max-width: " + CFG.MOBILE_MAX + "px)").matches;
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(CFG.STORAGE_KEY);
+      if (!raw) return;
+      var o = JSON.parse(raw);
+      if (o && typeof o === "object") {
+        state.sel = typeof o.sel === "string" ? o.sel : null;
+        state.split = typeof o.split === "number" ? o.split : CFG.DEFAULT_SPLIT;
+        state.collapsed = !!o.collapsed;
+        state.hdrHidden = !!o.hdrHidden;
+        state.zoomLocked = typeof o.zoomLocked === "boolean" ? o.zoomLocked : true;
+        if (o.view && typeof o.view.k === "number") state.view = o.view;
+      }
+    } catch (e) {}
+  }
+  function saveState() {
+    try { localStorage.setItem(CFG.STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  /* ===== 几何：三列均分，列内垂直居中 ===== */
+  var COLS = [[], [], []];
+  NODES.forEach(function (n) { COLS[n.col].push(n); });
+  var COL_H = COLS.map(function (c) { return c.length * PITCH - L.GAP_Y; });
+  var MAX_H = Math.max.apply(null, COL_H);
+
+  var CV_W = L.PAD * 2 + 3 * L.NODE_W + 2 * L.COL_GAP;
+  var CV_H = L.HEAD_H + MAX_H + L.PAD;
+
+  var POS = {};
+  COLS.forEach(function (col, ci) {
+    var startY = L.HEAD_H + (MAX_H - COL_H[ci]) / 2;
+    col.forEach(function (n, i) {
+      POS[n.id] = { x: L.PAD + ci * (L.NODE_W + L.COL_GAP), y: startY + i * PITCH };
+    });
+  });
+
+  var OUT = {}, IN = {};
+  NODES.forEach(function (n) { OUT[n.id] = []; IN[n.id] = []; });
+  EDGES.forEach(function (e, i) { OUT[e.from].push(i); IN[e.to].push(i); });
+
+  /* ===== SVG 连线 ===== */
+  var edgeEls = [], labelEls = [];
+
+  function markerDef(id, color) {
+    return '<marker id="' + id + '" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" ' +
+      'refX="6" refY="3.2" orient="auto"><path d="M0,0 L6.2,3.2 L0,6.4 Z" fill="' + color + '"/></marker>';
+  }
+
+  function attachPoint(id, edgeIdx, dir) {
+    var list = dir === "out" ? OUT[id] : IN[id];
+    var pos = POS[id];
+    var n = Math.max(list.length, 1);
+    var k = list.indexOf(edgeIdx);
+    var ratio = (k + 1) / (n + 1);
+    return dir === "out"
+      ? { x: pos.x + L.NODE_W, y: pos.y + L.NODE_H * ratio }
+      : { x: pos.x, y: pos.y + L.NODE_H * ratio };
+  }
+
+  function buildEdges() {
+    svg.setAttribute("width", CV_W);
+    svg.setAttribute("height", CV_H);
+    svg.setAttribute("viewBox", "0 0 " + CV_W + " " + CV_H);
+
+    var defs = "<defs>" +
+      markerDef("ar-dim", "rgba(148,163,184,.45)") +
+      markerDef("ar-sc", CFG.TYPE_COLOR.shortcut) +
+      markerDef("ar-tpl", CFG.TYPE_COLOR.template) +
+      markerDef("ar-out", CFG.TYPE_COLOR.output) +
+      "</defs>";
+
+    var paths = "", labels = "";
+
+    EDGES.forEach(function (e, i) {
+      var s = attachPoint(e.from, i, "out");
+      var t = attachPoint(e.to, i, "in");
+      var dx = Math.max(32, (t.x - s.x) * 0.45);
+
+      var d = "M" + s.x.toFixed(1) + "," + s.y.toFixed(1) +
+              " C" + (s.x + dx).toFixed(1) + "," + s.y.toFixed(1) +
+              " " + (t.x - dx).toFixed(1) + "," + t.y.toFixed(1) +
+              " " + t.x.toFixed(1) + "," + t.y.toFixed(1);
+
+      var srcType = NODE_MAP[e.from].type;
+      paths += '<path class="edge k-' + e.kind + ' k-' + CFG.TYPE_TAG[srcType].toLowerCase() + '"' +
+               ' data-i="' + i + '" d="' + d + '" marker-end="url(#ar-dim)"/>';
+
+      var mx = (s.x + t.x) / 2, my = (s.y + t.y) / 2;
+      labels += '<text class="elabel" data-i="' + i + '" x="' + mx.toFixed(1) + '" y="' + (my - 4).toFixed(1) + '">' +
+                (e.kind === "gen" ? "生成" : "加载") + "</text>";
+    });
+
+    svg.innerHTML = defs + paths + labels;
+    edgeEls = Array.prototype.slice.call(svg.querySelectorAll(".edge"));
+    labelEls = Array.prototype.slice.call(svg.querySelectorAll(".elabel"));
+  }
+
+  /* ===== 节点卡片与列标题 ===== */
+  function buildNodes() {
+    canvas.style.width = CV_W + "px";
+    canvas.style.height = CV_H + "px";
+
+    var heads = "";
+    for (var ci = 0; ci < 3; ci++) {
+      var t = ci === 0 ? "shortcut" : (ci === 1 ? "template" : "output");
+      heads += '<div class="col-head" style="left:' + (L.PAD + ci * (L.NODE_W + L.COL_GAP)) + 'px;top:6px">' +
+        '<b style="color:' + CFG.TYPE_COLOR[t] + '">' + CFG.TYPE_LABEL[t] + "</b>" +
+        "<span>" + COLS[ci].length + "</span></div>";
+    }
+
+    var headBox = document.createElement("div");
+    headBox.innerHTML = heads;
+    canvas.insertBefore(headBox, nodesEl);
+
+    NODES.forEach(function (n) {
+      var el = document.createElement("div");
+      var p = POS[n.id];
+      el.className = "node t-" + n.type;
+      el.dataset.id = n.id;
+      el.style.left = p.x + "px";
+      el.style.top = p.y + "px";
+      el.style.width = L.NODE_W + "px";
+      el.style.height = L.NODE_H + "px";
+      el.title = n.name + (n.file ? " · " + n.file : (n.sub ? " · " + n.sub : ""));
+
+      var nm = document.createElement("div");
+      nm.className = "node-name";
+      nm.textContent = n.name;
+
+      var sb = document.createElement("div");
+      sb.className = "node-sub" + (n.file ? " mono" : "");
+      sb.textContent = n.file || n.sub || "";
+
+      el.appendChild(nm);
+      el.appendChild(sb);
+
+      el.addEventListener("click", function () {
+        if (moved > 6) return;
+        select(n.id, true);
+      });
+
+      nodesEl.appendChild(el);
+    });
+  }
+
+  /* ===== 选中态：无向边 2 跳链路 ===== */
+  function linkSet(id, depth) {
+    var set = {}, frontier = [id];
+    set[id] = true;
+    for (var d = 0; d < depth; d++) {
+      var next = [];
+      frontier.forEach(function (f) {
+        EDGES.forEach(function (e) {
+          var o = e.from === f ? e.to : (e.to === f ? e.from : null);
+          if (o && !set[o]) { set[o] = true; next.push(o); }
+        });
+      });
+      frontier = next;
+    }
+    return set;
+  }
+
+  function matchOut(n) {
+    if (!n || n.type !== "shortcut" || !n.outs) return null;
+    for (var i = 0; i < n.outs.length; i++) {
+      var o = NODE_MAP[n.outs[i]];
+      if (o && o.file) return o;
+    }
+    return null;
+  }
+
+  function select(id, doLoad) {
+    if (!NODE_MAP[id]) return;
+
+    state.sel = id;
+    var linked = linkSet(id, 2);
+
+    Array.prototype.forEach.call(nodesEl.querySelectorAll(".node"), function (el) {
+      var nid = el.dataset.id;
+      el.classList.toggle("on", nid === id);
+      el.classList.toggle("near", !!linked[nid] && nid !== id);
+      el.classList.toggle("off", !linked[nid]);
+    });
+
+    EDGES.forEach(function (e, i) {
+      var on = !!linked[e.from] && !!linked[e.to];
+      var p = edgeEls[i], lb = labelEls[i];
+      var srcType = NODE_MAP[e.from].type;
+      p.classList.toggle("on", on);
+      p.classList.toggle("off", !on);
+      p.setAttribute("marker-end", on
+        ? "url(#ar-" + (srcType === "shortcut" ? "sc" : srcType === "template" ? "tpl" : "out") + ")"
+        : "url(#ar-dim)");
+      lb.classList.toggle("on", on);
+    });
+
+    var n = NODE_MAP[id];
+    var target = matchOut(n) || n;
+    pvChip.className = "chip c-" + n.type;
+    pvChip.textContent = CFG.TYPE_TAG[n.type];
+    pvTitle.textContent = n.name;
+    pvPath.textContent = target.file ? CFG.BASE + target.file : (n.sub || "Shortcut 实例，暂无匹配的 HTML 产出");
+
+    var hasFile = !!target.file;
+    $("btnOpen").disabled = !hasFile;
+    $("btnReload").disabled = !hasFile;
+
+    if (n.type === "shortcut" && !matchOut(n)) showEmpty("该 Shortcut 实例暂无匹配的 HTML 产出。");
+    else if (doLoad !== false) loadPreview(target);
+
+    saveState();
+  }
+
+  /* ===== 预览加载 ===== */
+  var pending = null, watchdog = 0;
+
+  function urlOf(n) { return CFG.BASE + n.file; }
+
+  var EMPTY_TIP = pvEmpty.querySelector("p").innerHTML;
+
+  function setLoading(on) { if (pvLoading) pvLoading.classList.toggle("on", !!on); }
+
+  function showEmpty(msg) {
+    pending = null;
+    clearTimeout(watchdog);
+    setLoading(false);
+    stage.classList.remove("ready");
+    stage.style.display = "none";
+    stage.src = "about:blank";
+    pvErr.style.display = "none";
+    pvEmpty.style.display = "flex";
+    if (msg) pvEmpty.querySelector("p").textContent = msg;
+    else pvEmpty.querySelector("p").innerHTML = EMPTY_TIP;
+  }
+
+  function showErr(n, msg) {
+    clearTimeout(watchdog);
+    setLoading(false);
+    stage.classList.remove("ready");
+    stage.style.display = "none";
+    errTitle.textContent = "未能加载 " + n.name;
+    errMsg.textContent = msg || "请确认该 html 与本页放在同一目录；也可修改顶部配置区的 BASE 或节点 file 路径。";
+    errPath.textContent = urlOf(n);
+    pvEmpty.style.display = "none";
+    pvErr.style.display = "flex";
+    errPath.dataset.url = urlOf(n);
+  }
+
+  function loadPreview(n) {
+    pending = n;
+    pvEmpty.style.display = "none";
+    pvErr.style.display = "none";
+    stage.classList.remove("ready");
+    setLoading(true);
+    stage.style.display = "block";
+
+    var url = urlOf(n);
+    stage.src = url + (url.indexOf("?") > -1 ? "&" : "?") + "_t=" + Date.now();
+
+    clearTimeout(watchdog);
+    watchdog = setTimeout(function () {
+      showErr(n, "加载超时（" + (CFG.LOAD_TIMEOUT / 1000) + "s）未收到响应，文件可能不存在。");
+    }, CFG.LOAD_TIMEOUT);
+  }
+
+  stage.addEventListener("load", function () {
+    if (!pending) return;
+    clearTimeout(watchdog);
+
+    if (CFG.CHECK_SAME_ORIGIN) {
+      var blocked = false, empty = false;
+      try {
+        var doc = stage.contentDocument;
+        if (!doc || !doc.documentElement) empty = true;
+      } catch (e) { blocked = true; }
+      if (!blocked && empty) { showErr(pending, "页面不可读（文件缺失或浏览器错误页）。"); return; }
+    }
+    setLoading(false);
+    pvErr.style.display = "none";
+    stage.classList.add("ready");
+  });
+
+  /* ===== 视图变换 ===== */
+  function applyView() {
+    canvas.style.transform = "translate(" + view.x.toFixed(1) + "px," + view.y.toFixed(1) + "px) scale(" + view.k.toFixed(3) + ")";
+    $("zkVal").textContent = Math.round(view.k * 100) + "%";
+  }
+
+  function fitView() {
+    var vw = viewport.clientWidth, vh = viewport.clientHeight;
+
+    if (isMobile) {
+      view.k = Math.min(1, Math.max(CFG.MOBILE_MIN_ZOOM, (vw - 16) / CV_W));
+      view.x = 8;
+      view.y = 8;
+      applyView();
+      return;
+    }
+
+    var k = Math.min(CFG.ZOOM.FIT_MAX, (vw - 26) / CV_W, (vh - 26) / CV_H);
+    view.k = Math.max(CFG.ZOOM.MIN, isFinite(k) && k > 0 ? k : 1);
+    view.x = Math.max(8, (vw - CV_W * view.k) / 2);
+    view.y = Math.max(8, (vh - CV_H * view.k) / 2);
+    applyView();
+  }
+
+  function zoomAt(cx, cy, factor) {
+    var k0 = view.k;
+    var k1 = Math.min(CFG.ZOOM.MAX, Math.max(CFG.ZOOM.MIN, k0 * factor));
+    if (k1 === k0) return;
+    view.x = cx - (cx - view.x) * (k1 / k0);
+    view.y = cy - (cy - view.y) * (k1 / k0);
+    view.k = k1;
+    userView = true;
+    if (hintEl) hintEl.classList.add("fade");
+    state.view = { x: view.x, y: view.y, k: view.k };
+    applyView(); saveState();
+  }
+
+  viewport.addEventListener("wheel", function (e) {
+    e.preventDefault();
+    if (state.zoomLocked) return;
+    var r = viewport.getBoundingClientRect();
+    var factor = Math.exp(-e.deltaY * CFG.ZOOM.WHEEL);
+    zoomAt(e.clientX - r.left, e.clientY - r.top, factor);
+  }, { passive: false });
+
+  var pointers = {}, panning = false, moved = 0, lastX = 0, lastY = 0, pinchBase = 0, pinchK = 1;
+
+  function pCount() { return Object.keys(pointers).length; }
+
+  viewport.addEventListener("pointerdown", function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (pCount() === 1) {
+      panning = true; moved = 0;
+      lastX = e.clientX; lastY = e.clientY;
+      viewport.classList.add("grabbing");
+    } else if (pCount() === 2) {
+      var p = Object.values ? Object.values(pointers) : Object.keys(pointers).map(function (k) { return pointers[k]; });
+      pinchBase = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1;
+      pinchK = view.k;
+      panning = false;
+    }
+  });
+
+  window.addEventListener("pointermove", function (e) {
+    if (!pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+
+    if (pCount() >= 2) {
+      var p = Object.values ? Object.values(pointers) : Object.keys(pointers).map(function (k) { return pointers[k]; });
+      var dist = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1;
+      var r = viewport.getBoundingClientRect();
+      var midX = (p[0].x + p[1].x) / 2 - r.left;
+      var midY = (p[0].y + p[1].y) / 2 - r.top;
+      var target = Math.min(CFG.ZOOM.MAX, Math.max(CFG.ZOOM.MIN, pinchK * (dist / pinchBase)));
+      zoomAt(midX, midY, target / view.k);
+      return;
+    }
+
+    if (!panning) return;
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    moved = Math.max(moved, Math.abs(dx) + Math.abs(dy));
+    lastX = e.clientX; lastY = e.clientY;
+    view.x += dx; view.y += dy;
+    if (moved > 3) { userView = true; if (hintEl) hintEl.classList.add("fade"); }
+    applyView();
+  });
+
+  window.addEventListener("pointerup", function (e) {
+    delete pointers[e.pointerId];
+    if (pCount() === 0) {
+      panning = false;
+      viewport.classList.remove("grabbing");
+      if (userView) { state.view = { x: view.x, y: view.y, k: view.k }; saveState(); }
+    }
+  });
+  window.addEventListener("pointercancel", function (e) {
+    delete pointers[e.pointerId];
+    if (pCount() === 0) { panning = false; viewport.classList.remove("grabbing"); }
+  });
+
+  $("btnZoomIn").addEventListener("click", function () {
+    zoomAt(viewport.clientWidth / 2, viewport.clientHeight / 2, CFG.ZOOM.STEP);
+  });
+  $("btnZoomOut").addEventListener("click", function () {
+    zoomAt(viewport.clientWidth / 2, viewport.clientHeight / 2, 1 / CFG.ZOOM.STEP);
+  });
+
+  /* ===== 分栏与折叠 ===== */
+  function applySplit() {
+    state.split = Math.min(0.72, Math.max(0.30, state.split));
+    leftEl.style.width = (state.split * 100).toFixed(2) + "%";
+    if (!state.view && !userView) setTimeout(fitView, 0);
+  }
+
+  var splitDrag = false;
+  splitter.addEventListener("pointerdown", function (e) {
+    splitDrag = true;
+    splitter.style.background = "transparent";
+    try { splitter.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  window.addEventListener("pointermove", function (e) {
+    if (!splitDrag) return;
+    var r = mainEl.getBoundingClientRect();
+    state.split = (e.clientX - r.left) / r.width;
+    applySplit();
+  });
+  window.addEventListener("pointerup", function () {
+    if (!splitDrag) return;
+    splitDrag = false;
+    saveState();
+  });
+
+  function applyCollapse() {
+    mainEl.classList.toggle("collapsed", state.collapsed);
+    var bt = $("btnToggle");
+    var lbl = state.collapsed ? "展开图谱" : "收起图谱";
+    bt.classList.toggle("is-collapsed", !!state.collapsed);
+    bt.title = lbl;
+    bt.setAttribute("aria-label", lbl);
+    if (!state.collapsed && !state.view && !userView) setTimeout(fitView, 0);
+  }
+  $("btnToggle").addEventListener("click", function () {
+    state.collapsed = !state.collapsed;
+    applyCollapse();
+    saveState();
+  });
+
+  $("btnReset").addEventListener("click", function () {
+    userView = false;
+    state.view = null;
+    saveState();
+    fitView();
+    toast("已重置为自适应视图");
+  });
+
+  function syncHdrH() {
+    var hdr = document.querySelector(".hdr");
+    var hh = (hdr && !hdr.classList.contains("is-hidden")) ? hdr.offsetHeight : 0;
+    document.documentElement.style.setProperty("--hdr-h", hh + "px");
+  }
+
+  function scrollToPanel(el) {
+    if (!el) return;
+    var hdr = document.querySelector(".hdr");
+    var hh = (hdr && !hdr.classList.contains("is-hidden")) ? hdr.offsetHeight : 0;
+    var top = el.getBoundingClientRect().top + (window.pageYOffset || 0) - hh;
+    try { window.scrollTo({ top: top, behavior: "smooth" }); } catch (e) { window.scrollTo(0, top); }
+  }
+  $("btnGoPreview").addEventListener("click", function () { scrollToPanel(document.querySelector(".right")); });
+  $("btnGoTopo").addEventListener("click", function () { scrollToPanel(document.getElementById("leftPanel")); });
+
+  var inIframe = window.self !== window.top;
+  (function () {
+    var bt = $("btnTopTab"), bp = $("btnToPortal");
+    if (bt) bt.classList.toggle("is-hidden", !inIframe);
+    if (bp) bp.classList.toggle("is-hidden", inIframe || location.protocol === "file:");
+    if (bt) bt.addEventListener("click", function () {
+      window.open(location.href.split("#")[0].split("?")[0], "_blank", "noopener");
+    });
+    if (bp) bp.addEventListener("click", function () {
+      var host = location.hostname || "";
+      location.href = /(^|\.)jaden\.tech$/.test(host) ? "/bmi-tracker.html" : "/index.html";
+    });
+  })();
+
+  function applyHdr() {
+    var hdr = document.querySelector(".hdr");
+    if (hdr) hdr.classList.toggle("is-hidden", !!state.hdrHidden);
+    var show = $("btnHdrShow");
+    if (show) show.classList.toggle("is-hidden", !state.hdrHidden);
+    syncHdrH();
+  }
+  $("btnHdrHide").addEventListener("click", function () {
+    state.hdrHidden = true;
+    applyHdr();
+    saveState();
+    if (!state.view && !userView) setTimeout(fitView, 0);
+    toast("已收起标题栏");
+  });
+  $("btnHdrShow").addEventListener("click", function () {
+    state.hdrHidden = false;
+    applyHdr();
+    saveState();
+    if (!state.view && !userView) setTimeout(fitView, 0);
+    toast("已展示标题栏");
+  });
+
+  function applyZoomLock() {
+    var b = $("btnZoomLock");
+    if (!b) return;
+    b.classList.toggle("on", !!state.zoomLocked);
+    b.setAttribute("aria-pressed", state.zoomLocked ? "true" : "false");
+    b.title = state.zoomLocked ? "锁定缩放（滚轮缩放已禁用，点击解锁）" : "解锁缩放（滚轮缩放已启用，点击锁定）";
+    if (hintEl) hintEl.textContent = state.zoomLocked ? "拖拽平移 · 滚轮缩放已锁定" : "拖拽平移 · 滚轮 / 双指缩放";
+  }
+  $("btnZoomLock").addEventListener("click", function () {
+    state.zoomLocked = !state.zoomLocked;
+    applyZoomLock();
+    saveState();
+    toast(state.zoomLocked ? "已锁定缩放（禁用滚轮缩放）" : "已解锁缩放（启用滚轮/双指缩放）");
+  });
+
+  /* ===== 预览面板操作 ===== */
+  function copyText(text) {
+    var done = function () { toast("路径已复制"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { toast("复制失败，请手动选取路径"); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  function current() {
+    var n = state.sel ? NODE_MAP[state.sel] : null;
+    return n ? (matchOut(n) || n) : null;
+  }
+
+  document.querySelector(".pv-name").addEventListener("click", function () {
+    var n = current();
+    if (n && n.file) copyText(urlOf(n));
+  });
+  $("btnOpen").addEventListener("click", function () {
+    var n = current();
+    if (n && n.file) window.open(urlOf(n), "_blank", "noopener");
+  });
+  $("btnReload").addEventListener("click", function () {
+    var n = current();
+    if (n && n.file) loadPreview(n);
+  });
+
+  $("btnErrCopy").addEventListener("click", function () { copyText(errPath.textContent); });
+  $("btnErrRetry").addEventListener("click", function () {
+    var n = current();
+    if (n && n.file) loadPreview(n);
+  });
+  $("btnErrShow").addEventListener("click", function () {
+    pvErr.style.display = "none";
+    pvEmpty.style.display = "none";
+    setLoading(false);
+    stage.style.display = "block";
+    stage.classList.add("ready");
+  });
+  $("btnErrOpen").addEventListener("click", function () {
+    var n = current();
+    if (n && n.file) window.open(urlOf(n), "_blank", "noopener");
+  });
+
+  var toastTimer = 0;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 1600);
+  }
+
+  /* ===== 初始化 ===== */
+  function init() {
+    $("verTag").textContent = CFG.VERSION + " · " + CFG.BUILD;
+
+    loadState();
+    if (isMobile && typeof state.collapsed !== "boolean") state.collapsed = CFG.COLLAPSE_MOBILE;
+
+    buildEdges();
+    buildNodes();
+    applyCollapse();
+    applySplit();
+    applyHdr();
+    applyZoomLock();
+
+    if (state.view) {
+      view = state.view;
+      userView = true;
+      applyView();
+    } else {
+      fitView();
+    }
+
+    if (state.sel && NODE_MAP[state.sel]) {
+      if (isMobile) {
+        select(state.sel, false);
+        showEmpty("点击拓扑节点加载对应 HTML 预览。");
+      } else {
+        select(state.sel, true);
+      }
+    } else {
+      showEmpty("从左侧拓扑点击 Shortcut 实例 / HTML 模板 / 产出节点，右侧加载对应 HTML。");
+    }
+  }
+
+  var rsTimer = 0;
+  window.addEventListener("resize", function () {
+    clearTimeout(rsTimer);
+    rsTimer = setTimeout(function () {
+      var m = window.matchMedia("(max-width: " + CFG.MOBILE_MAX + "px)").matches;
+      if (m !== isMobile) { isMobile = m; }
+      syncHdrH();
+      if (!userView) fitView();
+    }, 160);
+  });
+  window.addEventListener("load", syncHdrH);
+
+  init();
+
+  setTimeout(function () { if (hintEl && !userView) hintEl.classList.add("fade"); }, 3500);
+})();
+</script>
+</body>
+</html>

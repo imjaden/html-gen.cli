@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "e44646b3-702f-4618-85c4-ae1e7cd847d1",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/Users/jadenli/CodeSpace/archify-funmap/reports/tt-a1i-archify/topology.json",
+  "output": "/Users/jadenli/CodeSpace/archify-funmap/reports/tt-a1i-archify/topology.html",
+  "specification": {
+    "sha256": "2e9b7f88ba3da703298ad3632ae991014164e8e5d03d8d6447bff6176f87d50c",
+    "bytes": 11553
+  },
+  "artifact": {
+    "sha256": "a3c4ef326e3235d6e56a0df2771e6e1dd4d92ad39dd3a3da2345e751387839da",
+    "bytes": 1254612
+  }
+}
