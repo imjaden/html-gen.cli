@@ -132,5 +132,5 @@ python3 -m pytest tests/ -q -n 4
 
 ## 测试
 
-- Selenium headless Chrome 回归套件（`tests/test_*.py`，479 tests；权威计数见 AGENTS.md）
+- Selenium headless Chrome 回归套件（`tests/test_*.py`；用例计数见 V 层 `cache/metrics.json`，取数：`python3 -m pytest tests/ --collect-only -q | tail -1`）
 - 每个用例断言页面加载零 JS 错误

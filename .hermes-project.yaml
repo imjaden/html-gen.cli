@@ -25,3 +25,6 @@ governance:
   knowledge:
     taxonomy: web/knowledge/taxonomy.json
     site: web/knowledge
+  auto_managed:
+    - cache/metrics.json
+    - cache/

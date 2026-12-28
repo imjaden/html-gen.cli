@@ -179,21 +179,21 @@ class TestRenderBaseline(unittest.TestCase):
                       f'testing.md 的子集项数应等于 SUBSET 实际 {len(mod.SUBSET)} 项')
         # HG-SEC-265：文件数与用例数也要绑死（此前只有「N 件 / N 项」被绑）
         tests_dir = ROOT / 'tests'
-        n_files = len(list(tests_dir.glob('test_*.py')))
-        self.assertIn(f'{n_files} 文件', doc,
-                      f'testing.md 的「N 文件」应等于 tests/test_*.py 实际 {n_files} 个')
         gate_src = (tests_dir / 'test_baseline_gate.py').read_text(encoding='utf-8')
         n_gate = len(re.findall(r'^    def test_\w+\(', gate_src, re.M))
         self.assertIn(f'test_baseline_gate.py` {n_gate} 例', doc,
                       f'testing.md 应写 test_baseline_gate.py 实有 {n_gate} 例')
-        # subtests 只能实跑才数得出 ⇒ 退一步守「两处同数」（AGENTS.md 是权威、testing.md 复述）
+        # CL1058：文件数 / subtests 属易变测量值，不再写进 P 层或文档快照；
+        # 改守「两处都只留 V 层指针 + 取数命令，且不嵌测试计数」（数值落 cache/metrics.json）
         agents = (ROOT / 'AGENTS.md').read_text(encoding='utf-8')
-        self.assertIn(f'{n_files} 文件', agents, f'AGENTS.md 的文件数也应为 {n_files}')
-        sub_doc = re.search(r'共 (\d+) subtests', doc)
-        sub_agents = re.search(r'含 (\d+) subtests', agents)
-        self.assertTrue(sub_doc and sub_agents, '两处都应写 subtests 数量')
-        self.assertEqual(sub_doc.group(1), sub_agents.group(1),
-                         'testing.md 与 AGENTS.md 的 subtests 数必须同值（改一处忘改另一处即红）')
+        self.assertIn('cache/metrics.json', doc,
+                      'testing.md 应指向 V 层 cache/metrics.json（不再复制计数快照）')
+        self.assertIn('cache/metrics.json', agents,
+                      'AGENTS.md 的测试计数节应指向 V 层 cache/metrics.json')
+        self.assertNotRegex(agents, r'\d+\s*tests?\b|\d+\s*subtests\b',
+                            'AGENTS.md 属受保护 P 层，禁嵌测试计数（agents-md-maintenance.md §7）')
+        self.assertNotRegex(doc, r'\d+\s*文件|共 \d+ subtests',
+                            'testing.md 不再维护文件数/subtests 计数快照（改取数命令）')
 
     # v1.3（CL040）新增 -----------------------------------------------------
     def test_10_param_regression_blocks_update_and_sticks(self):

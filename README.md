@@ -134,5 +134,5 @@ python3 -m pytest tests/ -q -n 4
 
 ## Testing
 
-- Selenium headless Chrome regression suite (`tests/test_*.py` — 479 tests, see AGENTS.md for the authoritative count)
+- Selenium headless Chrome regression suite (`tests/test_*.py`；用例计数见 V 层 `cache/metrics.json`，取数：`python3 -m pytest tests/ --collect-only -q | tail -1`)
 - Every test asserts zero JS errors on page load
