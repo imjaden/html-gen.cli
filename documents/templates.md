@@ -96,6 +96,7 @@ source: AGENTS.md 外移（HTML-GEN-CL023）
 - 页签切换只切类目并回根页（v3.6 起不再自动选中该组首条）
 - **嵌入降级**：条目带 `url` 时以 iframe 加载详情页，并在该 URL 追加 `sidebar=0&toolbar=0` 使其进入 Bare 模式（知识库页自身无 sidebar/toolbar URL 状态；键口径见 `html-gen help doc` 的「URL 状态」段）
 - 嵌入设置与外观（CL071）：右上 ⚙️ 设置面板可改嵌入参数 —— 文档标题侧边栏 / 工具栏显隐 + 宽度 narrow·medium·wide·xwide，实时重载 iframe 并记 localStorage（`html-gen:kw_embed`）；优先级：用户显式设置 > `item.width` 显式值 > url 含 overview 推导 wide > medium。`.kw-toolbar` `top:4px` 与 `#kwTabBar` 垂直居中；侧栏副标题单行 ellipsis 且「共 N 条目 · M 篇 / G 组 · 源」
+- 「打开该页面」按钮（CL092）：右上工具栏 `↗`（`title`/`aria-label` 存原文字），点击新页签打开当前 iframe url（去 `t=` 缓存参，保留 `width/sidebar/toolbar` 嵌入参数）；无 iframe 条目（纯 `desc`/缺省）与根页自动隐藏（`hidden`）
 - 折叠/展开侧边栏（48px 收起态，`[` 快捷键）
 - 双内容模式：条目带详情页地址 → iframe 加载；带正文 HTML → 内联渲染（键名见 `html-gen help knowledge`）
 - section 标题可点击：单条目 section 点击标题直接加载 (K2)
