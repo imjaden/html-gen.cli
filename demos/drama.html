@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.23+tpl8c69a1b2">
+<meta name="generator" content="html-gen v3.24+tplb10dfa43">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>以剧读史 · 以史明智</title>
@@ -409,6 +409,7 @@ pre code { background: none; padding: 0; }
 .kw-tb-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; border: none; background: transparent; color: #9ca3af; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; font-family: inherit; }
 .kw-tb-btn:hover { background: rgba(79,70,229,0.15); color: #e0e0e0; }
 .kw-tb-btn.active { background: var(--cobalt-600); color: #fff; }
+[hidden] { display: none !important; }
 .kw-tb-divider { width: 1px; height: 18px; background: #2a2a3e; margin: 0 3px; }
 
 /* ── Light Theme ── */
@@ -524,6 +525,8 @@ pre code { background: none; padding: 0; }
   <button class="kw-tb-btn" id="kwThemeBtn" onclick="toggleKwTheme()" title="切换主题">🌙</button>
   <span class="kw-tb-divider"></span>
   <button class="kw-tb-btn" id="kwCfgBtn" onclick="toggleKwCfg()" title="嵌入设置（文档侧栏 / 工具栏 / 宽度）">⚙️</button>
+  <span class="kw-tb-divider"></span>
+  <button class="kw-tb-btn" id="kwOpenPageBtn" title="打开该页面" aria-label="打开该页面" hidden>↗</button>
 </div>
 <div class="kw-cfg-panel" id="kwCfgPanel">
   <div class="kw-cfg-row"><label for="kwCfgSidebar">显示文档标题侧边栏</label><input type="checkbox" id="kwCfgSidebar" onchange="applyKwCfg()"></div>
@@ -729,6 +732,27 @@ pre code { background: none; padding: 0; }
     }
   });
 
+  // CL092: 「打开该页面」（工具栏 ↗）——新页签打开当前 iframe url（去 t= 缓存参）；无 iframe 条目/根页隐藏
+  function _kwOpenUrl() {
+    var f = document.getElementById('contentFrame');
+    var u = (f && f.src) ? f.src : '';
+    if (!u || u === 'about:blank') return '';
+    try {
+      var parsed = new URL(u);
+      parsed.searchParams.delete('t');
+      return parsed.href;
+    } catch (e) { return u.replace(/[?&]t=\d+/, ''); }
+  }
+  window._kwSyncOpenBtn = function(item) {
+    var b = document.getElementById('kwOpenPageBtn');
+    if (b) b.hidden = !(item && item.url);
+  };
+  var _openBtn = document.getElementById('kwOpenPageBtn');
+  if (_openBtn) _openBtn.addEventListener('click', function() {
+    var u = _kwOpenUrl();
+    if (u) window.open(u, '_blank', 'noopener');
+  });
+
   function showKwToast(msg) {
     var el = document.getElementById('kwToast');
     if (!el) { el = document.createElement('div'); el.id = 'kwToast'; el.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:8px 20px;background:var(--cobalt-950);color:#e0e0e0;border-radius:8px;font-size:0.78rem;z-index:9999;border:1px solid var(--cobalt-700);opacity:0;transition:opacity 0.2s;white-space:nowrap;pointer-events:none'; document.body.appendChild(el); }
@@ -885,6 +909,7 @@ pre code { background: none; padding: 0; }
       })(item, frame); }
     else if (item.desc) { frame.style.display = 'none'; body.style.display = 'block'; body.innerHTML = '<div style="color:#e0e0e0;line-height:1.8;font-size:0.88rem;">' + item.desc.replace(/\n/g,'<br>') + '</div>'; }
     else { frame.style.display = 'none'; body.style.display = 'block'; body.innerHTML = '<div style="color:#6b7280;text-align:center;padding:40px;">请配置 desc 内容</div>'; }
+    window._kwSyncOpenBtn(item);
     syncUrl();
   };
 
@@ -940,6 +965,7 @@ pre code { background: none; padding: 0; }
     var body = document.getElementById('kwBody'), frame = document.getElementById('contentFrame');
     if (body) { body.style.display = 'none'; body.innerHTML = ''; }
     if (frame) { frame.style.display = 'none'; frame.src = 'about:blank'; }
+    window._kwSyncOpenBtn(null);
     syncUrl();
   };
 
