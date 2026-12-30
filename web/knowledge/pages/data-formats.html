@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<!-- hm-docs-src-sha256: 99c4cb0f0cce6170b7c6dd6cebb6ee6cb9b88b7cbfbe0a400bead28fed3fe02f -->
+<!-- hm-docs-src-sha256: ddaf2453c71b01fcfd8f1a22b036e840e10338a606f63c2cbcfd16388d3354cc -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.19+tpl149e036c">
+<meta name="generator" content="html-gen v3.25+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>数据格式</title>
@@ -537,7 +537,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>数据格式</h1>
-      <div class="meta">字数: 1,097 · 阅读约 4 分钟<span class="meta-path"> · 路径: <code>data-formats.md</code></span></div>
+      <div class="meta">字数: 1,340 · 阅读约 4 分钟<span class="meta-path"> · 路径: <code>data-formats.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><blockquote><div class="bq-line">由 <code>AGENTS.md</code> 外移（HTML-GEN-CL023）：细则只在本文件维护，<code>AGENTS.md</code> 只留指针，两处不重复同一段文本。</div></blockquote>
 <h2 id="数据格式">数据格式</h2>
@@ -601,7 +601,8 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <ul>
 <li>位置优先级：<code>pos</code>（<code>[x, y]</code> px）&gt; <code>col</code>/<code>row</code>（整数）&gt; 自动 <strong>Kahn 分层</strong>（入度 0 = 第 0 列）；环上节点须显式 <code>col</code></li>
 <li>校验（exit 2）：<code>from</code>/<code>to</code> 或 <code>boundaries.wraps</code> 指向不存在的 id、缺 <code>id</code>/<code>type</code>/<code>label</code>、id 重复、回环、<code>pos</code> 非两数字；未知键 → stderr 告警（<code>--strict</code> 转 exit 2）</li>
-<li><code>layout</code> 交互开关：<code>split</code>（右栏 iframe 预览 <code>file</code>）/ <code>detail</code>（点击节点是否弹详情浮层，缺省 <code>true</code>；<code>false</code> 只选中/高亮/预览）/ <code>zoomLock</code>（默认锁滚轮缩放，缺省 <code>false</code>）</li>
+<li><code>layout</code> 交互开关：<code>split</code>（缺省 <code>false</code>；<code>true</code> 才显示右栏 iframe 预览 <code>file</code>，<code>false</code> 时点击节点只走详情浮层）/ <code>detail</code>（点击节点是否弹详情浮层，缺省 <code>true</code>；无 <code>detail</code>/<code>explanation</code> 正文也显示标题/副标题/链接；<code>false</code> 只选中/高亮/预览）/ <code>zoomLock</code>（默认锁滚轮缩放，缺省 <code>false</code>）/ <code>edgePorts</code>（<code>center</code>/<code>fan</code>）/ <code>edgeStyle</code>（<code>mono</code>/<code>sourceType</code>）/ <code>edgeLabels</code>（<code>always</code>/<code>selected</code>/<code>none</code>）/ <code>edgeDim</code>（true 时选中后非热边淡出）/ <code>highlight</code>（<code>chain</code>/<code>hop2</code>）/ <code>toggleSelect</code>（默认 <code>true</code>；<code>false</code> 再点已选节点保持选中：split 时重载预览、无分栏时重开详情浮层）/ <code>nodeVariant</code>（<code>flat</code>/<code>soft</code> 渐变卡）/ <code>nodeTooltip</code>（true 节点 title=<code>label · sublabel/file</code>）/ <code>openBadge</code>（false 隐藏 ↗ 并禁用双击/Alt 打开）/ <code>shell</code>（<code>standard</code> 缺省 / <code>classic</code> 旧 shortcut 外壳；<code>split:false</code> 时左栏全宽/移动端单栏满屏并隐藏看预览/看拓扑）/ <code>splitRatio</code>（0.30–0.72，缺省 standard 0.54 / classic 0.46，仅 <code>split:true</code> 生效）</li>
+<li><code>meta.columns</code> 列头 <code>[{label,count}]</code>；<code>meta.stateKey</code> 覆盖状态 localStorage 键（缺省按页面路径隔离 <code>html-gen:graph:state:＜pathname＞</code>）；<code>meta.colors</code> 类型色覆盖 <code>{type: 颜色}</code>；<code>components[].color</code> 节点级颜色覆盖；<code>meta.versionTag</code> 版本徽标；<code>meta.home</code> 首页按钮 <code>{href,label,title}</code>；<code>meta.chips</code> 预览芯片 <code>{type: tag}</code>；<code>meta.empty</code> 空态卡 <code>{icon,title,body,noFile}</code></li>
 <li><code>live</code>（可选）：<code>url</code> 缺省 = 纯静态页（不注入刷新引擎）；<code>mode</code> = <code>merge</code>（按 <code>rowKey</code> 对账）| <code>replace</code></li>
 <li>输出目标三态：CLI <code>-o</code> &gt; JSON 顶层 <code>output</code> &gt; 中断 exit 1</li>
 </ul>

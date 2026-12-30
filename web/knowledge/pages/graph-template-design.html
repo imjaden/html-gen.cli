@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<!-- hm-docs-src-sha256: a65ef461cd7e8dfe64df1100af62efa2e707a6863ee0345ecc8a8082110b9d73 -->
+<!-- hm-docs-src-sha256: f80542856705db9e16190f601c60b507927f0d43f8551706f979df6958ffc67f -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.19+tpl149e036c">
+<meta name="generator" content="html-gen v3.25+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>graph 模板设计</title>
@@ -537,7 +537,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>graph 模板设计</h1>
-      <div class="meta">字数: 2,356 · 阅读约 8 分钟<span class="meta-path"> · 路径: <code>graph-template-design.md</code></span></div>
+      <div class="meta">字数: 3,760 · 阅读约 12 分钟<span class="meta-path"> · 路径: <code>graph-template-design.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><blockquote><div class="bq-line">目标：给 html-gen 加<strong>第五型模板 E 型 · 拓扑图（graph）</strong>——把依赖关系数据（JSON，字段对齐 archify architecture schema 的兼容子集）渲染为自包含单文件页：列分层拓扑 + 节点点击（打开链接 / 展开详情 / 跨图 drilldown）+ 可选的运行时取数（live）。</div><div class="bq-line">保留既有「四型」措辞，新增一行「E 型 · 拓扑图（graph）」；不改 A/B/C/D 任何标题文案。</div><div class="bq-line">配套面清单见 <code>documents/templates.md</code>「影响面矩阵」（面维度单源）与「模板成套面现状」（模板维度台账）。</div></blockquote>
 <h2 id="1-现状与动机">1. 现状与动机</h2>
@@ -737,7 +737,156 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <li><code>~/CodeSpace/git-cloner/tt-a1i-archify/archify/schemas/architecture.schema.json</code>、<code>common.schema.json</code>（只读参照，不引用）</li>
 <li><code>~/CodeSpace/hermes-manager/documents/solutions/single-table-page-structure-spec-v1.0-20261221.md</code> §3.6（live 时间戳口径 S1）</li>
 <li><code>~/CodeSpace/http-server.cli/cache/forwarded/202612241740-…-table-live-data-architecture.md</code>（table live 五条硬原因，已登记不回执）</li>
-</ul></div>
+</ul>
+<h2 id="10-3-20-追加-渲染旋钮-a1-a2-a3-a5-a6">10. 3.20 追加：渲染旋钮（A1/A2/A3/A5/A6）</h2>
+<p>为对齐旧版 shortcut 拓扑页语义，模板新增<strong>缺省保持基础渲染</strong>的可选旋钮（键规范见 <code>html-gen help graph</code>）：</p>
+<table><thead><tr>
+<th>键</th>
+<th>取值 / 缺省</th>
+<th>语义</th>
+</tr></thead><tbody>
+<tr>
+<td><code>meta.columns</code></td>
+<td><code>[{label,count}]</code></td>
+<td>无框列头（按列索引定位；<code>count</code> 缺省自动统计该列节点数，<code>false</code> 隐藏；fit 预留 28px 列头高）</td>
+</tr>
+<tr>
+<td><code>meta.stateKey</code></td>
+<td>字符串</td>
+<td>覆盖 localStorage 状态键（缺省按页面路径隔离 <code>html-gen:graph:state:＜pathname＞</code>）</td>
+</tr>
+<tr>
+<td><code>layout.edgePorts</code></td>
+<td><code>center</code>(缺省) / <code>fan</code></td>
+<td>边接点：居中束拢 / 按出入度 <code>(k+1)/(n+1)</code> 扇形分散（横边分 y、竖边分 x）</td>
+</tr>
+<tr>
+<td><code>layout.edgeStyle</code></td>
+<td><code>mono</code>(缺省) / <code>sourceType</code></td>
+<td>箭头与热边按源节点类型着色（热边写 <code>--edge-hot</code> 变量，标记 <code>gArrow-＜type＞</code>）</td>
+</tr>
+<tr>
+<td><code>layout.edgeLabels</code></td>
+<td><code>always</code>(缺省) / <code>selected</code> / <code>none</code></td>
+<td>边标签常显 / 仅选中链路显 / 不显</td>
+</tr>
+<tr>
+<td><code>layout.edgeDim</code></td>
+<td><code>false</code>(缺省) / <code>true</code></td>
+<td>选中后非热边淡出（同时修复 <code>!hot</code> 恒假导致的 <code>.g-edge.dim</code> 死代码）</td>
+</tr>
+<tr>
+<td><code>layout.highlight</code></td>
+<td><code>chain</code>(缺省) / <code>hop2</code></td>
+<td>高亮语义：整条有向链路 / 无向 2 跳</td>
+</tr>
+<tr>
+<td><code>layout.toggleSelect</code></td>
+<td><code>true</code>(缺省) / <code>false</code></td>
+<td>再点已选节点：取消选中 / 保持选中并重载预览</td>
+</tr>
+</tbody></table>
+<p>状态持久化同步修正：<code>Esc</code> 取消与 <code>0</code> 重置视图均 <code>saveState()</code>；选中态统一落盘。案例验证：以 shortcut 案例 IR 开上述旋钮生成纯模板页，对照原页拓扑差异记录——列头 3/3、初始可见边标签 0/0、高亮 <code>sel/dim/hot = 1/17/2</code> 对 <code>on/near/off/edgeOn = 1/2/17/2</code>、扇出接点 y 一致、再次点击保持选中，全部归零；剩余差异仅 A4 色板/卡片样式/行内 tooltip/<code>↗</code> 角标等未纳入本批的呈现项。</p>
+<h2 id="11-3-21-追加-a4-节点呈现旋钮">11. 3.21 追加：A4 节点呈现旋钮</h2>
+<table><thead><tr>
+<th>键</th>
+<th>取值 / 缺省</th>
+<th>语义</th>
+</tr></thead><tbody>
+<tr>
+<td><code>meta.colors</code></td>
+<td><code>{type: 颜色}</code></td>
+<td>类型色覆盖（节点/图例/箭头/热边同源）</td>
+</tr>
+<tr>
+<td><code>components[].color</code></td>
+<td>CSS 颜色</td>
+<td>节点级颜色覆盖（左色条/卡底/热边与箭头）</td>
+</tr>
+<tr>
+<td><code>layout.nodeVariant</code></td>
+<td><code>flat</code>(缺省) / <code>soft</code></td>
+<td>节点卡：纯色卡 / 按类型色渐变底 + 左色条 + hover 上浮 + 选中光晕（11px 圆角）</td>
+</tr>
+<tr>
+<td><code>layout.nodeTooltip</code></td>
+<td><code>false</code>(缺省) / <code>true</code></td>
+<td>节点 <code>title = label · sublabel/file</code>（sublabel 优先）</td>
+</tr>
+<tr>
+<td><code>layout.openBadge</code></td>
+<td><code>true</code>(缺省) / <code>false</code></td>
+<td>隐藏 <code>↗</code> 角标并禁用双击/Alt 打开</td>
+</tr>
+</tbody></table>
+<p><code>edgeStyle: sourceType</code> 同步原页基础边样式（1.1px/22% 灰、热边 1.8px、虚线 5 4、弱化箭头 <code>gArrow-dim</code>）。案例验证：shortcut 案例 IR 开 A1–A6 + A4 旋钮后对照原页 15 项全 PASS：列头 3/3、初始标签 0/0、高亮 1/17/2 对 1/2/17/2、tooltip 20/20 一致、<code>↗</code> 0、节点卡 11px+渐变、off/dim 透明度 0.26、边基础样式与热边色一致、fan 接点 y 一致、再次点击保持选中。</p>
+<h2 id="12-3-22-追加-classic-外壳-shell-层差异收口">12. 3.22 追加：classic 外壳（shell 层差异收口）</h2>
+<table><thead><tr>
+<th>键</th>
+<th>取值 / 缺省</th>
+<th>语义</th>
+</tr></thead><tbody>
+<tr>
+<td><code>layout.shell</code></td>
+<td><code>standard</code>(缺省) / <code>classic</code></td>
+<td>外壳模式：classic 启用旧 shortcut 页布局/交互/状态 schema，opt-in 不影响默认渲染</td>
+</tr>
+<tr>
+<td><code>layout.splitRatio</code></td>
+<td>0.30–0.72（standard 0.54 / classic 0.46）</td>
+<td>初始左栏占比（拖拽仍可调并记忆）</td>
+</tr>
+<tr>
+<td><code>meta.versionTag</code></td>
+<td>非空字符串</td>
+<td>header 版本徽标（classic 显示）</td>
+</tr>
+<tr>
+<td><code>meta.home</code></td>
+<td><code>{href,label,title}</code></td>
+<td>header 首页按钮（classic 且 http 非 iframe 显示，anchor 打开 <code>href</code>）</td>
+</tr>
+<tr>
+<td><code>meta.chips</code></td>
+<td><code>{type: tag}</code></td>
+<td>预览栏 chip 文案映射（classic）</td>
+</tr>
+<tr>
+<td><code>meta.empty</code></td>
+<td><code>{icon,title,body,noFile}</code></td>
+<td>预览初始空态卡 / 无产出文案；<code>body</code> 的 <code>\n</code> 渲染 <code>＜br＞</code>（classic）</td>
+</tr>
+</tbody></table>
+<p>classic 语义对齐：</p>
+<ul>
+<li>图例与缩放条移入左栏工具条 <code>g-lbar</code>；header 按钮顺序/标题对齐原页（收起标题栏 / 收起图谱 / 重置视图 / 首页），标题栏整栏收起后由预览栏展示按钮恢复；footer 隐藏。</li>
+<li>预览目标：<code>SC</code> 类型节点映射到同文件（或同名 basename）<code>OUT</code> 类型节点加载；chip/title 仍取点击节点，路径取目标 <code>file</code>（<code>./</code> 前缀）；无 <code>file</code> 显示 <code>meta.empty.noFile</code>；打开/刷新按钮仅在有目标时启用；classic iframe 追加 <code>?_t=</code> 缓存戳；初始空态卡与错误卡文案对齐原页。</li>
+<li>状态：localStorage schema <code>{sel, split, collapsed, hdrHidden, zoomLocked, view:{x,y,k}}</code>（配合 <code>meta.stateKey</code> 可继承旧页键）；fit 视野对齐原页公式（画布 bbox 左右各加 22px 留白、fit 边距 26px、移动端 <code>MOBILE_MIN_ZOOM 0.72</code> 与 16px 边距）。</li>
+<li>移动端（≤900px）：<code>body</code> 纵向滚动、上下分栏、看预览/看拓扑按钮、单指触摸平移与双指捏合缩放。</li>
+</ul>
+<p>案例验证：/tmp/verify_shell.py 以 HTTP 对照原 shortcut 页 42/42 项全 PASS（header/version/home、图例与缩放位置和文案、初始与选中/无产出预览状态及按钮禁用态、toast、标题栏收起/展示、fit 缩放值、localStorage 键集合与字段、加载 URL 含 <code>_t</code>）；A1–A4 拓扑外观 15/15 保持 PASS。收尾对齐：移动端上下分栏均撑满视口高度（<code>100dvh − header</code>），看预览/看拓扑滚动落点对齐原页（预览顶对齐标题栏下沿、看拓扑回顶）；看预览/看拓扑按钮改用原页双路径箭头 SVG（<code>stroke-width=2</code>）；header 行高/按钮高度对齐原页（49→51 / 45→47）。剩余有意差异：首页按钮为 <code>＜a href＞</code>（原页为 button+JS 跳转）。</p>
+<h2 id="13-3-23-追加-classic-无分栏详情模式与-prompt-案例切换">13. 3.23 追加：classic 无分栏详情模式与 Prompt 案例切换</h2>
+<table><thead><tr>
+<th>变更点</th>
+<th>语义</th>
+</tr></thead><tbody>
+<tr>
+<td><code>layout.split: false</code>（缺省）</td>
+<td>不渲染右栏预览；classic 左栏全宽（移动端单栏满屏 <code>100dvh − header</code>），隐藏「看预览 / 看拓扑」按钮</td>
+</tr>
+<tr>
+<td><code>layout.detail: true</code>（缺省；本批案例显式开启）</td>
+<td>点击节点弹详情浮层（标题/副标题/<code>detailHtml</code>/<code>explanation</code>/链接/来源；无正文也弹）；<code>toggleSelect:false</code> 再点已选节点重开详情浮层</td>
+</tr>
+<tr>
+<td>案例 <code>data/graph-shortcut.json</code></td>
+<td><code>shell:'classic'</code> + <code>split:false</code> + <code>detail:true</code> + <code>nodeTooltip:true</code>；改回 <code>split:true</code> + <code>splitRatio:0.46</code> 即还原原页分栏</td>
+</tr>
+<tr>
+<td>Prompt 门户「拓扑图演示」</td>
+<td>菜单案例从 <code>demos/graph-demo.html</code> 切到 <code>demos/graph-shortcut.html</code>（原 graph-demo 保留在 demos 索引/guide 案例面）</td>
+</tr>
+</tbody></table></div>
   </div>
 </div>
 <script>
