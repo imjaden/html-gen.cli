@@ -95,8 +95,9 @@ source: AGENTS.md 外移（HTML-GEN-CL023）
 - 根页（`#welcomePanel`）：标题 + 欢迎语（`--welcome`）+ 徽章图例 + **菜单地图表**（列 = 横向页签，每列该组条目自上而下平铺（v3.10 起无 `section` 行表头；v3.11 起单列 >12 条折叠进「＋N 更多」），条目名 + badge，点击直达该条目）；点侧栏标题 `.sidebar-title` 回根页，复制路径走标题右侧 ⧉ 按钮
 - 页签切换只切类目并回根页（v3.6 起不再自动选中该组首条）
 - **嵌入降级**：条目带 `url` 时以 iframe 加载详情页，并在该 URL 追加 `sidebar=0&toolbar=0` 使其进入 Bare 模式（知识库页自身无 sidebar/toolbar URL 状态；键口径见 `html-gen help doc` 的「URL 状态」段）
-- 嵌入设置与外观（CL071）：右上 ⚙️ 设置面板可改嵌入参数 —— 文档标题侧边栏 / 工具栏显隐 + 宽度 narrow·medium·wide·xwide，实时重载 iframe 并记 localStorage（`html-gen:kw_embed`）；优先级：用户显式设置 > `item.width` 显式值 > url 含 overview 推导 wide > medium。`.kw-toolbar` `top:4px` 与 `#kwTabBar` 垂直居中；侧栏副标题单行 ellipsis 且「共 N 条目 · M 篇 / G 组 · 源」
+- 嵌入设置与外观（CL071）：右上 ⚙️ 设置面板可改嵌入参数 —— 标题侧边栏 / 工具栏显隐 + 宽度 narrow·medium·wide·xwide，实时重载 iframe 并记 localStorage（`html-gen:kw_embed`）；优先级：用户显式设置 > `item.width` 显式值 > url 含 overview 推导 wide > medium。`.kw-toolbar` `top:4px` 与 `#kwTabBar` 垂直居中；侧栏副标题单行 ellipsis 且「共 N 条目 · M 篇 / G 组 · 源」
 - 「打开该页面」按钮（CL092）：右上工具栏 `↗`（`title`/`aria-label` 存原文字），点击新页签打开当前 iframe url（去 `t=` 缓存参，保留 `width/sidebar/toolbar` 嵌入参数）；无 iframe 条目（纯 `desc`/缺省）与根页自动隐藏（`hidden`）
+- 工具栏位置（CL094）：⚙️ 面板「工具栏位置」右上 / 右下 / 左下三档（`kwCfg.pos`，`tr` 缺省，记 localStorage `html-gen:kw_embed`）——右下/左下把工具栏移出顶部带，避开分组页签与文档自带工具栏的叠放；右上时 `.kw-tab-bar` 右缘预留 280px 让页签横滚出遮挡区；左下偏移 `calc(--kw-sb-w + 12px)` 跟随侧栏宽（含拖宽/收起）
 - 折叠/展开侧边栏（48px 收起态，`[` 快捷键）
 - 双内容模式：条目带详情页地址 → iframe 加载；带正文 HTML → 内联渲染（键名见 `html-gen help knowledge`）
 - section 标题可点击：单条目 section 点击标题直接加载 (K2)

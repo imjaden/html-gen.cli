@@ -131,6 +131,57 @@ class TestKnowledgeCfg(unittest.TestCase):
         self.assertIn('sidebar=1', src)
         self.assertIn('toolbar=1', src)
 
+    # ── CL094 标签改名 + 工具栏位置 ──
+
+    def test_07_cfg_label_renamed_and_pos_row(self):
+        """CL094: 首行标签改「显示标题侧边栏」；新增工具栏位置三档。"""
+        txt = self._js("return document.getElementById('kwCfgPanel').textContent;")
+        self.assertIn('显示标题侧边栏', txt)
+        self.assertNotIn('显示文档标题侧边栏', txt)
+        opts = self._js("return [...document.getElementById('kwCfgPos').options].map(o=>o.value);")
+        self.assertEqual(opts, ['tr', 'br', 'bl'])
+
+    def test_08_toolbar_position_moves(self):
+        """CL094: bl/br 把工具栏移出顶部带（矩形断言），tr 恢复且页签右缘预留。"""
+        def rect():
+            return self._js(
+                "var t=document.getElementById('kwToolbar').getBoundingClientRect();"
+                "return {top:t.top, bottom:t.bottom, left:t.left, right:t.right,"
+                " vh:window.innerHeight, vw:window.innerWidth};")
+        r0 = rect()
+        self.assertLess(r0['top'], 20, f'默认 tr 应贴顶: {r0}')
+        # 左下：贴底 + 位于侧栏右侧（左缘 > 侧栏右缘）
+        self._js("document.getElementById('kwCfgPos').value='bl';window.applyKwCfg();")
+        r1 = rect()
+        self.assertGreater(r1['bottom'], r1['vh'] - 20, f'bl 应贴底: {r1}')
+        sb_right = self._js("return document.getElementById('kwSidebar').getBoundingClientRect().right;")
+        self.assertGreater(r1['left'], sb_right - 1, f'bl 不应压侧栏: {r1} vs sb_right={sb_right}')
+        # 右下：贴底贴右
+        self._js("document.getElementById('kwCfgPos').value='br';window.applyKwCfg();")
+        r2 = rect()
+        self.assertGreater(r2['bottom'], r2['vh'] - 20, f'br 应贴底: {r2}')
+        self.assertGreater(r2['right'], r2['vw'] - 300, f'br 应贴右: {r2}')
+        # tr 恢复贴顶 + 页签右缘预留（可横滚出遮挡区）
+        self._js("document.getElementById('kwCfgPos').value='tr';window.applyKwCfg();")
+        r3 = rect()
+        self.assertLess(r3['top'], 20, f'tr 应回贴顶: {r3}')
+        pr = self._js("return getComputedStyle(document.getElementById('kwTabBar')).paddingRight;")
+        self.assertNotEqual(pr, '0px', 'tr 时页签栏应右缘预留工具栏宽度')
+
+    def test_09_toolbar_pos_persists_across_reload(self):
+        """CL094: 位置选择落 localStorage，刷新后保持。"""
+        self._js("document.getElementById('kwCfgPos').value='bl';window.applyKwCfg();")
+        saved = self._js("return localStorage.getItem('html-gen:kw_embed');")
+        self.assertIn('"pos":"bl"', saved)
+        self.driver.get('file://' + str(self.html))
+        WebDriverWait(self.driver, 5).until(
+            EC.presence_of_element_located((By.CSS_SELECTOR, '.kw-sidebar-header .sub')))
+        time.sleep(0.2)
+        self.assertIn('kw-pos-bl', self._js("return document.body.className;"))
+        r = self._js("var t=document.getElementById('kwToolbar').getBoundingClientRect();"
+                     "return {bottom:t.bottom, vh:window.innerHeight};")
+        self.assertGreater(r['bottom'], r['vh'] - 20, f'刷新后 bl 应保持贴底: {r}')
+
 
 if __name__ == '__main__':
     unittest.main()

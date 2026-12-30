@@ -126,7 +126,7 @@ SKILL.md 加载 (split 面板 fetch + 简单 Markdown 渲染) ✅ — templates/
 printColWidths() 调试函数 ✅ — templates/layout-table.html
 copyAction() / shareLink() 走 canonical copyText (execCommand('copy') 回退 + 返回值检查 + 失败反馈, headless Chrome 兼容) ✅ — templates/layout-table.html
 
-### templates/layout-knowledge.html (C 型知识库) — 593 行
+### templates/layout-knowledge.html (C 型知识库) — 972 行
 条目 / 类目键规范 (item 7 / groups 3) ✅ — html-gen help knowledge
 顶部横向标签栏 (按 group 分组, 彩色圆点, 与侧边栏标题行对齐) ✅ — templates/layout-knowledge.html
 左侧章节列表 (按 section 分组, badge 标记) ✅ — templates/layout-knowledge.html
