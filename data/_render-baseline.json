@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated": "2026-12-30",
+  "generated": "2026-12-31",
   "note": "CL029 渲染基线：改模板/产物后跑 scripts/baseline.py --update（默认先 --verify）",
   "verified": true,
   "files": {
@@ -39,8 +39,8 @@
       "bytes": 9384
     },
     "index.html": {
-      "sha256": "5211dc83f104182fb271f63747e81e09c955d8ac24316eac388ff93d94be17dc",
-      "bytes": 31601,
+      "sha256": "a91affc5785c5ceeb0a3197ded1d6057c8e554ba21dd82af345d7911c8a438ce",
+      "bytes": 34863,
       "corner": true,
       "home": false
     },

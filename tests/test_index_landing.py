@@ -134,17 +134,17 @@ class TestIndexLanding(unittest.TestCase):
             "return document.querySelector('.back-to-top').classList.contains('show');"), "回顶后应隐藏")
 
     def test_07_case_demos_unified(self):
-        """四卡案例区标题统一 '案例演示', demo-item 结构 icon+name+desc+arrow."""
+        """五卡案例区标题统一 '案例演示', demo-item 结构 icon+name+desc+arrow."""
         titles = self.driver.execute_script(
             "return [...document.querySelectorAll('.demos-title')].map(e => e.textContent);")
-        self.assertEqual(['案例演示'] * 4, titles, "四卡标题应统一")
+        self.assertEqual(['案例演示'] * 5, titles, "五卡标题应统一")
         structs = self.driver.execute_script("""
 return [...document.querySelectorAll('.tpl .demos')].map(d => {
   const items = [...d.querySelectorAll('.demo-item')];
   return items.every(i => i.querySelector('.demo-icon') && i.querySelector('.demo-info .demo-name') && i.querySelector('.demo-arrow'));
 });
 """)
-        self.assertTrue(all(structs) and len(structs) == 4, f"demo-item 结构不完整: {structs}")
+        self.assertTrue(all(structs) and len(structs) == 5, f"demo-item 结构不完整: {structs}")
 
     def test_08_local_links_no_old_repo(self):
         """落地页相对链接均指向 demos/ 前缀且 github 链接为新仓库 (无旧链接)."""
@@ -171,9 +171,9 @@ return [...document.querySelectorAll('.tpl .demos')].map(d => {
             "return document.documentElement.classList.contains('light');"), "再点未恢复深色")
 
     def test_10_copy_buttons(self):
-        """复制按钮: hero 安装&快速开始块(复制全部 1 + 行内 6) + 四卡 cli-box 4 = 11 处, data-copy 非空且关键命令完整."""
+        """复制按钮: hero 安装&快速开始块(复制全部 1 + 行内 6) + 五卡 cli-box 5 = 12 处, data-copy 非空且关键命令完整."""
         btns = self.driver.find_elements(By.CSS_SELECTOR, '.copy-btn')
-        self.assertEqual(11, len(btns), f"复制按钮数量应为 11: {len(btns)}")
+        self.assertEqual(12, len(btns), f"复制按钮数量应为 12: {len(btns)}")
         for b in btns:
             self.assertTrue(b.get_attribute('data-copy'), "data-copy 为空")
         # prompt [--json] 行 (替换原 export PATH 行, 注明可选 --json 入参; README.md L75 风格)
@@ -184,6 +184,8 @@ return [...document.querySelectorAll('.tpl .demos')].map(d => {
         all_copy = all_btn.get_attribute('data-copy') or ''
         self.assertIn('bash install.sh install', all_copy, "复制全部缺安装命令")
         self.assertIn('html-gen slide', all_copy, "复制全部缺 slide 命令")
+        self.assertIn('html-gen graph', ' '.join(b.get_attribute('data-copy') or '' for b in btns),
+                      "缺少 graph 模板命令")
 
     def test_11_footer_links(self):
         """footer 存在且含 GitHub / Gitee / PyPI 链接 + favicon 图标."""
