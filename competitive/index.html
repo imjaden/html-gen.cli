@@ -38,9 +38,23 @@
     transition: border-color .15s ease, transform .15s ease;
   }
   .card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .card-multi { cursor: default; }
+  .card-multi:hover { transform: none; }
   .card .name { font-size: 1.02rem; font-weight: 600; margin-bottom: 4px; }
   .card .desc { font-size: 0.84rem; color: var(--muted); }
   .card .meta { margin-top: 10px; font-size: 0.76rem; color: #64748b; }
+  .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .card-btn {
+    padding: 5px 12px;
+    background: rgba(88,166,255,0.08);
+    border: 1px solid var(--edge);
+    border-radius: 8px;
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.78rem;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .card-btn:hover { border-color: var(--accent); background: rgba(88,166,255,0.16); }
   .links { display: flex; flex-wrap: wrap; gap: 10px; }
   .link {
     display: inline-block;
@@ -74,11 +88,14 @@
       <div class="desc">code-function 工具自身的功能地图：静态扫描 + 渲染管线与交互查看器。</div>
       <div class="meta">reports/lyp1278471473-code-function/function-map.html</div>
     </a>
-    <a class="card" href="reports/tt-a1i-archify/topology.html">
+    <div class="card card-multi">
       <div class="name">archify</div>
       <div class="desc">架构图平台样本产物：交互拓扑图 + 功能地图。</div>
-      <div class="meta">reports/tt-a1i-archify/topology.html · function-map.html</div>
-    </a>
+      <div class="card-actions">
+        <a class="card-btn" href="reports/tt-a1i-archify/function-map.html">function-map</a>
+        <a class="card-btn" href="reports/tt-a1i-archify/topology.html">archify</a>
+      </div>
+    </div>
     <a class="card" href="reports/html-gen-graph/graph-demo.html">
       <div class="name">shortcut-hg-graph</div>
       <div class="desc">三方功能架构拆解、能力对照与 IR 互操作实测。</div>
@@ -89,11 +106,14 @@
       <div class="desc">手写单页拓扑快照（数据与渲染同文件），作为 graph 模板对照基线。</div>
       <div class="meta">reports/shortcut/index.html</div>
     </a>
-    <a class="card" href="reports/answer-me-with-html/topology.html">
+    <div class="card card-multi">
       <div class="name">answer-me-with-html</div>
       <div class="desc">Agent Skill + CLI 的仓库地图：交互拓扑图 + 功能地图（18 功能 / 13 模块）。</div>
-      <div class="meta">reports/answer-me-with-html/topology.html · function-map.html</div>
-    </a>
+      <div class="card-actions">
+        <a class="card-btn" href="reports/answer-me-with-html/function-map.html">function-map</a>
+        <a class="card-btn" href="reports/answer-me-with-html/topology.html">archify</a>
+      </div>
+    </div>
   </div>
 
   <h2>文档</h2>
