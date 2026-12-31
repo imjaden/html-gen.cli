@@ -1,0 +1,244 @@
+{
+  "features": [
+    {
+      "name": "CLI 入口与命令路由",
+      "domain": "入口与分发",
+      "desc": "bin/am.js 调用 src/cli.js 的 main；main 解析参数后把 render / patch / video / export / lint / config / theme / clean / serve / list / help 分发到对应处理函数。",
+      "tags": ["cli", "dispatch", "am", "render"],
+      "paths": [
+        { "layer": "cli", "file": "bin/am.js", "lines": "1-13", "note": "进程入口与错误兜底" },
+        { "layer": "cli", "file": "src/cli.js", "lines": "234-303", "note": "parseArgs + 命令 switch 分发" },
+        { "layer": "cli", "file": "src/cli.js", "lines": "41-68", "note": "USAGE 命令与选项说明" }
+      ]
+    },
+    {
+      "name": "草稿解析与面板切分",
+      "domain": "输入解析",
+      "desc": "parseDoc 解析 frontmatter 与正文：## 标题切成面板、自动分配 A/B/C 面板 ID、校验表格列数、识别 html/svg 围栏与标题层级。",
+      "tags": ["parse", "frontmatter", "panel", "fence"],
+      "paths": [
+        { "layer": "backend", "file": "src/parse.js", "lines": "84-113", "note": "parseDoc / parseDocLoose 入口" },
+        { "layer": "backend", "file": "src/parse.js", "lines": "140-170", "note": "frontmatter 键值解析与白名单" },
+        { "layer": "backend", "file": "src/parse.js", "lines": "171-241", "note": "按 ## 切分面板与块" },
+        { "layer": "backend", "file": "src/parse.js", "lines": "274-302", "note": "表格列数校验" },
+        { "layer": "backend", "file": "src/parse.js", "lines": "356-369", "note": "标题与 {span/meta} 属性解析" },
+        { "layer": "backend", "file": "src/parse.js", "lines": "413-444", "note": "自动面板 ID 分配" }
+      ]
+    },
+    {
+      "name": "Markdown 渲染与表格/状态增强",
+      "domain": "内容渲染",
+      "desc": "md/mdInline 把 Markdown 转成 HTML；表格支持 {table sort filter} 选项；单元格 ok/no/warn 渲染为状态徽章；代码行内 span 保留行内代码语义。",
+      "tags": ["markdown", "table", "badge", "render"],
+      "paths": [
+        { "layer": "backend", "file": "src/markdown.js", "lines": "105-117", "note": "statusHtml 状态徽章" },
+        { "layer": "backend", "file": "src/markdown.js", "lines": "140-160", "note": "md 主入口" },
+        { "layer": "backend", "file": "src/markdown.js", "lines": "161-202", "note": "codeSpans 行内代码处理" },
+        { "layer": "backend", "file": "src/raw-html.js", "lines": "177-235", "note": "html/svg 围栏过滤与告警" }
+      ]
+    },
+    {
+      "name": "页面渲染管线与单文件外壳",
+      "domain": "渲染管线",
+      "desc": "renderDoc 串起解析→主题选择→STE 检查→块渲染→模板→shell；shell 把 CSS、运行时 JS、主题、草稿源与 CSP 元信息内联成单个 HTML。",
+      "tags": ["render", "shell", "csp", "single-file"],
+      "paths": [
+        { "layer": "backend", "file": "src/render.js", "lines": "53-97", "note": "renderDoc 主流程" },
+        { "layer": "backend", "file": "src/render.js", "lines": "105-126", "note": "renderBlocks / renderBlock" },
+        { "layer": "backend", "file": "src/render.js", "lines": "185-235", "note": "围栏组件与代码块渲染" },
+        { "layer": "backend", "file": "src/render.js", "lines": "365-416", "note": "shell 单文件组装" },
+        { "layer": "backend", "file": "src/page.js", "lines": "14-38", "note": "根标签/音频/草稿源标签" },
+        { "layer": "backend", "file": "src/csp.js", "lines": "22-36", "note": "脚本哈希 CSP meta" }
+      ]
+    },
+    {
+      "name": "模板系统（sheet / doc / explorer）",
+      "domain": "页面模板",
+      "desc": "sheet 用 fillRows 把面板排成多列蓝图板；doc 输出单栏文档 + 目录；explorer 把每个 ## 面板当作一关，复用 doc 壳并挂载关卡数据属性。",
+      "tags": ["template", "sheet", "doc", "explorer"],
+      "paths": [
+        { "layer": "frontend", "file": "src/templates/index.js", "lines": "1-5", "note": "TEMPLATES 注册表" },
+        { "layer": "frontend", "file": "src/templates/sheet.js", "lines": "9-66", "note": "行填充与 sheet 布局" },
+        { "layer": "frontend", "file": "src/templates/doc.js", "lines": "16-28", "note": "doc 单栏布局" },
+        { "layer": "frontend", "file": "src/templates/panel.js", "lines": "7-44", "note": "面板与页头 HTML" },
+        { "layer": "frontend", "file": "src/templates/explorer.js", "lines": "1-15", "note": "explorer 外壳" }
+      ]
+    },
+    {
+      "name": "图表与组件库",
+      "domain": "可视化组件",
+      "desc": "围栏语言名映射到 15 个组件：flow/sequence/state/er/class/api/chart/callout/kv/timeline/annot/tree/limits/ask/steps；flow 用 dagre 计算节点坐标与边路由。",
+      "tags": ["components", "flow", "chart", "sequence", "diagram"],
+      "paths": [
+        { "layer": "frontend", "file": "src/components/index.js", "lines": "1-23", "note": "组件注册表与 RAW_LANGS" },
+        { "layer": "backend", "file": "src/components/flow.js", "lines": "97-198", "note": "parseFlow 关系解析" },
+        { "layer": "backend", "file": "src/components/flow.js", "lines": "322-400", "note": "runLayout 布局与连线" },
+        { "layer": "backend", "file": "src/components/chart.js", "lines": "51-133", "note": "chart 参数解析与绘制入口" },
+        { "layer": "backend", "file": "src/components/sequence.js", "lines": "23-90", "note": "sequence 时序图解析" },
+        { "layer": "backend", "file": "src/components/state.js", "lines": "57-120", "note": "state 状态机解析" },
+        { "layer": "backend", "file": "src/components/er.js", "lines": "82-140", "note": "er 实体关系解析" },
+        { "layer": "backend", "file": "src/components/class.js", "lines": "18-70", "note": "class 类图解析" },
+        { "layer": "backend", "file": "src/components/api.js", "lines": "22-70", "note": "api 接口卡解析" },
+        { "layer": "backend", "file": "src/steps.js", "lines": "51-143", "note": "steps 步骤列表与编号徽章" }
+      ]
+    },
+    {
+      "name": "SVG 几何与布局工具",
+      "domain": "绘图基础",
+      "desc": "svg/text、shapes、geometry、loop 提供文本测量换行、路径/箭头、重叠与线段相交检测、回环路由；flow-check 用交叉检测给出布局告警。",
+      "tags": ["svg", "geometry", "layout", "text"],
+      "paths": [
+        { "layer": "backend", "file": "src/svg/text.js", "lines": "1-159", "note": "文本测量、换行与转义" },
+        { "layer": "backend", "file": "src/svg/shapes.js", "lines": "1-161", "note": "路径、箭头与图形" },
+        { "layer": "backend", "file": "src/svg/geometry.js", "lines": "1-46", "note": "重叠与线段相交" },
+        { "layer": "backend", "file": "src/svg/loop.js", "lines": "1-69", "note": "回环边路由" },
+        { "layer": "backend", "file": "src/components/flow-check.js", "lines": "19-53", "note": "交叉与拥挤告警" }
+      ]
+    },
+    {
+      "name": "主题系统与主题市场",
+      "domain": "主题与样式",
+      "desc": "内置 blueprint/shaden/paper/3b1b 四套主题，auto 按模板与是否有视觉块选择；用户主题从 AM_HOME/themes 加载并做对比度/外链校验；theme add/list/update 从官网市场拉取。",
+      "tags": ["theme", "catalog", "contrast", "css"],
+      "paths": [
+        { "layer": "backend", "file": "src/themes/registry.js", "lines": "15-74", "note": "主题注册、auto 选择与 loadThemes" },
+        { "layer": "backend", "file": "src/themes/user.js", "lines": "11-42", "note": "用户主题文件读取" },
+        { "layer": "backend", "file": "src/themes/check.js", "lines": "68-120", "note": "主题归一化校验" },
+        { "layer": "backend", "file": "src/themes/check.js", "lines": "184-270", "note": "外链检测与颜色对比度" },
+        { "layer": "backend", "file": "src/themes/catalog.js", "lines": "125-257", "note": "市场索引/下载/安装/卸载" },
+        { "layer": "backend", "file": "src/theme-market.js", "lines": "17-120", "note": "am theme 子命令编排" },
+        { "layer": "cli", "file": "src/cli.js", "lines": "1218-1261", "note": "cmdTheme 分发" }
+      ]
+    },
+    {
+      "name": "STE 受控写作检查",
+      "domain": "内容质量",
+      "desc": "lintDoc 按语言规则族检查句长、段落长度、禁用词、被动语态与中文套话；style=strict 时有告警即抛 LintError 拒绝出页，80 仅提示。",
+      "tags": ["lint", "ste", "writing", "quality"],
+      "paths": [
+        { "layer": "backend", "file": "src/lint/ste.js", "lines": "24-70", "note": "分句、句长与 lintDoc 入口" },
+        { "layer": "backend", "file": "src/lint/ste.js", "lines": "61-170", "note": "规则遍历与告警格式" },
+        { "layer": "backend", "file": "src/render.js", "lines": "63-72", "note": "renderDoc 中执行检查与严格拦截" },
+        { "layer": "backend", "file": "src/video/render.js", "lines": "28-40", "note": "视频旁白同样执行 STE 检查" }
+      ]
+    },
+    {
+      "name": "图片/代码/数学公式内联",
+      "domain": "资源内联",
+      "desc": "图片按路径读取并 base64 内联（有大小限制与远程告警）；代码块可从本地文件读入并做密钥路径拒绝；数学公式在需要时才加载 Temml 渲染为 MathML。",
+      "tags": ["images", "code", "math", "inline"],
+      "paths": [
+        { "layer": "backend", "file": "src/images.js", "lines": "112-131", "note": "inlineImages / remoteImages" },
+        { "layer": "backend", "file": "src/code.js", "lines": "64-120", "note": "代码块参数解析与本地路径/敏感路径校验" },
+        { "layer": "backend", "file": "src/code.js", "lines": "131-180", "note": "readEmbeddedCode / renderCode" },
+        { "layer": "backend", "file": "src/math.js", "lines": "17-65", "note": "Temml 装载与数学区剥离" },
+        { "layer": "backend", "file": "src/math.js", "lines": "140-175", "note": "mathExtension 与告警" },
+        { "layer": "backend", "file": "src/math-load.js", "lines": "1-26", "note": "按草稿是否含数学按需加载" }
+      ]
+    },
+    {
+      "name": "浏览器运行时交互",
+      "domain": "页面运行时",
+      "desc": "内联到页面的运行时负责主题/模式切换、字号与阅读宽度、表格排序筛选、图片灯箱、评论回复、步骤联动、导出菜单与关闭提示。",
+      "tags": ["runtime", "toolbar", "table", "reply", "lightbox"],
+      "paths": [
+        { "layer": "frontend", "file": "src/runtime/page.js", "lines": "1-406", "note": "工具栏、主题/模式/字号与根属性" },
+        { "layer": "frontend", "file": "src/runtime/table.js", "lines": "1-85", "note": "表格排序与过滤" },
+        { "layer": "frontend", "file": "src/runtime/reply.js", "lines": "1-271", "note": "评论与回复视图" },
+        { "layer": "frontend", "file": "src/runtime/image-lightbox.js", "lines": "1-76", "note": "图片灯箱" },
+        { "layer": "frontend", "file": "src/runtime/live.js", "lines": "1-93", "note": "本地服务实时刷新" },
+        { "layer": "frontend", "file": "src/runtime/close-after-reply.js", "lines": "1-44", "note": "回复后关闭提示" }
+      ]
+    },
+    {
+      "name": "Explorer 关卡式交互视图",
+      "domain": "交互模板",
+      "desc": "explorer 模板把每个 ## 面板解析为一关：含 flow、steps 与 ### 详情；页面可切换文档视图与画布+侧栏视图，支持下钻与层级定位。",
+      "tags": ["explorer", "levels", "canvas", "sidebar"],
+      "paths": [
+        { "layer": "backend", "file": "src/explorer.js", "lines": "63-180", "note": "parseExplorer 关卡解析与告警" },
+        { "layer": "backend", "file": "src/explorer.js", "lines": "173-258", "note": "renderLevel 文档视图输出" },
+        { "layer": "frontend", "file": "src/runtime/explorer-view.js", "lines": "1-461", "note": "画布与侧栏视图" },
+        { "layer": "frontend", "file": "src/runtime/layout-dom.js", "lines": "1-274", "note": "DOM 布局测量" },
+        { "layer": "frontend", "file": "src/runtime/layout-plan.js", "lines": "1-185", "note": "布局计划计算" }
+      ]
+    },
+    {
+      "name": "视频讲解（am video）",
+      "domain": "视频生成",
+      "desc": "视频草稿解析为场景与旁白节拍；按语言选 TTS 提供者合成配音、混合音轨并生成时间线；播放器页可逐帧渲染，并用系统 Chrome 导出 MP4/WebM。",
+      "tags": ["video", "tts", "timeline", "webm", "mp4"],
+      "paths": [
+        { "layer": "backend", "file": "src/video/render.js", "lines": "20-93", "note": "renderVideo 主流程" },
+        { "layer": "backend", "file": "src/video/script.js", "lines": "14-109", "note": "视频草稿解析与时间线构建" },
+        { "layer": "backend", "file": "src/video/tts.js", "lines": "37-120", "note": "TTS 提供者选择" },
+        { "layer": "backend", "file": "src/video/tts.js", "lines": "589-700", "note": "批量合成与音轨混合" },
+        { "layer": "backend", "file": "src/video/export.js", "lines": "41-125", "note": "exportMp4 / exportWebm" },
+        { "layer": "frontend", "file": "src/runtime/video.js", "lines": "1-512", "note": "播放器与逐帧渲染" }
+      ]
+    },
+    {
+      "name": "PDF / PNG 导出（am export）",
+      "domain": "导出",
+      "desc": "启动系统 Chrome 无头实例，通过 CDP 以 1200px 视口打印 A4 PDF，或按块边界切成 2x PNG 切片；打印/截图前隐藏工具栏等交互控件。",
+      "tags": ["export", "pdf", "png", "chrome", "cdp"],
+      "paths": [
+        { "layer": "backend", "file": "src/export.js", "lines": "12-80", "note": "切片点计算与 exportPage 主流程" },
+        { "layer": "backend", "file": "src/export.js", "lines": "166-270", "note": "PNG 切片写出与旧切片清理" },
+        { "layer": "backend", "file": "src/chrome.js", "lines": "32-160", "note": "Chrome 定位、启动与 CDP 连接" },
+        { "layer": "cli", "file": "src/cli.js", "lines": "654-693", "note": "cmdExport 命令入口" }
+      ]
+    },
+    {
+      "name": "本地服务与能力链接（am serve）",
+      "domain": "本地服务",
+      "desc": "am serve 在 127.0.0.1 提供页面/视频访问；每页链接携带 HMAC token，重启换 secret 即吊销旧链接；支持 LAN/Tailscale/公网前缀、SSE 实时刷新与回复状态保存。",
+      "tags": ["serve", "hmac", "sse", "live"],
+      "paths": [
+        { "layer": "backend", "file": "src/serve.js", "lines": "23-38", "note": "端口/前缀常量" },
+        { "layer": "backend", "file": "src/serve.js", "lines": "193-220", "note": "pageToken 与链接校验" },
+        { "layer": "backend", "file": "src/serve.js", "lines": "426-460", "note": "withLiveReload 注入" },
+        { "layer": "backend", "file": "src/serve.js", "lines": "680-713", "note": "runServe 启动与监听" },
+        { "layer": "cli", "file": "src/cli.js", "lines": "1076-1090", "note": "cmdServe 入口" }
+      ]
+    },
+    {
+      "name": "配置、清理与更新检查",
+      "domain": "运行维护",
+      "desc": "AM_HOME（默认 ~/.answer-me-with-html）管理 pages/drafts/videos/themes 与 config/state；am config 读写配置，am clean 清理旧页面与缓存，更新检查在后台轻量执行。",
+      "tags": ["config", "home", "clean", "update"],
+      "paths": [
+        { "layer": "config", "file": "src/config.js", "lines": "38-144", "note": "amHome / readConfig / setConfig / resetConfig" },
+        { "layer": "config", "file": "src/home.js", "lines": "6-40", "note": "默认数据目录与安全检查" },
+        { "layer": "backend", "file": "src/housekeeping.js", "lines": "61-135", "note": "用量统计与清理策略" },
+        { "layer": "backend", "file": "src/update.js", "lines": "8-132", "note": "更新提示与后台检查" },
+        { "layer": "backend", "file": "src/state.js", "lines": "1-27", "note": "state.json 读写" },
+        { "layer": "cli", "file": "src/cli.js", "lines": "1043-1066", "note": "cmdClean 入口" },
+        { "layer": "cli", "file": "src/cli.js", "lines": "1153-1194", "note": "cmdConfig 入口" }
+      ]
+    },
+    {
+      "name": "补丁式局部改写（am patch）",
+      "domain": "页面编辑",
+      "desc": "am patch 读取已渲染页面内嵌的 #am-source 草稿，按面板名定位替换该 ## 面板内容后原位重写 HTML，保留其它面板与主题。",
+      "tags": ["patch", "panel", "replace"],
+      "paths": [
+        { "layer": "backend", "file": "src/patch.js", "lines": "14-62", "note": "面板查询归一化、定位与替换" },
+        { "layer": "cli", "file": "src/cli.js", "lines": "567-653", "note": "cmdPatch 命令流程" },
+        { "layer": "backend", "file": "src/page.js", "lines": "39-75", "note": "readPage 读回内嵌源与属性" }
+      ]
+    },
+    {
+      "name": "Skill 打包与分发",
+      "domain": "分发",
+      "desc": "esbuild 把 bin/am.js 与 src 依赖打包成 skills/answer-me-with-html/scripts/am.mjs，并把 Temml/静态资源字符串化内联，安装后仅需 Node 即可运行。",
+      "tags": ["bundle", "skill", "esbuild", "release"],
+      "paths": [
+        { "layer": "config", "file": "skills/answer-me-with-html/SKILL.md", "lines": "1-227", "note": "Skill 触发说明与草稿写作规范" },
+        { "layer": "backend", "file": "scripts/build.mjs", "lines": "1-37", "note": "esbuild 单文件打包入口" },
+        { "layer": "backend", "file": "scripts/inline-assets.mjs", "lines": "1-50", "note": "静态资源内联插件" },
+        { "layer": "config", "file": "package.json", "lines": "1-40", "note": "bin/依赖/版本元信息" }
+      ]
+    }
+  ]
+}

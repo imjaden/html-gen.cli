@@ -1,0 +1,36 @@
+{
+  "repo": "/Users/jadenli/CodeSpace/git-cloner/QingYunA-answer-me-with-html",
+  "title": "answer-me-with-html",
+  "subtitle": "把复杂问题渲染为单文件交互式 HTML 讲解页的 Agent Skill 与 CLI",
+  "out": "function-map.html",
+  "analysis": "analysis.json",
+  "features": "features.json",
+  "meta": "meta.json",
+  "modules": [
+    { "id": "root", "path": "(root)", "kind": "manifest" },
+    { "id": "bin", "path": "bin", "kind": "cli" },
+    { "id": "src", "path": "src", "kind": "core" },
+    { "id": "skills", "path": "skills", "kind": "skill" },
+    { "id": "scripts", "path": "scripts", "kind": "build" },
+    { "id": "marketplace", "path": "marketplace", "kind": "catalog" },
+    { "id": "site", "path": "site", "kind": "site" },
+    { "id": "docs", "path": "docs", "kind": "docs" },
+    { "id": "examples", "path": "examples", "kind": "example" },
+    { "id": "test", "path": "test", "kind": "test" },
+    { "id": "bench", "path": "bench", "kind": "bench" },
+    { "id": "changelog", "path": "changelog", "kind": "changelog" },
+    { "id": ".github", "path": ".github", "kind": "ci" }
+  ],
+  "edges": [
+    ["root", "bin"],
+    ["bin", "src"],
+    ["scripts", "src"],
+    ["scripts", "skills"],
+    ["skills", "src"],
+    ["site", "src"],
+    ["marketplace", "src"],
+    ["test", "src"],
+    ["bench", "src"],
+    ["examples", "src"]
+  ]
+}

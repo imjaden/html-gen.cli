@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "969bff2a-718b-471e-8ceb-2b0f1e7ee239",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/Users/jadenli/CodeSpace/html-gen.cli/competitive/reports/answer-me-with-html/topology.json",
+  "output": "/Users/jadenli/CodeSpace/html-gen.cli/competitive/reports/answer-me-with-html/topology.html",
+  "specification": {
+    "sha256": "1e27d84330c3919342046741c5788a0bb9ba8b7e7ce711c41e3b8bad710a1b32",
+    "bytes": 14597
+  },
+  "artifact": {
+    "sha256": "148c80d77bc450156b8e5a8cbd1f3e9385c331e4e77510eb7b8200ed7191566b",
+    "bytes": 1266720
+  }
+}

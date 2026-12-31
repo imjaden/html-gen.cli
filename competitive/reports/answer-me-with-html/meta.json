@@ -1,0 +1,56 @@
+{
+  "modules": {
+    "root": {
+      "purpose": "仓库根级清单与发布元信息：package.json（am / answer-me-with-html 两个 bin）、README 多语言、构建与测试脚本。",
+      "keyAreas": ["package.json — bin 映射与依赖", "README.md / README.zh-CN.md — 产品定位", "scripts/build.mjs — 单文件打包入口"]
+    },
+    "bin": {
+      "purpose": "CLI 进程入口，只负责调用 src/cli.js 的 main 并把退出码/内部错误写回终端。",
+      "keyAreas": ["am.js — main(process.argv) 入口"]
+    },
+    "src": {
+      "purpose": "核心实现：草稿解析、Markdown 渲染、组件与 SVG、主题、STE 检查、运行时、视频、导出、本地服务与配置。",
+      "keyAreas": ["cli.js — 命令路由与落盘", "parse.js / render.js / markdown.js — 草稿到页面", "components/ + svg/ — 图表组件与布局", "themes/ — 主题与主题市场", "lint/ste.js — STE 受控写作检查", "video/ + export.js + chrome.js — 导出链路", "serve.js — 本地能力链接服务", "runtime/ — 浏览器端交互脚本"]
+    },
+    "skills": {
+      "purpose": "随仓库分发的 Agent Skill：SKILL.md 提示词、参考文档与打包后的单文件 CLI（scripts/am.mjs）。",
+      "keyAreas": ["answer-me-with-html/SKILL.md — 触发与草稿规范", "answer-me-with-html/scripts/am.mjs — 打包 CLI"]
+    },
+    "scripts": {
+      "purpose": "构建与发布脚本：把 src 打包成 skill 内单文件 am.mjs、生成快照/冒烟安装与发布产物。",
+      "keyAreas": ["build.mjs — esbuild 打包 + 资源内联", "inline-assets.mjs — 静态资源字符串化", "release.mjs / smoke-install.mjs — 发布与冒烟"]
+    },
+    "marketplace": {
+      "purpose": "主题市场目录数据（themes）与目录构建脚本，供 am theme list/add 远端读取。",
+      "keyAreas": ["themes/ — 主题条目", "build.mjs / catalog.mjs — 目录生成"]
+    },
+    "site": {
+      "purpose": "官网与 playground 前端源码：演示、主题展示与文档站点，由独立构建脚本输出静态页。",
+      "keyAreas": ["src/main.js — 站点入口", "src/playground.js — 在线草稿体验"]
+    },
+    "docs": {
+      "purpose": "项目文档与参考说明（含 logo 等站点资产）。",
+      "keyAreas": ["reference.md — CLI 与草稿语法参考"]
+    },
+    "examples": {
+      "purpose": "示例草稿与示例页面，用于演示组件、主题与导出形态。",
+      "keyAreas": ["示例草稿与截图"]
+    },
+    "test": {
+      "purpose": "Node 内置测试套件：覆盖解析、渲染、组件、主题、视频、导出、服务与浏览器行为。",
+      "keyAreas": ["node --test test/*.test.js"]
+    },
+    "bench": {
+      "purpose": "性能基准与草稿样本，用于测量渲染/体积等指标。",
+      "keyAreas": ["bench/README.md — 基准说明"]
+    },
+    "changelog": {
+      "purpose": "按版本记录发布说明（0.4.x–0.6.x）。",
+      "keyAreas": ["changelog/0.6.6.md — 当前版本说明"]
+    },
+    ".github": {
+      "purpose": "CI 工作流与仓库协作模板。",
+      "keyAreas": [".github/workflows — 测试与发布流水线"]
+    }
+  }
+}

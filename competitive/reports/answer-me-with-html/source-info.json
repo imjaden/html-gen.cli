@@ -1,0 +1,37 @@
+{
+  "slug": "answer-me-with-html",
+  "label": "answer-me-with-html",
+  "github": "https://github.com/QingYunA/answer-me-with-html",
+  "local_path": "/Users/jadenli/CodeSpace/git-cloner/QingYunA-answer-me-with-html",
+  "clone_time": "2026-12-25T15:19:44.679696",
+  "branch": "git-cloner",
+  "commit": "0cb929d89232ab64a70c96620410f026a43b087a",
+  "revision": "0cb929d89232ab64a70c96620410f026a43b087a",
+  "stats": {
+    "files": 443,
+    "language": "",
+    "stars": 0,
+    "forks": 0,
+    "watchers": 0,
+    "open_issues": 0,
+    "description": "",
+    "license": "",
+    "last_commit": ""
+  },
+  "tags": [
+    "html"
+  ],
+  "linked": {
+    "articles": [
+      {
+        "url": "https://mp.weixin.qq.com/s/OuQtDsl4vDZ5h2-kduG60w",
+        "title": "",
+        "platform": "微信公众号",
+        "linked_at": "2026-12-28T21:45:13.023625",
+        "source": "manual"
+      }
+    ]
+  },
+  "generated_at": "2026-12-31 16:36:10",
+  "generator": "scripts/repo-map.py"
+}

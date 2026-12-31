@@ -1,0 +1,426 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "answer-me-with-html 项目拓扑：从 Markdown 草稿到单文件 HTML 讲解页",
+    "subtitle": "Agent 写草稿，am CLI 负责解析、组件布局、主题与导出",
+    "locale": "zh-CN",
+    "output": "topology.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/QingYunA/answer-me-with-html",
+      "provider": "github",
+      "revision": "0cb929d89232ab64a70c96620410f026a43b087a"
+    }
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    {
+      "id": "agent",
+      "type": "external",
+      "label": "用户 / AI Agent",
+      "sublabel": "写 Markdown 草稿并调用 am",
+      "icon": "ai",
+      "sources": [
+        { "path": "skills/answer-me-with-html/SKILL.md", "line": 1, "end_line": 24, "label": "Skill 触发与写作约定" }
+      ]
+    },
+    {
+      "id": "cli",
+      "type": "backend",
+      "label": "am CLI 路由",
+      "sublabel": "render / patch / video / export / serve",
+      "icon": "terminal",
+      "sources": [
+        { "path": "bin/am.js", "line": 1, "end_line": 13, "label": "进程入口" },
+        { "path": "src/cli.js", "line": 234, "end_line": 303, "label": "main 参数解析与命令分发" },
+        { "path": "src/cli.js", "line": 352, "end_line": 393, "label": "cmdRender 渲染命令" }
+      ]
+    },
+    {
+      "id": "parser",
+      "type": "backend",
+      "label": "草稿解析器",
+      "sublabel": "frontmatter + ## 面板 + 围栏块",
+      "icon": "doc",
+      "sources": [
+        { "path": "src/parse.js", "line": 84, "end_line": 113, "label": "parseDoc 入口" },
+        { "path": "src/parse.js", "line": 140, "end_line": 170, "label": "frontmatter 解析" },
+        { "path": "src/parse.js", "line": 171, "end_line": 241, "label": "按 ## 切分面板与块" }
+      ]
+    },
+    {
+      "id": "renderer",
+      "type": "backend",
+      "label": "渲染管线",
+      "sublabel": "块渲染 → 模板 → 单文件外壳",
+      "icon": "tool",
+      "sources": [
+        { "path": "src/render.js", "line": 53, "end_line": 97, "label": "renderDoc 主流程" },
+        { "path": "src/render.js", "line": 365, "end_line": 416, "label": "shell 单文件组装" },
+        { "path": "src/explorer.js", "line": 63, "end_line": 100, "label": "explorer 关卡解析" }
+      ]
+    },
+    {
+      "id": "components",
+      "type": "backend",
+      "label": "图表与组件库",
+      "sublabel": "flow / sequence / state / er / chart 等 15 类",
+      "icon": "chart",
+      "sources": [
+        { "path": "src/components/index.js", "line": 1, "end_line": 23, "label": "组件注册表" },
+        { "path": "src/components/flow.js", "line": 97, "end_line": 130, "label": "flow 关系解析" },
+        { "path": "src/components/chart.js", "line": 51, "end_line": 90, "label": "chart 参数解析" }
+      ]
+    },
+    {
+      "id": "themes",
+      "type": "backend",
+      "label": "主题与市场",
+      "sublabel": "内置 4 主题 + 用户主题 + 市场",
+      "icon": "star",
+      "sources": [
+        { "path": "src/themes/registry.js", "line": 15, "end_line": 70, "label": "主题注册与 auto 选择" },
+        { "path": "src/themes/catalog.js", "line": 125, "end_line": 160, "label": "主题市场索引拉取" },
+        { "path": "src/theme-market.js", "line": 17, "end_line": 60, "label": "am theme 子命令编排" }
+      ]
+    },
+    {
+      "id": "lint",
+      "type": "backend",
+      "label": "STE 写作检查",
+      "sublabel": "句长 / 段落 / 禁用词 / 套话",
+      "icon": "filter",
+      "sources": [
+        { "path": "src/lint/ste.js", "line": 24, "end_line": 70, "label": "分句、句长与 lintDoc" },
+        { "path": "src/lint/ste.js", "line": 61, "end_line": 110, "label": "规则遍历" }
+      ]
+    },
+    {
+      "id": "media",
+      "type": "backend",
+      "label": "资源内联",
+      "sublabel": "图片 / 代码 / 数学公式",
+      "icon": "bucket",
+      "sources": [
+        { "path": "src/images.js", "line": 112, "end_line": 131, "label": "图片 base64 内联" },
+        { "path": "src/code.js", "line": 141, "end_line": 180, "label": "代码块读取与渲染" },
+        { "path": "src/math.js", "line": 143, "end_line": 175, "label": "数学扩展与 MathML" }
+      ]
+    },
+    {
+      "id": "runtime",
+      "type": "frontend",
+      "label": "浏览器运行时",
+      "sublabel": "主题 / 字号 / 表格 / 评论 / 刷新",
+      "icon": "webhook",
+      "sources": [
+        { "path": "src/runtime/page.js", "line": 1, "end_line": 30, "label": "工具栏与根属性同步" },
+        { "path": "src/runtime/table.js", "line": 1, "end_line": 30, "label": "表格排序过滤" },
+        { "path": "src/runtime/live.js", "line": 1, "end_line": 30, "label": "本地服务实时刷新" }
+      ]
+    },
+    {
+      "id": "video",
+      "type": "backend",
+      "label": "视频讲解",
+      "sublabel": "脚本 → TTS → 时间线 / MP4 / WebM",
+      "icon": "clock",
+      "sources": [
+        { "path": "src/video/render.js", "line": 20, "end_line": 50, "label": "renderVideo 主流程" },
+        { "path": "src/video/script.js", "line": 14, "end_line": 45, "label": "视频草稿解析" },
+        { "path": "src/video/tts.js", "line": 589, "end_line": 620, "label": "批量配音合成" }
+      ]
+    },
+    {
+      "id": "export",
+      "type": "backend",
+      "label": "PDF / PNG 导出",
+      "sublabel": "CDP 驱动系统 Chrome",
+      "icon": "download",
+      "sources": [
+        { "path": "src/export.js", "line": 60, "end_line": 90, "label": "exportPage 主流程" },
+        { "path": "src/export.js", "line": 166, "end_line": 190, "label": "PNG 切片写出" },
+        { "path": "src/chrome.js", "line": 38, "end_line": 70, "label": "Chrome 定位与启动" }
+      ]
+    },
+    {
+      "id": "serve",
+      "type": "backend",
+      "label": "本地服务",
+      "sublabel": "能力链接 + SSE 刷新 + 回复保存",
+      "icon": "server",
+      "sources": [
+        { "path": "src/serve.js", "line": 23, "end_line": 38, "label": "端口与前缀常量" },
+        { "path": "src/serve.js", "line": 193, "end_line": 220, "label": "pageToken 能力链接" },
+        { "path": "src/serve.js", "line": 680, "end_line": 713, "label": "runServe 启动" }
+      ]
+    },
+    {
+      "id": "chrome",
+      "type": "external",
+      "label": "系统 Chrome",
+      "sublabel": "打印 / 截图 / 视频帧",
+      "icon": "globe",
+      "sources": [
+        { "path": "src/chrome.js", "line": 32, "end_line": 46, "label": "Chrome 可执行文件定位" },
+        { "path": "src/chrome.js", "line": 47, "end_line": 80, "label": "无头实例启动" }
+      ]
+    },
+    {
+      "id": "output",
+      "type": "database",
+      "label": "单文件 HTML 页面",
+      "sublabel": "内联 CSS/JS + CSP + 草稿源",
+      "icon": "doc",
+      "sources": [
+        { "path": "src/render.js", "line": 365, "end_line": 416, "label": "shell 输出单文件" },
+        { "path": "src/page.js", "line": 14, "end_line": 38, "label": "根标签与草稿源标签" },
+        { "path": "src/csp.js", "line": 22, "end_line": 36, "label": "CSP 脚本哈希" }
+      ]
+    },
+    {
+      "id": "home",
+      "type": "database",
+      "label": "AM_HOME 数据目录",
+      "sublabel": "pages / drafts / themes / state",
+      "icon": "bucket",
+      "sources": [
+        { "path": "src/config.js", "line": 38, "end_line": 52, "label": "amHome 与 pagesDir" },
+        { "path": "src/home.js", "line": 6, "end_line": 20, "label": "默认目录与创建" },
+        { "path": "src/housekeeping.js", "line": 77, "end_line": 100, "label": "旧页面清理" }
+      ]
+    },
+    {
+      "id": "distribution",
+      "type": "backend",
+      "label": "Skill 打包分发",
+      "sublabel": "am.mjs 单文件 bundle + 站点",
+      "icon": "upload",
+      "sources": [
+        { "path": "scripts/build.mjs", "line": 1, "end_line": 10, "label": "打包脚本说明" },
+        { "path": "scripts/build.mjs", "line": 24, "end_line": 37, "label": "esbuild 输出 am.mjs" },
+        { "path": "skills/answer-me-with-html/SKILL.md", "line": 1, "end_line": 24, "label": "随包分发的 Skill 说明" }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "agent-cli",
+      "from": "agent",
+      "to": "cli",
+      "label": "写草稿并调用 am",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "skills/answer-me-with-html/SKILL.md", "line": 24, "end_line": 40, "label": "模型只写草稿，CLI 负责布局" }
+      ]
+    },
+    {
+      "id": "cli-parser",
+      "from": "cli",
+      "to": "parser",
+      "label": "读取草稿",
+      "citations": [
+        { "path": "src/cli.js", "line": 352, "end_line": 365, "label": "cmdRender 读源" }
+      ]
+    },
+    {
+      "id": "parser-renderer",
+      "from": "parser",
+      "to": "renderer",
+      "label": "meta + panels + blocks",
+      "citations": [
+        { "path": "src/render.js", "line": 53, "end_line": 60, "label": "parseDocLoose 交给渲染" }
+      ]
+    },
+    {
+      "id": "renderer-components",
+      "from": "renderer",
+      "to": "components",
+      "label": "按围栏语言渲染组件",
+      "citations": [
+        { "path": "src/render.js", "line": 185, "end_line": 200, "label": "renderFence 调组件 render" }
+      ]
+    },
+    {
+      "id": "renderer-themes",
+      "from": "renderer",
+      "to": "themes",
+      "label": "选主题并内嵌主题集",
+      "citations": [
+        { "path": "src/render.js", "line": 88, "end_line": 96, "label": "shell 注入 embedFor 主题集" }
+      ]
+    },
+    {
+      "id": "renderer-lint",
+      "from": "renderer",
+      "to": "lint",
+      "label": "style 非 off 时检查",
+      "citations": [
+        { "path": "src/render.js", "line": 63, "end_line": 72, "label": "lintDoc 与 strict 拦截" }
+      ]
+    },
+    {
+      "id": "renderer-media",
+      "from": "renderer",
+      "to": "media",
+      "label": "内联图片 / 代码 / 数学",
+      "citations": [
+        { "path": "src/render.js", "line": 105, "end_line": 126, "label": "块渲染中的资源内联" }
+      ]
+    },
+    {
+      "id": "renderer-runtime",
+      "from": "renderer",
+      "to": "runtime",
+      "label": "注入运行时脚本",
+      "citations": [
+        { "path": "src/render.js", "line": 365, "end_line": 400, "label": "shell 内联运行时" }
+      ]
+    },
+    {
+      "id": "renderer-output",
+      "from": "renderer",
+      "to": "output",
+      "label": "生成单文件 HTML",
+      "variant": "emphasis",
+      "citations": [
+        { "path": "src/cli.js", "line": 862, "end_line": 893, "label": "writePage 落盘" }
+      ]
+    },
+    {
+      "id": "cli-video",
+      "from": "cli",
+      "to": "video",
+      "label": "am video",
+      "citations": [
+        { "path": "src/cli.js", "line": 694, "end_line": 720, "label": "cmdVideo 入口" }
+      ]
+    },
+    {
+      "id": "video-chrome",
+      "from": "video",
+      "to": "chrome",
+      "label": "导出 MP4 / WebM 帧",
+      "citations": [
+        { "path": "src/video/export.js", "line": 41, "end_line": 60, "label": "exportMp4 启动 Chrome" }
+      ]
+    },
+    {
+      "id": "cli-export",
+      "from": "cli",
+      "to": "export",
+      "label": "am export",
+      "citations": [
+        { "path": "src/cli.js", "line": 654, "end_line": 680, "label": "cmdExport 入口" }
+      ]
+    },
+    {
+      "id": "export-chrome",
+      "from": "export",
+      "to": "chrome",
+      "label": "打印 PDF / 截图 PNG",
+      "citations": [
+        { "path": "src/export.js", "line": 60, "end_line": 80, "label": "exportPage 调 openPage" }
+      ]
+    },
+    {
+      "id": "cli-serve",
+      "from": "cli",
+      "to": "serve",
+      "label": "am serve",
+      "citations": [
+        { "path": "src/cli.js", "line": 1076, "end_line": 1090, "label": "cmdServe 入口" }
+      ]
+    },
+    {
+      "id": "serve-home",
+      "from": "serve",
+      "to": "home",
+      "label": "读取 pages 并写 serve.json",
+      "citations": [
+        { "path": "src/serve.js", "line": 680, "end_line": 713, "label": "runServe 读写 home" }
+      ]
+    },
+    {
+      "id": "serve-output",
+      "from": "serve",
+      "to": "output",
+      "label": "经能力链接提供页面",
+      "citations": [
+        { "path": "src/serve.js", "line": 193, "end_line": 210, "label": "pageToken 与链接" }
+      ]
+    },
+    {
+      "id": "cli-home",
+      "from": "cli",
+      "to": "home",
+      "label": "页面 / 草稿 / 配置落盘",
+      "citations": [
+        { "path": "src/config.js", "line": 38, "end_line": 52, "label": "amHome / pagesDir" }
+      ]
+    },
+    {
+      "id": "cli-themes",
+      "from": "cli",
+      "to": "themes",
+      "label": "am theme add / list / update",
+      "citations": [
+        { "path": "src/cli.js", "line": 1218, "end_line": 1261, "label": "cmdTheme 分发" }
+      ]
+    },
+    {
+      "id": "themes-home",
+      "from": "themes",
+      "to": "home",
+      "label": "读写用户主题目录",
+      "citations": [
+        { "path": "src/themes/catalog.js", "line": 43, "end_line": 45, "label": "themesDir 位于 AM_HOME" }
+      ]
+    },
+    {
+      "id": "output-runtime",
+      "from": "output",
+      "to": "runtime",
+      "label": "内联 CSS/JS 运行",
+      "citations": [
+        { "path": "src/assets.js", "line": 1, "end_line": 10, "label": "静态资源集中注入" }
+      ]
+    },
+    {
+      "id": "distribution-cli",
+      "from": "distribution",
+      "to": "cli",
+      "label": "打包 am.mjs",
+      "citations": [
+        { "path": "scripts/build.mjs", "line": 24, "end_line": 37, "label": "esbuild 单文件 bundle" }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "单文件页面",
+      "items": [
+        "主题、组件 SVG、运行时 JS 与草稿源在渲染时全部内联，产物离线可开。",
+        "CSP 用脚本哈希约束内联脚本（src/csp.js）。"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "两道质量闸",
+      "items": [
+        "STE 写作检查在 style=strict 时有告警即拒绝出页。",
+        "围栏组件 / HTML / 数学告警默认只提示，不阻塞 style=80。"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "导出与服务",
+      "items": [
+        "am export / am video 依赖系统 Chrome（CDP），不引入额外 npm 依赖。",
+        "am serve 用每页 HMAC 能力链接，重启换 secret 即吊销旧链接。"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta name="generator" content="html-gen v3.25+tpl149e036c">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>graphify / archify 定位对比及同类项目图谱 v1.1</title>
+<link rel="icon" href="https://www.jaden.tech/static/img/favicon.png" type="image/png">
+<style>
+/* ═══════════════════════════════════════════
+   style-guide.css
+   Layer 1 — CSS 变量 + 基础组件
+   来源：favorite-manager/index.html 深色主题
+   版本：1.0(2026-07-01)
+   ═══════════════════════════════════════════ */
+
+:root {
+  --cobalt-50: #eef2ff;
+  --cobalt-100: #e0e7ff;
+  --cobalt-400: #818cf8;
+  --cobalt-500: #6366f1;
+  --cobalt-600: #4f46e5;
+  --cobalt-700: #4338ca;
+  --cobalt-800: #3730a3;
+  --cobalt-900: #312e81;
+  --cobalt-950: #1e1b4b;
+  --accent-400: #facc15;
+  --accent-500: #eab308;
+  --accent-600: #ca8a04;
+  --hl-bg: rgba(250, 204, 21, .18);
+  --hl-fg: #fde68a;
+  --surface-800: #1e1e2e;
+  --surface-850: #181825;
+  --surface-900: #11111b;
+  --surface-950: #0a0a14;
+  --text-primary: #f0f0f0;
+  --text-body: #e0e0e0;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+  --text-faint: #555555;
+  --border-strong: #2a2a3e;
+  --border-soft: #1a1a2e;
+  --code-bg: #0d0d1a;
+  --code-text: #b0b0c0;
+  --code-cmd: #e0e0e0;
+  --hero-title-from: #ffffff;
+  --gh-corner-fill: rgba(0,0,0,0.41);
+  --gh-octocat: var(--text-secondary);
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
+}
+
+/* ── Light Theme（浅色变量组；模板页另有局部覆盖，此处为基座） ── */
+:root.light {
+  --surface-950: #f5f5f5;
+  --surface-900: #ffffff;
+  --surface-850: #f0f0f0;
+  --surface-800: #e8e8e8;
+  --cobalt-950: #eef2ff;
+  --cobalt-600: #6366f1;
+  --cobalt-700: #4338ca;
+  --cobalt-400: #6366f1;
+  --cobalt-300: #818cf8;
+  --text-primary: #1f2328;
+  --text-body: #333333;
+  --text-secondary: #57606a;
+  --text-muted: #6e7681;
+  --text-faint: #8b949e;
+  --border-strong: #d0d7de;
+  --border-soft: #e5e7eb;
+  --code-bg: #f6f8fa;
+  --code-text: #57606a;
+  --code-cmd: #1f2328;
+  --hl-bg: rgba(250, 204, 21, .45);
+  --hl-fg: #5a4600;
+  --hero-title-from: #1f2328;
+  --gh-corner-fill: rgba(0,0,0,0.75);
+  --gh-octocat: #ffffff;
+}
+:root.light body { color: var(--text-body); background: var(--surface-950); }
+:root.light h1 { color: var(--text-primary); }
+:root.light h2 { color: var(--text-body); }
+:root.light h3 { color: #333333; }
+:root.light a { color: var(--cobalt-600); }
+:root.light a:hover { color: var(--cobalt-700); }
+:root.light code { background: rgba(0,0,0,0.06); color: #555555; }
+:root.light pre { background: #f0f0f0; border-color: #dddddd; color: #333333; }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans);
+  background: var(--surface-950);
+  color: var(--text-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1 { font-size: 1.4rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.75rem; }
+h2 { font-size: 1.15rem; font-weight: 600; color: var(--text-body); margin: 1.25rem 0 0.5rem; }
+h3 { font-size: 1rem; font-weight: 600; color: #d0d0d0; margin: 1rem 0 0.4rem; }
+p  { margin-bottom: 0.6rem; }
+a { color: var(--cobalt-400); text-decoration: none; }
+a:hover { color: var(--cobalt-500); text-decoration: underline; }
+code {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  background: rgba(255,255,255,0.06);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+}
+mark.hl {
+  background: var(--hl-bg);
+  color: var(--hl-fg);
+  padding: 0 2px;
+  border-radius: var(--radius-sm);
+}
+pre {
+  background: #0d0d1a;
+  border: 1px solid #2a2a3e;
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+pre code { background: none; padding: 0; }
+
+/* ── Data Table ── */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--surface-900);
+  border-bottom: 1px solid #2a2a3e;
+  padding: 8px 10px; text-align: left; font-size: 0.7rem; font-weight: 600;
+  color: #9ca3af; text-transform: uppercase; letter-spacing: 0.05em;
+  white-space: nowrap; user-select: none;
+}
+.data-table th.sortable { cursor: pointer; }
+.data-table th.sortable::after { content: ' \25bc'; font-size: 10px; color: #555; }
+.data-table th.sort-asc::after { content: ' \25b2'; color: var(--cobalt-400); }
+.data-table th.sort-desc::after { content: ' \25bc'; color: var(--cobalt-400); }
+.data-table td {
+  padding: 8px 10px; border-bottom: 1px solid #1a1a2e;
+  font-size: 0.8rem; vertical-align: middle;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.data-table tr { transition: background 0.15s; }
+.data-table tbody tr:hover { background: rgba(79,70,229,0.08); }
+.data-table tbody tr.selected { background: rgba(79,70,229,0.15); }
+
+/* ── Badges ── */
+.badge-red    { background: #3b1f1f; color: #f87171; }
+.badge-yellow { background: #3b351f; color: #fbbf24; }
+.badge-blue   { background: #1e3a5f; color: #60a5fa; }
+.badge-black  { background: #1a1a1a; color: #9ca3af; border: 1px solid #333; }
+.badge { display: inline-block; padding: 1px 8px; border-radius: var(--radius-full); font-size: 0.7rem; margin: 1px; }
+
+/* ── Tag Pill ── */
+.tag-pill {
+  display: inline-block; padding: 1px 8px;
+  border-radius: var(--radius-full);
+  font-size: 0.7rem; margin: 1px;
+  cursor: pointer; transition: opacity 0.15s;
+}
+.tag-pill:hover { opacity: 0.8; }
+
+/* ── Input ── */
+.input-dark {
+  background: #0f0f1a;
+  border: 1px solid #2a2a3e;
+  color: #e0e0e0;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  outline: none;
+  font-size: 0.85rem;
+  font-family: inherit;
+}
+.input-dark:focus { border-color: var(--cobalt-600); box-shadow: 0 0 0 2px rgba(79,70,229,0.2); }
+.input-dark::placeholder { color: #555; }
+
+/* ── Buttons ── */
+.btn {
+  padding: 6px 14px; border-radius: var(--radius-md);
+  border: none; cursor: pointer; font-size: 0.8rem;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.btn-primary { background: var(--cobalt-600); color: white; }
+.btn-primary:hover { background: var(--cobalt-700); }
+.btn-danger { background: #dc2626; color: white; }
+.btn-danger:hover { background: #b91c1c; }
+.btn-ghost {
+  background: transparent; color: #9ca3af;
+  border: 1px solid #2a2a3e;
+}
+.btn-ghost:hover { color: #e0e0e0; border-color: #555; }
+.btn-sm { padding: 3px 10px; font-size: 0.72rem; }
+
+/* ── Pager ── */
+.pager { display: flex; gap: 4px; justify-content: center; align-items: center; margin-top: 16px; }
+.pager button { min-width: 32px; }
+
+/* ── Batch Bar ── */
+.batch-bar {
+  display: none;
+  background: var(--cobalt-950);
+  border: 1px solid var(--cobalt-700);
+  border-radius: var(--radius-lg);
+  padding: 10px 16px; margin-bottom: 12px;
+  align-items: center; gap: 12px;
+}
+.batch-bar.active { display: flex; }
+
+/* ── Modal ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: none; align-items: center; justify-content: center;
+  z-index: 100;
+}
+.modal-overlay.active { display: flex; }
+.modal-box {
+  background: var(--surface-900);
+  border-radius: var(--radius-xl);
+  padding: 20px 24px;
+  width: 420px; max-width: 90vw;
+  border: 1px solid #2a2a3e;
+}
+.modal-box h3 { font-size: 0.9rem; font-weight: 700; color: #f0f0f0; margin-bottom: 12px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+/* ── Utility ── */
+.card { background: var(--surface-900); border: 1px solid #1a1a2e; border-radius: var(--radius-lg); overflow: hidden; }
+.wrapper { max-width: 1400px; margin: 0 auto; padding: 16px 20px; }
+.flex { display: flex; }
+.flex-1 { flex: 1; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.mb-3 { margin-bottom: 12px; }
+.text-xs { font-size: 0.75rem; }
+.text-gray { color: #9ca3af; }
+.w-full { width: 100%; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #2a2a3e; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #3a3a5e; }
+
+/* ── Skeleton / Loading（B4：首屏骨架 + 加载态，四模板共用） ──
+   .skel = 占位条（静态写在模板体里，JS 首帧用真实内容整体替换）
+   .is-loading = 容器仍在加载态（配 aria-busy="true" 使用）
+   粒度：.skel-w-25/40/60/80 控制相对宽度；.skel-stack 内相邻条自动留 6px 间距 */
+.skel {
+  display: block; height: 10px; border-radius: var(--radius-sm);
+  background-color: var(--border-strong);
+  background-image: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.07) 50%, transparent 100%);
+  background-size: 200% 100%; background-repeat: no-repeat;
+  animation: skel-shimmer 1.2s ease-in-out infinite;
+}
+@keyframes skel-shimmer { 0% { background-position: -100% 0; } 100% { background-position: 200% 0; } }
+.skel-w-25 { width: 25%; }
+.skel-w-40 { width: 40%; }
+.skel-w-60 { width: 60%; }
+.skel-w-80 { width: 80%; }
+.skel-stack > .skel + .skel { margin-top: 6px; }
+.skel-pill { display: inline-block; width: 72px; height: 18px; border-radius: var(--radius-full); margin-right: 8px; }
+.skel-text { display: block; margin-top: 8px; font-size: 0.75rem; color: var(--text-muted); }
+.is-loading { cursor: progress; }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+
+</style>
+<style>
+.doc-wrapper { display: flex; min-height: 100vh; }
+.doc-sidebar {
+  width: 260px; min-width: 260px;
+  background: var(--surface-900);
+  border-right: 1px solid #2a2a3e;
+  flex-direction: column;
+  position: sticky; top: 0; height: 100vh;
+  overflow-y: auto;
+  transition: width 0.25s, min-width 0.25s;
+}
+
+/* ── Bare mode: 默认隐藏侧边栏/工具栏，URL 入参驱动显示 ── */
+.doc-sidebar { display: none; }
+.top-toolbar { display: none; }
+body.show-sidebar .doc-sidebar { display: flex; }
+body.show-toolbar .top-toolbar { display: flex; }
+.doc-sidebar.collapsed { width: 48px; min-width: 48px; }
+.doc-sidebar-resize {
+  position: absolute; right: -4px; top: 0; bottom: 0; width: 8px;
+  cursor: col-resize; z-index: 20; transition: background 0.15s;
+}
+.doc-sidebar-resize:hover, .doc-sidebar-resize.active { background: var(--cobalt-600); opacity: 0.4; }
+.doc-sidebar.collapsed .doc-sidebar-header,
+.doc-sidebar.collapsed .doc-toc,
+.doc-sidebar.collapsed .doc-sidebar-footer { display: none; }
+.doc-sidebar-icon { display: none; font-size: 1.2rem; justify-content: center; align-items: center; padding: 14px 0 8px; cursor: pointer; user-select: none; }
+.doc-sidebar.collapsed .doc-sidebar-icon { display: flex; }
+.doc-sidebar-icon:hover { background: rgba(79,70,229,0.15); }
+.doc-sidebar-header {
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid #2a2a3e;
+  flex-shrink: 0;
+}
+.doc-sidebar-header .sidebar-title { font-size: 13px; font-weight: 700; color: var(--cobalt-400); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.doc-sidebar-header .sidebar-title:hover { color: var(--cobalt-300); }
+.doc-sidebar-header .sub { font-size: 11px; color: #6b7280; margin-top: 2px; }
+.doc-sidebar-header .sub-row { display: flex; align-items: center; justify-content: space-between; }
+.doc-h3-toggle { display: flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; font-size: 0.65rem; color: #6b7280; white-space: nowrap; }
+.doc-h3-toggle:hover { color: #9ca3af; }
+.doc-h3-toggle.on { color: var(--cobalt-400); }
+.doc-toc { flex: 1; overflow-y: auto; padding: 8px 0; }
+.doc-toc ul { list-style: none; padding: 0; margin: 0; }
+.doc-toc a {
+  display: block;
+  padding: 7px 18px 7px 0;
+  font-size: 0.8rem; color: #9ca3af;
+  text-decoration: none;
+  border-left: 3px solid transparent;
+  transition: all 0.15s;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.doc-toc a:hover { background: rgba(79,70,229,0.06); color: #e0e0e0; }
+.doc-toc a.active {
+  background: rgba(79,70,229,0.1);
+  color: var(--cobalt-400);
+  border-left-color: var(--cobalt-600);
+}
+.doc-toc .toc-h2 { padding-left: 16px; font-size: 0.75rem; }
+.doc-toc .toc-h3 { padding-left: 28px; font-size: 0.72rem; color: #6b7280; display: none; }
+.doc-toc .toc-h3.show { display: block; }
+
+.doc-main { flex: 1; min-width: 0; overflow-y: auto; }
+.doc-header {
+  padding: 0 80px;
+  margin-top: 30px;
+  position: sticky; top: 0; z-index: 10;
+  background: var(--surface-950);
+}
+/* CL059/A7: 锚点跳转补偿 —— sticky header 实测 58.5px（含 meta 行更高），不加补偿时 TOC 跳转后
+   目标标题被压在 header 下（实测 coveredPx 58.4）。两处都写：容器滚动走 scroll-padding，
+   window 滚动走 scroll-margin，避免依赖「谁在滚」。96px = header 高 + 一行 meta 余量。 */
+.doc-main { scroll-padding-top: 96px; }
+.doc-main h1, .doc-main h2, .doc-main h3, .doc-main h4, .doc-main h5, .doc-main h6 {
+  scroll-margin-top: 96px;
+}
+.doc-header h1 { font-size: 1.3rem; font-weight: 700; color: #f0f0f0; margin: 0; }
+.doc-header .meta { font-size: 0.75rem; color: #6b7280; line-height: 1.6; margin-top: 6px; }
+.doc-header .meta code { font-size: 0.72rem; background: rgba(255,255,255,0.04); padding: 1px 5px; }
+/* ── md 路径行: 默认隐藏, ?show-md=1 显示 (隐私) ── */
+.meta-path { display: none; }
+body.show-md .meta-path { display: inline; }
+.doc-body { padding: 0 80px; max-width: 960px; padding-bottom: 40px; font-size: 0.88rem; }
+/* ── Content width levels: ?width=narrow|medium|wide|xwide (default medium=960px) ── */
+body.width-narrow .doc-body { max-width: 720px; }
+body.width-wide .doc-body { max-width: 1280px; }
+/* xwide（CL048）: 跟随容器、上限 1600px —— 供嵌在宽容器（≈1340-1600）的知识站正文用，
+   避免 `wide` 1280 在 1600 视口留 ~60px、1920 留 ~250px 右侧空白（上游转交 20261128）。 */
+body.width-xwide .doc-body { max-width: min(100%, 1600px); }
+
+.doc-body h1 { font-size: 1.5rem; font-weight: 700; color: #f0f0f0; margin: 0.25rem 0 0.5rem; padding-bottom: 8px; border-bottom: 1px solid #2a2a3e; }
+.doc-body h1:first-child { margin-top: 0; }
+.doc-body h2 { font-size: 1.25rem; font-weight: 600; color: #e0e0e0; margin: 1rem 0 1rem 0; }
+.doc-body h3 { font-size: 1.05rem; font-weight: 600; color: #d0d0d0; margin: 0.5rem 0 0.3rem; }
+.doc-body h4 { font-size: 0.95rem; font-weight: 600; color: #c0c0c0; margin: 0.75rem 0 0.3rem; }
+.doc-body h5 { font-size: 0.88rem; font-weight: 600; color: #b0b0b0; margin: 0.6rem 0 0.25rem; }
+.doc-body h6 { font-size: 0.82rem; font-weight: 600; color: #a0a0a0; margin: 0.5rem 0 0.2rem; }
+.doc-body p { font-size: 0.88rem; line-height: 1.8; margin: 0.5rem 0; }
+.doc-body ul, .doc-body ol { margin: 0.6rem 0; padding-left: 1.5rem; }
+.doc-body li { line-height: 1.8; margin: 3px 0; }
+.doc-body table { border-collapse: collapse; margin: 0.75rem 0; width: 100%; font-size: 0.8rem; }
+.doc-body th, .doc-body td { border: 1px solid #2a2a3e; padding: 8px 12px; text-align: left; }
+.doc-body th { background: #0d0d1a; font-weight: 600; color: #9ca3af; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; }
+.doc-body tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+.doc-body tr:hover { background: rgba(79,70,229,0.06); }
+.doc-body code { font-family: var(--font-mono); font-size: 0.78rem; background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 3px; }
+.doc-body pre { position: relative; background: #0d0d1a; border: 1px solid #2a2a3e; border-radius: var(--radius-md); padding: 14px 16px; overflow-x: auto; margin: 0.75rem 0; }
+.doc-body pre code { background: none; padding: 0; font-size: 0.78rem; }
+.copy-btn { position: absolute; top: 6px; right: 6px; background: rgba(255,255,255,0.06); border: 1px solid #2a2a3e; color: #9ca3af; padding: 3px 8px; border-radius: var(--radius-sm); font-size: 0.65rem; cursor: pointer; font-family: inherit; transition: all 0.15s; opacity: 0; }
+pre:hover .copy-btn { opacity: 1; }
+.copy-btn:hover { background: rgba(79,70,229,0.2); color: var(--cobalt-400); border-color: var(--cobalt-600); }
+.doc-body blockquote { border-left: 3px solid var(--cobalt-600); margin: 0.1rem 0; padding: 2px 16px; background: rgba(79,70,229,0.06); color: #b0b0c0; }
+/* CL069: 引用块每行一个 .bq-line（一个 blockquote 容纳连续引用行） */
+.doc-body blockquote .bq-line + .bq-line { margin-top: 2px; }
+/* CL070: 顶部引用折叠 — >4 行折叠为前 3 行 + 「…点击查看完整引用」；单行溢出省略可点开 */
+.doc-body blockquote.doc-quote-collapsed .bq-line:nth-child(n+4) { display: none; }
+.doc-body blockquote .bq-more { display: none; cursor: pointer; color: var(--cobalt-400, #8b8bf0); font-size: 0.8rem; margin-top: 2px; }
+.doc-body blockquote.doc-quote-collapsed .bq-more { display: block; }
+.doc-body blockquote.doc-quote-one .bq-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-body blockquote.doc-quote-one.clampable .bq-line { cursor: pointer; }
+.doc-body blockquote.doc-quote-one.expanded .bq-line { white-space: normal; overflow: visible; }
+.doc-body hr { border: none; border-top: 1px solid #2a2a3e; margin: 0.5rem 0; }
+.doc-body img { max-width: 100%; border-radius: var(--radius-md); margin: 1rem 0; }
+.doc-footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #2a2a3e; font-size: 0.75rem; color: #6b7280; }
+
+.progress-bar { position: fixed; top: 0; left: 0; width: 0; height: 2px; background: var(--cobalt-600); z-index: 999; transition: width 0.1s linear; }
+
+.lightbox { display: none; position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.85); align-items: center; justify-content: center; cursor: zoom-out; }
+.lightbox.active { display: flex; }
+.lightbox img { max-width: 90vw; max-height: 90vh; border-radius: 8px; box-shadow: 0 8px 40px rgba(0,0,0,0.5); cursor: default; }
+.lightbox .lb-close { position: fixed; top: 16px; right: 20px; font-size: 28px; color: #aaa; cursor: pointer; line-height: 1; }
+.lightbox .lb-close:hover { color: #fff; }
+.doc-body img { cursor: zoom-in; }
+
+.anchor-link { opacity: 0; text-decoration: none; color: var(--cobalt-500); font-size: 0.75em; margin-left: 4px; font-weight: 400; transition: opacity 0.15s; }
+h2:hover .anchor-link, h3:hover .anchor-link, h4:hover .anchor-link, h5:hover .anchor-link, h6:hover .anchor-link { opacity: 1; }
+.anchor-link:hover { color: var(--cobalt-400); }
+
+.code-with-lines { counter-reset: line; padding-left: 0; }
+.code-with-lines .line::before { counter-increment: line; content: counter(line); display: inline-block; width: 2.5em; min-width: 2.5em; text-align: right; padding-right: 1em; color: #4a5568; user-select: none; }
+
+.doc-body blockquote.callout { border-left-width: 4px; padding: 10px 16px; margin: 0.75rem 0; }
+.doc-body blockquote.callout strong { font-weight: 700; }
+.doc-body blockquote.callout.note { border-left-color: var(--cobalt-500); background: rgba(79,70,229,0.08); color: #c0c4f0; }
+.doc-body blockquote.callout.tip { border-left-color: #34d399; background: rgba(52,211,153,0.08); color: #a7f3d0; }
+.doc-body blockquote.callout.warning { border-left-color: #fbbf24; background: rgba(251,191,36,0.08); color: #fde68a; }
+.doc-body blockquote.callout.danger { border-left-color: #f87171; background: rgba(248,113,113,0.08); color: #fecaca; }
+
+/* ── Sidebar Footer ── */
+.doc-sidebar-footer { padding: 8px 12px; border-top: 1px solid #2a2a3e; display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.doc-sidebar-footer .sb-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; border: 1px solid #2a2a3e; background: transparent; color: #6b7280; cursor: pointer; font-size: 0.7rem; transition: all 0.15s; font-family: inherit; }
+.doc-sidebar-footer .sb-btn:hover { background: rgba(79,70,229,0.1); color: #e0e0e0; }
+
+/* ── TOC Search ── */
+.doc-toc-search { display: none; padding: 6px 12px; border-bottom: 1px solid #2a2a3e; }
+.doc-toc-search.active { display: block; }
+.doc-toc-search input { width: 100%; box-sizing: border-box; padding: 6px 10px; border: 1px solid #2a2a3e; border-radius: 6px; background: #0d0d1a; color: #e0e0e0; font-size: 0.72rem; outline: none; font-family: inherit; }
+.doc-toc-search input:focus { border-color: var(--cobalt-600); }
+.doc-toc-search input::placeholder { color: #555; }
+:root.light .doc-toc-search { border-color: #e5e5e5; }
+:root.light .doc-toc-search input { background: #f5f5f5; border-color: #ddd; color: #333; }
+.doc-toc a.filtered-out { display: none; }
+
+/* ── Top-Right Toolbar ── */
+.top-toolbar { position: fixed; top: 12px; right: 88px; z-index: 900; align-items: center; gap: 2px; background: rgba(17,17,27,0.88); backdrop-filter: blur(12px); border: 1px solid #2a2a3e; border-radius: 28px; padding: 3px 5px; }
+:root.light .top-toolbar { background: rgba(255,255,255,0.88); border-color: #ddd; }
+.tb-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; border: none; background: transparent; color: #9ca3af; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; font-family: inherit; }
+.tb-btn:hover { background: rgba(79,70,229,0.15); color: #e0e0e0; }
+.tb-btn.active { background: var(--cobalt-600); color: #fff; }
+.tb-divider { width: 1px; height: 18px; background: #2a2a3e; margin: 0 3px; }
+
+/* ── Light Theme ── */
+:root.light { --surface-950: #f5f5f5; --surface-900: #ffffff; --surface-850: #f0f0f0; --surface-800: #e8e8e8; --cobalt-950: #eef2ff; --cobalt-600: #6366f1; }
+:root.light body { color: #333; background: #f5f5f5; }
+:root.light .doc-sidebar { background: #fff; border-color: #e5e5e5; }
+:root.light .doc-sidebar-header { border-color: #e5e5e5; }
+:root.light .doc-sidebar-footer { border-color: #e5e5e5; }
+:root.light .doc-toc a { color: #666; }
+:root.light .doc-toc a:hover { background: rgba(79,70,229,0.04); color: #333; }
+:root.light .doc-toc a.active { background: rgba(79,70,229,0.08); color: var(--cobalt-600); }
+:root.light .doc-body h2 { color: #222; }
+:root.light .doc-body h3 { color: #333; }
+:root.light .doc-body h4 { color: #444; }
+:root.light .doc-body h5 { color: #555; }
+:root.light .doc-body h6 { color: #666; }
+:root.light .doc-body p, :root.light .doc-body li { color: #444; }
+:root.light .doc-body code { background: rgba(0,0,0,0.06); color: #555; }
+:root.light .doc-body pre { background: #f0f0f0; border-color: #ddd; color: #333; }
+:root.light .doc-body blockquote { background: rgba(79,70,229,0.04); color: #555; border-color: var(--cobalt-400); }
+:root.light .doc-body table th { background: #f0f0f0; color: #555; }
+:root.light .doc-body table td { border-color: #ddd; }
+:root.light .doc-body hr { border-color: #ddd; }
+:root.light .doc-header { background: #f5f5f5; }
+:root.light .doc-header h1 { color: #222; }
+
+@media (max-width: 768px) {
+  .doc-sidebar { display: none; }
+  .doc-sidebar.open { display: flex; position: fixed; top: 0; left: 0; width: 260px; height: 100vh; z-index: 50; box-shadow: 4px 0 20px rgba(0,0,0,0.5); }
+  .doc-body { padding: 0 16px 40px; }
+  .doc-header { padding: 0 16px; }
+}
+
+@media print {
+  .doc-sidebar, .top-toolbar, .progress-bar, .github-corner, .github-corner-hit, .home-link { display: none !important; }
+  .doc-body { color: #000; }
+  .doc-body pre { background: #f5f5f5; border: 1px solid #ccc; color: #000; }
+  .doc-body code { background: #f0f0f0; color: #000; }
+  .doc-body a { color: #000; text-decoration: underline; }
+}
+/* ── GitHub Corner ── */
+.github-corner { position: fixed; top: 0; right: 0; z-index: 950; color: #9ca3af; pointer-events: none; }
+.github-corner-hit { position: fixed; top: 36px; right: 0; width: 36px; height: 36px; z-index: 951; cursor: pointer; }
+body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-hit, body:not(.show-toolbar) .home-link { display: none; }
+.github-corner:hover .octo-arm { animation: octocat-wave 560ms ease-in-out; }
+@keyframes octocat-wave { 0%,100%{transform:rotate(0)} 20%,60%{transform:rotate(-25deg)} 40%,80%{transform:rotate(10deg)} }
+  .home-link { position: fixed; top: 84px; right: 12px; z-index: 949; width: 36px; height: 36px; border-radius: 8px; background: rgba(0,0,0,0.41); display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 1rem; }
+  .home-link:hover { background: rgba(0,0,0,0.6); }
+  
+
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <span class="lb-close" onclick="closeLightbox()">✕</span>
+  <img id="lightboxImg" src="" alt="">
+</div>
+
+<!-- Top-Right Toolbar -->
+<div class="top-toolbar" id="topToolbar">
+  <button class="tb-btn active" id="langZh" onclick="setLang('zh')" title="中文">🇨🇳</button>
+  <button class="tb-btn" id="langEn" onclick="setLang('en')" title="English">🇺🇸</button>
+  <span class="tb-divider"></span>
+  <button class="tb-btn" id="themeBtn" onclick="toggleTheme()" title="切换主题">🌙</button>
+</div>
+
+
+
+<div class="doc-wrapper">
+  <aside class="doc-sidebar" id="sidebar">
+    <div class="doc-sidebar-resize" id="sbResize"></div>
+    <div class="doc-sidebar-icon" onclick="toggleSidebar()" title="展开侧边栏">📄</div>
+    <div class="doc-sidebar-header">
+      <div class="sidebar-title" title="graphify / archify 定位对比及同类项目图谱 v1.1" id="sidebarTitle">📄 graphify / archify 定位对比及同类项目图谱 v1.1</div>
+      <div class="sub-row">
+        <div class="sub"></div>
+        <div class="doc-h3-toggle" id="h3Toggle" onclick="toggleH3()">H3</div>
+      </div>
+    </div>
+    <nav class="doc-toc" id="toc"></nav>
+    <!-- TOC Search -->
+    <div class="doc-toc-search" id="tocSearchWrap">
+      <input type="text" id="tocSearchInput" placeholder="搜索章节..." onkeydown="tocSearchKey(event)">
+    </div>
+    <div class="doc-sidebar-footer">
+      <button class="sb-btn" id="tocSearchBtn" onclick="toggleTocSearch()" title="搜索 TOC">🔍</button>
+      <span style="flex:1"></span>
+      <button class="sb-btn" id="collapseBtn" onclick="toggleSidebar()" title="折叠侧边栏">◀◀</button>
+    </div>
+  </aside>
+  <div class="doc-main" id="docMain">
+    <div class="doc-header">
+      <h1>graphify / archify 定位对比及同类项目图谱 v1.1</h1>
+      <div class="meta">字数: 5,577 · 阅读约 17 分钟<span class="meta-path"> · 路径: <code>graphify-archify-landscape-summary-v1.1-20261225.md</code></span></div>
+    </div>
+    <div class="doc-body" id="docBody"><blockquote><div class="bq-line">本文回答四个问题：<code>git-cloner info --ai</code> 的输出该怎么读、graphify 到底解决什么问题、graphify 与 archify 是竞品还是互补、drawio-skill 又补上了哪块能力，以及同一垂直方向上还有哪些值得关注的开源项目。</div><div class="bq-line">覆盖范围：项目画像解读、功能定位、能力对比、同类生态盘点与选型建议；不包含三套工具的源码级架构拆解。</div></blockquote>
+<h2 id="1-功能概述与核心结论">1. 功能概述与核心结论</h2>
+<p>graphify 与 archify 都面向 AI 编程助手，都以“仓库理解”为入口，但分处数据、表达与维护三个位置。</p>
+<ul>
+<li><strong>graphify 是数据层与检索层</strong>：把代码、文档、SQL、配置、PDF、音视频编译成一张可持久查询的知识图，价值在“反复查询而不是反复读文件”。</li>
+<li><strong>archify 是表达层与交付层</strong>：把想法、文档或仓库证据变成经过校验的交互式图与一页解答，价值在“一次讲清楚并且可评审”。</li>
+<li><strong>drawio-skill 是维护层与资产层</strong>：把描述、代码、IaC、Schema 变成可编辑的 <code>.drawio</code> 模型，价值在“代码演进后图还能同步、能测试、能交接”。</li>
+<li><strong>三者不是替代关系</strong>：graphify 缺策展式视觉与交付校验，archify 缺持久图索引与增量查询，drawio-skill 缺语料级知识图与叙事型交互；组合使用可以覆盖“事实底座 → 可维护模型 → 可视化交付”的完整链路。</li>
+</ul>
+<h2 id="2-graphify-指令输出解读">2. graphify 指令输出解读</h2>
+<p><code>git-cloner info https://github.com/Graphify-Labs/graphify --ai</code> 做的是<strong>仓库元数据抓取加 Agent 摘要</strong>，不是架构分析。输出字段的准确含义如下。</p>
+<table><thead><tr>
+<th>字段</th>
+<th>实测值</th>
+<th>含义与注意事项</th>
+</tr></thead><tbody>
+<tr>
+<td>GitHub</td>
+<td>Graphify-Labs/graphify</td>
+<td>规范化后的仓库地址</td>
+</tr>
+<tr>
+<td>本地</td>
+<td><code>~/CodeSpace/git-cloner/Graphify-Labs-graphify</code></td>
+<td>克隆位置，命名规则为 <code>owner-repo</code></td>
+</tr>
+<tr>
+<td>语言</td>
+<td>Python</td>
+<td>仓库主语言，依据文件扩展名统计</td>
+</tr>
+<tr>
+<td>Stars / Forks</td>
+<td>164,686 / 15,913</td>
+<td>社区规模信号，不等于技术质量</td>
+</tr>
+<tr>
+<td>Watchers</td>
+<td>447</td>
+<td>订阅数，与 star 不同；GitHub API 的 <code>watchers_count</code> 实际等于 star</td>
+</tr>
+<tr>
+<td>Open issues</td>
+<td>2,063</td>
+<td>未关闭 issue，含讨论与误报</td>
+</tr>
+<tr>
+<td>License</td>
+<td>Apache-2.0</td>
+<td>允许商用与修改，需保留声明</td>
+</tr>
+<tr>
+<td>最后提交</td>
+<td>2026-12-23</td>
+<td>当前分支最新提交日期</td>
+</tr>
+<tr>
+<td>克隆时间</td>
+<td>2026-12-25 09:12</td>
+<td>本地快照时点</td>
+</tr>
+<tr>
+<td>规模</td>
+<td>约 1,477 个文件</td>
+<td><strong>按“文件数 × 1KB”估算，不是磁盘实测体积</strong></td>
+</tr>
+<tr>
+<td>分支</td>
+<td>v8（默认）/ git-cloner</td>
+<td>默认分支与当前检出分支</td>
+</tr>
+<tr>
+<td>与远端</td>
+<td>落后 0 提交，无冲突</td>
+<td>当前分支与 origin 同步</td>
+</tr>
+</tbody></table>
+<p>读取该输出时有两个常见误判。</p>
+<ul>
+<li><strong>star 数存在时点差异</strong>：命令报告 164,686，同日 GitHub API 返回 159,449，说明两次读取时间不同；引用时必须标注日期。</li>
+<li><strong>文件数只是量级</strong>：仓库内 <code>tests/</code> 下有数百个测试目录，测试与语料占比很高，不能据此推断有效代码规模。</li>
+</ul>
+<h2 id="3-graphify-功能定位">3. graphify 功能定位</h2>
+<p>一句话：<strong>把任意语料编译成可持久查询的知识图，让 Agent 用图查询代替 grep 和逐文件阅读。</strong></p>
+<h3 id="三层输入与处理管道">三层输入与处理管道</h3>
+<table><thead><tr>
+<th>输入类型</th>
+<th>处理方式</th>
+<th>是否调用 LLM</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr>
+<td>代码</td>
+<td>tree-sitter AST</td>
+<td>否</td>
+<td>约 40 种语言，确定性、零 API 成本</td>
+</tr>
+<tr>
+<td>音视频</td>
+<td>faster-whisper 本地转写</td>
+<td>否</td>
+<td>用高连接度节点为转写提示播种</td>
+</tr>
+<tr>
+<td>文档 / PDF / 图片</td>
+<td>宿主 Agent 子代理或 Gemini、OpenAI、Ollama 等后端</td>
+<td>是</td>
+<td>语义抽取，消耗 token</td>
+</tr>
+</tbody></table>
+<p>处理链为 <code>detect → extract → build → cluster → analyze → report → export</code>。代码与语义两条通道可以并行，最终合并成一张 NetworkX 图。</p>
+<h3 id="产物与查询接口">产物与查询接口</h3>
+<pre><code class="language-text">graphify-out/
+├── graph.html       力导向知识图，可点击、过滤、搜索
+├── GRAPH_REPORT.md  高连接节点、子系统、意外连接、建议问题
+└── graph.json       持久图（node-link 格式），后续查询不再读原文件</code></pre>
+<p>查询能力由三条命令构成。</p>
+<pre><code class="language-bash">graphify query "what connects auth to the database?"   # 返回相关子图
+graphify path "UserService" "DatabasePool"             # 求两个概念的最短路径
+graphify explain "RateLimiter"                         # 解释单个节点及其连接</code></pre>
+<p>同一能力可通过 MCP 暴露给任意 Agent，也支持 <code>--watch</code> 监听重建与 git hook 常驻。</p>
+<h3 id="机制特征">机制特征</h3>
+<ul>
+<li><strong>每条边都有置信标签</strong>：<code>EXTRACTED</code>（源码显式）、<code>INFERRED</code>（解析推断，带 0–1 分数）、<code>AMBIGUOUS</code>（待人工复核）。</li>
+<li><strong>不是向量库</strong>：没有 embedding，靠图结构与 <code>semantically_similar_to</code> 边做 Leiden 社区聚类。</li>
+<li><strong>增量与缓存</strong>：按内容 SHA-256 指纹跳过未变文件，支持增量更新与变更监听。</li>
+<li><strong>多出口</strong>：HTML、Markdown 报告、SVG、GraphML、Cypher（Neo4j / FalkorDB）、Obsidian、Wiki、Mermaid callflow。</li>
+</ul>
+<h3 id="产品形态">产品形态</h3>
+<p>开源 CLI 加 20 多个助手的 Skill 安装，上层是商业化的 <code>app.graphify.com</code>，主打跨仓库、常驻图与 SDLC 评审。官方基准宣称 recall@10 为 0.497、单次查询 token 降低 71.5 倍；这些是厂商自测数据，未独立复现，引用时应标注“官方宣称”。</p>
+<h2 id="4-graphify-与-archify-对比">4. graphify 与 archify 对比</h2>
+<h3 id="能力对照">能力对照</h3>
+<table><thead><tr>
+<th>维度</th>
+<th>graphify</th>
+<th>archify</th>
+</tr></thead><tbody>
+<tr>
+<td>一句话定位</td>
+<td>代码库、文档、音视频 → 可查询知识图</td>
+<td>想法、文档、仓库 → 经校验的交互式图与一页解答</td>
+</tr>
+<tr>
+<td>核心抽象</td>
+<td>节点为符号或概念；边为关系加置信度</td>
+<td>Typed JSON IR：组件、关系、边界、证据、布局</td>
+</tr>
+<tr>
+<td>输入</td>
+<td>代码、SQL、配置、PDF、图片、音视频</td>
+<td>自然语言描述、文档、固定 commit 的仓库证据</td>
+</tr>
+<tr>
+<td>解析方式</td>
+<td>自建 tree-sitter AST 引擎，约 40 种语言</td>
+<td>Agent 取证并编写 IR；Code Analysis 另带 8 语言静态诊断</td>
+</tr>
+<tr>
+<td>主要产物</td>
+<td><code>graph.json</code>、<code>graph.html</code>、<code>GRAPH_REPORT.md</code></td>
+<td>10 类图的自包含 HTML、Explainer、SVG、Excalidraw、PPTX、Story 视频</td>
+</tr>
+<tr>
+<td>交互能力</td>
+<td>力导向浏览、过滤、搜索、query/path/explain</td>
+<td>Focus、Route、Reach、Lens、源码证据卡、下钻、Story 播放、离线直改</td>
+</tr>
+<tr>
+<td>持久化</td>
+<td>图持久化、增量缓存、watch、git hook</td>
+<td>每个产物独立 HTML，重跑需重新取证与 finalize</td>
+</tr>
+<tr>
+<td>信任模型</td>
+<td>数据溯源：EXTRACTED / INFERRED / AMBIGUOUS</td>
+<td>产物完整性：Schema 校验、四道交付门、原子替换、browser-check</td>
+</tr>
+<tr>
+<td>查询能力</td>
+<td>强：子图检索、最短路径、概念解释、MCP</td>
+<td>弱：面向阅读与讲述，不是查询引擎</td>
+</tr>
+<tr>
+<td>视觉质量</td>
+<td>自动布局，结构正确优先</td>
+<td>布局候选评分、路由与重叠检查，展示质量优先</td>
+</tr>
+<tr>
+<td>生态</td>
+<td>20 多个助手、MCP、Neo4j、商业云</td>
+<td>5 类助手、GitHub Action、10 语言 Viewer、画廊</td>
+</tr>
+<tr>
+<td>规模快照</td>
+<td>约 15.9 万 star，v0.9.133，2026-04 创建</td>
+<td>约 11.4 万 star，v3.4.0，2026-04 创建</td>
+</tr>
+</tbody></table>
+<h3 id="三个本质差异">三个本质差异</h3>
+<ul>
+<li><strong>“图”的语义不同</strong>：graphify 的图是可遍历的数据结构，节点是代码实体，边是调用或导入；archify 的图是可阅读的论证结构，节点是职责，边回答“谁调用谁、传什么、失败会怎样”。</li>
+<li><strong>优化目标不同</strong>：graphify 优化重复问答的 token 成本与检索准确率；archify 优化人类或团队一次看懂，并能评审、演示、归档。</li>
+<li><strong>确定性来源不同</strong>：graphify 靠 AST 加显式置信标签，防止“模型编造边”；archify 靠 JSON Schema 加交付门加 commit 级源码引用，防止“漂亮但错误的图被当成成功交付”。</li>
+</ul>
+<h3 id="重叠与互补">重叠与互补</h3>
+<p>重叠区包括：都面向 Agent、都本地优先、都产出可点击 HTML、都强调源码证据、都覆盖仓库理解。</p>
+<p>互补关系可以概括为一条工作流。</p>
+<pre><code class="language-text">graphify 建图与查询 → 得到关键子图与影响面
+        ↓
+archify 取证与策展 → 形成可评审的架构图 / PR 图解 / 一页说明</code></pre>
+<h3 id="各自边界">各自边界</h3>
+<ul>
+<li><strong>graphify</strong>：语义通道仍消耗 token；不同语言的解析深度不均；<code>graph.html</code> 是探索视图而非审校后的架构图；静态图不等于运行时真相。</li>
+<li><strong>archify</strong>：没有内置的持久化查询索引；图的质量取决于取证是否扎实；大仓取证成本高；HTML 产物不适合机器查询。</li>
+</ul>
+<h2 id="5-drawio-skill-功能与三方对比">5. drawio-skill 功能与三方对比</h2>
+<p><code>git-cloner info https://github.com/Agents365-ai/drawio-skill --ai</code> 返回的画像只覆盖仓库位置、约 200 个文件、默认分支 <code>main</code> 与同步状态；语言、star、issue 等字段没有出现在本次输出中，需要另行核对 GitHub API。以下分析以本地 README、<code>skills/drawio-skill/SKILL.md</code> 与 <code>docs/COMPARISON.md</code> 为准。</p>
+<h3 id="5-1-功能定位">5.1 功能定位</h3>
+<p>一句话：<strong>把自然语言、代码、IaC、Schema、CI 配置变成可编辑、可同步、可测试的 <code>.drawio</code> 架构模型。</strong></p>
+<p>它与“生成一张图”的工具不同，核心主张是 <strong>Diagram IR 与数字孪生</strong>：语义、证据与几何分离，同一份模型可以投影出执行层、系统层、部署层、数据流层与安全层五个视图；代码变化后用 <code>diagramctl sync</code> 增量更新，同时保留手工调过的坐标、样式与标注。</p>
+<h3 id="5-2-能力拆解">5.2 能力拆解</h3>
+<table><thead><tr>
+<th>阶段</th>
+<th>关键能力</th>
+<th>具体表现</th>
+</tr></thead><tbody>
+<tr>
+<td>生成</td>
+<td>11 类图表预设</td>
+<td>Architecture、C4、UML Class、Sequence、ERD、BPMN、SysML、Network、Swimlane、ML/DL、Flowchart</td>
+</tr>
+<tr>
+<td>生成</td>
+<td>Mermaid 转原生 draw.io</td>
+<td>支持 28 类标准图（mindmap、gantt、timeline、journey、pie、sankey、kanban 等），需要 draw.io ≥ 30</td>
+</tr>
+<tr>
+<td>生成</td>
+<td>位图反向重建</td>
+<td>白板照片、截图、旧 PNG 经视觉抽取后，用 <code>raster2drawio.py</code> 还原为可编辑图并保留原布局</td>
+</tr>
+<tr>
+<td>导入</td>
+<td>16 个抽取器</td>
+<td>Python、JS/TS、Go、Rust 导入图与 Python 类继承；Terraform、Kubernetes、docker-compose；<code>terraform show -json</code>、<code>docker inspect</code>、<code>kubectl get -o json</code> 的实时状态；SQL DDL、OpenAPI、AsyncAPI、Protobuf、GraphQL、GitHub Actions、GitLab CI</td>
+</tr>
+<tr>
+<td>布局</td>
+<td>确定性布局与路由</td>
+<td>Graphviz 放置、正交路由、transitive reduction、模块容器、序列图生命线与激活条、C4 多页下钻</td>
+</tr>
+<tr>
+<td>维护</td>
+<td>Diagram IR 与增量同步</td>
+<td><code>sync</code> 只更新变化节点与关系，保留手工布局；删除项默认保留为待复核</td>
+</tr>
+<tr>
+<td>维护</td>
+<td>多视图投影</td>
+<td>从一份 IR 生成 executive / system / deployment / dataflow / security 五个视图</td>
+</tr>
+<tr>
+<td>验证</td>
+<td>Diagram-as-Test</td>
+<td>YAML/JSON 规则检查公网到数据库、环路、孤儿、信任边界、对比度；官方 GitHub Action 在 PR 上执行</td>
+</tr>
+<tr>
+<td>验证</td>
+<td>视觉自检与评审</td>
+<td>导出 PNG 后自检重叠、裁切、压边，最多两轮自动修复；支持五轮人工反馈</td>
+</tr>
+<tr>
+<td>分析</td>
+<td>查询、评审、what-if</td>
+<td>查询组件、owner、路径；识别割点与高耦合；模拟故障传播；生成可访问的 Story 导览</td>
+</tr>
+<tr>
+<td>交付</td>
+<td>多格式导出</td>
+<td><code>.drawio</code>、PNG/SVG/PDF、交互 HTML（平移/缩放/搜索）、PPTX（图片页）、Mermaid/Markdown、动画 SVG、runbook、timelapse</td>
+</tr>
+<tr>
+<td>资产</td>
+<td>官方形状与品牌图标</td>
+<td>10,000+ 官方 draw.io 形状、311 个 AI/LLM 品牌 logo、18 个数据存储品牌、71 个 Databricks 图标</td>
+</tr>
+<tr>
+<td>接口</td>
+<td>CLI 与 MCP</td>
+<td>统一入口 <code>diagramctl</code>（doctor/build/sync/views/query/test/review/whatif/story/publish/transform），可选 MCP server；核心流程仅需 Python 3 且可离线</td>
+</tr>
+</tbody></table>
+<h3 id="5-3-三方能力对照">5.3 三方能力对照</h3>
+<table><thead><tr>
+<th>维度</th>
+<th>graphify</th>
+<th>archify</th>
+<th>drawio-skill</th>
+</tr></thead><tbody>
+<tr>
+<td>一句话定位</td>
+<td>语料 → 可查询知识图</td>
+<td>想法/证据 → 经校验的交互式图</td>
+<td>描述/代码 → 可维护的 <code>.drawio</code> 模型</td>
+</tr>
+<tr>
+<td>核心产物</td>
+<td><code>graph.json</code>、<code>graph.html</code>、报告</td>
+<td>自包含 HTML、SVG、Excalidraw、PPTX、视频</td>
+<td><code>.drawio</code> 加多种导出物</td>
+</tr>
+<tr>
+<td>输入</td>
+<td>代码、文档、SQL、配置、PDF、音视频</td>
+<td>自然语言、文档、固定 commit 的仓库证据</td>
+<td>自然语言、代码、IaC、Schema、CI、位图</td>
+</tr>
+<tr>
+<td>生成方式</td>
+<td>tree-sitter AST 加语义通道</td>
+<td>Agent 编写 Typed IR，经四道交付门</td>
+<td>程序化抽取器加 LLM 编排，PNG 自检修复</td>
+</tr>
+<tr>
+<td>可编辑性</td>
+<td>图数据可查询，非绘图资产</td>
+<td>HTML 可离线直改，可导出 Excalidraw</td>
+<td>原生 <code>.drawio</code>，可在 draw.io 中继续编辑</td>
+</tr>
+<tr>
+<td>演进方式</td>
+<td>持久图、增量缓存、watch、hook</td>
+<td>每个产物独立重跑，commit 级引用</td>
+<td>IR 增量同步，保留手工布局</td>
+</tr>
+<tr>
+<td>多视图</td>
+<td>社区聚类与子图查询</td>
+<td>10 类图，各自独立产物</td>
+<td>一份 IR 投影五个架构视图</td>
+</tr>
+<tr>
+<td>验证机制</td>
+<td>边置信标签、抽取校验</td>
+<td>Schema、四道交付门、browser-check</td>
+<td>架构规则、CI Action、PR 视觉 diff、PNG 自检</td>
+</tr>
+<tr>
+<td>查询分析</td>
+<td>子图、最短路径、概念解释</td>
+<td>阅读型交互，不做查询引擎</td>
+<td>组件/owner/路径、割点、故障传播</td>
+</tr>
+<tr>
+<td>视觉资源</td>
+<td>自动力导向布局</td>
+<td>布局候选评分、路由与重叠检查</td>
+<td>10,000+ 官方形状与品牌图标</td>
+</tr>
+<tr>
+<td>交互交付</td>
+<td>力导向浏览</td>
+<td>Focus/Route/Reach/Lens/Story</td>
+<td>交互 HTML、Story、runbook、timelapse</td>
+</tr>
+<tr>
+<td>生态集成</td>
+<td>20 多个助手、MCP、Neo4j</td>
+<td>5 类助手、GitHub Action</td>
+<td>8+ 助手、MCP、CLI、GitHub Action</td>
+</tr>
+<tr>
+<td>许可证</td>
+<td>Apache-2.0</td>
+<td>Apache-2.0</td>
+<td>MITNC-1.0（source-available，非 OSI）</td>
+</tr>
+<tr>
+<td>规模快照</td>
+<td>约 15.9 万 star，v0.9.133</td>
+<td>约 11.4 万 star，v3.4.0</td>
+<td>约 1.15 万 star，v3.6.2</td>
+</tr>
+</tbody></table>
+<h3 id="5-4-与-archify-的边界">5.4 与 archify 的边界</h3>
+<p>两者的重叠区是“架构图 + 交互交付 + 校验”，但交付物所有权不同。</p>
+<ul>
+<li><strong>archify 交付“讲清楚的成品”</strong>：固定 commit 的证据、叙事型交互、多语言 Viewer、Story 视频，适合评审、汇报、教学。</li>
+<li><strong>drawio-skill 交付“能继续维护的源文件”</strong>：<code>.drawio</code> 可被架构师继续调整，官方图标与 UML/BPMN/网络拓扑更完整，适合正式文档与跨团队交接。</li>
+<li><strong>维护模型不同</strong>：drawio-skill 用 IR 增量同步并保留手工布局；archify 每次重新取证并重新 finalize，强调产物完整性而非持续同步。</li>
+<li><strong>依赖不同</strong>：drawio-skill 的完整链路需要 draw.io desktop，自动布局需要 Graphviz；archify 以 Node 与浏览器为主。</li>
+<li><strong>许可证不同</strong>：archify 是 Apache-2.0；drawio-skill 是 MITNC-1.0，属于 source-available，商用与再分发需要单独评估。</li>
+</ul>
+<p>选型上，需要“可编辑源文件、官方云图标、UML/BPMN、CI 架构契约”时选 drawio-skill；需要“一次性讲清楚、带证据链与交互叙事”时选 archify。</p>
+<h3 id="5-5-与-graphify-的边界">5.5 与 graphify 的边界</h3>
+<ul>
+<li><strong>图的性质不同</strong>：graphify 的图是语料级知识索引，覆盖代码、文档、PDF、音视频；drawio-skill 的图是架构模型，导入范围虽广，但不做跨语料语义合并。</li>
+<li><strong>查询深度不同</strong>：graphify 提供子图检索、最短路径与概念解释；drawio-skill 的 query/what-if 面向图内组件与故障传播，不覆盖自由文本问题。</li>
+<li><strong>产物去向不同</strong>：graphify 输出可反复查询的 <code>graph.json</code>；drawio-skill 输出可编辑、可测试、可交接的 <code>.drawio</code>。</li>
+<li><strong>组合方式</strong>：用 graphify 建索引回答“影响谁”，用 drawio-skill 把关键架构固化成可维护模型，再用 archify 把结论讲成可评审的产物。</li>
+</ul>
+<h3 id="5-6-局限与风险">5.6 局限与风险</h3>
+<ul>
+<li><strong>许可证</strong>：MITNC-1.0 明确排除 Anthropic 及其关联方，且不是 OSI 开源；企业商用、二次分发、托管服务需要法务确认。</li>
+<li><strong>工具链偏重</strong>：原生导出依赖 draw.io desktop，自动布局依赖 Graphviz；AI 品牌 logo 默认走 CDN，离线需 <code>--embed</code>。</li>
+<li><strong>模型边界</strong>：Diagram IR 服务于架构图，不是通用知识库；跨仓库、跨文档的语义检索仍需 graphify 一类工具。</li>
+<li><strong>质量仍取决于输入</strong>：抽取器能保证结构，但架构分组、命名与视图取舍仍需要人或模型判断。</li>
+</ul>
+<h2 id="6-同类垂直项目图谱">6. 同类垂直项目图谱</h2>
+<p>以下 star 数为 2026-12-25 GitHub API 读数，仅作热度信号，不代表质量排序。</p>
+<h3 id="代码库-可查询知识图-代码-rag">代码库 → 可查询知识图 / 代码 RAG</h3>
+<table><thead><tr>
+<th>项目</th>
+<th>Stars</th>
+<th>定位</th>
+</tr></thead><tbody>
+<tr>
+<td><a href="https://github.com/Graphify-Labs/graphify" target="_blank" rel="noopener">Graphify-Labs/graphify</a></td>
+<td>约 15.9 万</td>
+<td>本地 AST 加语义通道，持久图、query/path/explain、MCP</td>
+</tr>
+<tr>
+<td><a href="https://github.com/microsoft/graphrag" target="_blank" rel="noopener">microsoft/graphrag</a></td>
+<td>3.7 万</td>
+<td>通用 GraphRAG 方法论，非代码专用</td>
+</tr>
+<tr>
+<td><a href="https://github.com/HKUDS/LightRAG" target="_blank" rel="noopener">HKUDS/LightRAG</a></td>
+<td>4.1 万</td>
+<td>轻量 GraphRAG，通用语料</td>
+</tr>
+<tr>
+<td><a href="https://github.com/AsyncFuncAI/deepwiki-open" target="_blank" rel="noopener">AsyncFuncAI/deepwiki-open</a></td>
+<td>1.87 万</td>
+<td>仓库到 AI Wiki，偏文档生成与问答</td>
+</tr>
+<tr>
+<td><a href="https://github.com/CodeBoarding/CodeBoarding" target="_blank" rel="noopener">CodeBoarding/CodeBoarding</a></td>
+<td>2,736</td>
+<td>代码库交互式架构图与分析</td>
+</tr>
+<tr>
+<td><a href="https://github.com/giancarloerra/SocratiCode" target="_blank" rel="noopener">giancarloerra/SocratiCode</a></td>
+<td>3,401</td>
+<td>企业级代码智能，依赖图、影响分析、HTML viewer</td>
+</tr>
+</tbody></table>
+<p>这一类的竞争核心是解析覆盖率、增量更新与查询精度，不是视觉表现。</p>
+<h3 id="代码库-架构图-与-archify-最直接竞争">代码库 → 架构图（与 archify 最直接竞争）</h3>
+<table><thead><tr>
+<th>项目</th>
+<th>Stars</th>
+<th>定位</th>
+</tr></thead><tbody>
+<tr>
+<td><a href="https://github.com/tt-a1i/archify" target="_blank" rel="noopener">tt-a1i/archify</a></td>
+<td>约 11.4 万</td>
+<td>10 类图、交付校验、Diagnosis、Story 与 PR</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cathrynlavery/diagram-design" target="_blank" rel="noopener">cathrynlavery/diagram-design</a></td>
+<td>8.39 万</td>
+<td>54 种编辑型图表，自包含 HTML 与 SVG</td>
+</tr>
+<tr>
+<td><a href="https://github.com/ahmedkhaleel2004/gitdiagram" target="_blank" rel="noopener">ahmedkhaleel2004/gitdiagram</a></td>
+<td>2.06 万</td>
+<td>GitHub URL 替换即生成架构图与讲解视频</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Agents365-ai/drawio-skill" target="_blank" rel="noopener">Agents365-ai/drawio-skill</a></td>
+<td>1.15 万</td>
+<td>可编辑 <code>.drawio</code>、16 类导入、增量同步、多视图、CI 架构测试</td>
+</tr>
+<tr>
+<td><a href="https://github.com/Cocoon-AI/architecture-diagram-generator" target="_blank" rel="noopener">Cocoon-AI/architecture-diagram-generator</a></td>
+<td>7,793</td>
+<td>暗色架构图，单文件 HTML 与 SVG</td>
+</tr>
+<tr>
+<td><a href="https://github.com/oh-my-mermaid/oh-my-mermaid" target="_blank" rel="noopener">oh-my-mermaid/oh-my-mermaid</a></td>
+<td>3,544</td>
+<td>代码库到可导航架构图</td>
+</tr>
+<tr>
+<td><a href="https://github.com/caru-ini/stack-diagram" target="_blank" rel="noopener">caru-ini/stack-diagram</a></td>
+<td>3,383</td>
+<td>一句话到带官方图标的架构图</td>
+</tr>
+</tbody></table>
+<p>这一类的爆发点是 Agent Skill 形态，2026 年上半年集中出现，说明“让 Agent 直接产出可交付图”已成为独立赛道。</p>
+<h3 id="图表即代码-通用绘图底座">图表即代码 / 通用绘图底座</h3>
+<table><thead><tr>
+<th>项目</th>
+<th>Stars</th>
+<th>定位</th>
+</tr></thead><tbody>
+<tr>
+<td><a href="https://github.com/excalidraw/excalidraw" target="_blank" rel="noopener">excalidraw/excalidraw</a></td>
+<td>13.8 万</td>
+<td>手绘风白板，archify 可导出 <code>.excalidraw</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/mermaid-js/mermaid" target="_blank" rel="noopener">mermaid-js/mermaid</a></td>
+<td>9.16 万</td>
+<td>文本转图的事实标准，嵌入 Markdown</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mingrammer/diagrams" target="_blank" rel="noopener">mingrammer/diagrams</a></td>
+<td>4.29 万</td>
+<td>Python 画云架构图</td>
+</tr>
+<tr>
+<td><a href="https://github.com/d2lang/d2" target="_blank" rel="noopener">d2lang/d2</a></td>
+<td>2.63 万</td>
+<td>现代图脚本语言，自动布局强</td>
+</tr>
+<tr>
+<td><a href="https://github.com/plantuml/plantuml" target="_blank" rel="noopener">plantuml/plantuml</a></td>
+<td>1.35 万</td>
+<td>经典文本建模</td>
+</tr>
+<tr>
+<td><a href="https://github.com/jgraph/drawio" target="_blank" rel="noopener">jgraph/drawio</a></td>
+<td>1.00 万</td>
+<td>通用图表编辑器</td>
+</tr>
+<tr>
+<td><a href="https://github.com/plantuml-stdlib/C4-PlantUML" target="_blank" rel="noopener">plantuml-stdlib/C4-PlantUML</a></td>
+<td>7,482</td>
+<td>C4 模型加 PlantUML</td>
+</tr>
+</tbody></table>
+<p>archify 与它们不是替代关系：它把图升级为带交互、证据、校验和多格式导出的交付物，底层表达仍可能落到 SVG、Excalidraw 或 PPTX。</p>
+<h3 id="依赖-调用-静态结构分析">依赖 / 调用 / 静态结构分析</h3>
+<table><thead><tr>
+<th>项目</th>
+<th>Stars</th>
+<th>定位</th>
+</tr></thead><tbody>
+<tr>
+<td><a href="https://github.com/CoatiSoftware/Sourcetrail" target="_blank" rel="noopener">CoatiSoftware/Sourcetrail</a></td>
+<td>1.64 万（已归档）</td>
+<td>交互式源码浏览器，停更但仍是标杆</td>
+</tr>
+<tr>
+<td><a href="https://github.com/pahen/madge" target="_blank" rel="noopener">pahen/madge</a></td>
+<td>1.02 万</td>
+<td>JS 与 TS 模块依赖图</td>
+</tr>
+<tr>
+<td><a href="https://github.com/sverweij/dependency-cruiser" target="_blank" rel="noopener">sverweij/dependency-cruiser</a></td>
+<td>7,570</td>
+<td>依赖规则校验与可视化</td>
+</tr>
+<tr>
+<td><a href="https://github.com/scottrogowski/code2flow" target="_blank" rel="noopener">scottrogowski/code2flow</a></td>
+<td>4,628</td>
+<td>动态语言调用图</td>
+</tr>
+<tr>
+<td><a href="https://github.com/joernio/joern" target="_blank" rel="noopener">joernio/joern</a></td>
+<td>3,728</td>
+<td>Code Property Graph，面向安全审计</td>
+</tr>
+<tr>
+<td><a href="https://github.com/thebjorn/pydeps" target="_blank" rel="noopener">thebjorn/pydeps</a></td>
+<td>2,126</td>
+<td>Python 模块依赖图</td>
+</tr>
+<tr>
+<td><a href="https://github.com/MaibornWolff/codecharta" target="_blank" rel="noopener">MaibornWolff/codecharta</a></td>
+<td>613</td>
+<td>代码指标可视地图</td>
+</tr>
+</tbody></table>
+<p>这一类技术最成熟、star 最低，说明“分析能力”本身不是壁垒，包装成 Agent 可用的工作流才是。</p>
+<h3 id="仓库上下文打包-语义检索">仓库上下文打包 / 语义检索</h3>
+<table><thead><tr>
+<th>项目</th>
+<th>Stars</th>
+<th>定位</th>
+</tr></thead><tbody>
+<tr>
+<td><a href="https://github.com/oraios/serena" target="_blank" rel="noopener">oraios/serena</a></td>
+<td>3.25 万</td>
+<td>语义检索与编辑的 MCP 工具包</td>
+</tr>
+<tr>
+<td><a href="https://github.com/yamadashy/repomix" target="_blank" rel="noopener">yamadashy/repomix</a></td>
+<td>3.01 万</td>
+<td>整仓打包成单个 AI 友好文件</td>
+</tr>
+<tr>
+<td><a href="https://github.com/coderamp-labs/gitingest" target="_blank" rel="noopener">coderamp-labs/gitingest</a></td>
+<td>1.64 万</td>
+<td>URL 替换即得 prompt 友好的仓库摘要</td>
+</tr>
+<tr>
+<td><a href="https://github.com/mem0ai/mem0" target="_blank" rel="noopener">mem0ai/mem0</a></td>
+<td>7.09 万</td>
+<td>Agent 记忆层，graphify 在基准中与它对标</td>
+</tr>
+</tbody></table>
+<h3 id="生态观察">生态观察</h3>
+<ul>
+<li><strong>赛道已经分层</strong>：底层是 Mermaid、D2、Excalidraw 等渲染底座；中层是 madge、Joern、deepwiki 等分析与文档工具；上层是 graphify、archify、drawio-skill、diagram-design、gitdiagram 等 Agent Skill。</li>
+<li><strong>上层竞争最激烈</strong>，也最容易被模型能力进步重新洗牌；star 增长更多来自“形态创新”而非“算法突破”。</li>
+<li><strong>drawio-skill 代表第三条路线</strong>：不追求一次性生成，而是把图当成需要持续维护的工程资产，用 IR、同步与 CI 契约换取长期正确性。</li>
+<li><strong>最明显的空白</strong>是“持久图索引 + 策展式可视化 + 交付校验”的结合：graphify 有索引没策展，archify 有策展没索引，gitdiagram 有图但缺证据链。</li>
+</ul>
+<h2 id="7-选型与使用场景">7. 选型与使用场景</h2>
+<h3 id="选型判断">选型判断</h3>
+<ul>
+<li>需要反复回答结构性问题、跨会话记忆、影响面分析时，选 graphify。</li>
+<li>需要对外沟通架构、做 PR 评审、事故复盘、教学或方案对比时，选 archify。</li>
+<li>需要交付可编辑 <code>.drawio</code>、正式云图标、UML/BPMN、CI 架构契约或长期维护的架构基线时，选 drawio-skill。</li>
+<li>三者同时使用时，graphify 提供事实底座，drawio-skill 维护可编辑模型，archify 负责把关键子图讲成人类可读的产物。</li>
+</ul>
+<h3 id="命令与提示词示例">命令与提示词示例</h3>
+<pre><code class="language-bash"># graphify：建图后反复查询
+graphify . --update
+graphify query "which modules depend on the billing service?"
+graphify path "CheckoutController" "orders_table"</code></pre>
+<pre><code class="language-text"># archify：让 Agent 产出可评审的架构图
+Use Archify to map this repository's checkout flow, then mark the failure path.
+
+# archify：做 PR 图解
+Use archify to explain this pull request and attach the diagram to the PR.</code></pre>
+<h3 id="组合用法">组合用法</h3>
+<ul>
+<li>先用 graphify 建立索引，查询变更影响面与关键路径。</li>
+<li>用 drawio-skill 把关键架构固化为可编辑的 <code>.drawio</code> 模型，并接入同步与架构规则检查。</li>
+<li>把关键子图作为证据交给 archify，生成固定 commit 的架构图或 PR 图解。</li>
+<li>用 archify 的 finalize 交付门确认图与引用有效，再归档或评审。</li>
+</ul>
+<h2 id="关键决策摘要">关键决策摘要</h2>
+<table><thead><tr>
+<th>编号</th>
+<th>事项</th>
+<th>决策</th>
+</tr></thead><tbody>
+<tr>
+<td>D1</td>
+<td>信息源选择</td>
+<td>以本地仓库源码与 GitHub API 为准，不用二手评测替代事实</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>star 数口径</td>
+<td>统一标注读取日期；命令与 API 读数不一致时并列说明</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>graphify 与 archify 关系</td>
+<td>定义为“数据层与表达层”的互补，而非同类竞品</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>对比维度</td>
+<td>两方用八轴；三方增加可编辑性、演进方式、多视图、验证机制、视觉资源、许可证等维度</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>生态分类</td>
+<td>按“知识图、架构图、绘图底座、依赖分析、上下文打包”五类划分</td>
+</tr>
+<tr>
+<td>D6</td>
+<td>质量判断</td>
+<td>star 只作热度信号，技术判断以解析能力、证据链与交付校验为准</td>
+</tr>
+<tr>
+<td>D7</td>
+<td>厂商数据</td>
+<td>基准与 token 收益标注“官方宣称”，不作为独立结论</td>
+</tr>
+<tr>
+<td>D8</td>
+<td>落点</td>
+<td>主题文档写入本仓 <code>documents/</code> 根目录，按 style A 维护版本</td>
+</tr>
+<tr>
+<td>D9</td>
+<td>三方定位</td>
+<td>graphify 数据层、archify 表达层、drawio-skill 维护层，按“事实 → 资产 → 交付”组合</td>
+</tr>
+<tr>
+<td>D10</td>
+<td>许可证口径</td>
+<td>drawio-skill 标注为 MITNC-1.0（source-available，非 OSI），不简写为 MIT</td>
+</tr>
+</tbody></table>
+<h2 id="版本演进">版本演进</h2>
+<table><thead><tr>
+<th>版本</th>
+<th>日期</th>
+<th>变更摘要</th>
+</tr></thead><tbody>
+<tr>
+<td>v1.1</td>
+<td>2026-12-25</td>
+<td>增加 drawio-skill 功能拆解、三方能力对照、与 archify/graphify 的边界、许可证与选型建议</td>
+</tr>
+<tr>
+<td>v1.0</td>
+<td>2026-12-25</td>
+<td>首版：graphify 指令画像解读、graphify 与 archify 对比、五类同类项目盘点与选型建议</td>
+</tr>
+</tbody></table>
+<h2 id="参考文档">参考文档</h2>
+<ul>
+<li><a href="https://github.com/Graphify-Labs/graphify" target="_blank" rel="noopener">Graphify-Labs/graphify</a>：README、<code>docs/how-it-works.md</code>、<code>ARCHITECTURE.md</code>、<code>graphify/skill.md</code></li>
+<li><a href="https://github.com/tt-a1i/archify" target="_blank" rel="noopener">tt-a1i/archify</a>：README、<code>archify/bin</code>、<code>archify/renderers</code>、<code>archify/modules/code-analysis</code></li>
+<li><a href="https://github.com/Agents365-ai/drawio-skill" target="_blank" rel="noopener">Agents365-ai/drawio-skill</a>：README、<code>skills/drawio-skill/SKILL.md</code>、<code>docs/COMPARISON.md</code>、<code>LICENSE</code></li>
+<li>本地快照：<code>~/CodeSpace/git-cloner/Agents365-ai-drawio-skill</code>（分支 main，commit <code>0ec0897c</code>，v3.6.2）</li>
+<li>本地快照：<code>~/CodeSpace/git-cloner/Graphify-Labs-graphify</code>（分支 v8，commit <code>93060102</code>）</li>
+<li>本地快照：<code>~/CodeSpace/git-cloner/tt-a1i-archify</code>（分支 git-cloner，commit <code>bca5338f</code>）</li>
+<li>本仓产物：<code>reports/tt-a1i-archify/topology.html</code>、<code>reports/tt-a1i-archify/function-map.html</code></li>
+<li>数据接口：GitHub REST API <code>/repos/{owner}/{repo}</code> 与 <code>gh search repos</code>（读取日期 2026-12-25）</li>
+<li>写作规范：<code>~/CodeSpace/script-miner/trae-manager/skills-governance/document-frontmatter.md</code>、<code>~/CodeSpace/script-miner/skills/documents-theme-doc/SKILL.md</code></li>
+</ul>
+<h2>🔗 参考链接</h2>
+<ol>
+<li><a href="https://github.com/Agents365-ai/drawio-skill" target="_blank" rel="noopener">https://github.com/Agents365-ai/drawio-skill</a></li>
+<li><a href="https://github.com/AsyncFuncAI/deepwiki-open" target="_blank" rel="noopener">https://github.com/AsyncFuncAI/deepwiki-open</a></li>
+<li><a href="https://github.com/CoatiSoftware/Sourcetrail" target="_blank" rel="noopener">https://github.com/CoatiSoftware/Sourcetrail</a></li>
+<li><a href="https://github.com/Cocoon-AI/architecture-diagram-generator" target="_blank" rel="noopener">https://github.com/Cocoon-AI/architecture-diagram-generator</a></li>
+<li><a href="https://github.com/CodeBoarding/CodeBoarding" target="_blank" rel="noopener">https://github.com/CodeBoarding/CodeBoarding</a></li>
+<li><a href="https://github.com/Graphify-Labs/graphify" target="_blank" rel="noopener">https://github.com/Graphify-Labs/graphify</a></li>
+<li><a href="https://github.com/HKUDS/LightRAG" target="_blank" rel="noopener">https://github.com/HKUDS/LightRAG</a></li>
+<li><a href="https://github.com/MaibornWolff/codecharta" target="_blank" rel="noopener">https://github.com/MaibornWolff/codecharta</a></li>
+<li><a href="https://github.com/ahmedkhaleel2004/gitdiagram" target="_blank" rel="noopener">https://github.com/ahmedkhaleel2004/gitdiagram</a></li>
+<li><a href="https://github.com/caru-ini/stack-diagram" target="_blank" rel="noopener">https://github.com/caru-ini/stack-diagram</a></li>
+<li><a href="https://github.com/cathrynlavery/diagram-design" target="_blank" rel="noopener">https://github.com/cathrynlavery/diagram-design</a></li>
+<li><a href="https://github.com/coderamp-labs/gitingest" target="_blank" rel="noopener">https://github.com/coderamp-labs/gitingest</a></li>
+<li><a href="https://github.com/d2lang/d2" target="_blank" rel="noopener">https://github.com/d2lang/d2</a></li>
+<li><a href="https://github.com/excalidraw/excalidraw" target="_blank" rel="noopener">https://github.com/excalidraw/excalidraw</a></li>
+<li><a href="https://github.com/giancarloerra/SocratiCode" target="_blank" rel="noopener">https://github.com/giancarloerra/SocratiCode</a></li>
+<li><a href="https://github.com/jgraph/drawio" target="_blank" rel="noopener">https://github.com/jgraph/drawio</a></li>
+<li><a href="https://github.com/joernio/joern" target="_blank" rel="noopener">https://github.com/joernio/joern</a></li>
+<li><a href="https://github.com/mem0ai/mem0" target="_blank" rel="noopener">https://github.com/mem0ai/mem0</a></li>
+<li><a href="https://github.com/mermaid-js/mermaid" target="_blank" rel="noopener">https://github.com/mermaid-js/mermaid</a></li>
+<li><a href="https://github.com/microsoft/graphrag" target="_blank" rel="noopener">https://github.com/microsoft/graphrag</a></li>
+<li><a href="https://github.com/mingrammer/diagrams" target="_blank" rel="noopener">https://github.com/mingrammer/diagrams</a></li>
+<li><a href="https://github.com/oh-my-mermaid/oh-my-mermaid" target="_blank" rel="noopener">https://github.com/oh-my-mermaid/oh-my-mermaid</a></li>
+<li><a href="https://github.com/oraios/serena" target="_blank" rel="noopener">https://github.com/oraios/serena</a></li>
+<li><a href="https://github.com/pahen/madge" target="_blank" rel="noopener">https://github.com/pahen/madge</a></li>
+<li><a href="https://github.com/plantuml-stdlib/C4-PlantUML" target="_blank" rel="noopener">https://github.com/plantuml-stdlib/C4-PlantUML</a></li>
+<li><a href="https://github.com/plantuml/plantuml" target="_blank" rel="noopener">https://github.com/plantuml/plantuml</a></li>
+<li><a href="https://github.com/scottrogowski/code2flow" target="_blank" rel="noopener">https://github.com/scottrogowski/code2flow</a></li>
+<li><a href="https://github.com/sverweij/dependency-cruiser" target="_blank" rel="noopener">https://github.com/sverweij/dependency-cruiser</a></li>
+<li><a href="https://github.com/thebjorn/pydeps" target="_blank" rel="noopener">https://github.com/thebjorn/pydeps</a></li>
+<li><a href="https://github.com/tt-a1i/archify" target="_blank" rel="noopener">https://github.com/tt-a1i/archify</a></li>
+<li><a href="https://github.com/yamadashy/repomix" target="_blank" rel="noopener">https://github.com/yamadashy/repomix</a></li>
+</ol>
+</div>
+  </div>
+</div>
+<script>
+(function() {
+  // ── Bare mode: URL 入参驱动侧边栏/工具栏显示 ──
+  var params = new URLSearchParams(location.search);
+  // 默认展示；?sidebar=0 / ?toolbar=0 显式隐藏（知识库嵌入由 layout-knowledge 追加该参数）
+  if (params.get('sidebar') !== '0') document.body.classList.add('show-sidebar');
+  if (params.get('toolbar') !== '0') document.body.classList.add('show-toolbar');
+
+  // ── Content width: ?width=narrow|medium|wide|xwide (不持久化, 默认 medium) ──
+  var w = params.get('width');
+  if (w === 'narrow') document.body.classList.add('width-narrow');
+  else if (w === 'wide') document.body.classList.add('width-wide');
+  else if (w === 'xwide') document.body.classList.add('width-xwide');   // CL048: 跟随容器, 上限 1600
+  // medium 或未指定: 不加 class, 用默认 960px
+
+  // ── md 路径: ?show-md=1 显示 (默认隐藏, 隐私) ──
+  if (params.get('show-md') === '1') document.body.classList.add('show-md');
+
+  const body = document.getElementById('docBody');
+  const toc  = document.getElementById('toc');
+  const headings = body.querySelectorAll('h2, h3');
+  const tocItems = [];
+
+  /* ═══════ CL070: 顶部引用折叠 ═══════
+     >4 行 → 只显前 3 行 + 第 4 行「…点击查看完整引用」可点开；
+     单行引用溢出 → 单行省略 + 点击切换展开/收起。 */
+  (function initTopQuote() {
+    var q = body && body.firstElementChild;
+    if (!q || q.tagName !== 'BLOCKQUOTE' || q.classList.contains('callout')) return;
+    var lines = q.querySelectorAll('.bq-line');
+    if (!lines.length) return;
+    if (lines.length > 4) {
+      q.classList.add('doc-quote-collapsed');
+      var more = document.createElement('div');
+      more.className = 'bq-more';
+      more.setAttribute('role', 'button');
+      more.setAttribute('tabindex', '0');
+      more.textContent = '…点击查看完整引用';
+      var expand = function() { q.classList.remove('doc-quote-collapsed'); };
+      more.addEventListener('click', expand);
+      more.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') expand(); });
+      q.appendChild(more);
+    } else if (lines.length === 1) {
+      var ln = lines[0];
+      q.classList.add('doc-quote-one');   // 先上 nowrap 再量，否则换行态量不出溢出
+      if (ln.scrollWidth > ln.clientWidth + 1) {
+        q.classList.add('clampable');
+        ln.title = '点击展开完整引用';
+        ln.addEventListener('click', function() { q.classList.toggle('expanded'); });
+      } else {
+        q.classList.remove('doc-quote-one');
+      }
+    }
+  })();
+
+  /* ═══════ i18n & Theme ═══════ */
+  var _lang = localStorage.getItem('html-gen:doc_lang');
+  _lang = (_lang === 'zh' || _lang === 'en') ? _lang : 'zh';
+  var L = { zh: { pages: '共 {n} 节' }, en: { pages: '{n} sections' } };
+  function t(key, params) { var s = L[_lang][key]; Object.keys(params).forEach(function(k) { s = s.replace('{'+k+'}', params[k]); }); return s; }
+  document.getElementById('langZh').classList.toggle('active', _lang === 'zh');
+  document.getElementById('langEn').classList.toggle('active', _lang === 'en');
+
+  window.setLang = function(lang) {
+    if (lang !== 'zh' && lang !== 'en') return;
+    _lang = lang;
+    try { localStorage.setItem('html-gen:doc_lang', lang); } catch(e) {}
+    document.getElementById('langZh').classList.toggle('active', lang === 'zh');
+    document.getElementById('langEn').classList.toggle('active', lang === 'en');
+    updateSub();
+  };
+
+  var _theme = localStorage.getItem('html-gen:doc_theme');
+  if (_theme === 'light') document.documentElement.classList.add('light');
+  document.getElementById('themeBtn').textContent = (_theme === 'light') ? '☀️' : '🌙';
+
+  window.toggleTheme = function() {
+    var r = document.documentElement;
+    var isLight = !r.classList.contains('light');
+    r.classList.toggle('light', isLight);
+    try { localStorage.setItem('html-gen:doc_theme', isLight ? 'light' : 'dark'); } catch(e) {}
+    document.getElementById('themeBtn').textContent = isLight ? '☀️' : '🌙';
+  };
+
+  // Title click → copy path (via meta text)
+  document.getElementById('sidebarTitle').addEventListener('click', function() {
+    var metaEl = document.querySelector('.doc-header .meta');
+    var m = metaEl ? metaEl.textContent.match(/路径:\s*(.+)/) : null;
+    var target = m ? m[1].trim() : decodeURI(window.location.href);
+    if (/^(https?:|\/|~\/|[\w.\- ]+$)/.test(target)) {
+      copyText(target, '已复制: ' + target);
+    }
+  });
+
+  function showToast(msg) {
+    var el = document.getElementById('docToast'); if (!el) { el = document.createElement('div'); el.id = 'docToast'; el.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:8px 20px;background:var(--cobalt-950);color:#e0e0e0;border-radius:8px;font-size:0.78rem;z-index:9999;border:1px solid var(--cobalt-700);opacity:0;transition:opacity 0.2s;white-space:nowrap;pointer-events:none'; document.body.appendChild(el); }
+    el.textContent = msg; el.style.opacity = '1';
+    clearTimeout(el._hide); el._hide = setTimeout(function() { el.style.opacity = '0'; }, 2500);
+  }
+
+  /* ═══════ html-gen:clipboard-copy v1 BEGIN —— canonical, 四模板逐字节一致, 守卫测试锁定 ═══════ */
+  function copyText(text, okMsg, failMsg, onOk) {
+    var _toast = (typeof showToast === 'function') ? showToast
+      : (typeof showKwToast === 'function') ? showKwToast
+      : function (m) { try { console.log('[html-gen] ' + m); } catch (e) {} };
+    var done = function () { if (onOk) onOk(); if (okMsg) _toast(okMsg); };
+    var fail = function () { _toast(failMsg || '复制失败，请手动选中文本复制'); };
+    var fallback = function () {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:-1000px;left:-1000px;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) { done(); } else { fail(); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else {
+      fallback();                       /* 非安全上下文 ⇒ 直接回退, 不得依赖 catch */
+    }
+  }
+  /* ═══════ html-gen:clipboard-copy v1 END ═══════ */
+
+  // Section count
+  var _h2Count = body.querySelectorAll('h2').length;
+  function updateSub() {
+    var subEl = document.querySelector('.doc-sidebar-header .sub');
+    if (!subEl) return;
+    var base = (subEl.textContent || '').replace(/\s*共\s*\d+\s*节.*|\s*\d+\s*sections.*/, '').trim();
+    var text = t('pages', {n: _h2Count});
+    subEl.textContent = (base ? base + ' · ' : '') + text;
+  }
+  updateSub();
+
+  /* ═══════ H3 Toggle ═══════ */
+  var _h3Visible = false;
+  window.toggleH3 = function() {
+    _h3Visible = !_h3Visible;
+    var btn = document.getElementById('h3Toggle');
+    if (btn) { btn.classList.toggle('on', _h3Visible); btn.textContent = _h3Visible ? 'H3 ✓' : 'H3'; }
+    try { localStorage.setItem('html-gen:doc:h3-visible', _h3Visible); } catch(e) {}
+    var h3s = document.querySelectorAll('.toc-h3');
+    for (var i = 0; i < h3s.length; i++) h3s[i].classList.toggle('show', _h3Visible);
+  };
+  try { if (localStorage.getItem('html-gen:doc:h3-visible') === 'true') { _h3Visible = true; document.getElementById('h3Toggle').classList.add('on'); document.getElementById('h3Toggle').textContent = 'H3 ✓'; } } catch(e) {}
+
+  /* ═══════ Sidebar Collapse ═══════ */
+  var _sidebarCollapsed = false;
+  window.toggleSidebar = function() {
+    _sidebarCollapsed = !_sidebarCollapsed;
+    var sb = document.getElementById('sidebar'); var btn = document.getElementById('collapseBtn');
+    if (sb) sb.classList.toggle('collapsed', _sidebarCollapsed);
+    if (btn) btn.textContent = _sidebarCollapsed ? '▶▶' : '◀◀';
+    try { localStorage.setItem('html-gen:doc:sidebar-collapsed', _sidebarCollapsed); } catch(e) {}
+    setTimeout(function() { updateProgress(); }, 300);
+  };
+  window.collapseSidebar = function() { if (!_sidebarCollapsed) toggleSidebar(); };
+  window.expandSidebar = function() { if (_sidebarCollapsed) toggleSidebar(); };
+  try { if (localStorage.getItem('html-gen:doc:sidebar-collapsed') === 'true') toggleSidebar(); } catch(e) {}
+
+  document.addEventListener('keydown', function(e) {
+    if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
+    if (!e.metaKey && !e.ctrlKey) {
+      if (e.key === '[') { e.preventDefault(); collapseSidebar(); }
+      else if (e.key === ']') { e.preventDefault(); expandSidebar(); }
+    }
+  });
+
+  /* ═══════ TOC Search ═══════ */
+  var _tocSearchActive = false, _tocSearchTimer;
+  window.toggleTocSearch = function() {
+    _tocSearchActive = !_tocSearchActive;
+    var wrap = document.getElementById('tocSearchWrap');
+    var input = document.getElementById('tocSearchInput');
+    var btn = document.getElementById('tocSearchBtn');
+    if (wrap) wrap.classList.toggle('active', _tocSearchActive);
+    if (btn) btn.style.color = _tocSearchActive ? 'var(--cobalt-400)' : '';
+    if (_tocSearchActive) {
+      setTimeout(function() { input.focus(); input.select(); }, 50);
+    } else {
+      input.value = '';
+      doTocFilter('');
+    }
+  };
+
+  function doTocFilter(q) {
+    tocItems.forEach(function(a) {
+      a.classList.toggle('filtered-out', q.length >= 2 && a.textContent.toLowerCase().indexOf(q) === -1);
+    });
+  }
+
+  document.getElementById('tocSearchInput').addEventListener('input', function() {
+    var q = this.value.toLowerCase().trim();
+    clearTimeout(_tocSearchTimer);
+    _tocSearchTimer = setTimeout(function() { doTocFilter(q); }, 150);
+  });
+
+  window.tocSearchKey = function(e) {
+    if (e.key === 'Escape') {
+      _tocSearchActive = true; toggleTocSearch(); // force close
+    } else if (e.key === 'Enter') {
+      var q = document.getElementById('tocSearchInput').value.toLowerCase().trim();
+      if (q.length >= 2) {
+        var match = tocItems.find(function(a){ return !a.classList.contains('filtered-out'); });
+        if (match) match.click();
+        toggleTocSearch();
+      }
+    }
+  };
+
+  // Click away to close
+  document.addEventListener('click', function(e) {
+    if (_tocSearchActive && !e.target.closest('.doc-toc-search') && e.target !== document.getElementById('tocSearchBtn')) {
+      _tocSearchActive = true; toggleTocSearch();
+    }
+  });
+
+  /* ═══════ TOC ═══════ */
+  headings.forEach(function(h, i) {
+    if (!h.id) h.id = 'section-' + i;
+    var anchor = document.createElement('a'); anchor.className = 'anchor-link'; anchor.textContent = '\u00b6'; anchor.href = '#' + h.id;
+    anchor.addEventListener('click', function(e) { e.preventDefault(); var url = window.location.href.split('#')[0] + '#' + h.id; copyText(url, null, '复制失败，请手动复制链接', function() { anchor.textContent = '\u2713'; setTimeout(function() { anchor.textContent = '\u00b6'; }, 1500); }); });
+    h.appendChild(anchor);
+    var level = h.tagName.toLowerCase().replace('h', '');
+    var link = document.createElement('a'); link.href = '#' + h.id; link.textContent = h.textContent; link.className = 'toc-h' + level; link.dataset.target = h.id;
+    link.addEventListener('click', function(e) { e.preventDefault(); var t = document.getElementById(this.dataset.target); if (t) t.scrollIntoView({ behavior: 'smooth' }); });
+    toc.appendChild(link); tocItems.push(link);
+  });
+
+  // h4-h6 anchors (not in TOC)
+  document.querySelectorAll('.doc-body h4, .doc-body h5, .doc-body h6').forEach(function(h, i) {
+    if (!h.id) h.id = 'section-' + i;
+    var anchor = document.createElement('a');
+    anchor.className = 'anchor-link';
+    anchor.href = '#' + h.id;
+    anchor.textContent = '\u00b6';
+    h.appendChild(anchor);
+  });
+
+  function onScroll() {
+    var current = ''; headings.forEach(function(h) { if (h.getBoundingClientRect().top <= 100) current = h.id; });
+    tocItems.forEach(function(a) { a.classList.toggle('active', a.dataset.target === current); });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  body.querySelectorAll('pre').forEach(function(pre) {
+    var btn = document.createElement('button'); btn.className = 'copy-btn'; btn.textContent = '复制';
+    btn.addEventListener('click', function() {
+      var code = pre.querySelector('code'); var text = code ? code.textContent : pre.textContent;
+      copyText(text, null, null, function() { btn.textContent = '已复制'; setTimeout(function() { btn.textContent = '复制'; }, 2000); });
+    });
+    pre.appendChild(btn);
+  });
+
+  body.querySelectorAll('pre code').forEach(function(code) {
+    var text = code.textContent; var lines = text.split('\n'); if (lines.length > 0 && lines[lines.length-1] === '') lines.pop(); if (lines.length < 2) return;
+    code.textContent = ''; lines.forEach(function(line, idx) { var span = document.createElement('span'); span.className = 'line'; span.textContent = line; code.appendChild(span); if (idx < lines.length-1) code.appendChild(document.createTextNode('\n')); });
+    code.classList.add('code-with-lines');
+  });
+
+  var main = document.getElementById('docMain'); var bar = document.getElementById('progressBar');
+  function updateProgress() { var p = main.scrollTop / (main.scrollHeight - main.clientHeight); bar.style.width = (p * 100) + '%'; }
+  main.addEventListener('scroll', updateProgress, { passive: true }); updateProgress();
+
+  var lb = document.getElementById('lightbox'); var lbImg = document.getElementById('lightboxImg');
+  body.querySelectorAll('img').forEach(function(img) { img.addEventListener('click', function(e) { e.stopPropagation(); lbImg.src = this.src; lb.classList.add('active'); }); });
+  window.closeLightbox = function(e) { if (!e || e.target === lb || e.target === document.querySelector('.lb-close')) lb.classList.remove('active'); };
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && lb.classList.contains('active')) lb.classList.remove('active'); });
+
+  /* ── Sidebar Resize ── */
+  (function() {
+    var sb = document.getElementById('sidebar');
+    var handle = document.getElementById('sbResize');
+    var dragging = false;
+    handle.addEventListener('mousedown', function(e) {
+      e.preventDefault();
+      dragging = true;
+      handle.classList.add('active');
+    });
+    document.addEventListener('mousemove', function(e) {
+      if (!dragging) return;
+      var w = e.clientX;
+      w = Math.max(200, Math.min(400, w));
+      sb.style.width = w + 'px';
+      sb.style.minWidth = w + 'px';
+    });
+    document.addEventListener('mouseup', function() {
+      if (dragging) {
+        dragging = false;
+        handle.classList.remove('active');
+        try { localStorage.setItem('html-gen:doc:sidebar-width', sb.style.width); } catch(e) {}
+      }
+    });
+    try { var sw = localStorage.getItem('html-gen:doc:sidebar-width'); if (sw) { sb.style.width = sw; sb.style.minWidth = sw; } } catch(e) {}
+  })();
+})();
+</script>
+</body>
+</html>
